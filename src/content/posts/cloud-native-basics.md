@@ -5,13 +5,13 @@ series: cloud-native
 description: "Cloud와 Cloud Native의 차이, MSA, Container, DevOps, CI/CD의 역할과 관계 정리하기."
 ---
 
-[클라우드 서비스 이해하기](/posts/cloud-services/)에서 IaaS, PaaS, SaaS와 같은 **Cloud Service를 어떤 형태로 제공받는가**에 대해 살펴봤다. 그렇다면 기존에 사용하던 Application을 AWS EC2 같은 Cloud VM에 그대로 올리기만 하면 **Cloud Native Application**이라고 할 수 있을까? 그렇지는 않다.
+[클라우드 서비스 이해하기](/posts/cloud-services/)에서는 IaaS, PaaS, SaaS처럼 Cloud Service를 제공받는 형태를 살펴봤다. 기존에 사용하던 Application을 AWS EC2 같은 Cloud VM에 그대로 올리기만 해서는 **Cloud Native Application**이 되지 않는다.
 
 ## Cloud와 Cloud Native의 차이
 
-Cloud는 컴퓨팅, 스토리지, 네트워크와 같은 IT 자원을 필요할 때 서비스 형태로 사용할 수 있도록 만들어준다. 예를 들어 기존 On-Premise 서버에서 실행하던 Application을 Database, File과 함께 구조의 변화 없이 그대로 EC2에 옮겼다고 해보자.
+Cloud는 컴퓨팅, 스토리지, 네트워크와 같은 IT 자원을 필요할 때 서비스 형태로 사용할 수 있도록 만들어준다. 예를 들어 기존 On-Premise 서버에서 실행하던 Application을 Database, File과 함께 구조의 변화 없이 그대로 EC2에 옮겼다고 하자.
 
-분명 **Cloud 환경을 사용하고 있는 것**은 맞다. 하지만 Application의 구조나 배포, 운영 방식 자체는 기존과 크게 달라지지 않았다. 둘의 차이는 다음과 같다.
+Cloud 환경을 사용하고 있지만 Application의 구조나 배포, 운영 방식은 기존과 크게 달라지지 않았다. Cloud와 Cloud Native의 차이는 다음과 같다.
 
 ```text
 Cloud
@@ -22,13 +22,11 @@ Cloud Native
    Application을 "어떻게 만들고 운영할 것인가"
 ```
 
-Cloud에서는 필요에 따라 컴퓨팅 자원을 추가하거나 제거할 수 있고, 새로운 서버를 비교적 빠르게 생성할 수 있다.
-
-그런데 Application이 하나의 거대한 구조로 강하게 결합되어 있고, 배포나 운영 과정 역시 모두 수동이라면 이러한 Cloud의 이점을 제대로 활용하기 어렵다. **Infrastructure가 유연해졌다면, 그 위에서 실행되는 Application의 구조와 운영 방식 역시 유연해질 필요가 있다.** 이러한 생각에서 출발하는 것이 **Cloud Native**이다.
+Cloud에서는 필요에 따라 컴퓨팅 자원을 추가하거나 제거할 수 있고, 새로운 서버를 비교적 빠르게 생성할 수 있다. 하지만 Application이 하나의 거대한 구조로 강하게 결합되어 있고 배포나 운영 과정도 모두 수동이라면 이런 이점을 제대로 활용하기 어렵다. 그래서 **Cloud Native**에서는 Application의 구조와 운영 방식도 유연하게 바꾼다.
 
 ## Cloud Native Application 개념
 
-**Cloud Native Application**이란 Cloud가 제공하는 **확장성, 탄력성, 자동화 등의 특성을 적극적으로 활용할 수 있도록 설계되고 개발·배포·운영되는 Application**이라고 이해할 수 있다. Application의 설계와 실행 환경, 배포 방법, 운영 방법 전체를 Cloud 환경에 적합하게 구성한다.
+**Cloud Native Application**이란 Cloud가 제공하는 **확장성, 탄력성, 자동화 등의 특성을 적극적으로 활용할 수 있도록 설계되고 개발·배포·운영되는 Application**이다. Application의 설계와 실행 환경, 배포 방법, 운영 방법 전체를 Cloud 환경에 적합하게 구성한다.
 
 CNCF는 Cloud Native를 다음과 같이 정의한다. CNCF(Cloud Native Computing Foundation)는 Kubernetes를 비롯한 Cloud Native 생태계의 여러 오픈소스 프로젝트를 지원하고 관리하는 재단이다.
 
@@ -57,16 +55,12 @@ K-PaaS 역시 이러한 Cloud Native 생태계의 여러 기술과 오픈소스�
 
 기존의 Application 개발과 운영 환경은 비교적 **고정된 서버 환경**을 기준으로 구성되는 경우가 많았다. 새로운 버전을 배포하거나 트래픽이 증가하면 사람이 서버를 준비하고, OS와 Runtime을 구성하고, 프로그램을 설치하고, 설정을 변경하는 과정이 추가적으로 필요했다.
 
-Cloud의 등장으로 인프라는 훨씬 유연해졌다. 자원을 필요한 만큼 늘리거나 줄이고, 새로운 서버를 빠르게 생성하고, 장애가 발생하면 다른 실행 환경으로 교체할 수 있다.
-
-하지만 **Application 자체가 이러한 변화에 대응하기 어려운 구조라면 Cloud의 이점을 충분히 활용할 수 없다.** 따라서 Application 역시 다음과 같은 구조와 운영 방식을 가질 필요가 있다.
+Cloud에서는 자원을 필요한 만큼 늘리거나 줄이고, 장애가 발생하면 다른 실행 환경으로 교체할 수 있다. 이를 활용하려면 Application도 다음과 같은 구조와 운영 방식을 가질 필요가 있다.
 
 * 필요한 부분을 독립적으로 변경한다.
 * 동일한 실행 환경을 빠르게 만들어낸다.
 * 변경된 코드를 지속적으로 검증하고 배포한다.
 * 트래픽 증가나 장애 상황에 유연하게 대응한다.
-
-Cloud Native는 이러한 문제를 해결하기 위한 **Application 설계 및 운영 방식**이라고 볼 수 있다.
 
 ## 특징
 
@@ -83,13 +77,11 @@ Cloud Native는 이러한 문제를 해결하기 위한 **Application 설계 및
 
 ### 서비스 단위 확장
 
-특정 업무의 트래픽이 갑자기 증가했다고 생각해보자.
+특정 업무의 트래픽이 갑자기 증가하면 두 구조는 다음과 같이 확장한다.
 
 ![서비스 B의 트래픽이 늘 때 전통적인 구조는 서버 전체를 늘리고 클라우드 네이티브 구조는 서비스 B의 Container만 늘리는 모습](./images/cloud-native-basics-1.svg)
 
-클라우드 네이티브 구조에서는 트래픽이 증가한 서비스의 Container만 유연하게 확장하고 축소한다. 기존의 거대한 Application에서는 일부 기능의 부하가 증가하더라도 Application 전체를 확장해야 할 수 있다. 반면 기능과 실행 단위가 적절히 분리되어 있다면 실제 부하가 발생하는 서비스만 확장하는 방식으로 대응할 수 있다.
-
-이러한 구조는 Cloud가 제공하는 동적인 자원 할당 방식과 잘 어울린다.
+기존의 거대한 Application에서는 일부 기능의 부하가 증가하더라도 Application 전체를 확장해야 할 수 있다. 클라우드 네이티브 구조에서는 기능과 실행 단위가 분리되어 있어, 트래픽이 증가한 서비스의 Container만 유연하게 확장하고 축소한다.
 
 ### 효과
 
@@ -102,11 +94,9 @@ Cloud Native는 이러한 문제를 해결하기 위한 **Application 설계 및
 | Application Scaling | VM 단위가 아니라 Application 단위로 오토스케일링한다. |
 | Portable | Bare Metal, Private, Public을 오가며 멀티/하이브리드 클라우드 기반으로 Application과 서비스를 운영한다. |
 
-결과적으로 Cloud Native는 **빠르게 변화하는 비즈니스 요구사항과 트래픽 변화에 보다 유연하고 민첩하게 대응하는 것**을 목표로 한다.
-
 ## 핵심 요소
 
-Cloud Native를 구현하기 위한 방법이 하나로 정해져 있는 것은 아니다. 다만 대표적으로 다음과 같은 아키텍처와 기술, 개발 문화가 함께 활용된다.
+Cloud Native를 구현하는 방법은 하나로 정해져 있지 않다. 대표적으로 다음과 같은 아키텍처와 기술, 개발 문화가 함께 활용된다.
 
 | 요소 | 맡는 일 | 기대하는 효과 |
 |---|---|---|
@@ -114,8 +104,6 @@ Cloud Native를 구현하기 위한 방법이 하나로 정해져 있는 것은 
 | Container | Application의 실행 환경을 표준화된 단위로 패키징 | IT 이식성과 유연성 확보 |
 | DevOps | 개발과 운영이 빠르게 협업하고 피드백하며 Application의 전체 생명주기를 관리 | App 서비스의 개선 속도 증가 |
 | CI/CD | 변경된 코드를 지속적으로 빌드·검증·배포 | 개발-운영 간 업무 속도 증가 |
-
-각각 다른 개념이지만 서로 결합되면서 **변경, 배포, 확장, 복구가 빠른 Cloud Native Application 환경**을 구성한다.
 
 ### 1. MSA (Micro Service Architecture)
 
@@ -154,7 +142,7 @@ MSA에서는 각 서비스가 비교적 독립적인 개발·배포 단위가 �
 * 배포와 운영을 위한 자동화가 필요하다.
 * 서비스 사이에 중복(Duplication)이 생긴다.
 
-따라서 **서비스를 작게 나누는 것 자체가 목적은 아니다.** 서비스의 독립적인 변경·배포 필요성이나 조직 구조, 도메인 경계 등을 고려하여 적절한 단위로 분리하는 것이 중요하다.
+그래서 서비스는 독립적인 변경·배포 필요성이나 조직 구조, 도메인 경계 등을 고려하여 적절한 단위로 분리한다.
 
 #### 도입 시 검토사항
 
@@ -169,7 +157,7 @@ MSA에서는 각 서비스가 비교적 독립적인 개발·배포 단위가 �
 
 ### 2. Container
 
-MSA를 통해 Application을 여러 서비스로 분리했다고 해보자. 그러면 각각의 서비스를 실행하기 위한 환경 역시 필요하다.
+MSA로 Application을 여러 서비스로 분리하면 서비스마다 필요한 실행 환경이 다를 수 있다.
 
 ```text
 User Service
@@ -217,7 +205,7 @@ VM보다 상대적으로 가볍고 빠르게 생성·종료할 수 있기 때문
 
 #### Container Orchestration
 
-Container가 몇 개 정도라면 직접 관리할 수도 있다. 하지만 서비스 규모가 커져 Container가 수십, 수백 개가 되기 시작하면 이야기가 달라진다. Container 생성과 배포, 장애 복구, 개수 확장, Network 연결, Version Update 등을 사람이 직접 관리하는 것은 현실적으로 어렵다.
+Container가 몇 개 정도라면 직접 관리할 수도 있다. 하지만 서비스 규모가 커져 Container가 수십, 수백 개가 되면 Container 생성과 배포, 장애 복구, 개수 확장, Network 연결, Version Update 등을 사람이 직접 관리하기 어렵다.
 
 이러한 Container의 **프로비저닝, 배포, 네트워킹, 확장, 가용성 및 생명주기 관리 등을 자동화하는 것**을 **Container Orchestration**이라고 한다. 대표적인 Platform이 **Kubernetes**이고, Docker Swarm이나 Apache Mesos와 같은 기술 역시 이 영역에서 사용되어 왔다.
 
@@ -231,7 +219,7 @@ Container가 몇 개 정도라면 직접 관리할 수도 있다. 하지만 서�
 
 ![Dev의 Plan, Code, Build, Test와 Ops의 Release, Deploy, Operate, Monitor가 이어지고 Monitor 다음에 다시 Plan으로 돌아가는 DevOps 순환](./images/cloud-native-basics-7.svg)
 
-DevOps는 Development와 Operations의 합성어로, **개발(Development)과 운영(Operations)이 분리되어 일하던 경계를 줄이고, 하나의 서비스 생명주기를 함께 책임지기 위한 문화와 업무 방식**이다. 개발과 운영 프로세스를 통합하고 자동화해서 서비스를 신속하게 제공하도록 돕는 프로세스, 도구, 조직문화를 모두 포함한다. 가장 중요한 효과는 필요한 기능 변경이나 추가 기능을 더 빠르고 지속적으로 배포할 수 있다는 점이다.
+DevOps는 Development와 Operations의 합성어로, **개발(Development)과 운영(Operations)이 분리되어 일하던 경계를 줄이고, 하나의 서비스 생명주기를 함께 책임지기 위한 문화와 업무 방식**이다. 개발과 운영 프로세스를 통합하고 자동화해서 서비스를 신속하게 제공하도록 돕는 프로세스, 도구, 조직문화를 모두 포함한다.
 
 #### 등장 배경
 
@@ -247,9 +235,9 @@ DevOps는 Development와 Operations의 합성어로, **개발(Development)과 �
 
 전통적인 개발 환경에서는 개발과 운영의 역할이 명확하게 분리되어, 개발팀이 개발과 테스트를 마친 결과물을 운영팀에 전달하면 운영팀이 배포하는 경우가 많았다.
 
-개발팀이 빠르게 새로운 기능을 만들어도 실제 운영 환경에 반영되는 과정이 느리다면 전체 서비스의 개선 속도 역시 느려질 수밖에 없다. Agile 방식이 확산되면서 개발 측면에서는 작게 개발하고 빠르게 확인해서 피드백을 받아 다시 개선하는 짧은 개발 주기가 중요해졌다. 하지만 개발 속도만 빨라지고 빌드, 테스트, 배포, 운영 과정이 그대로라면 **운영 단계가 새로운 병목**이 된다. 그래서 개발과 운영이 더 긴밀하게 협업하고, 개발, 테스트, 배포, 운영, 모니터링, 피드백을 하나의 반복되는 흐름으로 연결하는 **DevOps 문화**가 중요해졌다.
+Agile 방식이 확산되면서 개발 측면에서는 작게 개발하고 빠르게 확인해서 피드백을 받아 다시 개선하는 짧은 개발 주기가 중요해졌다. 하지만 개발 속도만 빨라지고 빌드, 테스트, 배포, 운영 과정이 그대로라면 **운영 단계가 새로운 병목**이 되고 전체 서비스의 개선 속도도 느려진다. 그래서 개발과 운영이 더 긴밀하게 협업하고, 개발, 테스트, 배포, 운영, 모니터링, 피드백을 하나의 반복되는 흐름으로 연결하는 **DevOps 문화**가 중요해졌다.
 
-Container나 CI/CD와 같은 기술은 DevOps 자체가 아니라, **이러한 빠른 반복과 자동화를 구현하기 좋은 기술적 수단**이라고 볼 수 있다.
+Container나 CI/CD와 같은 기술은 DevOps 자체가 아니라, 이러한 빠른 반복과 자동화를 구현하는 수단이다.
 
 #### 단계별 도구와 조직
 
@@ -275,7 +263,7 @@ Container나 CI/CD와 같은 기술은 DevOps 자체가 아니라, **이러한 �
 | 확장과 보안 | 규모에 따라 인프라와 개발 프로세스를 운영하고 관리한다. 자동화된 규정 준수 정책, 세분화된 제어, 구성 관리 기술을 사용해 보안을 유지한다. |
 | 협업 강화 | 개발자와 운영 부서가 긴밀하게 협력하고 책임과 업무 절차를 공유해 효과적인 팀을 구축한다. |
 
-DevOps가 제대로 자리 잡으면 개발한 기능을 운영 환경까지 전달하는 시간이 줄어들고, 실제 서비스의 상태를 빠르게 확인하여 다시 개발에 반영할 수 있다. 개발, 배포, 운영, 관찰, 피드백이 다시 개발로 이어지는 **짧은 Feedback Loop**를 만드는 것이 중요하다.
+DevOps가 제대로 자리 잡으면 개발한 기능을 운영 환경까지 전달하는 시간이 줄어들고, 실제 서비스의 상태를 빠르게 확인하여 다시 개발에 반영할 수 있다.
 
 ### 4. CI/CD
 
@@ -311,7 +299,7 @@ CI Pipeline은 빌드, 테스트, 통합 과정을 자동화하고, CD Pipeline�
 | 배포 | CD | 패키징된 릴리즈 버전을 개발 환경과 운영 환경에 배포한다. |
 | Container | | 배포한 Application이 Container로 실행된다. |
 
-이러한 과정을 Pipeline으로 구성하면 매번 사람이 동일한 명령과 작업을 반복하지 않아도 된다. 또한 각 단계에서 문제가 발생하면 이후 배포를 중단하도록 구성할 수 있기 때문에 **빠른 피드백과 배포 안정성**을 함께 확보할 수 있다. 필요한 경우 서로 독립적인 작업은 병렬로 수행하여 Pipeline의 전체 실행 시간을 줄이는 것도 가능하다.
+각 단계에서 문제가 발생하면 이후 배포를 중단하도록 구성할 수 있어 빠른 피드백과 배포 안정성을 함께 확보할 수 있다. 서로 독립적인 작업은 병렬로 수행하여 Pipeline의 전체 실행 시간을 줄일 수도 있다.
 
 #### Pipeline의 검증 단계
 
@@ -347,16 +335,12 @@ PaaS 기반에서 CI/CD를 자동화하면 다음과 같은 흐름이 된다.
 
 #### CI/CD와 DevOps의 관계
 
-DevOps와 CI/CD는 같은 개념이 아니다. DevOps는 개발과 운영이 함께 서비스의 전체 생명주기를 관리하는 문화와 방식이고, CI/CD는 Build, Test, Deploy 등의 반복 작업을 자동화하는 방법이다. **DevOps가 지향하는 빠른 협업과 Feedback Loop를 실제 개발 과정에서 구현하기 위해 CI/CD가 적극적으로 사용된다.**
+DevOps는 개발과 운영이 함께 서비스의 전체 생명주기를 관리하는 문화와 방식이고, CI/CD는 DevOps가 지향하는 빠른 협업과 Feedback Loop를 위해 Build, Test, Deploy 등의 반복 작업을 자동화하는 방법이다.
 
 CI/CD 외에도 Infrastructure as Code, Monitoring, Logging, Observability, Container, Orchestration 등 여러 기술과 운영 방식이 DevOps 환경에서 함께 활용될 수 있다. CI/CD를 직접 구성하는 과정은 [GitHub Actions와 GHCR 자동 배포](/posts/cicd-3-github-actions/)에서 다룬다.
 
 ## 핵심 요소의 관계
 
-네 가지 개념은 각각 별개의 개념이지만, Cloud Native 환경에서는 서로 연결된다.
+네 가지 요소는 다음과 같이 이어진다.
 
 ![Cloud에서 Cloud Native로, 다시 MSA, Container, DevOps와 CI/CD를 거쳐 빠른 개발, 배포, 확장, 복구로 이어지는 관계](./images/cloud-native-basics-13.svg)
-
-작게 변경하고, 빠르게 검증하고, 표준화된 환경으로 배포하고, 필요하면 확장하고, 운영 결과를 다시 개발에 반영한다. 이렇게 Application의 **개발, 배포, 운영, 개선** 사이클을 짧고 반복 가능하게 만드는 것이 Cloud Native가 추구하는 중요한 방향이다.
-
-다음 글 [Container와 Docker 이해하기](/posts/container-docker/)에서는 이 중에서 Application의 실제 실행 단위를 담당하는 Container와, 이를 대표적으로 구현하는 Docker를 살펴본다.

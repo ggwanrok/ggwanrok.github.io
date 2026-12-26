@@ -22,14 +22,14 @@ data:
   SECLOUDIT: "Platform as a service!"
 ```
 
-- data 필드 내부에 key-value pair형태로 사용할 데이터를 지정할 수 있다.
+`data` 필드에 사용할 데이터를 key-value 형태로 적는다.
 
 ```bash
 # kubectl create configmap {CONFIG_MAP_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
 $ kubectl create configmap secloudit-configmap --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
 ```
 
-- 위 YAML을 배포하는 대신 이런 방식으로 cli를 활용한 ConfigMap을 만들 수도 있다. 이름이 같으므로 둘 중 하나만 실행한다.
+위 YAML을 배포하는 대신 CLI로 ConfigMap을 만들 수도 있다. 이름이 같으므로 둘 중 하나만 실행한다.
 
 내 클러스터에서는 이름을 `mgr-configmap`으로 바꿔 만들었다.
 
@@ -38,7 +38,7 @@ ubuntu@mgr-cluster1:~$ kubectl create cm mgr-configmap --from-literal=SECLOUDIT=
 configmap/mgr-configmap created
 ```
 
-만들어진 configmap은 이런 방식으로 조회할 수 있다.
+만든 ConfigMap은 다음과 같이 조회한다.
 
 ```bash
 # 목록 조회
@@ -52,7 +52,7 @@ $ kubectl get configmap secloudit-configmap --namespace=secloudit-namespace
 
 ### configMapKeyRef를 사용한 방식
 
-만들어진 configmap은 파드에서 다음과 같은 방식으로 사용될 수 있다.
+파드에서 ConfigMap의 key 하나를 지정해 환경변수로 가져온다.
 
 ```yaml
 apiVersion: v1
@@ -100,7 +100,7 @@ spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          2
 ...
 ```
 
-해당 작업이 수행된 pod에 대해서는 이처럼 로그를 확인할 수 있다.
+파드의 로그를 조회하면 ConfigMap의 값이 출력된다.
 
 ```bash
 # kubectl logs {POD_NAME} --namespace {NAMESPACE_NAME}
@@ -116,7 +116,7 @@ hello from configmap
 
 ### configMapRef를 사용한 방식
 
-앞선 방식에서는 특정 key-value값만 가져오는 방식이다. 지금 방식은 ConfigMap에 등록된 모든 key-value를 가져오게 된다.
+앞의 방식은 특정 key-value만 가져오고, 이 방식은 ConfigMap에 등록된 모든 key-value를 가져온다.
 
 이 글의 YAML 예제는 파드 이름이 모두 `secloudit-pod`다. 파드는 이미지 같은 몇 가지 필드만 고칠 수 있어 같은 이름으로 다시 적용하면 거부되므로, 다음 예제로 넘어갈 때마다 앞의 파드를 지운다. ConfigMap도 같은 이름으로 다시 만들기 위해 지운다.
 
@@ -141,7 +141,7 @@ data:
   PaaS: "Secloudit"
 ```
 
-위의 두가지 방식 중 하나로 configmap을 구성해준 뒤, 파드에서 envFrom으로 가져온다.
+위 두 방식 중 하나로 ConfigMap을 만든 뒤, 파드에서 envFrom으로 가져온다.
 
 ```yaml
 apiVersion: v1
@@ -162,7 +162,7 @@ spec:
 
 envFrom으로 가져오면 ConfigMap의 key가 그대로 환경변수 이름이 된다. 따라서 `$( )` 안에는 ConfigMap에 실제로 존재하는 key(`SECLOUDIT`, `PaaS`)를 적어야 한다.
 
-Pod에 접속해 환경변수를 확인하면 ConfigMap의 값이 잘 들어온 것을 볼 수 있다.
+Pod에 접속해 환경변수를 확인하면 ConfigMap의 값이 들어 있다.
 
 ```console
 $ kubectl exec -it secloudit-pod --namespace secloudit-namespace -- sh
@@ -200,17 +200,17 @@ data:
   SECLOUDIT: UGxhdGZvcm0gYXMgYSBzZXJ2aWNlIQ==
 ```
 
-- 위와 같은 yaml 파일을 배포하면 해당 시크릿 정보가 클러스터(etcd)에 저장된다.
-- secret 리소스의 yaml 파일을 작성할 때, data 필드의 value값은 base64로 인코딩된 정보를 기입해야함을 잊지말자.
+- YAML을 배포하면 Secret이 클러스터(etcd)에 저장된다.
+- YAML로 작성할 때 `data` 필드의 value는 base64로 인코딩해서 적어야 한다.
 
 ```bash
 # kubectl create secret generic {SECRET_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
 $ kubectl create secret generic secloudit-secret --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
 ```
 
-- cli 방식으로도 secret 정보를 저장해둘 수 있는데, 이 때에는 value값을 인코딩하지 않고 넣어야 한다. 위 YAML과 이름이 같으므로 둘 중 하나만 실행한다.
+CLI로 만들 때는 value를 인코딩하지 않고 넣는다. 위 YAML과 이름이 같으므로 둘 중 하나만 실행한다.
 
-만들어진 secret은 이런 방식으로 조회할 수 있다.
+만든 Secret은 다음과 같이 조회한다.
 
 ```bash
 # 목록 조회
@@ -238,7 +238,7 @@ Data
 SECLOUDIT:  27 bytes
 ```
 
-- configmap과는 다르게, describe로 조회했을 때 data 필드의 값이 직접 표시되지 않는 것을 볼 수 있다.
+describe로 조회해도 `data` 필드의 값은 나오지 않고 크기만 나온다. ConfigMap을 같은 방법으로 조회하면 값이 그대로 나온다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl describe cm mgr-configmap
@@ -259,8 +259,6 @@ BinaryData
 
 Events:  <none>
 ```
-
-- 컨피그맵 정보는 그대로 노출된다는 것에서의 차이를 확인할 수 있다.
 
 > **base64는 암호화가 아니다**
 >
@@ -313,7 +311,7 @@ $ kubectl get pod --namespace=secloudit-namespace
 $ kubectl get pod secloudit-pod --namespace=secloudit-namespace
 ```
 
-이후 이런 형태로 해당 시크릿정보를 불러와서 사용할 수 있다.
+파드의 로그에 Secret의 값이 출력된다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl logs -f mgr-scr-pod
@@ -323,7 +321,7 @@ sample-secret-value-for-pod
 sample-secret-value-for-pod
 ```
 
-- 해당 시크릿 정보를 통해 배포된 파드의 로그를 통해서 secret 정보가 정상적으로 사용됨을 알 수 있다.
+파드에 접속해 환경변수를 조회해도 디코딩된 값이 나온다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl exec -it mgr-scr-pod -- sh
@@ -331,11 +329,9 @@ ubuntu@mgr-cluster1:~$ kubectl exec -it mgr-scr-pod -- sh
 SECLOUDIT_ENV=sample-secret-value-for-pod
 ```
 
-- 또한 해당 파드에 직접 접근하여 환경변수로 secret 정보가 디코딩 된 상태로 잘 불러와졌음을 알 수 있다.
-
 ### 여러 값 넣기
 
-secret 또한 configmap과 같이 여러방식으로 환경변수를 불러올 수 있다. 먼저 여러 key-value 형태의 시크릿을 준비한다.
+Secret도 ConfigMap처럼 여러 방식으로 환경변수를 불러올 수 있다. 먼저 key-value가 여러 개인 Secret을 준비한다.
 
 ```yaml
 apiVersion: v1
@@ -353,7 +349,7 @@ data:
 
 #### secretKeyRef로 하나씩 가져오기
 
-env 환경에서 여러 secret 정보를 사용하고자 할 때의 방법이다. 앞의 `secloudit-pod`를 지우고 배포한다.
+`env`에서 key마다 `secretKeyRef`를 적어 가져온다. 앞의 `secloudit-pod`를 지우고 배포한다.
 
 ```yaml
 apiVersion: v1
@@ -382,7 +378,7 @@ spec:
 
 #### envFrom으로 한번에 가져오기
 
-envFrom 환경에서 환경변수 정보를 한번에 가져와서 사용할 때의 방법이다. 여기서도 앞의 `secloudit-pod`를 지우고 배포한다.
+`envFrom`으로 Secret의 모든 key-value를 한 번에 가져온다. 여기서도 앞의 `secloudit-pod`를 지우고 배포한다.
 
 ```yaml
 apiVersion: v1
@@ -444,9 +440,7 @@ spec:
 
 ## 볼륨으로 마운트하기
 
-직접 개발한 어플리케이션이라면 환경변수를 읽도록 만들면 되니 여기서 멈춰도 된다. 하지만 Redis, Nginx, MySQL처럼 **이미 만들어진 소프트웨어**를 그대로 가져다 쓰는 경우가 많다. 이런 소프트웨어는 대부분 환경변수가 아니라 **설정 파일**을 읽도록 만들어져 있다. 이때 Secret이나 ConfigMap을 볼륨으로 마운트하면, 그 내용이 컨테이너 안에 **파일**로 나타난다.
-
-소프트웨어는 평소처럼 지정된 경로의 파일을 읽기만 하면 되므로, **사용하는 이미지를 수정하지 않고** 설정을 끼워넣을 수 있게 된다.
+직접 개발한 애플리케이션은 환경변수를 읽도록 만들면 된다. 하지만 Redis, Nginx, MySQL처럼 이미 만들어진 소프트웨어는 대부분 환경변수가 아니라 **설정 파일**을 읽는다. Secret이나 ConfigMap을 볼륨으로 마운트하면 그 내용이 컨테이너 안에 **파일**로 나타나므로, 이미지를 수정하지 않고 설정을 넣을 수 있다.
 
 앞에서 만든 `secloudit-pod`와 `secloudit-secret`을 지우고, 처음과 같은 값으로 secret을 다시 만든다. 마지막 명령 대신 앞의 Secret 절에 있는 첫 YAML을 배포해도 된다.
 
@@ -491,8 +485,7 @@ SECLOUDIT
 Platform as a service!#
 ```
 
-- 설정한 secret의 key값을 파일명으로 하고, value값을 파일내용으로 하도록 위와 같이 설정되는 결과를 확인할 수 있다.
-  - 파일 내용은 base64가 디코딩된 원래 값으로 들어간다.
+Secret의 key가 파일 이름, value가 파일 내용이 된다. 파일에는 base64가 디코딩된 원래 값이 들어간다.
 
 [Kubernetes Resource 관리 8 - NetworkPolicy, RBAC](/posts/kubernetes-8-networkpolicy-rbac/)에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
 

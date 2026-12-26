@@ -421,11 +421,11 @@ Retrieval Pipeline의 일부 제어권이 Application의 고정된 흐름에서 
 | 장점 | 실행 경로가 예측 가능<br>테스트와 비용 관리가 쉬움 | 필요한 경우에만 검색 가능<br>검색 결과를 보고 재검색 가능<br>다른 Tool과 조합 가능 |
 | 단점 | 필요 없는 검색도 수행할 수 있음<br>상황에 따른 경로 변경이 어려움 | 실행 경로가 유동적<br>모델 호출 수와 비용 증가<br>종료와 실패 정책이 중요 |
 
-Agentic RAG는 더 고급인 RAG라기보다, Retrieval 과정의 일부 판단을 Agent에게 맡기는 설계 선택에 가깝다.
+Agentic RAG는 Retrieval 과정의 일부 판단을 Agent에게 맡기는 설계다. 더 고급인 RAG라는 뜻은 아니다.
 
 ### Agentic RAG에 두는 제한
 
-Agent라는 표현을 무제한 자율성으로 이해하면 안 된다. 운영 가능한 Agentic RAG에는 다음과 같은 제한이 필요하다.
+Agent에게 무제한 자율성을 주지는 않는다. 운영 가능한 Agentic RAG에는 다음과 같은 제한이 필요하다.
 
 - 사용할 수 있는 도구의 목록
 - 도구별 입력 검증
@@ -673,6 +673,4 @@ GraphRAG는 문서에서 Entity와 Relationship을 추출하여 다음과 같은
 → GraphRAG
 ```
 
-다만 Graph 구축과 관리 비용이 추가되므로 GraphRAG가 Vector RAG의 단순한 상위 버전인 것은 아니다. 질문의 성격이 관계 중심일 때 선택하는 별도의 Retrieval 전략에 가깝다.
-
-다음 글 [RAG 문서 버전 관리와 인덱스 교체](/posts/rag-production-architecture/)에서는 검색 대상이 되는 문서의 상태와 버전을 관리하는 방법을 살펴보자.
+다만 Graph 구축과 관리 비용이 추가되므로 GraphRAG가 Vector RAG의 단순한 상위 버전인 것은 아니다. 질문의 성격이 관계 중심일 때 선택하는 별도의 Retrieval 전략이다.

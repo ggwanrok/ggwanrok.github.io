@@ -189,7 +189,7 @@ Americano 사용
 Americano 생성
 ```
 
-그렇다면 이 둘을 분리해볼 수 있다.
+이 둘을 분리하는 방법이 Dependency Injection이다.
 
 ## Dependency Injection
 
@@ -251,7 +251,7 @@ Coffee
 
 ### 생성과 사용의 분리
 
-DI를 단순히 "`new`를 사용하지 않는 방식"이라고 이해하면 조금 부족하다. 핵심은 **객체를 생성하는 책임과 사용하는 책임을 분리하는 것**이다. Coffee는 Americano를 사용한다.
+DI는 **객체를 생성하는 책임과 사용하는 책임을 분리한다.** Coffee는 Americano를 사용한다.
 
 ```text
 Coffee
@@ -373,7 +373,7 @@ DI
 
 ## Spring IoC Container
 
-IoC는 하나의 **원칙**이다. 그렇다면 실제로 객체를 생성하고, 객체를 저장하고, 객체를 연결하고, 객체를 관리하는 주체가 필요하다. 그것이 **Spring Container**, 정확히는 **IoC Container**다.
+IoC는 하나의 **원칙**이다. 실제로 객체를 생성하고, 저장하고, 연결하고, 관리하는 주체가 **Spring Container**, 정확히는 **IoC Container**다.
 
 ![Spring IoC Container 안에서 UserController, UserService, UserRepository Bean이 차례로 의존하는 구조](./images/spring-boot-3-ioc-di-1.svg)
 
@@ -397,7 +397,7 @@ Bean 보관 및 제공
 
 ### Bean
 
-Spring Container가 생성하고 관리하는 객체를 **Bean**이라고 한다. Bean이라는 특별한 종류의 Java 객체가 따로 존재하는 것은 아니다. 결국 일반 Java Object지만, **Spring Container의 관리 대상이 되면 Bean이라고 부르는 것**이다.
+Spring Container가 생성하고 관리하는 객체를 **Bean**이라고 한다. Bean이라는 특별한 종류의 Java 객체가 따로 존재하는 것은 아니다. 일반 Java Object가 Spring Container의 관리 대상이 되면 Bean이라고 부른다.
 
 ### Component Scan
 
@@ -700,11 +700,11 @@ public class UserService {
 
 `@Autowired`가 없다. 클래스에 생성자가 하나만 존재하는 경우 Spring은 해당 생성자를 사용해 의존성을 주입할 수 있기 때문에 `@Autowired`를 생략할 수 있다.
 
-중요한 것은 `@Autowired`라는 Annotation 자체가 아니다. 핵심은 `UserService`가 `UserRepository`를 필요로 하는 의존 관계가 존재하고, Spring Container가 그 관계를 찾아 실제 Bean을 연결한다는 것이다.
+`@Autowired`가 있든 없든, `UserService`가 `UserRepository`를 필요로 하면 Spring Container가 그 관계를 찾아 실제 Bean을 연결한다.
 
 ## Spring Container의 실제 모습
 
-지금까지 계속 **Spring Container**라고 불렀다. Spring에서는 Container 기능의 중심에 `BeanFactory`와 `ApplicationContext`가 있다.
+Spring에서는 Container 기능의 중심에 `BeanFactory`와 `ApplicationContext`가 있다.
 
 ### BeanFactory
 
@@ -714,7 +714,7 @@ public class UserService {
 
 실제 Spring Application에서는 일반적으로 **ApplicationContext**를 중심으로 동작한다. ApplicationContext는 BeanFactory의 Bean 관리 기능을 포함하면서 환경 설정, Event, Message 처리, AOP 지원, 다양한 Spring 기능 등을 함께 제공한다.
 
-따라서 Spring Boot를 사용하면서 우리가 흔히 말하는 Spring Container, IoC Container는 실제 Application에서는 **ApplicationContext를 중심으로 이해하면 된다.**
+그래서 Spring Boot에서 말하는 Spring Container, IoC Container는 보통 ApplicationContext를 가리킨다.
 
 ## Spring Boot가 시작될 때
 
@@ -861,7 +861,7 @@ Spring이 `AService`를 만들려면 `BService`가 필요하다. 그래서 `BSer
 - 의존 관계의 방향을 다시 잡는다.
 - Interface나 Event 구조로 역할을 분리한다.
 
-즉 순환 참조는 단순히 Framework가 귀찮게 발생시키는 오류가 아니라, **객체 설계를 다시 확인해보라는 신호**로 보는 것이 좋다.
+순환 참조가 나오면 객체 설계부터 다시 확인한다.
 
 ## Spring이 객체의 정보를 알아내는 방법
 
@@ -888,7 +888,7 @@ Spring은 이 코드를 보고 다음 사실들을 알아내야 한다.
 - 생성자에는 `UserRepository`가 필요하다.
 - 따라서 `UserService`를 만들기 전에 `UserRepository`가 필요하다.
 
-개발자가 Spring에게 하나씩 알려준 것은 아니다. `@Service`가 붙어 있다는 사실은 Component Scan이 `.class` 파일을 읽어 알아낸다. 그렇다면 생성자처럼 **Class의 구조는 실행 중에 어떻게 확인할 수 있을까?** 여기서 Java의 **Reflection**이 등장한다.
+개발자가 Spring에게 하나씩 알려준 것은 아니다. `@Service`가 붙어 있다는 사실은 Component Scan이 `.class` 파일을 읽어 알아낸다. 생성자처럼 Class의 구조를 실행 중에 확인할 때는 Java의 **Reflection**을 쓴다.
 
 ### Reflection
 
@@ -988,7 +988,7 @@ Runtime에도 Annotation 정보 유지
 Reflection으로 조회
 ```
 
-이런 Metadata 활용이 Spring의 여러 Annotation 기반 기능을 이해하는 데 중요하다.
+Spring의 여러 Annotation 기반 기능이 이런 Metadata를 쓴다.
 
 #### Constructor 다루기
 
@@ -1123,19 +1123,4 @@ UserRepository Bean
 UserService
 ```
 
-앞에서 이야기했던 **Spring이 생성자를 보고 필요한 Bean을 넣어준다.**라는 말이 조금 더 구체적으로 보이기 시작한다.
-
-물론 실제 Spring Container의 Bean 생성 과정은 훨씬 복잡하고, 단순히 Reflection 몇 줄만으로 구성되는 것은 아니다. Spring은 `ApplicationContext`를 통해 Bean의 생성·구성·조립을 관리하고 다양한 Bean lifecycle 및 확장 지점을 함께 제공한다. 여기서 중요한 것은 Spring 내부 구현을 전부 외우는 것이 아니다. **Reflection 덕분에 Framework가 개발자가 작성한 Class를 Runtime에 분석하고, 그 정보를 바탕으로 동적인 동작을 수행할 수 있다.** 정도로 이해하면 충분하다.
-
-## 정리
-
-DI와 IoC의 차이를 정리하면 다음과 같다.
-
-| 구분 | 관점 | 내용 |
-| --- | --- | --- |
-| DI | 객체 입장 | 필요한 객체를 외부에서 받는다. |
-| IoC | 제어권의 관점 | 객체 생성과 관리의 주체가 개발자에서 Framework로 바뀐다. |
-
-Spring의 IoC와 DI는 **객체의 생성과 조립에 대한 책임을 Framework로 넘기고, 개발자가 각 객체의 역할과 비즈니스 로직에 집중할 수 있게 만드는 Spring의 핵심 구조다.**
-
-Spring은 필요하다면 우리가 만든 객체 앞에 **다른 객체를 하나 세워서 호출을 대신 받도록 만들 수도 있다.** `@Transactional`, `@Async`, `@Validated`, AOP 같은 여러 기능이 이 구조를 쓴다. 다음 글 [Proxy와 AOP](/posts/spring-boot-4-proxy-aop/)에서 살펴본다.
+실제 Spring Container의 Bean 생성 과정은 이보다 훨씬 복잡하다. Spring은 `ApplicationContext`를 통해 Bean의 생성, 구성, 조립을 관리하고 다양한 Bean lifecycle 및 확장 지점을 함께 제공한다.

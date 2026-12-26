@@ -5,18 +5,9 @@ series: cloud-native
 description: "Container Orchestration이 필요한 이유와 Kubernetes의 구조, Resource, 선언적 관리 방식 이해하기."
 ---
 
-앞의 두 글에서 하나의 Application 실행 환경이 어떻게 Image로 만들어지고, Container로 실행되는지 알아봤다. Container 몇 개 정도라면 `docker run`, `docker stop`, `docker start`로 직접 관리하는 것도 어렵지 않다.
+앞의 두 글에서는 하나의 Application 실행 환경을 Image로 만들고 Container로 실행하는 과정을 다뤘다. Container 몇 개 정도라면 `docker run`, `docker stop`, `docker start`로 직접 관리하는 것도 어렵지 않다.
 
-하지만 실제 서비스에서는 Container 하나만 실행되는 경우가 드물다. Frontend, Backend, AI Server가 여러 개씩 뜨고 Cache, Database, Monitoring도 함께 실행된다. Container가 여러 Server에 걸쳐 실행되기 시작하면 새로운 문제가 생긴다.
-
-- 어디에서 실행할까?
-- 몇 개를 실행할까?
-- 하나가 죽으면 어떻게 복구할까?
-- Traffic이 증가하면 어떻게 확장할까?
-- 새 Version은 어떻게 배포할까?
-- 각 Container는 어떻게 통신할까?
-
-이번에는 이런 문제를 다루는 **Container Orchestration**과, 이를 대표하는 플랫폼인 **Kubernetes**를 알아보자.
+하지만 실제 서비스에서는 Frontend, Backend, AI Server가 여러 개씩 뜨고 Cache, Database, Monitoring도 함께 실행된다. Container가 여러 Server에 걸쳐 실행되면 실행 위치와 개수, 장애 복구, 확장, 새 Version 배포, Container 사이의 통신을 관리해야 한다. 이런 일을 맡는 것이 **Container Orchestration**이고, 이를 대표하는 플랫폼이 **Kubernetes**다.
 
 ## Container Orchestration
 
@@ -56,7 +47,7 @@ Kubernetes
    어떤 상태로 유지할까?
 ```
 
-Kubernetes의 핵심은 **원하는 상태를 선언하고 그 상태를 계속 유지한다는 것**에 있다.
+Kubernetes는 사용자가 선언한 상태를 계속 유지한다.
 
 ## Kubernetes의 관리 방식
 
@@ -80,7 +71,7 @@ Kubernetes의 핵심은 **원하는 상태를 선언하고 그 상태를 계속 
 | 3 | 3 | 두 상태가 일치하므로 별다른 작업이 필요 없다 |
 | 3 | 2 (하나가 장애로 사라졌다) | Pod 1개를 추가로 생성해 다시 3개로 맞춘다 |
 
-Kubernetes는 원하는 상태를 한 번 만들어놓고 끝나는 것이 아니라, 지속적으로 현재 상태를 관찰한다.
+Kubernetes는 지속적으로 현재 상태를 관찰하고 차이가 있으면 원하는 상태로 맞춘다.
 
 ```text
 Desired State
@@ -119,7 +110,7 @@ Node는 반드시 물리 Server일 필요는 없다. Physical Server, Virtual Ma
 
 ![kubectl, Control Plane 구성요소, Cloud, Worker Node 세 대의 kubelet과 kube-proxy가 kube-apiserver를 중심으로 연결된 구조](./images/kubernetes-basics-2.svg)
 
-`kubectl`과 Cloud는 Cluster 밖에 있고, Cluster 안의 Component는 kube-apiserver를 중심으로 통신한다. 각 Component가 **왜 필요한가**를 기준으로 보면 다음과 같다.
+`kubectl`과 Cloud는 Cluster 밖에 있고, Cluster 안의 Component는 kube-apiserver를 중심으로 통신한다. 각 Component가 하는 일은 다음과 같다.
 
 ### Control Plane 구성요소
 
@@ -139,7 +130,7 @@ Node는 반드시 물리 Server일 필요는 없다. Physical Server, Virtual Ma
 | Container Runtime | **실제 Container를 실행**한다. 대표적인 Runtime은 containerd와 CRI-O다 |
 | kube-proxy | **Kubernetes Service Network를 지원**한다. Node의 Network Rule을 구성하고 Service Traffic 전달을 지원한다 |
 
-Kubernetes가 Container 실행 기술 자체를 새로 만드는 것은 아니다. 앞서 Container를 공부하면서 배운 구조와 연결하면 다음과 같다.
+Kubernetes는 Container 실행 기술 자체를 새로 만들지 않고, 앞의 글에서 다룬 Container Runtime과 Linux Kernel을 쓴다.
 
 ```text
 Kubernetes
@@ -301,7 +292,7 @@ nginx   1/1     Running   0          10s
 
 ConfigMap과 Secret처럼 `spec` 없이 `data`에 값을 적는 Resource도 있다.
 
-Manifest는 작업 순서를 기록한 Script라기보다 **Kubernetes Resource가 가져야 할 원하는 상태를 표현한 선언문**에 가깝다.
+Manifest에는 작업 순서가 아니라 Kubernetes Resource가 가져야 할 원하는 상태를 적는다.
 
 ## kubectl
 
@@ -385,9 +376,3 @@ $ kubectl logs -f nginx-559d75d76b-4zhsz
 ```bash
 $ kubectl edit deployment nginx
 ```
-
-## 마치며
-
-사용자가 원하는 상태를 선언하면 Kubernetes는 Cluster의 현재 상태를 관찰하고, Control Plane과 Worker Node의 여러 Component를 통해 실제 상태를 계속 원하는 상태에 맞춘다.
-
-다음 글 [Kubernetes 기반 Container Platform 구성 이해하기](/posts/container-platform-architecture/)에서는 이러한 Kubernetes를 중심으로 실제 Container Platform이 어떤 구성요소들로 만들어지는지 살펴본다.

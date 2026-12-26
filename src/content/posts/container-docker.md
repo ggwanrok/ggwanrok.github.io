@@ -5,9 +5,7 @@ series: cloud-native
 description: "Container가 가벼운 이유와 Image Layer, Dockerfile, Volume, Docker CLI, Podman 정리하기."
 ---
 
-[클라우드 네이티브 이해하기](/posts/cloud-native-basics/)에서 **Container와 Container Orchestration**을 간단하게 알아봤다. 당시에는 Container가 VM보다 가볍고, Application을 빠르고 일관된 환경에서 실행할 수 있게 해준다는 정도로 큰 그림을 살펴봤다.
-
-이번에는 여기서 조금 더 들어가, **Container는 왜 가벼운지, Docker Image와 Container는 실제로 어떤 관계인지, Dockerfile은 왜 필요한지**를 중심으로 알아보자.
+[클라우드 네이티브 이해하기](/posts/cloud-native-basics/)에서 Container와 Container Orchestration을 간단하게 알아봤다. 이 글에서는 Container가 VM보다 가벼운 이유, Docker Image와 Container의 관계, Dockerfile의 역할을 다룬다.
 
 ## Container
 
@@ -19,13 +17,11 @@ Container는 Application과 실행에 필요한 환경을 **격리된 하나의 
 
 ![VM은 Hypervisor 위에서 앱마다 Guest OS를 두고 Container는 Container Engine 위에서 앱과 Bin/Libs만 두는 구조 비교](./images/container-docker-1.svg)
 
-**Hypervisor**는 물리 서버의 자원을 나눠 여러 가상 머신(VM)을 만들고 실행하는 소프트웨어다. VM마다 자기 OS가 있어 독립된 컴퓨터처럼 동작한다. AWS의 EC2 서비스와 같이 물리적 하드웨어를 분할하여 제공되는 형태로 이해할 수 있다.
+**Hypervisor**는 물리 서버의 자원을 나눠 여러 가상 머신(VM)을 만들고 실행하는 소프트웨어다. VM마다 자기 OS가 있어 독립된 컴퓨터처럼 동작한다. AWS의 EC2처럼 물리적 하드웨어를 분할해 제공하는 서비스가 여기에 해당한다.
 
 ![물리 서버 위의 Hypervisor가 VM 세 대를 나누어 실행하는 구조](./images/container-docker-8.svg)
 
-**VM은 물리적인 Infrastructure 자원을 효율적으로 나누어 사용하는 문제를 해결했다.** 하지만 각각의 VM은 자신만의 Guest OS와 Kernel을 가지기 때문에, 각각 하나의 독립된 컴퓨터를 실행하는 것에 가깝다.
-
-Application 관점에서는 VM을 하나 만들 때마다 여전히 다음과 같은 과정이 필요하다.
+VM은 물리적인 Infrastructure 자원을 효율적으로 나누어 쓰게 해 준다. 하지만 VM마다 Guest OS와 Kernel을 따로 가지기 때문에, Application 관점에서는 VM을 하나 만들 때마다 여전히 다음과 같은 과정이 필요하다.
 
 ```text
 OS 환경 준비
@@ -47,9 +43,7 @@ Container는 VM처럼 실행 단위마다 자신의 Kernel을 하나씩 가지�
 
 ![Container A, B, C가 각자 Application과 Runtime, Library를 가지고 Host의 Linux Kernel 하나를 함께 쓰는 구조](./images/container-docker-13.svg)
 
-Container Image에는 Application, Runtime, Library, Binary, 각종 User Space File 등이 들어가지만, VM처럼 별도의 Guest Kernel을 하나씩 실행하지 않는다.
-
-이 때문에 Container를 실행하는 것은 **새로운 컴퓨터 하나를 Boot하는 것**보다 **이미 실행 중인 Linux Kernel 위에 격리된 Application Process를 하나 더 실행하는 것**에 가깝다. 그래서 일반적으로 VM에 비해 실행이 빠르고, 필요한 용량이 작으며, 하나의 Host에서 더 많은 실행 단위를 운영할 수 있다.
+Container Image에 들어가는 것은 Application, Runtime, Library, Binary, 각종 User Space File 등이다. Container를 실행하면 새로운 컴퓨터를 Boot하지 않고, 이미 실행 중인 Linux Kernel 위에 격리된 Application Process를 하나 더 실행한다. 그래서 일반적으로 VM에 비해 실행이 빠르고, 필요한 용량이 작으며, 하나의 Host에서 더 많은 실행 단위를 운영할 수 있다.
 
 ### 항목별 비교
 
@@ -76,7 +70,7 @@ Container Image에는 Application, Runtime, Library, Binary, 각종 User Space F
 
 ### macOS와 Windows에서의 동작 방식
 
-Linux Container가 Linux Kernel을 공유한다면, `docker run ubuntu`를 macOS에서는 어떻게 실행할 수 있을까? macOS는 Linux Kernel이 아니라 **XNU Kernel**을 사용한다. 따라서 Linux Container가 macOS Kernel 위에서 직접 실행되는 것은 아니다. Docker Desktop이 내부적으로 Linux 환경을 제공한다. Windows에서도 마찬가지다.
+macOS는 Linux Kernel이 아니라 **XNU Kernel**을 사용하므로 Linux Container가 macOS Kernel 위에서 직접 실행되지 않는다. macOS에서도 `docker run ubuntu`를 실행할 수 있는 것은 Docker Desktop이 내부적으로 Linux VM을 이용해 필요한 Kernel 환경을 제공하기 때문이다. Windows에서도 마찬가지다.
 
 ```text
 macOS
@@ -94,9 +88,7 @@ Linux Kernel
     └── Container C
 ```
 
-Container가 반드시 VM을 요구하는 것은 아니다. Linux Container가 필요로 하는 것은 **Linux Kernel**이다. Linux Server에서는 Host Kernel을 그대로 사용할 수 있고, macOS처럼 Linux Kernel이 없는 환경에서는 Docker Desktop이 Linux VM을 이용해 필요한 Kernel 환경을 만들어주는 것이다.
-
-따라서 VM과 Container를 반드시 경쟁 기술이라고 볼 필요도 없다. VM은 Infrastructure를 가상화하고 Container는 Application 실행 환경을 격리하므로, 서로 다른 계층의 문제를 해결한다고 보는 것이 더 정확하다.
+Container가 반드시 VM을 요구하는 것은 아니다. Linux Container에 필요한 것은 Linux Kernel이므로, Linux Server에서는 Host Kernel을 그대로 사용한다. VM은 Infrastructure를 가상화하고 Container는 Application 실행 환경을 격리하므로, 둘은 서로 다른 계층의 문제를 해결한다.
 
 ### 특징
 
@@ -135,7 +127,7 @@ Docker는 Application과 실행 환경을 **Image로 만들고**, 이를 이용�
 
 ### Docker Image
 
-Docker Image는 Container 실행에 필요한 File과 설정을 담아둔 **재사용 가능한 실행 환경**이다. 예를 들어 `docker pull nginx`를 실행했다고 해서 Nginx가 실행된 것은 아니다. **Nginx Container를 만들 수 있는 Image를 가져온 것**이다.
+Docker Image는 Container 실행에 필요한 File과 설정을 담아둔 **재사용 가능한 실행 환경**이다. 예를 들어 `docker pull nginx`는 Nginx를 실행하지 않고, Nginx Container를 만들 수 있는 Image를 가져온다.
 
 ### Docker Container
 
@@ -147,7 +139,7 @@ Image를 `docker run nginx`로 실행하면 실제 Container가 만들어진다.
 
 ### Image의 Layer 구성
 
-Docker Image는 하나의 거대한 덩어리라기보다 여러 개의 **Read Only Layer**가 쌓여 만들어진 구조에 가깝다.
+Docker Image는 여러 개의 **Read Only Layer**가 쌓여 만들어진다.
 
 ![Application, Runtime과 Lib, Base Image가 쌓인 읽기 전용 Docker Image](./images/container-docker-10.svg)
 
@@ -165,11 +157,11 @@ COPY index.html /var/www/html/
 
 ![Dockerfile의 FROM, RUN, COPY가 각각 만든 Layer가 아래에서부터 쌓인 모습](./images/container-docker-11.svg)
 
-Layer를 사용하는 중요한 이유 중 하나는 **재사용**이다.
+동일한 Layer가 이미 존재한다면 다른 Image도 이를 재사용할 수 있다.
 
 ![Image A는 Layer A, B, C로, Image B는 Layer A, B, D로 되어 있고 Layer A와 B를 함께 쓰는 구조](./images/container-docker-14.svg)
 
-동일한 Layer가 이미 존재한다면 다른 Image도 이를 재사용할 수 있다. 이 때문에 Image를 Pull할 때 이미 가지고 있는 Layer를 다시 받을 필요가 없고, Build 과정에서도 이전 Layer Cache를 활용할 수 있다.
+그래서 Image를 Pull할 때 이미 가지고 있는 Layer를 다시 받을 필요가 없고, Build 과정에서도 이전 Layer Cache를 활용할 수 있다.
 
 ### Container의 Writable Layer
 
@@ -177,7 +169,7 @@ Image 자체의 Layer는 기본적으로 Read Only다. 하지만 Image로 Contai
 
 ![읽기 전용 Image Layer 세 개 위에 Container의 쓰기 가능한 Layer가 하나 올라간 모습](./images/container-docker-12.svg)
 
-그래서 Container 안에서 `touch test.txt`를 하거나 파일을 수정할 수 있다. 원본 Image를 수정하는 것이 아니라, **해당 Container의 Writable Layer에 변경 내용을 기록하는 것**이다. 따라서 같은 Image를 이용해 Container 두 개를 만들더라도 각 Container의 변경 사항은 서로 독립적이다.
+그래서 Container 안에서 `touch test.txt`를 하거나 파일을 수정할 수 있다. 원본 Image를 수정하는 것이 아니라, 해당 Container의 Writable Layer에 변경 내용을 기록한다. 따라서 같은 Image를 이용해 Container 두 개를 만들더라도 각 Container의 변경 사항은 서로 독립적이다.
 
 ```text
 Docker Image
@@ -189,7 +181,7 @@ Docker Image
          └─ Writable Layer B
 ```
 
-이 구조가 **Image는 실행 환경의 원본이고, Container는 그 위에 자신만의 변경 영역을 가진 실행 Instance**라는 관계를 만들어준다.
+Image는 실행 환경의 원본이고, Container는 그 위에 자신만의 변경 영역을 가진 실행 Instance다.
 
 ## Dockerfile
 
@@ -208,7 +200,7 @@ apt-get update
 apt-get install -y python3
 ```
 
-이렇게 하면 Ubuntu 위에 Python과 Application이 갖춰진 환경이 만들어진다. **Dockerfile이 없어서 Container를 구성하지 못하는 것은 아니다.** 문제는 이 과정을 사람이 직접 했다는 것이다. 새로운 Container에서도 같은 환경이 필요하다면 다음 과정을 다시 반복해야 한다.
+이렇게 하면 Ubuntu 위에 Python과 Application이 갖춰진 환경이 만들어진다. 하지만 사람이 직접 한 작업이라, 새로운 Container에서도 같은 환경이 필요하다면 다음 과정을 다시 반복해야 한다.
 
 ```text
 Container 실행
@@ -224,7 +216,7 @@ File 복사
 Application 실행
 ```
 
-다른 개발자가 같은 환경을 만들 때도 동일한 작업을 정확하게 수행해야 한다. Dockerfile은 바로 이 문제를 해결한다.
+다른 개발자가 같은 환경을 만들 때도 동일한 작업을 정확하게 수행해야 한다.
 
 ### Dockerfile의 역할
 
@@ -259,7 +251,7 @@ CMD ["python3", "webserver.py"]
 * `CMD` : Container 실행 시 사용할 기본 명령 또는 인자
 * `ENTRYPOINT` : Container가 기본적으로 실행할 프로그램 지정
 
-**모든 Dockerfile 명령이 동일한 종류의 Layer를 만드는 것은 아니다.** File System을 변경하는 명령과 실행 설정을 기록하는 명령은 역할이 다르다.
+모든 Dockerfile 명령이 동일한 종류의 Layer를 만드는 것은 아니다. File System을 변경하는 명령과 실행 설정을 기록하는 명령은 역할이 다르다.
 
 ```text
 File System을 변경
@@ -278,11 +270,9 @@ File System을 변경
 └─ USER 등
 ```
 
-즉 Dockerfile은 Shell Script라기보다, **Image의 File System과 Container 실행 설정을 함께 정의하는 명세서**에 가깝다.
-
 ### Layer와 Stage
 
-Dockerfile을 배우면서 헷갈리기 쉬운 개념이 **Layer와 Stage**다. Layer는 앞에서 살펴본 것처럼 **Image File System의 변경 단위** (주로 RUN, COPY, ADD 로 쌓인다)이고, Stage는 Dockerfile에서 **`FROM`을 기준으로 시작되는 하나의 Build 환경**이다.
+Layer는 **Image File System의 변경 단위** (주로 RUN, COPY, ADD 로 쌓인다)이고, Stage는 Dockerfile에서 **`FROM`을 기준으로 시작되는 하나의 Build 환경**이다. 하나의 Stage 안에 여러 Layer가 존재할 수 있다.
 
 예를 들어, 다음 Dockerfile이 있다고 하자.
 
@@ -323,11 +313,9 @@ Nginx Base
 └─ dist Layer
 ```
 
-즉, **하나의 Stage 안에 여러 Layer가 존재할 수 있다.**
-
 ### Multi-Stage Build
 
-위처럼 여러 Stage를 사용하는 방식을 **Multi-Stage Build**라고 한다. Vue Application을 Build할 때는 `Node.js`, npm, Source, `node_modules`가 필요하지만, Build가 끝난 운영 환경에서는 실제로 **dist/** 안의 HTML, CSS, JavaScript만 있으면 된다. 따라서 Build에만 필요한 환경과 실제 Runtime 환경을 분리하여, **최종 Image에는 필요한 결과물만 남긴다.**
+위처럼 여러 Stage를 사용하는 방식을 **Multi-Stage Build**라고 한다. Vue Application을 Build할 때는 `Node.js`, npm, Source, `node_modules`가 필요하지만, Build가 끝난 운영 환경에서는 실제로 **dist/** 안의 HTML, CSS, JavaScript만 있으면 된다. 따라서 Build에만 필요한 환경과 실제 Runtime 환경을 분리하여, 최종 Image에는 필요한 결과물만 남긴다.
 
 이를 통해 최종 Image 크기를 줄이고, 불필요한 Build Tool을 제거하며, Runtime Image의 구성을 단순하게 만들 수 있다.
 
@@ -335,13 +323,13 @@ Nginx Base
 
 ### docker run
 
-`docker run`은 기존 Container를 켜는 것이 아니라, **Image를 기반으로 새로운 Container를 생성하고 Main Process를 실행한다.** 다음 명령을 실행했다고 하자.
+`docker run`은 기존 Container를 켜는 것이 아니라, Image를 기반으로 새로운 Container를 생성하고 Main Process를 실행한다. 다음 명령을 실행했다고 하자.
 
 ```bash
 docker run -it ubuntu /bin/bash
 ```
 
-이것은 Ubuntu 컴퓨터 한 대를 켠 것이라기보다, Ubuntu Image를 준비하고 격리된 Container 환경을 구성한 뒤 `/bin/bash` Process를 실행한 것에 가깝다. Container의 중심이 되는 Process가 종료되면 Container 역시 더 이상 실행 상태를 유지하지 않는다. 그래서 `/bin/bash`를 Main Process로 실행한 Container에서 `exit`를 입력하면 Bash가 종료되고 Container도 `Exited` 상태가 된다.
+이 명령은 Ubuntu Image를 준비하고 격리된 Container 환경을 구성한 뒤 `/bin/bash` Process를 실행한다. Container의 중심이 되는 Process가 종료되면 Container 역시 더 이상 실행 상태를 유지하지 않는다. 그래서 `/bin/bash`를 Main Process로 실행한 Container에서 `exit`를 입력하면 Bash가 종료되고 Container도 `Exited` 상태가 된다.
 
 #### `-it` 옵션
 
@@ -358,7 +346,7 @@ docker run -it ubuntu /bin/bash
 → 실제로 실행하는 Process다.
 ```
 
-그래서 `docker run -it ubuntu /bin/bash`를 실행하면 **내 Terminal의 입력과 Container 안에서 실행되는 Bash Process를 연결하여 대화형으로 사용할 수 있다.** `-it`가 Bash를 실행시키는 것은 아니다. Bash를 실행하는 것은 `/bin/bash`이고, `-it`는 그 Process와 상호작용할 수 있는 Terminal 환경을 제공하는 옵션이다.
+그래서 `docker run -it ubuntu /bin/bash`를 실행하면 내 Terminal의 입력과 Container 안에서 실행되는 Bash Process를 연결하여 대화형으로 사용할 수 있다. Bash를 실행하는 것은 `/bin/bash`이고, `-it`는 그 Process와 상호작용할 수 있는 Terminal 환경을 제공하는 옵션이다.
 
 ### docker exec
 
@@ -369,7 +357,7 @@ Container
 └─ nginx
 ```
 
-여기에 `docker exec -it nginx-container /bin/bash`를 실행한다. 이것은 기존 Nginx Process에 접속하는 것이 아니다. 같은 Container 안에서 **새로운 `/bin/bash` Process를 하나 더 실행하는 것**이다.
+여기에 `docker exec -it nginx-container /bin/bash`를 실행하면 기존 Nginx Process에 접속하는 것이 아니라, 같은 Container 안에서 새로운 `/bin/bash` Process를 하나 더 실행한다.
 
 ```text
 Container
@@ -377,15 +365,7 @@ Container
 └─ PID N  /bin/bash ← 내 Terminal
 ```
 
-그래서 Bash에서 `exit` 하더라도 Nginx Process가 살아 있다면 Container는 계속 실행된다. 둘은 다음과 같이 구분하면 된다.
-
-```text
-docker run
-→ Container 생성 + Main Process 실행
-
-docker exec
-→ 실행 중인 Container 안에서 추가 Process 실행
-```
+그래서 Bash에서 `exit` 하더라도 Nginx Process가 살아 있다면 Container는 계속 실행된다.
 
 ### CMD와 ENTRYPOINT
 
@@ -416,7 +396,7 @@ google.com
 사용자 입력
 ```
 
-결과적으로 `ping google.com`이 실행된다. 간단하게는 다음과 같이 구분할 수 있다.
+그래서 `ping google.com`이 실행된다. 둘은 다음과 같이 구분한다.
 
 ```text
 ENTRYPOINT
@@ -428,26 +408,9 @@ CMD
 
 ## Container와 데이터
 
-Container에는 Image 위에 **Writable Layer**가 존재한다고 했다. Application이 Container 내부의 `/app/data`에 파일을 저장한다고 생각해보자.
+Application이 Container 내부의 `/app/data`에 파일을 저장하면 그 Container의 Writable Layer에 기록된다. Container를 삭제하면 Writable Layer도 함께 사라지므로 저장한 Data도 삭제된다.
 
-```text
-Container
-
-Writable Layer
-└─ /app/data
-```
-
-문제는 Container를 삭제하면 이 Writable Layer 역시 Container와 함께 사라진다는 것이다.
-
-```text
-Container 삭제
-       ↓
-Writable Layer 삭제
-       ↓
-저장한 Data 삭제
-```
-
-Container는 같은 Image로 다시 만들면 되지만, 보존해야 할 Data까지 함께 사라지면 안 된다. 그래서 **Application의 생명주기와 Data의 생명주기를 분리해야 한다.**
+Container는 같은 Image로 다시 만들면 되지만, 보존해야 할 Data까지 함께 사라지면 안 된다. 그래서 Application의 생명주기와 Data의 생명주기를 분리해야 한다.
 
 공식 MariaDB Image는 데이터를 저장하는 `/var/lib/mysql`을 Volume으로 선언해 두었다. 그래서 아무것도 지정하지 않으면 Writable Layer가 아니라 이름 없는 **익명 Volume**에 데이터가 저장된다. 하지만 새 Container를 만들면 새 익명 Volume이 생기고 이전 데이터가 자동으로 이어지지 않는다. 그래서 저장할 위치를 직접 정해 연결한다.
 
@@ -481,15 +444,6 @@ Container
 MariaDB는 여전히 `/var/lib/mysql`에 데이터를 저장한다고 생각하지만, 실제 데이터는 Host의 `./db-data`에 유지된다. 따라서 Container를 삭제하더라도 데이터는 남을 수 있다.
 
 즉 Container는 언제든 다시 만들 수 있게 하고, **보존해야 할 State는 Volume이나 Host의 경로처럼 Container 외부로 분리한다.** 이 방식은 Kubernetes의 Pod와 Persistent Volume에도 그대로 이어진다.
-
-## 정리
-
-- **Dockerfile은 사람이 수동으로 만들던 실행 환경을 재현 가능한 코드로 만든다.**
-- **Image는 그 실행 환경을 Read Only Layer 형태로 저장한 결과물이다.**
-- **Container는 Image를 기반으로 Writable Layer를 추가하고 실제 Process를 실행한다.**
-- **Volume은 Container와 보존해야 할 Data의 생명주기를 분리한다.**
-
-다음 글에서는 Container 하나의 내부를 조금 더 깊게 들여다본다. Container가 많아졌을 때 이를 실제 서비스 환경에서 어떻게 관리할 것인지는 그다음 글인 [Container Orchestration과 Kubernetes 이해하기](/posts/kubernetes-basics/)에서 다룬다.
 
 ## 부록 1. Docker CLI 명령
 

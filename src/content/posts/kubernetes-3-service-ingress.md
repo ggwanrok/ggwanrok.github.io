@@ -7,7 +7,7 @@ description: "NodePort, ClusterIP, LoadBalancer Service와 Ingress로 클러스�
 
 ![서버 외부의 요청이 nodePort, 서비스의 port, 파드의 targetPort를 차례로 거쳐 Nginx의 컨테이너 포트에 닿는 구조](./images/kubernetes-3-service-ingress-1.svg)
 
-외부 요청은 nodePort, Service의 port, 컨테이너의 targetPort를 차례로 거쳐 파드에 닿는다. 먼저 Service를 NodePort로 붙여 접속하고, 로드밸런서와 Ingress를 통한 외부 접근까지 해본다.
+외부 요청은 nodePort, Service의 port, 컨테이너의 targetPort를 차례로 거쳐 파드에 닿는다. 먼저 Service를 NodePort로 붙여 접속하고, 로드밸런서와 Ingress를 통한 외부 접근까지 다룬다.
 
 ## Service
 
@@ -57,15 +57,15 @@ $ kubectl get service --namespace secloudit-namespace
 $ kubectl describe service secloudit-service --namespace secloudit-namespace
 ```
 
-kubectl get svc 를 통해서 해당 서비스에 부여되어 있는 nodeport 번호를 확인하고, 브라우저에서 `{KUBERNETES_IP}:{NODE_PORT}`로 접속하면 nginx 기본 화면(`Welcome to nginx!`)이 나온다. 여기서 `KUBERNETES_IP`는 서비스의 ClusterIP가 아니라 노드의 IP다.
+`kubectl get svc`로 서비스의 노드포트 번호를 확인하고, 브라우저에서 `{KUBERNETES_IP}:{NODE_PORT}`로 접속하면 nginx 기본 화면(`Welcome to nginx!`)이 나온다. 여기서 `KUBERNETES_IP`는 서비스의 ClusterIP가 아니라 노드의 IP다.
 
-클러스터 밖에서 접속하려면 워커 노드에 플로팅 IP를 달아서 작업해줘야할 수 있다. 플로팅 IP는 인스턴스에 1:1로 연결하는 공인 IP다. 워커 노드에 달아두면 외부에서 그 노드에 바로 접속할 수 있어 실습하기가 편해진다. 대신 외부에 열리는 지점도 그만큼 늘어나므로 필요한 노드에만 연결한다.
+클러스터 밖에서 접속하려면 워커 노드에 플로팅 IP가 필요할 수 있다. 플로팅 IP는 인스턴스에 1:1로 연결하는 공인 IP다. 워커 노드에 달면 외부에서 그 노드에 바로 접속할 수 있지만, 외부에 열리는 지점도 그만큼 늘어나므로 필요한 노드에만 연결한다.
 
-또한 **kubectl edit svc {service name}** 명령을 통해 노드포트 번호를 내 의도대로 변경할 수 있다.
+노드포트 번호는 `kubectl edit svc {service name}`으로 바꿀 수 있다.
 
 ### 실습 2 : ClusterIP 타입 사용
 
-**ClusterIP** : 내부 파드들 네트워킹에서 사용되는 타입이다.
+**ClusterIP**는 클러스터 안의 파드끼리 통신할 때 쓰는 타입이다.
 
 - Deployment
 
@@ -117,7 +117,7 @@ spec:
     app: hello
 ```
 
-위의 yaml 파일을 배포해주면 성공적으로 서비스가 생성된다.
+위 YAML을 배포한 뒤 조회한다.
 
 **Service 목록 조회**
 
@@ -144,8 +144,6 @@ secloudit-deployment-56854d999c-7tqvm   1/1     Running   0          2m51s   10.
 secloudit-deployment-56854d999c-pbwfw   1/1     Running   0          2m51s   10.233.100.187   secloudit-k8s-worker-3   <none>           <none>
 ```
 
-파드가 잘 뜨는 것을 확인할 수 있다.
-
 **Service 접속 확인**
 
 ```console
@@ -169,7 +167,7 @@ URI: /
 Request ID: f80f0e2ce4da268eb47e3d26ea998502
 ```
 
-Service IP와 Port 번호로 여러 번 요청하면 배포된 세 개의 Pod를 번갈아 가면서 접근하는 것을 확인할 수 있다. ClusterIP 타입이라 배포한 클러스터 안에서만 접근할 수 있다. 다음은 파드 안에서 서비스 이름으로 접근해 본 것이다.
+Service IP와 Port 번호로 여러 번 요청하면 세 개의 Pod가 번갈아 응답한다. ClusterIP 타입이라 배포한 클러스터 안에서만 접근할 수 있다. 다음은 파드 안에서 서비스 이름으로 접근해 본 것이다.
 
 **Pod를 만들어 컨테이너에서 접속**
 
@@ -187,7 +185,7 @@ URI: /
 Request ID: abaec589d74371351f174551bd29585d
 ```
 
-Pod를 만들고 그 컨테이너 안에서 Service 이름(또는 Service IP)과 Port 번호로 요청하면 Pod로 접근하는 것을 확인할 수 있다. 내 클러스터에서 접속한 결과는 다음과 같다.
+Service 이름 대신 Service IP로 요청해도 된다. 내 클러스터에서 Service IP로 접속한 결과는 다음과 같다.
 
 ```console
 ubuntu@mgr-cluster1:~/202511$ kubectl run -it secloudit-pod-test --image=posquit0/doraemon bash
@@ -265,7 +263,7 @@ spec:
       targetPort: 80
 ```
 
-LoadBalancer 타입 Service를 만들면 MetalLB가 클러스터를 설치할 때 정한 IP 대역에서 하나를 골라 External-IP로 준다. 쿠버네티스 실습 초반부에 클러스터 환경을 구축하면서 마스터 노드에 달아준 두번째 네트워크 인터페이스는 **로드밸런서**가 아니라, ingress-nginx 서비스의 External-IP로 온 요청을 노드가 받게 하는 통로다. 플로팅 IP는 그 네트워크 인터페이스를 외부에 연결한다.
+LoadBalancer 타입 Service를 만들면 MetalLB가 클러스터를 설치할 때 정한 IP 대역에서 하나를 골라 External-IP로 준다. 클러스터를 설치할 때 마스터 노드에 추가한 두 번째 네트워크 인터페이스는 로드밸런서가 아니라, ingress-nginx 서비스의 External-IP로 온 요청을 노드가 받게 하는 통로다. 플로팅 IP는 그 네트워크 인터페이스를 외부에 연결한다.
 
 **Service 목록 조회**
 
@@ -275,11 +273,11 @@ NAME                TYPE           CLUSTER-IP     EXTERNAL-IP     PORT(S)       
 secloudit-service   LoadBalancer   10.233.59.10   10.107.43.116   80:30252/TCP   5m39s   app=nginx
 ```
 
-위의 yaml 파일을 배포해주면 위와 같은 형태의 LoadBalancer Service가 생성된다. 여기선 **external-ip**라는 특이점이 존재한다. 이를 통해서 로드밸런서 서비스는 외부에 하나의 ip를 노출하게 되고, 결과적으로 서브넷 대역 ip를 노출하게 되는 것이다. 이 또한 내부 ip이다.
+ClusterIP 타입과 달리 **EXTERNAL-IP**에 값이 있다. 로드밸런서 서비스가 노출하는 이 IP는 서브넷 대역의 내부 IP다.
 
 > 쿠버네티스에는 로드밸런서 구현이 들어 있지 않다. 클라우드가 제공하는 로드밸런서나 MetalLB 같은 구현체가 있어야 External-IP가 생성된다.
 
-성공적으로 접속하기 위해선, 해당 ip에 대해서 네트워크 인터페이스를 지정하고, 해당 네트워크 인터페이스에 플로팅 IP를 할당하여 접근하도록 한다.
+외부에서 접속하려면 이 IP로 네트워크 인터페이스를 만들고, 그 인터페이스에 플로팅 IP를 할당한다.
 
 **실습 자료**
 
@@ -313,7 +311,7 @@ $ kubectl delete deployment/secloudit-deployment service/secloudit-service --nam
 ![외부 트래픽이 Ingress로 들어와 경로에 따라 SERVICE-1과 SERVICE-2로 나뉘고, 각 Service가 Pod 세 개로 이어지는 구조](./images/kubernetes-3-service-ingress-3.svg)
 
 - HTTP(S) 기반의 L7 로드밸런싱 기능을 제공하며, 외부에서 쿠버네티스 클러스터 내부로 들어오는 요청을 규칙에 따라 Service로 보낸다.
-- 외부에서 쿠버네티스에서 실행 중인 애플리케이션에 접근하기 위한 일종의 관문(Gateway) 같은 역할을 한다. Deployment에 바로 연결하는 것이 아니라 Service를 거쳐 Pod로 접근한다.
+- 외부에서 클러스터의 애플리케이션에 접근할 때 관문(Gateway) 역할을 한다. Deployment에 바로 연결하지 않고 Service를 거쳐 Pod로 접근한다.
 
 Ingress를 사용하려면 Ingress 컨트롤러가 미리 설치되어 있어야 한다. 이 실습에서는 `ingress-nginx-controller`를 사용하고, 설치 여부는 `ingress-nginx` 네임스페이스의 Service 목록으로 확인할 수 있다. `ingress-nginx`는 [2026년 3월에 유지보수가 끝나](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/) 보안 수정도 더 나오지 않는다. 새로 구성한다면 Gateway API나 다른 Ingress 컨트롤러를 사용한다.
 
@@ -327,7 +325,7 @@ ingress-nginx-controller-admission   ClusterIP      10.233.18.235   <none>      
 
 ### 실습 1 : Nginx 접속하기
 
-실습 1을 진행하기 위해서는 hosts 파일에 사용할 도메인주소를 등록해둬야 한다. 등록하기 어렵다면 뒤의 실습으로만 진행해봐도 충분하다.
+hosts 파일에 사용할 도메인 주소를 먼저 등록해야 한다. 등록하기 어렵다면 실습 1은 건너뛰어도 된다.
 
 #### Deployment 배포
 
@@ -350,8 +348,8 @@ $ kubectl expose deployment secloudit-deployment --port 80 --target-port 80 --na
 $ kubectl create ingress secloudit-ingress --class=nginx --rule="secloudit.ingress.com/*=secloudit-service:80"
 ```
 
-- 사용할 Domain 주소를 rule field를 통해서 채운다.
-  - `/*={@@}` : 루트 주소와 그 아래 경로 전체에 대한 의미. `*`를 빼면 pathType이 Exact가 되어 `/` 하나만 맞는다.
+- 사용할 도메인 주소는 `--rule`에 적는다.
+  - `/*={@@}` : 루트 주소와 그 아래 경로 전체를 뜻한다. `*`를 빼면 pathType이 Exact가 되어 `/` 하나만 맞는다.
   - @@ : 연계될 서비스와 접근 포트번호
 
 #### 접속
@@ -522,10 +520,10 @@ spec:
               name: http
 ```
 
-- ingressClassName을 nginx로 한다면 어노테이션(`nginx.ingress.kubernetes.io/rewrite-target`)은 ingress-nginx 컨트롤러가, 스펙은 쿠버네티스가 정한 형식이기에 이름을 그대로 사용하자.
+- ingressClassName을 nginx로 한다면 어노테이션(`nginx.ingress.kubernetes.io/rewrite-target`)은 ingress-nginx 컨트롤러가, 스펙은 쿠버네티스가 정한 형식이므로 이름을 그대로 쓴다.
   - `rewrite-target`의 값 `/`는 서비스로 넘길 때의 경로다. `/hello`로 들어온 요청이 서비스에는 `/`로 전달된다. 경로가 이미 `/`인 grafana 규칙은 바뀌지 않고 들어온 경로 그대로 전달된다.
-- rules 의 하위 필드들을 통해서 접근 url에 따른 연계 서비스로의 연결을 지원한다.
-  - grafana를 루트로 배치하는 이유 : 기본적으로 루트로 받아서 /login 으로 리다이렉트 되는 구조이기 때문이다.
+- `rules`의 하위 필드로 접근 URL마다 연결할 서비스를 정한다.
+  - grafana는 기본적으로 루트로 요청을 받아 `/login`으로 리다이렉트하는 구조라서 루트에 배치했다.
 
 ```console
 ubuntu@mgr-cluster1:~/prac$ curl <공인 IP>:31080/hello
@@ -639,7 +637,7 @@ spec:
 
 ### 실습 5 : 서비스 추가하기
 
-추가로 사용하고 싶은 서비스를 배포해준 뒤 Ingress 경로에 의도한 service.name을 기입하여 적용하여 사용할 수 있다. 여기서는 Nginx를 추가한다.
+추가할 서비스를 배포한 뒤 Ingress 경로에 그 service.name을 적어 적용한다. 여기서는 Nginx를 추가한다.
 
 - Deployment & Service
 

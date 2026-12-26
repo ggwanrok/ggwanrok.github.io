@@ -12,7 +12,7 @@ description: "일회성 작업을 실행하는 Job과 정해진 주기로 Job을
 - Pod로 일회성 작업을 실행하고, 작업이 성공적으로 완료되면 Pod가 종료된다.
 - 단일잡, 다중잡, 병렬잡 종류가 있다.
 
-deployment 리소스에서는 replicaset이 관리할 파드의 갯수를 지정했던 것처럼, job에서는 **수행하는 일이나, 횟수, 방식 등**을 설정할 수 있다.
+Deployment에서 ReplicaSet이 관리할 파드의 수를 지정하듯, Job에서는 수행할 일과 횟수, 방식을 설정한다.
 
 ### 생성
 
@@ -65,7 +65,7 @@ NAME                  READY   STATUS      RESTARTS   AGE
 secloudit-job-98xb2   0/1     Completed   0          25s
 ```
 
-Job이 Pod를 배포하고, 배포된 Pod가 명령을 실행한 뒤 종료된 것을 확인할 수 있다.
+Job이 배포한 Pod는 명령을 실행한 뒤 종료되어 `Completed` 상태가 됐다.
 
 **Pod 로그 조회**
 
@@ -75,31 +75,19 @@ $ kubectl logs secloudit-job-kjvdp --namespace secloudit-namespace
 Mon Oct 27 01:58:21 UTC 2025
 ```
 
-첫 번째 예제로 만든 Pod의 로그를 조회하면 `date`의 실행 결과가 출력된 것을 확인할 수 있다.
-
-> 1회성 로깅이기 때문에 **-f** 옵션을 통해서 지속적으로 볼 필요는 없다.
+첫 번째 예제로 만든 Pod의 로그이며, `date`의 실행 결과다. 한 번만 출력하므로 **-f** 옵션으로 계속 볼 필요는 없다.
 
 
 ### YAML 파일 배포를 통한 여러 기능 수행
 
 예제에서 쓰는 필드는 다음과 같다.
 
-- restartPolicy
-  - 해당 필드값을 통해서 파드가 실패했을 때의 정책을 설정할 수 있다.
-    - Never : 한번 실패한 파드를 다시 살리지 않고, 새로운 파드를 만들어 실행한다.
-    - OnFailure : 실패하면 해당 파드에서 재시작을 시도한다.
-
-- completions
-  - 해당 job이 완료되기 위해 성공해야 하는 파드의 총 갯수 설정
-    - value 값에 따라서, 작업이 수행되는 총 횟수가 결정됨. (실패한 횟수는 세지 않는다)
-
-- parallelism
-  - 해당 job을 실행할 때, 동시에 실행될 파드의 총 갯수 설정
-
-- backoffLimit
-  - 해당 job이 실패하더라도 해당 value 만큼 재시도한다.
-    - default : 6
-    - 해당 숫자가 채워질 때까지 수행에 실패하면 job수행 실패로 끝난다. 정해진 횟수까지만 재시도하며 성공을 보장하지는 않는다.
+- `restartPolicy`: 파드가 실패했을 때의 정책이다.
+  - `Never`: 실패한 파드를 다시 살리지 않고, 새로운 파드를 만들어 실행한다.
+  - `OnFailure`: 실패하면 해당 파드에서 재시작을 시도한다.
+- `completions`: Job이 완료되기 위해 성공해야 하는 파드의 수다. 실패한 횟수는 세지 않는다.
+- `parallelism`: 동시에 실행할 파드의 수다.
+- `backoffLimit`: 실패했을 때 재시도하는 횟수이며 기본값은 6이다. 이 횟수를 채울 때까지 실패하면 Job은 실패로 끝난다.
 
 여기서도 Job 이름이 모두 같다. Job의 파드 템플릿은 만든 뒤 바꿀 수 없어 그대로 적용하면 거부되므로, 예제마다 앞의 Job을 지우고 배포한다.
 
@@ -214,18 +202,14 @@ spec:
   failedJobsHistoryLimit: 1
 ```
 
-- 특징적인 부분 : **schedule** , jobTemplate, successfulJobsHistoryLimit, failedJobsHistoryLimit
-  - schedule
-    - 앞에서부터 분, 시, 일, 월, 요일 순서로 적는다.
-      - 분 (Minutes): 0부터 59까지
-      - 시 (Hours): 0부터 23까지
-      - 일 (Day of Month): 1부터 31까지
-      - 월 (Month): 1부터 12까지
-      - 요일 (Day of Week): 0부터 6까지 (0은 일요일, 6은 토요일)
-  - jobTemplate
-    - 해당 cronjob이 수행할 job에 대한 정보를 담는 필드
-  - successfulJobsHistoryLimit, failedJobsHistoryLimit
-    - 성공/실패한 각각 완료한 job리소스에 대해서 얼마나 기록해둘지 설정하는 필드
+- `schedule`: 앞에서부터 분, 시, 일, 월, 요일 순서로 적는다.
+  - 분 (Minutes): 0부터 59까지
+  - 시 (Hours): 0부터 23까지
+  - 일 (Day of Month): 1부터 31까지
+  - 월 (Month): 1부터 12까지
+  - 요일 (Day of Week): 0부터 6까지 (0은 일요일, 6은 토요일)
+- `jobTemplate`: CronJob이 수행할 Job의 내용을 적는다.
+- `successfulJobsHistoryLimit`, `failedJobsHistoryLimit`: 성공한 Job과 실패한 Job을 각각 몇 개까지 남길지 정한다.
 
 ### 생성
 
@@ -248,7 +232,7 @@ secloudit-cronjob-29358864-6fksh   0/1     Completed           0          75s
 secloudit-cronjob-29358865-4ns7b   0/1     ContainerCreating   0          15s
 ```
 
-CronJob에 의해 Pod가 배포되고, 배포된 Pod가 작업을 실행한 뒤 종료되며, 정해진 시간 간격으로 작업이 반복되는 것을 확인할 수 있다.
+1분마다 Pod가 새로 배포되고, 작업을 마친 Pod는 종료된다.
 
 ```console
 $ kubectl logs secloudit-cronjob-29358863-lh88k --namespace secloudit-namespace
@@ -261,7 +245,7 @@ $ kubectl logs secloudit-cronjob-29358865-4ns7b --namespace secloudit-namespace
 Mon Oct 27 02:25:05 UTC 2025
 ```
 
-각 Pod의 로그를 조회하면 `date`의 실행 결과가 1분 간격으로 출력된 것을 확인할 수 있다.
+`date`의 실행 결과도 1분 간격이다.
 
 #### 상황 2. 수행이 시작되면 10초 동안 대기하는 작업
 
@@ -277,8 +261,6 @@ secloudit-cronjob-29358867-2djxm   0/1     Completed   0          2m39s
 secloudit-cronjob-29358868-ld6sd   0/1     Completed   0          99s
 secloudit-cronjob-29358869-vzb8b   0/1     Completed   0          39s
 ```
-
-이번에도 1분마다 새로운 Pod가 배포되고, 작업을 마친 뒤 종료된 것을 확인할 수 있다.
 
 #### 상황 3. 지정된 문구 출력
 
@@ -306,8 +288,6 @@ $ kubectl logs secloudit-cronjob-29358972-grhvx --namespace secloudit-namespace
 Platform as a service!
 ```
 
-종료된 각 Pod의 로그를 조회하면 입력한 문구가 출력된 것을 확인할 수 있다.
-
 #### 상황 4. yaml 을 통한 배포
 
 CronJob 절 맨 앞의 YAML을 `cronjob.yaml`로 저장해 사용한다. `sh -c`로 `echo`와 `sleep`을 이어서 실행하는 CronJob이다. 앞의 CronJob을 지운 뒤 `kubectl apply -f {cronjob.yaml파일 명}` 을 입력하여 배포한다.
@@ -333,8 +313,6 @@ $ kubectl logs secloudit-cronjob-29358858-4f8v7 --namespace secloudit-namespace
 start
 end
 ```
-
-종료된 각 Pod의 로그를 조회하면 `echo`로 입력한 `start`와 `end`가 출력된 것을 확인할 수 있다.
 
 ### 조회
 

@@ -172,11 +172,11 @@ parameters
 )
 ```
 
-Tool Calling에서는 결국 **Tool Schema가 모델과 Application 사이의 Interface**가 된다.
+**Tool Schema가 모델과 Application 사이의 Interface**가 된다.
 
 ## Tool의 경계
 
-여기서 Tool을 단순히 **LLM이 Java Method를 호출하는 기능**으로만 보면 중요한 부분을 놓치기 쉽다. 사용자의 요청은 자연어다.
+사용자의 요청은 자연어다.
 
 > "주문 12345 지금 어디야?"
 
@@ -194,7 +194,7 @@ getOrderStatus({ "orderId": "12345" })
 Application
 ```
 
-LLM이 다루는 비정형적인 자연어가 Application 영역으로 넘어오는 순간 어떤 기능인지, 어떤 Parameter가 필요한지, 어떤 값을 전달할 것인지가 명확해진다. 그래서 Tool은 **LLM의 비정형적인 판단을 기존 Application의 정형화된 기능과 연결하는 경계**라고 볼 수 있다. 기존 Application의 Service나 Repository를 버리고 AI가 새로운 업무 로직을 대신하는 것이 아니다.
+LLM이 다루는 비정형적인 자연어가 Application 영역으로 넘어오는 순간 어떤 기능인지, 어떤 Parameter가 필요한지, 어떤 값을 전달할 것인지가 명확해진다. Tool은 **LLM의 비정형적인 판단을 기존 Application의 정형화된 기능과 연결하는 경계**다. 기존 Application의 Service나 Repository를 버리고 AI가 새로운 업무 로직을 대신하는 것이 아니다.
 
 ```text
 LLM
@@ -205,8 +205,6 @@ Service
       ↓
 Repository / API
 ```
-
-기존 Application 위에 새로운 입력과 판단 계층이 하나 올라가는 것에 가깝다.
 
 ## ToolCallback
 
@@ -263,7 +261,7 @@ ToolCallback
 ChatClient
 ```
 
-즉 `@Tool`과 `ToolCallback`은 서로 경쟁하는 기능이 아니다. 다음과 같이 이해하면 충분하다.
+즉 `@Tool`과 `ToolCallback`은 서로 경쟁하는 기능이 아니다. 둘의 관계는 다음과 같다.
 
 ```text
 @Tool
@@ -487,5 +485,3 @@ Tool 호출
     ↓
 결과와 변경 상태 기록
 ```
-
-Tool Calling에서는 모델에게 많은 권한을 주는 것보다, **어디까지 모델에게 판단시키고 어디부터 Application이 통제할 것인지 정하는 것**이 더 중요하다.

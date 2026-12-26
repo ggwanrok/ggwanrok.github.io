@@ -323,7 +323,7 @@ ghcr.io/solvesyncproject/solve_sync_spring_server:abc123
 - 문제가 생긴 버전의 커밋은 무엇인가?
 - 이전 커밋 이미지로 롤백할 수 있는가?
 
-따라서 `latest`는 운영 편의성을 위한 태그이고, `github.sha`는 추적성과 롤백 가능성을 높이기 위한 태그라고 볼 수 있다.
+따라서 `latest`는 운영 편의성을 위한 태그이고, `github.sha`는 추적성과 롤백 가능성을 높이기 위한 태그다.
 
 ## EC2 배포
 

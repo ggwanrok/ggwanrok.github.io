@@ -452,5 +452,3 @@ Vector Search
 표의 순서는 실행 순서가 아니다. 문서 단계의 기법은 질문이 들어온 뒤가 아니라 문서를 색인할 때 적용하며 [문서를 어떻게 나눌 것인가](/posts/rag-chunking/)에서 다뤘다. 실행 흐름은 [Self-RAG, Corrective RAG, Agentic RAG](/posts/self-corrective-agentic-rag/)에서 다룬다.
 
 이것은 모든 시스템에 그대로 적용하는 규칙이 아니다. 질문의 형태와 문서의 특성과 평가 결과에 따라 필요한 전략을 선택해야 한다. 단순한 질문은 한 번의 Vector Search로 처리할 수 있고, 기능을 많이 추가한다고 검색 품질이 자동으로 좋아지는 것도 아니다.
-
-다음 글 [검색된 문서가 있어도 답변이 틀리는 이유](/posts/rag-grounded-generation/)에서는 검색한 근거를 답변에 연결하는 방법을 살펴보자.

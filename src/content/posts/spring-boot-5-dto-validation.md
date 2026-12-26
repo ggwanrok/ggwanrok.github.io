@@ -99,7 +99,7 @@ public class User {
 }
 ```
 
-그렇다면 굳이 `UserCreateRequest`를 하나 더 만들지 않고 다음과 같이 바로 받아도 되는 것 아닐까?
+`UserCreateRequest`를 따로 만들지 않고 다음과 같이 Entity로 바로 받을 수도 있다.
 
 ```java
 @PostMapping("/users")
@@ -108,8 +108,6 @@ public void createUser(
 ) {
 }
 ```
-
-기술적으로 가능할 수는 있다.
 
 하지만 **외부 API에서 필요한 데이터와 Application 내부에서 관리해야 하는 데이터는 목적이 다르다.** 예를 들어 사용자 생성 요청에 필요한 값은 name, email, age 뿐일 수 있다. 반면 내부 User 객체에는 id, name, email, passwordHash, createdAt, updatedAt, status 같은 데이터가 존재할 수 있다. Client에게 내부 객체를 그대로 열어주면 두 영역이 강하게 연결된다.
 
@@ -166,7 +164,7 @@ User Entity
 Database
 ```
 
-아직까진 JPA의 세부 동작까지 알 필요는 없다. 중요한 것은 **DTO와 Entity가 만들어진 목적이 다르다**는 점이다.
+**DTO와 Entity는 만들어진 목적이 다르다.**
 
 | 구분        | DTO              | Entity                     |
 | --------- | ---------------- | -------------------------- |
@@ -244,7 +242,7 @@ Response DTO
 
 ## Validation
 
-Client가 보내는 데이터를 Request DTO로 받기로 했다. 그렇다면 **Client가 반드시 지켜야 하는 입력 조건도 Request DTO에 표현할 수 있지 않을까?** 예를 들어 사용자 생성 조건이 다음과 같다고 하자.
+Client가 보내는 데이터를 Request DTO로 받기로 했다. Client가 지켜야 하는 입력 조건도 Request DTO에 적을 수 있다. 예를 들어 사용자 생성 조건이 다음과 같다고 하자.
 
 ```text
 name
@@ -451,7 +449,7 @@ Argument Resolver
 Controller
 ```
 
-즉 `DTO + @Valid` 검증은 **IoC Container가 Bean을 생성하는 과정이 아니라 Spring MVC가 Controller Argument를 준비하는 과정**에 속한다. 이 구분이 중요하다.
+즉 `DTO + @Valid` 검증은 **IoC Container가 Bean을 생성하는 과정이 아니라 Spring MVC가 Controller Argument를 준비하는 과정**에 속한다.
 
 #### 검증에 실패하면?
 
@@ -698,9 +696,9 @@ public UserResponse createUser(
 
 Entity 하나에 모든 외부 API Validation 규칙을 몰아넣으면 Create 요구사항, Update 요구사항, Entity 내부 규칙이 하나의 객체 안에 섞일 수 있다. DTO를 나누는 이유가 여기서 다시 드러난다.
 
-## 실행 흐름으로 이해하기
+## 사용자 생성 요청의 흐름
 
-지금까지의 내용을 하나의 사용자 생성 요청으로 연결하면 다음과 같다.
+사용자 생성 요청 하나는 다음 순서로 처리된다.
 
 ```text
 Client
@@ -746,14 +744,3 @@ Controller
  ▼
 Client
 ```
-
-## 정리
-
-DTO는 외부 API와 Application 내부 사이에 경계를 만드는 객체다. Request DTO에는 Client가 지켜야 할 입력 조건을 Constraint로 표현한다. **Controller의 `@Valid`는 Spring MVC의 요청 바인딩 과정에서 동작하고**, Service의 `@Validated`는 Bean Method 호출을 가로채는 Proxy에서 동작한다.
-
-Validation은 두 종류로 나눠서 생각해야 한다.
-
-| 구분 | 대상 | 담당 |
-| --- | --- | --- |
-| 입력 형식 검증 | `@NotBlank`, `@Email`, `@Min` 등 | DTO / Bean Validation |
-| 비즈니스 규칙 검증 | Email 중복, 재고 부족, 주문 상태, 권한 | Service / Domain |

@@ -45,7 +45,7 @@ RealSubject
 → 실제 기능을 수행하는 객체
 ```
 
-중요한 것은 Client 입장에서 Proxy와 실제 객체를 비슷한 방식으로 사용할 수 있어야 한다는 것이다. 그래서 전형적인 Proxy Pattern에서는 같은 Interface를 구현한다.
+Client는 Proxy와 실제 객체를 같은 방식으로 사용할 수 있어야 한다. 그래서 전형적인 Proxy Pattern에서는 같은 Interface를 구현한다.
 
 ![Proxy와 RealSubject가 같은 Subject를 따르는 구조](./images/spring-boot-4-proxy-aop-2.svg)
 
@@ -136,7 +136,7 @@ Proxy가 실제 객체를 내부에 가지고 있다가 요청을 넘기는 것�
 
 ### Proxy가 중요한 이유
 
-Proxy의 핵심은 단순히 객체를 한 번 더 거쳐간다는 데 있지 않다. **실제 객체를 수정하지 않고 호출 과정에 새로운 기능을 삽입할 수 있다는 것**이 중요하다. 앞의 `Subject`처럼 `UserService`를 Interface로 두고, 실제 로직은 `UserServiceImpl`이 구현한다고 하자. Proxy가 없으면 Client는 `UserServiceImpl`을 직접 호출한다. Proxy를 두면 `UserServiceProxy`가 호출을 먼저 받아 Logging, Time Check, Security 같은 작업을 하고 `UserServiceImpl`의 Business Logic을 부른다.
+Proxy를 두면 **실제 객체를 수정하지 않고 호출 과정에 새로운 기능을 넣을 수 있다.** 앞의 `Subject`처럼 `UserService`를 Interface로 두고, 실제 로직은 `UserServiceImpl`이 구현한다고 하자. Proxy가 없으면 Client는 `UserServiceImpl`을 직접 호출한다. Proxy를 두면 `UserServiceProxy`가 호출을 먼저 받아 Logging, Time Check, Security 같은 작업을 하고 `UserServiceImpl`의 Business Logic을 부른다.
 
 `UserServiceImpl` 입장에서는 자신이 Proxy에 감싸져 있다는 사실조차 알 필요가 없다.
 
@@ -186,7 +186,7 @@ Target
 
 ### Proxy를 거치지 않는 호출
 
-Proxy Pattern에서 중요한 포인트가 하나 더 있다. Client는 실제 객체를 직접 사용하지 않고 Proxy를 거쳐야 한다. Client가 원본 객체를 직접 호출해버리면 Proxy가 끼어들 기회 자체가 없어 부가 기능이 실행되지 않기 때문이다. 이 사실이 Spring Proxy를 이해할 때 굉장히 중요하다.
+Client는 실제 객체를 직접 사용하지 않고 Proxy를 거쳐야 한다. Client가 원본 객체를 직접 호출해버리면 Proxy가 끼어들 기회 자체가 없어 부가 기능이 실행되지 않기 때문이다. 뒤에서 볼 내부 호출 문제도 여기서 나온다.
 
 ### Proxy Bean 직접 만들기
 
@@ -206,7 +206,7 @@ public class AppConfig {
 }
 ```
 
-그렇다면 Container에 실제 `UserServiceImpl`이 아니라 Proxy를 넣는 것도 가능하다.
+그래서 Container에 실제 `UserServiceImpl`이 아니라 Proxy를 넣는 것도 가능하다.
 
 ```java
 @Configuration
@@ -334,7 +334,7 @@ UserService proxy =
 method.invoke(target, args);
 ```
 
-지난 글에서 살펴본 **Reflection**이 여기서 다시 등장한다. JDK Dynamic Proxy는 Interface, InvocationHandler, Reflection을 이용해 호출을 중간에서 가로채고 Target에게 위임할 수 있는 것이다. 즉 JDK Dynamic Proxy의 핵심은 단순히 **Interface가 있으면 사용한다.**가 아니라, **Target과 Proxy가 같은 Interface를 구현하고, Runtime에 만들어진 Proxy가 Method 호출을 가로챈다.**는 구조다.
+지난 글에서 살펴본 **Reflection**이 여기서 다시 등장한다. JDK Dynamic Proxy는 Interface, InvocationHandler, Reflection을 이용해 호출을 중간에서 가로채고 Target에게 위임할 수 있는 것이다. 즉 **Target과 Proxy가 같은 Interface를 구현하고, Runtime에 만들어진 Proxy가 Method 호출을 가로챈다.**
 
 #### CGLIB Proxy
 
@@ -386,7 +386,7 @@ UserService
 Target
 ```
 
-따라서 CGLIB는 별도의 Interface가 없어도 Class 자체를 기준으로 Proxy를 만들 수 있다. 즉 CGLIB의 핵심은 Target Class 상속 → Method Override → 호출 가로채기다. Spring Framework의 Spring AOP는 JDK Dynamic Proxy와 CGLIB 방식을 모두 사용할 수 있다. 다만 **Spring Boot의 AOP Auto Configuration은 기본적으로 CGLIB 기반 Class Proxy를 사용한다.** 따라서 Spring Boot 기준으로 Interface가 있으면 무조건 JDK Proxy, Interface가 없으면 무조건 CGLIB라고 외우는 것은 정확하지 않다. JDK Proxy를 사용하도록 바꾸고 싶다면 다음 설정을 사용할 수 있다.
+따라서 CGLIB는 별도의 Interface가 없어도 Class 자체를 기준으로 Proxy를 만들 수 있다. CGLIB는 Target Class 상속 → Method Override → 호출 가로채기 순서로 동작한다. Spring Framework의 Spring AOP는 JDK Dynamic Proxy와 CGLIB 방식을 모두 사용할 수 있다. 다만 **Spring Boot의 AOP Auto Configuration은 기본적으로 CGLIB 기반 Class Proxy를 사용한다.** 따라서 Spring Boot 기준으로 Interface가 있으면 무조건 JDK Proxy, Interface가 없으면 무조건 CGLIB라고 외우는 것은 정확하지 않다. JDK Proxy를 사용하도록 바꾸고 싶다면 다음 설정을 사용할 수 있다.
 
 ```properties
 spring.aop.proxy-target-class=false
@@ -394,7 +394,7 @@ spring.aop.proxy-target-class=false
 
 #### CGLIB의 상속 제약
 
-CGLIB가 Target Class를 상속하고 Method를 Override하는 방식이라는 점을 이해하면 제약도 자연스럽게 따라온다. 예를 들어 다음과 같이 Class 자체가 `final`이면 상속할 수 없다.
+CGLIB는 Target Class를 상속하고 Method를 Override하기 때문에 제약이 있다. 다음과 같이 Class 자체가 `final`이면 상속할 수 없다.
 
 ```java
 public final class UserService {
@@ -408,7 +408,7 @@ public final void updateUser() {
 }
 ```
 
-`private` Method도 Subclass에서 Override할 수 없기 때문에 일반적인 CGLIB Proxy 방식으로 Advice를 적용할 수 없다. 결국 CGLIB의 제약은 전부 Target 상속 → Method Override → 호출 가로채기라는 동작 원리에서 나온다.
+`private` Method도 Subclass에서 Override할 수 없기 때문에 일반적인 CGLIB Proxy 방식으로 Advice를 적용할 수 없다.
 
 #### 두 방식 비교
 
@@ -508,7 +508,7 @@ OOP만으로도 해결할 수는 있지만 공통 코드가 여러 객체에 흩
 
 ![Logging Aspect 하나가 UserService, OrderService, PaymentService에 적용되는 구조](./images/spring-boot-4-proxy-aop-7.svg)
 
-따라서 다음과 같이 이해하면 좋다.
+둘의 역할은 다음과 같다.
 
 ```text
 OOP
@@ -522,7 +522,7 @@ AOP
 
 여기서 Proxy와 AOP가 연결된다. AOP는 "이 Method 실행 전에 Logging을 수행해."라고 선언했다고 해서 Target Method의 Source Code를 직접 수정하는 것이 아니다. Spring은 필요한 Bean에 Proxy를 적용하고, 호출을 Proxy가 먼저 받게 만든다.
 
-따라서 Spring AOP를 아주 크게 보면 **Proxy Pattern을 이용해 공통 기능을 필요한 Method 호출 전후에 자동으로 적용하는 구조**라고 볼 수 있다. Spring의 `@AspectJ` 스타일도 런타임 자체는 Spring AOP의 Proxy 기반으로 동작한다.
+즉 Spring AOP는 **Proxy Pattern을 이용해 공통 기능을 필요한 Method 호출 전후에 자동으로 적용하는 구조**다. Spring의 `@AspectJ` 스타일도 런타임 자체는 Spring AOP의 Proxy 기반으로 동작한다.
 
 ### 직접 Proxy와 AOP의 차이
 
@@ -560,7 +560,7 @@ Spring
 Proxy 자동 생성
 ```
 
-즉 AOP를 이해할 때는 다음과 같이 연결하면 훨씬 이해하기 쉽다.
+Proxy와 AOP의 관계는 다음과 같다.
 
 ```text
 Proxy
@@ -951,7 +951,7 @@ JoinPoint
 └─ Argument 정보
 ```
 
-하지만 `@Around`는 Target Method의 실행 자체를 제어해야 한다. `joinPoint.proceed();`를 호출해야 실제 Target Method가 실행된다. 그래서 `ProceedingJoinPoint`에는 **“이제 실제 Method를 계속 실행해라.”**라는 의미의 `proceed()`가 존재한다. 둘은 다음과 같이 이해하면 된다.
+하지만 `@Around`는 Target Method의 실행 자체를 제어해야 한다. `joinPoint.proceed();`를 호출해야 실제 Target Method가 실행된다. 그래서 `ProceedingJoinPoint`에는 **“이제 실제 Method를 계속 실행해라.”**라는 의미의 `proceed()`가 존재한다. 둘의 차이는 다음과 같다.
 
 ```text
 JoinPoint
@@ -1115,11 +1115,11 @@ public class UserService {
 
 ![Spring IoC Container 안에서 UserService Proxy가 UserService Target을 부르는 구조](./images/spring-boot-4-proxy-aop-9.svg)
 
-다른 Bean이 `UserService`를 주입받아 호출하면 Proxy Reference를 통해 호출이 들어간다. AOP 대상 Bean이 Proxy로 Wrapping되어 외부 호출이 Proxy를 거치도록 하는 구조가 Spring AOP의 핵심이다.
+다른 Bean이 `UserService`를 주입받아 호출하면 Proxy Reference를 통해 호출이 들어간다.
 
 ### @Transactional
 
-이제 Spring에서 자주 보게 되는 Annotation들이 왜 Proxy와 관련 있는지 이해할 수 있다. 예를 들어 다음 Method가 있다.
+`@Transactional`도 Proxy로 동작한다. 다음 Method가 있다고 하자.
 
 ```java
 @Transactional
@@ -1139,13 +1139,13 @@ public void order() {
 }
 ```
 
-Transaction이라는 횡단 관심사가 Proxy 영역으로 분리된 것이다. `@Async`, Method Validation, Cache 등도 이런 **Spring이 Bean 호출을 가로채 부가기능을 적용할 수 있는 구조**를 이해하고 나면 훨씬 자연스럽게 볼 수 있다.
+Transaction이라는 횡단 관심사가 Proxy 영역으로 분리된 것이다. `@Async`, Method Validation, Cache도 Spring이 Bean 호출을 가로채 부가기능을 적용한다. 다만 모든 기능이 항상 같은 Proxy 하나에서 동일하게 처리되는 것은 아니다.
 
 `@Transactional`의 전파와 Rollback은 [Transaction과 동시성 제어](/posts/spring-boot-7-transaction/)에서 다룬다.
 
 ## 내부 호출과 Proxy 우회
 
-Proxy 구조를 이해하면 Spring에서 굉장히 유명한 문제 하나도 자연스럽게 이해할 수 있다. **자기 자신 내부 호출(Self Invocation)**이다. 다음 코드가 있다고 하자.
+Proxy 구조에서 자주 만나는 문제가 **자기 자신 내부 호출(Self Invocation)**이다. 다음 코드가 있다고 하자.
 
 ```java
 @Service
@@ -1184,49 +1184,3 @@ UserService Target
 `outer()`에서 `inner()`로 가는 호출은 다시 Proxy 밖으로 나갔다 들어오는 것이 아니다. Target 내부에서 `this.inner()`에 가까운 직접 호출이 발생한다. 따라서 Proxy를 우회하게 된다. Spring 공식 문서 역시 Proxy 기반 Spring AOP에서는 Target 내부에서 발생한 자기 호출이 Proxy에 의해 다시 intercept되지 않는다고 설명한다.
 
 그래서 `@Transactional`, AOP Advice와 같은 Proxy 기반 기능을 사용할 때 **“Annotation이 붙어 있는가?”** 뿐만 아니라 **“이 호출이 Proxy를 통과하는가?”**를 함께 생각해야 한다.
-
-## 정리
-
-Proxy는 Target 대신 호출을 받아 실제 Method 호출 전후에 추가 기능을 수행할 수 있다. Spring은 이를 Dynamic Proxy 형태로 자동화할 수 있으며 대표적으로 JDK Dynamic Proxy와 CGLIB 기반 Proxy가 사용된다. 그리고 Proxy를 직접 하나씩 작성하지 않고 어디에 적용할 것인가?, 무엇을 실행할 것인가?, 언제 실행할 것인가?를 선언적으로 분리한 것이 Spring AOP를 이해하는 핵심이다.
-
-```text
-Aspect
-→ 공통 관심사를 모아놓은 단위
-
-JoinPoint
-→ AOP가 적용될 수 있는 Method 실행 지점
-
-Pointcut
-→ 어떤 JoinPoint를 대상으로 할 것인지
-
-Advice
-→ 실제로 수행할 공통 기능
-
-Target
-→ 실제 비즈니스 객체
-
-Proxy
-→ Target을 감싸 호출을 가로채는 객체
-```
-
-지난 글에서 본 Spring Container의 역할에 Proxy를 더하면 다음과 같다.
-
-```text
-Spring IoC Container
-       │
-       ├─ Bean 생성
-       ├─ DI
-       ├─ Bean 관리
-       │
-       └─ 필요하면 Proxy 적용
-                    │
-                    ├─ AOP
-                    ├─ Transaction
-                    ├─ Validation
-                    ├─ Async
-                    └─ Cache
-```
-
-물론 모든 기능이 항상 같은 Proxy 하나에서 동일하게 처리된다는 의미는 아니다.
-
-다음 글 [DTO와 Validation](/posts/spring-boot-5-dto-validation/)에서는 이 Proxy 구조 위에서 동작하는 기능 중 하나인 **입력값 검증과 Bean Validation**을 살펴본다.

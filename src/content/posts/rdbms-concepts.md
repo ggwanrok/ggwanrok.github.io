@@ -62,8 +62,6 @@ students.id    → enrollments.student_id
 courses.id     → enrollments.course_id
 ```
 
-즉, 관계형 데이터베이스의 핵심은 단순히 데이터를 표로 저장하는 것이 아니라, **데이터를 역할별로 분리하고, 키를 통해 의미 있는 관계를 형성하는 것**에 있다.
-
 ## 관계형 모델의 기본 용어
 
 관계형 데이터베이스에서는 테이블을 설명할 때 다음 개념을 사용한다.
@@ -107,7 +105,7 @@ SQL에서는 데이터 타입과 `CHECK` 제약조건을 통해 이를 표현할
 grade smallint CHECK (grade BETWEEN 1 AND 4)
 ```
 
-즉, 도메인은 단순히 `smallint`라는 타입만 의미하는 것이 아니라, 업무적으로 허용되는 값의 범위까지 포함한다.
+즉, 도메인은 `smallint`라는 타입뿐 아니라 업무적으로 허용되는 값의 범위까지 포함한다.
 
 ## 데이터베이스, 스키마, 테이블
 
@@ -702,7 +700,7 @@ JOIN majors
 → 필요한 정보를 JOIN으로 조합
 ```
 
-JOIN은 단순한 SQL 기능이 아니라, **정규화된 관계형 구조를 다시 의미 있는 정보로 조립하는 연산**이다. JOIN의 종류와 조건을 쓰는 방법은 [SQL 실전 코드](/posts/sql-practice/)에서 다룬다.
+JOIN의 종류와 조건을 쓰는 방법은 [SQL 실전 코드](/posts/sql-practice/)에서 다룬다.
 
 ## DDL, DML, DQL, TCL
 

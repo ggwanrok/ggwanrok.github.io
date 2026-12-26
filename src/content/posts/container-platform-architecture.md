@@ -5,17 +5,17 @@ series: cloud-native
 description: "K-PaaS Container Platform의 배포 방식과 이를 이루는 Software를 역할별로 나눠 정리한다."
 ---
 
-[Container Orchestration과 Kubernetes 이해하기](/posts/kubernetes-basics/)에서는 Kubernetes가 여러 Container 기반 Workload를 Cluster 단위에서 어떻게 관리하는지 살펴봤다. 그런데 Kubernetes Cluster 하나를 구성했다고 해서 실제 서비스를 운영하기 위한 환경이 모두 완성되는 것은 아니다. 실제 운영 환경에서는 Kubernetes 외에도 여러 기능이 필요하다.
+[Container Orchestration과 Kubernetes 이해하기](/posts/kubernetes-basics/)에서는 Kubernetes가 여러 Container 기반 Workload를 Cluster 단위에서 어떻게 관리하는지 살펴봤다. 실제 운영 환경에서는 Kubernetes 외에도 여러 기능이 필요하다.
 
-- Container Image는 어디에 저장할까?
-- Kubernetes Cluster는 어떻게 설치할까?
-- Pod끼리는 어떻게 통신할까?
-- 외부 Traffic은 어떻게 받을까?
-- Data는 어디에 저장할까?
-- Secret과 사용자 인증은 어떻게 관리할까?
-- Application 배포를 어떻게 자동화할까?
+- Container Image 저장
+- Kubernetes Cluster 설치
+- Pod 사이의 통신
+- 외부 Traffic 수신
+- Data 저장
+- Secret과 사용자 인증 관리
+- Application 배포 자동화
 
-이번에는 이런 기능을 모은 **Container Platform의 구성**을 실제 실습에서 사용하게 될 **K-PaaS Container Platform**을 중심으로 살펴보자.
+이 글에서는 이런 기능을 모은 **Container Platform의 구성**을 실습에서 사용할 **K-PaaS Container Platform** 중심으로 다룬다.
 
 ## Container Platform
 
@@ -23,7 +23,7 @@ description: "K-PaaS Container Platform의 배포 방식과 이를 이루는 Sof
 
 **Container Platform**은 Kubernetes와 같은 Container Orchestrator를 중심으로 Container Runtime, Network, Storage, Registry, Security, Deployment 등의 기술을 결합하여 **Container 기반 Application을 개발·배포·운영할 수 있도록 구성한 통합 환경**이다.
 
-Container 자체는 Application과 실행에 필요한 종속성을 Image로 패키징하여 환경 간 이식성을 높여준다. 하지만 실제 서비스에서는 Container만으로 모든 것이 해결되지 않는다. Container Platform은 다음과 같은 기능들을 하나의 운영 환경으로 결합한다.
+Container 자체는 Application과 실행에 필요한 종속성을 Image로 패키징하여 환경 간 이식성을 높여준다. Container Platform은 여기에 다음과 같은 기능들을 더해 하나의 운영 환경으로 결합한다.
 
 ```text
 Container Platform
@@ -41,8 +41,6 @@ Container Platform
 ```
 
 ### Kubernetes와의 관계
-
-Kubernetes와 Container Platform은 완전히 같은 개념은 아니다.
 
 Container Runtime은 Container 자체를 실행하고, Kubernetes는 **많은 Container 기반 Workload를 어떻게 배치하고 원하는 상태로 유지할 것인가**를 담당한다. Container Platform은 그 Kubernetes가 실제 운영 환경에서 동작할 수 있도록 필요한 여러 기술들을 함께 제공하는 더 넓은 개념이고, Container Orchestration은 그 안에서 여러 Container의 배치와 상태를 조정하는 핵심 영역이다.
 
@@ -117,11 +115,9 @@ K-PaaS Container Platform에는 다양한 Open Source Software가 사용된다.
 * NFS는 Protocol 이름이고, 표의 라이선스는 Kubernetes에 NFS를 연결하는 `nfs-subdir-external-provisioner`의 것이다.
 * Rook Ceph의 Apache License 2.0은 Rook의 라이선스이고, Ceph 자체는 LGPL 2.1 또는 3.0을 따른다.
 
-아래에서는 이 Software들을 어떤 문제를 해결하는지에 따라 나눠 살펴본다.
-
 ## Infrastructure / Provisioning
 
-Container Platform을 만들기 위해서는 먼저 Kubernetes가 올라갈 Infrastructure가 필요하다. Container Platform 역시 결국 Compute, Network, Storage라는 IaaS Resource 위에 구축된다.
+Container Platform을 만들기 위해서는 먼저 Kubernetes가 올라갈 Infrastructure가 필요하다. Container Platform도 Compute, Network, Storage라는 IaaS Resource 위에 구축된다.
 
 ### OpenTofu
 
@@ -137,7 +133,7 @@ Terraform의 라이선스가 Open Source에서 Business Source License로 바뀌
 
 Ansible에 넣을 설정값만 환경에 맞게 바꿔 실행하면 Public Cloud나 Private Cloud에 여러 Node로 된 Kubernetes Cluster를 자동으로, 반복해서 구축할 수 있다. GitHub에 Open Source로 공개되어 있어 누구나 사용할 수 있다. Ansible Playbook, Inventory, Provisioning 도구에 운영체제와 Kubernetes Cluster 설정 관리에 대한 지식을 묶어 만든 도구다.
 
-둘은 다음과 같이 연결해서 볼 수 있다.
+둘은 다음과 같이 이어진다.
 
 ```text
 OpenTofu
@@ -293,7 +289,7 @@ Application 배포
 
 Docker가 하나로 묶인 도구라면 Podman은 Container 생성, 실행, 관리와 Image Build를 맡고, Buildah와 Skopeo 같은 관련 도구를 함께 써서 환경을 필요에 맞게 구성한다. Buildah는 Image Build에, Skopeo는 Registry 사이의 Image 복사와 검사에 쓴다.
 
-Podman은 Container Platform의 전체 흐름에서 다음과 같이 Application을 Container Image로 만들고 관리하는 도구로 연결해서 볼 수 있다.
+Container Platform의 전체 흐름에서 Podman은 다음과 같이 Application을 Container Image로 만들고 관리하는 단계를 맡는다.
 
 ```text
 Application
@@ -326,18 +322,7 @@ NFS(Network File System)는 1984년 Sun Microsystems가 개발한 분산 File Sy
 
 > Kubernetes 환경에서 분산 Storage를 구성하기 위한 Rook과 Ceph
 
-Ceph는 대규모 Production Cluster에 배포되는 분산 Storage로, 확장성이 높고 Block, File, Object Storage를 지원한다. Rook은 Cloud 환경에 맞춰 Ceph를 관리하는 Open Source 도구다. Rook은 Kubernetes에서 Ceph의 배포, 구성, Provisioning, 확장, Upgrade, Monitoring을 자동화해 스스로 관리하고 확장하고 복구하는 Storage Service를 만든다. CNCF Graduated 프로젝트다.
-
-둘은 역할이 다르다.
-
-```text
-Ceph
-→ 실제 Distributed Storage System
-
-Rook
-→ Kubernetes에서 Ceph를
-  배포하고 관리하는 Operator
-```
+Ceph는 대규모 Production Cluster에 배포되는 분산 Storage로, 확장성이 높고 Block, File, Object Storage를 지원한다. Rook은 Cloud 환경에 맞춰 Ceph를 관리하는 Open Source 도구다. Kubernetes에서 동작하는 Operator로서 Ceph의 배포, 구성, Provisioning, 확장, Upgrade, Monitoring을 자동화해 스스로 관리하고 확장하고 복구하는 Storage Service를 만든다. CNCF Graduated 프로젝트다.
 
 ## Platform 운영 Software
 
@@ -370,17 +355,7 @@ Kubernetes Pull
 
 UI, CLI, HTTP API를 제공하고, Password, Token, API Key, Certificate, Encryption Key처럼 접근을 엄격하게 제어해야 하는 모든 정보를 Secret으로 묶어 하나의 Interface로 다룬다. 사용자, System, Application 같은 Client가 Secret이나 저장된 민감한 Data에 접근하려고 하면, 권한을 주기 전에 먼저 검증하고 승인한다.
 
-```text
-Application
-     │
-     ▼
-   Vault
-     │
-     ▼
-Secret 제공
-```
-
-Container Platform의 여러 Component가 필요한 Secret을 중앙에서 안전하게 관리하기 위한 도구로 사용될 수 있다.
+Container Platform에서는 여러 Component가 필요한 Secret을 중앙에서 안전하게 관리하는 데 쓸 수 있다.
 
 ### Keycloak
 
@@ -411,7 +386,7 @@ MySQL보다 확장성이 좋고 Query가 빨라 대용량 Data 관리에 유용�
 
 ## Container Platform 전체 구성
 
-지금까지 살펴본 Software들을 층별로 합쳐보면 다음과 같다.
+앞의 Software를 층별로 나누면 다음과 같다.
 
 ![Container Platform을 인프라, 클러스터와 런타임, 네트워크와 트래픽, 스토리지, 애플리케이션과 배포, 플랫폼 서비스 여섯 층으로 나누고 층마다 쓰는 도구를 적은 구조](./images/container-platform-architecture-8.svg)
 

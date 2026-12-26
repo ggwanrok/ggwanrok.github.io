@@ -59,7 +59,7 @@ JSON
 
 ### Resource
 
-REST에서 가장 먼저 생각해야 하는 것이 **Resource**다. Resource는 서버가 제공하고 클라이언트가 조작할 수 있는 대상을 의미한다. 예를 들어 User, Product, Article, Order, Review, Image 등이 Resource가 될 수 있다. 여기서 중요한 것은 REST API를 **행동 중심이 아니라 자원 중심으로 설계한다는 것**이다.
+Resource는 서버가 제공하고 클라이언트가 조작할 수 있는 대상을 의미한다. 예를 들어 User, Product, Article, Order, Review, Image 등이 Resource가 될 수 있다. REST API는 행동이 아니라 이 **자원**을 중심으로 설계한다.
 
 예를 들어 사용자 조회 기능을 만든다고 해서 `getUser`라는 동작 자체를 Resource로 생각하는 것이 아니다. Resource는 `User`이고, 조회라는 행위는 HTTP Method가 담당한다.
 
@@ -252,7 +252,7 @@ Server 내부에서 Spring Boot를 사용하든 `Node.js`를 사용하든, MySQL
 
 ### Stateless
 
-REST에서 굉장히 중요한 원칙이다. Stateless는 말 그대로 **서버가 클라이언트의 이전 요청 상태를 기억하지 않는 것**을 의미한다.
+Stateless는 **서버가 클라이언트의 이전 요청 상태를 기억하지 않는 것**을 의미한다.
 
 예를 들어 Request A, Request B, Request C가 있다고 하자. 서버가 **"A 요청 때 이 사용자가 로그인했으니까 B 요청에서는 그걸 기억해서 처리해야겠다."**처럼 이전 요청의 상태에 의존하지 않는다는 것이다. 각 Request는 자신의 요청을 처리하는 데 필요한 정보를 가지고 있어야 한다. 예를 들어 인증이 필요한 API라면 다음과 같이 현재 요청에 인증 정보를 포함시킨다.
 
@@ -429,7 +429,7 @@ Database
 
 하지만 Client는 내부에 Load Balancer가 있는지, Gateway가 있는지, Backend Server가 몇 개인지 알 필요가 없다. 그저 하나의 API Endpoint에 요청하면 된다. 이런 구조 덕분에 서버 내부에는 필요에 따라 인증, 인가, 캐싱, 로드밸런싱, 프록시, 모니터링 같은 계층을 추가할 수 있다.
 
-Backend 하나 안에 User, Order, Payment, Product 기능을 모두 담은 Monolith든, API Gateway 뒤에서 서비스를 각각 나눈 MSA든 Client는 같은 API Endpoint에 요청하면 된다. 다만 **MSA가 Monolith보다 무조건 좋은 구조는 아니다.** 작은 규모의 프로젝트라면 Monolith가 배포가 단순하고, 디버깅하기 쉽고, 트랜잭션 관리가 쉽고, 운영 복잡도가 낮다는 명확한 장점이 있다. 서비스 규모와 요구사항에 따라 적합한 아키텍처를 선택하는 것이 중요하다.
+Backend 하나 안에 User, Order, Payment, Product 기능을 모두 담은 Monolith든, API Gateway 뒤에서 서비스를 각각 나눈 MSA든 Client는 같은 API Endpoint에 요청하면 된다. 다만 **MSA가 Monolith보다 무조건 좋은 구조는 아니다.** 작은 규모의 프로젝트라면 Monolith가 배포가 단순하고, 디버깅하기 쉽고, 트랜잭션 관리가 쉽고, 운영 복잡도가 낮다는 명확한 장점이 있다.
 
 ### Code on Demand
 
@@ -475,7 +475,7 @@ Python      → Django / FastAPI
 JavaScript  → Node.js
 ```
 
-Spring Boot 역시 결국 **클라이언트의 HTTP 요청을 받아 필요한 로직을 수행하고 결과를 HTTP 응답으로 돌려주는 서버 애플리케이션**이다.
+Spring Boot도 **클라이언트의 HTTP 요청을 받아 필요한 로직을 수행하고 결과를 HTTP 응답으로 돌려주는 서버 애플리케이션**이다.
 
 ### Web Server와 WAS
 
@@ -592,9 +592,3 @@ Backend는 다음과 같은 JSON을 반환할 수 있다.
 ```
 
 Frontend는 이 데이터를 이용해 화면을 구성한다. Backend가 어떤 언어와 DB로 만들어졌는지는 몰라도 되고, 약속된 API로 데이터를 요청하고 약속된 형태의 응답만 받으면 된다. 앞에서 본 Client-Server 제약 조건이 이런 역할 분리를 말한다.
-
-## 정리
-
-REST의 핵심은 **Resource를 중심으로 HTTP 인터페이스를 설계하는 것**이다. Resource를 URI로 식별하고, HTTP Method로 행동을 표현하고, JSON 등의 Representation으로 전달한다.
-
-다음 글에서는 HTTP Request가 Spring Boot에 들어온 이후 **Tomcat과 Servlet, DispatcherServlet을 거쳐 Controller가 호출되는 과정**을 따라간다.

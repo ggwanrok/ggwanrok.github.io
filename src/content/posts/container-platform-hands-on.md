@@ -25,7 +25,7 @@ description: "K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고 s
 | Kubeflow | Ml-pipeline 등 |
 | Vault | vault |
 
-이 가운데 portal, pipeline, source control 을 설치할 것이다. 마스터 노드와 워커 노드에 열어 둘 포트는 앞 글의 설치 조건에 적은 방화벽 표와 같다.
+이 가운데 portal, pipeline, source control을 설치한다. 마스터 노드와 워커 노드에 열어 둘 포트는 앞 글의 설치 조건에 적은 방화벽 표와 같다.
 
 ### 설치 진행방식
 
@@ -38,13 +38,13 @@ description: "K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고 s
 | 서비스 설치 | 파이프라인 설치 가이드, 소스 컨트롤 설치 가이드 |
 | Kubeflow 튜토리얼 | Kubeflow 파이프라인 튜토리얼 가이드 |
 
-클러스터 설치와 같은 방식으로, **k-paas cloud platform - git** 에 접속하여 설치를 진행할 것이다.
+클러스터를 설치할 때처럼 K-PaaS GitHub 저장소의 가이드를 따라 설치한다.
 
 ### 포털 설치
 
-포털파트에 제공된 방식을 순차적으로 따라가면 된다. 패키지 압축파일 다운로드, 압축해제 및 확인을 진행한다. 세부 과정 가운데 봐둘 것은 다음과 같다.
+포털 설치 가이드의 순서대로 배포 파일을 내려받아 압축을 푼다.
 
-- 올바른 경로에 Deployment 파일이 다운로드 되도록 만든다.
+- Deployment 파일을 내려받을 경로를 만든다.
 
   ```bash
   # Deployment 파일 다운로드 경로 생성
@@ -52,7 +52,7 @@ description: "K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고 s
   cd ~/workspace/container-platform
   ```
 
-- deployment 파일 압축 해제를 해준다.
+- 받은 Deployment 파일의 압축을 푼다.
 
   ```bash
   # Deployment 파일 압축 해제
@@ -101,11 +101,11 @@ HOST_DOMAIN="<공인 IP>.nip.io"                               # Host Domain (e.
 
 `K8S_MASTER_NODE_IP`에는 기존 플로팅 IP를, `HOST_DOMAIN`에는 새로 붙인 네트워크 인터페이스의 플로팅 IP를 넣는다. `HOST_CLUSTER_IAAS_TYPE`의 `4`는 NHN Cloud에 할당된 번호다.
 
-이때, host_domain 에서 ip 주소 뒤에 **.nip.io**를 붙이게 되면 "DNS 설정 없이도" 바로 도메인처럼 쓸 수 있게된다.
+`HOST_DOMAIN`의 IP 뒤에 **.nip.io**를 붙이면 DNS를 설정하지 않아도 도메인처럼 쓸 수 있다.
 
 #### 설치 확인
 
-**$ kubectl get pods -n {네임스페이스명}**을 통해서 설치된 리소스가 정상적으로 동작하는지를 확인하자. 컨테이너 플랫폼 포털 **사용자 인증**을 관리하는 **Keycloak** 리소스를 조회하면 다음과 같다.
+`$ kubectl get pods -n {네임스페이스명}`으로 설치된 리소스가 정상적으로 동작하는지 확인한다. 포털의 사용자 인증을 관리하는 **Keycloak**을 조회하면 다음과 같다.
 
 ```console
 $ kubectl get pods -n keycloak
@@ -114,9 +114,9 @@ cp-keycloak-c6486d687-2xsdk   1/1     Running   0          4m40s
 cp-keycloak-c6486d687-tl927   1/1     Running   0          4m40s
 ```
 
-이외에도 인증 데이터를 관리하는 **Vault**, 메타 데이터(다른 데이터를 기술하기 위해 사용하는 데이터)를 관리하는 **MariaDB**를 확인할 수 있다.
+인증 데이터를 관리하는 **Vault**와 메타데이터(다른 데이터를 기술하는 데이터)를 관리하는 **MariaDB**도 같은 방법으로 확인한다.
 
-ingress를 조회하면 .nip.io가 붙은 주소를 볼 수 있다. 설치된 포털 플랫폼은 **cp-portal-ingress의 hosts 정보**를 주소창에 입력하여 접속할 수 있게된다.
+ingress를 조회하면 .nip.io가 붙은 주소가 나온다. `cp-portal-ingress`의 HOSTS 값을 주소창에 넣으면 포털에 접속된다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl get ingress -A
@@ -130,11 +130,11 @@ openbao       openbao             nginx   openbao.<공인 IP>.nip.io       192.1
 
 K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 OpenBao를 쓴다. 그래서 조회 결과에도 `openbao`로 나온다.
 
-포털에 접속하면 **CRUD를 대시보드 상에서 처리**할 수 있다.
+포털에서는 리소스의 CRUD를 대시보드에서 처리한다.
 
 ### 파이프라인 서비스
 
-파이프라인을 통해서는 **ci/cd 구성에 관여**할 수 있다. 배포에서 말하는 파이프라인은 소스를 빌드해서 운영환경에 올리기까지의 단계다.
+파이프라인 서비스로 CI/CD를 구성한다. 배포에서 말하는 파이프라인은 소스를 빌드해 운영 환경에 올리기까지의 단계다.
 
 ![소스 컴파일 및 바이너리 제작, 자동화가 불가능한 테스트 실행, 운영환경에 배포로 이어지는 배포 파이프라인](./images/iaas-kubernetes-install-11.svg)
 
@@ -146,20 +146,16 @@ K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 
 
 ### 소스 컨트롤 서비스
 
-소스 컨트롤을 통해서는 **형상관리**를 할 수 있다. (GitHub과 비슷한 역할)
-
-형상관리(SCM, Software Configuration Management)는 시스템 형상 요소의 기능적 특성이나 물리적 특성을 문서화하고, 그 특성의 변경을 관리하며, 변경의 과정이나 실현 상황을 기록하고 보고하여 지정된 요건이 충족되었다는 사실을 검증하는 일이다. 프로젝트를 개발하는 동안 생산성과 안정성을 높여 **좋은 품질의 소프트웨어를 생산**하고 **유지보수도 용이**하게 하는데 목적이 있다.
-
-하는 일은 다음과 같다.
+소스 컨트롤 서비스는 GitHub처럼 **형상관리**를 맡는다. 형상관리(SCM, Software Configuration Management)는 시스템을 이루는 요소의 특성을 문서로 남기고, 그 변경을 관리하고 기록해 정해진 요건을 지켰는지 검증하는 일이다. 하는 일은 다음과 같다.
 
 - 언제든 특정 시점의 가장 안정적인 버전을 유지할 수 있도록 변경 상태를 보이게 한다.
 - 누가, 무엇을, 언제, 왜 바꿨는지 알려 준다.
 - 변경을 관리해 무절제한 변경을 막고 변경에 따른 부작용을 줄인다.
-- 프로젝트를 체계적이고 효율적으로 통제한다. 가시성과 추적성을 보장해 생산성과 품질을 높인다.
+- 가시성과 추적성을 보장해 생산성, 안정성, 품질을 높이고 유지보수를 쉽게 한다.
 
 ### 파이프라인, 소스 컨트롤 설치
 
-포털 설치와 같은 방식으로 각자에 맞게 진행해준다. host_domain 정보도 잊지말고 변경해야 한다.
+포털과 같은 방식으로 설치한다. 변수 파일의 host_domain 값도 바꿔야 한다.
 
 - pipeline deployment 파일 디렉토리는 이렇게 구성된다.
 
@@ -185,12 +181,9 @@ K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 
 
 ### OpenBao 잠금 해제
 
-OpenBao 파드가 다시 시작됐을 때만 필요한 작업이다. 쿠버네티스에서, OpenBao(=Vault 포크)는 프로세스/파드가 재시작되면 기본적으로 다시 sealed(잠금)상태로 올라오게 된다.
+OpenBao 파드가 다시 시작됐을 때만 필요한 작업이다. OpenBao(Vault 포크)는 프로세스나 파드가 재시작되면 기본적으로 sealed(잠금) 상태로 올라온다. 메모리에만 있던 복호화된 마스터키(root key)가 사라져 저장소의 암호화된 데이터를 열 수 없으므로 **unseal** 작업이 필요하다.
 
-이때 **메모리에만 있던 복호화된 마스터키(root key)가 사라지기 때문**에 저장소에 암호화되어있는 데이터를 열 수 없고, 때문에 **unseal**작업이 필요하다.
-
-> OpenBao 파드는 클러스터에서 **시크릿/자격증명/암호화의 "신뢰 중심"** 역할을 한다.
-OpenBao와 연동한 앱들이 비밀번호/api key/db 계정/tls 인증서 등 **민감 정보에 접근|발급|회수**할 때 거의 이 파드를 경유하기 때문이다.
+> OpenBao와 연동한 앱은 비밀번호, API 키, DB 계정, TLS 인증서 같은 민감 정보에 접근하거나 이를 발급, 회수할 때 거의 이 파드를 거친다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl get pods -n openbao
@@ -237,17 +230,17 @@ openbao-agent-injector-6567764cc9-7zx8l   1/1     Running   3          4d20h
 
 ### 동시 세션 제한 해제
 
-현재는 session이 기본적으로 1개만 허용되는 상태로 설정되어 있다. keycloak으로 접속하여 왼쪽 위 목록(`cp-realm`, `master`)에서 cp-realm을 선택하고, Authentication 메뉴에서 User session count limiter 줄의 톱니바퀴(Settings)를 눌러 세팅을 연다.
+기본 설정에서는 세션이 1개만 허용된다. Keycloak에 접속해 왼쪽 위 목록(`cp-realm`, `master`)에서 cp-realm을 선택하고, Authentication 메뉴에서 User session count limiter 줄의 톱니바퀴(Settings)를 누른다.
 
 ![Keycloak 인증 단계 목록에서 User session count limiter 줄의 Settings 버튼을 가리킨 화면](./images/container-platform-hands-on-1.png)
 
-Maximum concurrent sessions for each user의 realm 값과 client 값을 모두 -1로 설정해준다. 0이나 음수를 넣으면 제한이 꺼진다.
+Maximum concurrent sessions for each user의 realm 값과 client 값을 모두 -1로 바꾼다. 0이나 음수를 넣으면 제한이 꺼진다.
 
 ![realm별, client별 최대 동시 세션 수가 모두 -1로 입력된 User session count limiter 설정 화면](./images/container-platform-hands-on-2.png)
 
 ## 포털로 리소스 만들기
 
-cli로 진행하던 관리를 포털의 대시보드로 진행해본다.
+CLI로 하던 작업을 포털의 대시보드에서 한다.
 
 ### 네임스페이스 생성
 
@@ -255,7 +248,7 @@ Clusters > Namespaces 화면에서 trainee00 이라는 namespace를 생성한다
 
 ![trainee00 네임스페이스의 이름, UID, 레이블, 상태, 생성 시각이 나온 포털 상세 화면](./images/container-platform-hands-on-3.png)
 
-이는 터미널 명령을 통해서 재차 확인할 수 있다.
+터미널에서 조회해도 `trainee00`이 나온다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl get ns
@@ -281,7 +274,7 @@ trainee00           Active   35s
 
 ### 디플로이먼트 생성
 
-쿠버네티스에 존재하는 [deployment 생성 디폴트 코드](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#creating-a-deployment)를 다음과 같이 변경해준다.
+쿠버네티스 문서의 [deployment 생성 디폴트 코드](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#creating-a-deployment)를 다음과 같이 바꾼다.
 
 ```yaml
 apiVersion: apps/v1
@@ -312,7 +305,7 @@ Workloads > Deployments 화면의 Create에서 Namespace를 고르고 위 내용
 
 ![Namespace에 trainee00을 고르고 YAML 칸에 디플로이먼트 내용을 넣은 포털의 Create 창](./images/container-platform-hands-on-4.png)
 
-namespace 생성때와 마찬가지로 터미널을 통해서 확인할 수 있다.
+터미널에서 조회하면 파드 다섯 개가 떠 있다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl get pods -n trainee00
@@ -344,7 +337,7 @@ spec:
       nodePort: 30007 #3만번대(30000~32767)로 설정
 ```
 
-디플로이먼트와 마찬가지로 터미널을 통해서 확인할 수 있다.
+터미널에서 조회한 결과는 다음과 같다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl get service -n trainee00
@@ -354,17 +347,17 @@ soongsil-service   NodePort   10.233.9.241   <none>        80:30007/TCP   88s
 
 ## 파이프라인으로 애플리케이션 배포
 
-파이프라인도 포털과 마찬가지로 작업해둔 ingress를 통해서 접속할 수 있다. 이번 실습에는 'spring-music 저장소'로 진행할 것이다.
+파이프라인도 포털처럼 ingress 주소로 접속한다. 배포할 애플리케이션은 spring-music 저장소에 있다.
 
 ### 파이프라인 생성
 
-Pipeline new creation 화면에서 필수 항목인 pipeline name에 `spring-music`을 넣고 Create를 누른다. Pipeline description은 선택 항목이라 비워 뒀다. 이름은 작업할 내용과 어울리게 지어준다.
+Pipeline new creation 화면에서 필수 항목인 pipeline name에 `spring-music`을 넣고 Create를 누른다. Pipeline description은 선택 항목이라 비워 뒀다.
 
 ### 1. Build job
 
 ![pipeline이 0개이고 Click here to add a new task 버튼만 있는 새 파이프라인 화면](./images/container-platform-hands-on-5.png)
 
-생성된 파이프라인은 비어있는 상태이다. 'Click here to add a new task'를 클릭한다. 처음 선택할 동작은 **Build job**이고, 실제로 빌드를 수행할 환경을 **고정/선언**하는 부분이라고 생각하자. 사용할 저장소가 Gradle 기반이고 Kubernetes 환경이므로 Configuration Detail 화면에 다음과 같이 입력했다.
+새 파이프라인은 비어 있다. 'Click here to add a new task'를 눌러 첫 작업으로 **Build job**을 고른다. 빌드를 수행할 환경을 정하는 작업이다. 사용할 저장소가 Gradle 기반이고 Kubernetes 환경이므로 Configuration Detail 화면에 다음과 같이 입력했다.
 
 | 항목 | 입력값 |
 |---|---|
@@ -396,19 +389,17 @@ ENTRYPOINT ["java","-jar","$buildFile"]
 | ID, Password | 비워 둠 |
 | 저장소 주소 | `https://github.com/cloudfoundry-samples/spring-music.git` |
 
-사용할 저장소가 public 하기에 별도의 id, pw를 입력하지 않는다. 이후 BranchLookup을 클릭하면 브랜치, 트리거를 선택할 수 있다. 실습은 오류 없는 브랜치와 최상단 트리거를 사용했다.
+저장소가 public이라 ID와 Password는 넣지 않는다. BranchLookup을 클릭하면 브랜치, 트리거를 선택할 수 있다. 실습은 오류 없는 브랜치와 최상단 트리거를 사용했다.
 
 ![실행 전 상태인 1. Build job 카드 하나가 생긴 파이프라인 화면](./images/container-platform-hands-on-6.png)
 
-save 버튼을 클릭하여 Build job이 성공적으로 생성된 것을 확인할 수 있다. 빌드잡 하단에 존재하는 add 버튼을 클릭하여 **파이프라인 구조에서 해당 작업이 종료되고 수행될 다음 동작**을 추가할 수 있다.
+save 버튼을 누르면 Build job이 생성된다. Build job 아래의 add 버튼을 누르면 이 작업이 끝난 뒤 실행할 다음 작업을 추가할 수 있다.
 
 ### 2. Static analysis
 
-동작을 추가하기 전에, 해당 동작을 수행하기 위해 필요한 전처리 작업을 진행한다. Quality control 메뉴에는 Quality issues, Coding rules, Quality profile, Quality Gate가 있다.
+정적 분석 작업에는 소스코드의 품질 기준을 검사하는 Quality Gate가 들어가므로 먼저 하나 만든다. Quality control 메뉴에는 Quality issues, Coding rules, Quality profile, Quality Gate가 있다.
 
-소스코드의 품질 기준을 검사하는 Quality control의 quality gate 기능을 정적 분석 파트에 넣을 것이기에, 하나 만들어준다.
-
-이제 static-analysis 를 만들자. input type의 두번째 항목이 앞서 설정한 quality gate이다.
+그다음 static-analysis 작업을 만든다. Input type의 두 번째 항목이 방금 만든 Quality Gate다.
 
 ![Job Type으로 Static-Analysis를 고르고 Input type에 Sonar way, gate, Build job을 넣은 정적 분석 작업 설정 화면](./images/container-platform-hands-on-7.png)
 
@@ -429,7 +420,7 @@ JACOCO plugin script의 GRADLE, MAVEN을 클릭하면, 그에 대응되는 JACOC
 
 ### 3. JUnit-Test
 
-테스트는 그냥 기본값으로 만들자.
+테스트 작업은 기본값으로 만든다.
 
 | 항목 | 입력값 |
 |---|---|
@@ -441,7 +432,7 @@ JACOCO plugin script의 GRADLE, MAVEN을 클릭하면, 그에 대응되는 JACOC
 
 ### 4. Deployment
 
-파이프라인이 내 클러스터에 배포하려면 클러스터를 **인식**할 수 있는 수단인 **kubeconfig file**을 등록해야 한다. 내용은 `$ cat .kube/config` 명령으로 확인하고, Management -> KubeInfo Management에다가 등록하여 사용한다.
+파이프라인이 내 클러스터를 인식하고 배포하려면 **kubeconfig file**을 등록해야 한다. 내용은 `$ cat .kube/config` 명령으로 확인하고, Management -> KubeInfo Management에 등록한다.
 
 처음에는 등록된 config가 없어 `No data found.`가 나온다. 오른쪽 위의 Kube Config Register를 눌러 등록 화면으로 이동한다.
 
@@ -450,27 +441,27 @@ JACOCO plugin script의 GRADLE, MAVEN을 클릭하면, 그에 대응되는 JACOC
 | Config registration | kubeconfig |
 | kube config | 출력된 kubeconfig 내용 (`apiVersion: v1`부터 끝까지) |
 
-등록한 뒤 test 파이프라인 뒤에 **deploy** 작업유형을 만들어주자.
+등록한 뒤 test 파이프라인 뒤에 **deploy** 작업을 만든다.
 
 | 항목 | 내용 |
 |---|---|
-| 유형 | development, production 중 하나. 개발서버냐 운영서버냐의 차이정도가 존재한다고 한다 |
+| 유형 | development, production 중 하나. 개발 서버인지 운영 서버인지를 구분한다 |
 | 입력 유형 | Build job |
 | 앱 이름 | 특수문자 가운데 `-`가 허용된다 |
 | 앱 유형 | 프론트/백엔드 중 하나. yml파일의 tier 내용이 바뀌는 정도의 차이를 가진다 |
 
-이렇게 해주면 배포에 사용할 deploy, service 파일이 자동생성되고, 여기서 각 파일을 수정한다.
+배포에 사용할 deploy, service 파일이 자동으로 생성되고, 여기서 각 파일을 수정한다.
 
 - deploy : namespace, replica, container port(8080) 변경
 - service : namespace, port, target port (8080) 변경
 
 ### 실행과 결과 확인
 
-이렇게 디플로이까지 갖춘 파이프라인을 구성했고, 빌드잡 단계를 실행해주면 다음과 같이 순차적으로 진행된다.
+Build job을 실행하면 뒤의 작업이 차례로 이어서 진행된다.
 
 ![Build job은 완료, Static analysis는 Running, JUnit-Test와 Deployment는 실행 전인 파이프라인 작업 카드 네 개](./images/container-platform-hands-on-8.png)
 
-작업이 모두 끝나면 다음과 같이 완성되는 것을 확인할 수 있다.
+모두 끝나면 네 작업이 완료로 바뀐다.
 
 ![Build job, Static analysis, JUnit-Test, Deployment 네 작업이 모두 완료로 바뀐 파이프라인 작업 카드](./images/container-platform-hands-on-9.png)
 
@@ -481,13 +472,13 @@ JACOCO plugin script의 GRADLE, MAVEN을 클릭하면, 그에 대응되는 JACOC
 | spring-music-deployment-service | default | NodePort | 10.233.37.106 | 8080:31597/TCP | 2025-10-21 16:40:18 |
 | kubernetes | default | ClusterIP | 10.233.0.1 | 443/TCP | 2025-09-30 16:00:20 |
 
-배포한 어플리케이션의 서비스 노드포트는 따로 지정하지 않아서 임의로 생성되는데, 그 정보를 찾아 `http://<공인 IP>:31597`로 접속해보면 성공적으로 배포되었음을 확인할 수 있다.
+노드포트는 따로 지정하지 않아 임의로 정해졌다. 위 표에 나온 포트로 `http://<공인 IP>:31597`에 접속하면 배포한 애플리케이션이 열린다.
 
 ![Spring Music 앱에 접속해 앨범 카드 목록이 나온 화면](./images/container-platform-hands-on-10.png)
 
 ## MSA 애플리케이션 배포
 
-MSA 어플리케이션에서는 어떤 식으로 작업해야할지 알아보자. 실습에 사용할 저장소는 https://github.com/K-PaaS/msa-sample 이다.
+서비스 네 개로 나뉜 MSA 애플리케이션을 배포한다. 실습에 사용할 저장소는 https://github.com/K-PaaS/msa-sample 이다.
 
 ### 서비스 구성
 
@@ -500,7 +491,7 @@ MSA 어플리케이션에서는 어떤 식으로 작업해야할지 알아보자
 - msa-sample-api : 메인 화면에 들어갈 정보를 주는 api
 - msa-sample-sd-api : side 화면에 들어갈 정보를 주는 api
 
-이번에도 물론 앞의 openbao unseal 작업은 선행되어야 작업할 수 있다.
+OpenBao가 잠겨 있다면 앞의 unseal 작업부터 한다.
 
 ### 환경변수 배포
 
@@ -519,7 +510,7 @@ data:
   MSA_GATEWAY_URL: http://{K8S_MASTER_NODE_IP}:30012
 ```
 
-`{K8S_MASTER_NODE_IP}`는 마스터 노드의 IP로 바꿔서 사용한다. 컨피그맵 정보를 포털을 통해서 등록해준다.
+`{K8S_MASTER_NODE_IP}`는 마스터 노드의 IP로 바꾼다. 이 ConfigMap을 포털에서 등록한다.
 
 ![포털의 Configs, ConfigMaps 화면에서 Create를 눌러 네임스페이스를 default로 두고 ConfigMap YAML을 입력한 창](./images/container-platform-msa-deploy-2.png)
 
@@ -527,7 +518,7 @@ data:
 
 ### 저장소 생성
 
-사용할 마이크로 서비스 어플리케이션의 각 프로젝트들을 담을 수 있도록 소스 컨트롤에 저장소를 만들어주자.
+마이크로서비스 프로젝트를 담을 저장소를 소스 컨트롤에 각각 만든다.
 
 | 프로젝트 | git 주소 |
 |---|---|
@@ -536,7 +527,7 @@ data:
 | msa-sample-ui | https://github.com/K-PaaS/msa-sample-ui.git |
 | msa-sample-gateway | https://github.com/K-PaaS/msa-sample-gateway.git |
 
-1. `git clone --mirror {위의 git 주소}` 명령을 통해서, 내 클러스터에서 배포할 어플리케이션들을 내려받는다.
+1. `git clone --mirror {위의 git 주소}` 명령으로 배포할 애플리케이션을 내려받는다.
 
 2. 만들어진 저장소의 주소를 알아둔다.
 
@@ -544,23 +535,23 @@ data:
    2. `레파지토리 상세보기`의 파일(file) 탭에서 `레파지토리 클론`을 연다.
    3. `http://<공인 IP>:30092/`로 시작하는 주소가 나오면 `복사`를 누른다.
 
-3. `git push --mirror {만들어진 저장소의 주소}` 명령을 통해서, 해당 저장소에 사용할 어플리케이션을 푸시한다.
+3. `git push --mirror {만들어진 저장소의 주소}` 명령으로 저장소에 푸시한다.
 
 ### 실행 전 확인 사항
 
-- 네 서비스 모두 도커파일의 베이스 이미지를 앞의 Build job에서처럼 `eclipse-temurin:8-jdk-alpine`으로 바꿔 빌드한다. 파이프라인이 만드는 도커파일을 그대로 쓰면 베이스 이미지를 받지 못해 정상적으로 배포가 안된다.
-- 클러스터를 설치할 때 cp-cluster-vars 파일에서 INSTALL_KYVERNO 값을 Y로 두었기 때문에, 보안상의 이유로 플랫폼에서 제공되는 네임스페이스만 예외처리하고 나머지에 대해서는 네트워크 격리 정책이 적용되어 있다. 그래서 실습할 때, 오류가 발생할 수 있다.
+- 네 서비스 모두 도커파일의 베이스 이미지를 앞의 Build job에서처럼 `eclipse-temurin:8-jdk-alpine`으로 바꿔 빌드한다. 파이프라인이 만드는 도커파일을 그대로 쓰면 베이스 이미지를 받지 못해 배포되지 않는다.
+- 클러스터를 설치할 때 cp-cluster-vars 파일의 INSTALL_KYVERNO를 Y로 두었으므로, 플랫폼이 제공하는 네임스페이스를 뺀 나머지에는 네트워크 격리 정책이 적용된다. 이 때문에 실습 중에 오류가 날 수 있다.
 
 ### 파이프라인 설정
 
-이후 작업은 앞에서 진행한 단일 프로젝트 작업을 병렬적으로 작업해주면 된다. 알아둘 점은 다음과 같다.
+앞의 단일 프로젝트와 같은 방식으로 서비스마다 Build job과 Deployment job을 만든다. 알아둘 점은 다음과 같다.
 
-- 앞서 portal에 등록해둔 configMap 정보는 여기서 활용한다. 사용하는 yaml 파일의 **envFrom** 필드를 통해서 세팅된 환경변수를 이용한다.
+- 포털에 등록한 ConfigMap의 환경변수는 YAML의 **envFrom** 필드로 가져온다.
 - 형상관리 정보를 입력할 때, 포털에 등록해둔 저장소의 id/pw 정보를 입력한다.
 
 ![msa-sample-pipeline에 UI, GATEWAY, SD-API, API마다 Build job과 Deployment job이 하나씩, 모두 8개 등록된 화면](./images/container-platform-msa-deploy-4.png)
 
-모두 실행해준다면, `{K8S_MASTER_NODE_IP}:30011/hello`로 접속했을 때 K-PaaS 소개 화면이 나온다. 화면의 각 부분은 서로 다른 서비스가 준 정보로 채워진다.
+모두 실행한 뒤 `{K8S_MASTER_NODE_IP}:30011/hello`로 접속하면 K-PaaS 소개 화면이 나온다. 화면의 각 부분은 서로 다른 서비스가 준 정보로 채워진다.
 
 | 화면 위치 | 보이는 내용 | 정보를 주는 서비스 |
 |---|---|---|

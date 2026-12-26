@@ -9,9 +9,7 @@ description: "NetworkPolicy로 네임스페이스 간 통신을 제한하고, Ro
 
 ![np-test-1 네임스페이스에서 나온 트래픽이 NetworkPolicy를 거쳐 np-test-2 네임스페이스로 들어가고, 각 네임스페이스 안에서는 Service가 envoy sidecar를 가진 Pod로 연결되는 구조](./images/kubernetes-8-networkpolicy-rbac-1.svg)
 
-서비스 네트워킹을 할 때, 파드간의 네트워크 트래픽을 제어하는 리소스는 네임스페이스 단위로 만든다.
-
-클러스터 내에서 트래픽을 제어할 수 있는 방화벽 역할을 수행하는 개념을 **네트워크 폴리시**라고 한다. 네트워크 폴리시는 파드에 적용되며, 라벨, IP 주소, 포트 등을 기준으로 허용할 통신을 정한다. 정책이 적용된 파드는 정책에 적힌 방향(Ingress, Egress)에서 허용한 통신만 주고받고 나머지는 차단한다.
+**네트워크 폴리시**는 클러스터 안에서 파드 사이의 트래픽을 제어하는 방화벽 역할의 리소스다. 네임스페이스 단위로 만들어 파드에 적용하며, 라벨, IP 주소, 포트 등을 기준으로 허용할 통신을 정한다. 정책이 적용된 파드는 정책에 적힌 방향(Ingress, Egress)에서 허용한 통신만 주고받고 나머지는 차단한다.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -35,7 +33,7 @@ spec:
       port: 80
 ```
 
-이 yaml 파일에 따르면 **app: web** label의 **파드들에 접근**을 하기 위해선 접근하는 쪽의 **namespace**에 **purpose: production** label이 부여되어 있어야 하고, 그때 tcp 연결을 통해서 80 포트로 접근할 수 있다.
+이 정책에서 `app: web` 라벨의 파드에는 `purpose: production` 라벨이 붙은 네임스페이스에서만, TCP 80 포트로 접근할 수 있다.
 
 먼저 접근을 받을 파드를 `app=web` 라벨로 만들고 IP를 확인해 둔다. [Kubernetes Resource 관리 4 - Volume](/posts/kubernetes-4-volume/)에서 만든 `secloudit-pod`가 남아 있다면 이름이 겹치므로 지우고 시작한다.
 
@@ -58,7 +56,7 @@ ubuntu@mgr-cluster1:~/20251202$ kubectl label ns dev purpose=development
 namespace/dev labeled
 ```
 
-네임스페이스를 만들어준 뒤에 각 네임스페이스에 pair 형태의 label을 부여해주고 위의 yaml 파일을 배포해준다. 아래에서 요청을 보내는 `10.233.71.30`은 앞에서 만든 `app=web` 파드의 IP다.
+라벨까지 붙였으면 위 YAML을 배포한다. 아래에서 요청을 보내는 `10.233.71.30`은 앞에서 만든 `app=web` 파드의 IP다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl run secloudit-pod-test-web --rm -it  --image centos:7  -n dev -- /bin/bash
@@ -100,7 +98,7 @@ Commercial support is available at
 [root@secloudit-pod-test-web /]#
 ```
 
-각 네임스페이스에 파드를 생성해준 뒤 app: web label이 설정되어 있는 파드에 접근을 시도하면, 키-밸류 값이 모두 일치한 경우에만 정상적으로 응답을 받고 그렇지 않다면 응답을 받지 못해 요청을 취소하고 종료해야 한다는 것을 확인할 수 있다.
+라벨이 다른 dev에서는 응답이 없어 요청을 취소했고, `purpose: production` 라벨이 붙은 prod에서는 응답을 받았다.
 
 ### label 검색 방법
 
@@ -111,7 +109,7 @@ $ kubectl create namespace secloudit-namespace-a
 $ kubectl create namespace secloudit-namespace-b
 ```
 
-namespace에 label을 부여해준다.
+네임스페이스에 라벨을 붙인다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl label namespace secloudit-namespace-a partition=secloudita
@@ -120,7 +118,7 @@ ubuntu@mgr-cluster1:~/20251202$ kubectl label namespace secloudit-namespace-b pa
 namespace/secloudit-namespace-b labeled
 ```
 
-**-L {label.key}** 를 추가하여 등록된 라벨정보를 확인할 수 있다.
+**-L {label.key}** 를 추가하면 그 라벨의 값이 함께 나온다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl get ns -L partition
@@ -205,7 +203,7 @@ rules:                                    # 역할에 포함될 권한 규칙들
   verbs: ["get", "watch", "list"]         # 특정 리소스에 대해 허용할 작업을 정의
 ```
 
-- 클러스터롤은 접근권한에 대한 관리를 네임스페이스 단위로 하는 것이 아니라, 클러스터 단위로 제어하고자 하는 일에 대한 처리를 담당한다.
+클러스터롤은 네임스페이스가 아니라 클러스터 단위로 권한을 줘야 할 때 쓴다. 대표적인 경우는 다음과 같다.
 
 1. **시스템 전체를 감시할 때 (모니터링, 로깅)**
    - Prometheus: 모든 네임스페이스에 있는 파드의 CPU, 메모리 사용량을 수집해야 한다. 네임스페이스마다 Role을 따로 만드는 것은 비효율적이므로 ClusterRole로 클러스터 전체의 파드와 노드 메트릭을 조회하는 권한을 준다.
@@ -220,13 +218,11 @@ rules:                                    # 역할에 포함될 권한 규칙들
    - Node나 PersistentVolume 같은 자원은 네임스페이스 안에 속하지 않는다.
    - 예를 들어 문제가 생긴 노드에 새 파드가 배치되지 않게 막고(cordon) 그 안의 파드를 비우는(drain) 봇을 만든다면, Role로는 Node를 제어할 수 없으므로 ClusterRole이 필요하다.
 
-위와 같은 상황이 대표적으로 클러스터롤을 부여받아 클러스터 전체에 영향력을 행사할 수 있는 부분들이라고 할 수 있다.
-
 #### ClusterRoleBinding
 
 ![ClusterRoleBinding이 ClusterRole을 user1, Group, 네임스페이스 안의 ServiceAccount와 연결하고 Role과는 연결할 수 없는 구조](./images/kubernetes-8-networkpolicy-rbac-4.svg)
 
-클러스터롤만 만들어서는 권한이 생기지 않으므로 클러스터롤바인딩이 필요하다. 클러스터롤바인딩에서 클러스터롤과 유저, 그룹, 서비스어카운트를 바인딩해주는 일이 수행된다.
+클러스터롤만 만들어서는 권한이 생기지 않는다. 클러스터롤바인딩으로 클러스터롤을 유저, 그룹, 서비스어카운트와 바인딩해야 한다.
 
 **YAML 템플릿**
 
@@ -381,7 +377,7 @@ Subjects:
 
 #### 사용 방법
 
-클러스터롤, 서비스어카운트를 만들어준 뒤, 클러스터롤바인딩을 통해서 위 둘을 서로 바인딩해준다.
+클러스터롤을 바인딩한 서비스어카운트를 파드에 지정한다.
 
 ```yaml
 apiVersion: v1
@@ -396,7 +392,7 @@ spec:
     image: nginx
 ```
 
-위와 같이 파드를 배포해줄 때, **serviceAccountName Field**를 통해서 해당 파드에서 클러스터 전역에 부여받은 클러스터롤을 행사할 수 있게 된다.
+`serviceAccountName`에 적은 서비스어카운트의 권한에 따라, 이 파드는 클러스터 전역에서 클러스터롤을 행사할 수 있다.
 
 ### 실습 2 : 서비스어카운트에 네임스페이스 권한 부여
 
@@ -474,17 +470,16 @@ Subjects:
   ServiceAccount  secloudit-serviceaccount  secloudit-namespace
 ```
 
-- 특이한 점으로는 클러스터롤과는 다르게, **롤과 롤바인딩을 생성할 때에는 Namespace를 지정해줘야 한다.**
+클러스터롤과 달리, 롤과 롤바인딩은 만들 때 네임스페이스를 지정해야 한다.
 
 #### 주의점
 
-- Role - RoleBinding 은 서로 같은 namespace 에 속해야 한다.
-
-- 그리고 본질적으로 해당 서비스어카운트를 부여받은 대상이 **Role**의 권한을 행사할 수 있는 범위는 **RoleBinding의 Namespace**이다.
+- Role과 RoleBinding은 같은 네임스페이스에 속해야 한다.
+- 서비스어카운트를 부여받은 대상이 Role의 권한을 행사할 수 있는 범위는 **RoleBinding의 네임스페이스**다.
 
 ### 실습 3 : User 생성과 권한 부여
 
-진짜 유저를 생성해본 뒤, 해당 유저에게 역할을 부여해보자.
+User를 만들고 역할을 부여한다.
 
 #### 유저 생성
 
@@ -513,7 +508,7 @@ ubuntu@mgr-cluster1:~/20251209$ ls
 secloudit.crt  secloudit.csr  secloudit.key
 ```
 
-만들어진 사용자가 kubeconfig에 하나의 유저로 등록되기 위해서 `kubectl config set-credentials` 작업(크레덴셜 작업)이 수행되어야 한다.
+만든 사용자를 kubeconfig에 유저로 등록하려면 `kubectl config set-credentials`를 실행한다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251209$ kubectl config set-credentials secloudit --client-certificate=secloudit.crt --client-key=secloudit.key --embed-certs=true
@@ -577,7 +572,7 @@ rolebinding.rbac.authorization.k8s.io/secloudit-rolebinding configured
 
 #### 유저 접속
 
-유저가 접근할 컨텍스트를 만들어주고 해당 컨텍스트로 전환한다.
+유저가 쓸 컨텍스트를 만들고 그 컨텍스트로 전환한다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251209$ kubectl config set-context secloudit@cluster.local --cluster=cluster.local --user=secloudit --namespace=secloudit-namespace
@@ -612,7 +607,7 @@ $ kubectl get pod -n default
 Error from server (Forbidden): pods is forbidden: User "secloudit" cannot list resource "pods" in API group "" in the namespace "default"
 ```
 
-새로운 유저를 등록한 컨텍스트로 전환한 뒤 default 네임스페이스의 파드를 조회하면, 권한이 없기 때문에 에러가 나는 것을 확인할 수 있다. 부여받은 권한과 범위에 대해서만 이용이 가능해진다.
+이 유저는 default 네임스페이스에 권한이 없어 에러가 난다. 부여받은 권한과 범위 안에서만 리소스를 다룰 수 있다.
 
 확인이 끝나면 관리자 컨텍스트로 되돌린다.
 
@@ -711,4 +706,4 @@ spec:
               audience: "https://kubernetes.default.svc" # 토큰을 받을 대상, 생략하면 API 서버가 기본값
 ```
 
-projected 사용 방식은 **TokenRequest API** 기술을 사용하여 물리적인 시크릿파일 없이 토큰을 발급하여 사용할 수 있도록 한다. 위 예시는 기본 경로에 토큰만 마운트하므로, 기본으로 함께 들어오던 `ca.crt`와 `namespace` 파일은 들어가지 않는다.
+projected 방식은 **TokenRequest API**로 토큰을 발급받으므로 시크릿을 따로 만들지 않아도 된다. 위 예시는 기본 경로에 토큰만 마운트하므로, 기본으로 함께 들어오던 `ca.crt`와 `namespace` 파일은 들어가지 않는다.

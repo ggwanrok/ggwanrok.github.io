@@ -5,7 +5,7 @@ series: cloud-native
 description: "cordon, drain, taint와 toleration으로 Node를 관리하고 Namespace와 context 다루기."
 ---
 
-지금까지 배웠던 쿠버네티스 환경에서의 리소스들을 kubectl 환경에서 사용해보며 복습해보는 시간을 가져보자.
+kubectl로 Node와 Namespace를 다룬다. Cordon, Drain, Toleration으로 파드가 배치될 노드를 조절하고, Context와 ResourceQuota, LimitRange를 사용한다.
 
 ## Node
 
@@ -42,19 +42,18 @@ Lease:
   HolderIdentity:  mgr-cluster1
 ```
 
-실습에서 사용하던 클러스터의 마스터 노드의 상세정보에서 Taint만 뽑아 보면 다음과 같다.
+마스터 노드의 상세 정보에서 Taint만 뽑으면 다음과 같다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl describe node mgr-cluster1 | grep Taint
 Taints:             node-role.kubernetes.io/control-plane:NoSchedule
 ```
 
-Taint라는 필드를 통해서 별도의 파드 배포가 이뤄지지 않도록 설정되어 있는 것을 확인할 수 있다.
+`NoSchedule` Taint가 걸려 있어 일반 파드는 마스터 노드에 배치되지 않는다.
 
 #### Cordon
 
-- 특정 노드에 새로운 파드가 스케줄 되지 않도록 하는 기능
-- 기존에 실행 중이던 파드에는 영향을 주지 않고 새로운 파드의 배포를 막는다.
+- 특정 노드에 새로운 파드가 스케줄되지 않도록 막는다. 이미 실행 중인 파드에는 영향을 주지 않는다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl describe node mgr-cluster2 | grep Taint
@@ -65,7 +64,7 @@ ubuntu@mgr-cluster1:~$ kubectl describe node mgr-cluster2 | grep Taint
 Taints:             node.kubernetes.io/unschedulable:NoSchedule
 ```
 
-- 별도의 작업을 통해서 Taint 필드에 따로 배포 억제를 해두지 않았던 워커노드에 **cordon** 명령을 통해서 배포가 이뤄지지 않도록 설정해줄 수 있다.
+Taint를 걸어 두지 않은 워커 노드도 **cordon** 명령으로 새 파드가 배치되지 않게 할 수 있다.
 
 ```console
 ubuntu@mgr-cluster1:~/node$ kubectl get nodes
@@ -122,11 +121,11 @@ spring-music-deployment-655d5b4bd4-ddmb6          1/1     Running   1          7
 spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          20d    <none>          mgr-cluster4   <none>           <none>
 ```
 
-cordon 지정해둔 노드에서는 스케줄링이 발생하지 않는 것을 확인할 수 있다.
+cordon한 mgr-cluster2에는 새 파드가 하나도 배치되지 않았다.
 
 #### Uncordon
 
-- Cordon이 적용된 노드가 다시 정상적으로 스케줄 되도록 하는 기능
+- Cordon이 적용된 노드에 다시 파드가 스케줄되도록 한다.
 
 ```console
 ubuntu@mgr-cluster1:~/node$ kubectl uncordon mgr-cluster2
@@ -139,15 +138,15 @@ mgr-cluster3   Ready    <none>          42d   v1.32.5
 mgr-cluster4   Ready    <none>          42d   v1.32.5
 ```
 
-uncordon 작업을 해준 뒤에는 당연하게도 2번 노드에도 스케줄링이 될 것이다.
+이제 mgr-cluster2에도 다시 파드가 배치될 수 있다.
 
 #### Drain
 
-- 특정 노드의 유지보수 또는 점검을 위해 실행 중인 파드들을 내보내고 다른 노드에서 새로 뜨게 하는 기능
-- Drain 실행 시 해당 노드는 자동으로 Cordon 되어 새로운 파드가 스케줄 되지 않음
-- DaemonSet으로 배포된 파드는 모든 노드에서 실행을 보장해야 하는 파드이므로 Drain시 DaemonSet 파드는 삭제가 되지 않기 때문에 무시해야 한다.
+- 특정 노드를 유지보수하거나 점검하기 위해, 실행 중인 파드를 내보내고 다른 노드에서 새로 뜨게 한다.
+- Drain을 실행하면 해당 노드는 자동으로 Cordon되어 새로운 파드가 스케줄되지 않는다.
+- DaemonSet 파드는 모든 노드에서 실행을 보장해야 하므로 Drain으로 삭제되지 않는다. 그래서 `--ignore-daemonsets`로 무시해야 한다.
 
-앞선 배포가 'mgr-cluster3'에서 많이 진행되었기에, 해당 노드를 drain해서 거기에 스케줄링 되었던 파드들이 다른 노드(mgr-cluster2 노드 포함)에서 새로 생기는 것을 확인해보자.
+앞의 배포에서 파드가 가장 많이 배치된 mgr-cluster3를 drain한다.
 
 ```console
 ubuntu@mgr-cluster1:~/node$ kubectl drain mgr-cluster3 --ignore-daemonsets --delete-emptydir-data
@@ -163,9 +162,9 @@ secloudit-deployment-7f975757f5-mkxwl   1/1   Running            0   24m    10.2
 secloudit-deployment-7f975757f5-pxn97   1/1   Running            0   24m    10.233.92.119   mgr-cluster4   <none>   <none>
 ```
 
-mgr-cluster3에 있던 파드 세 개가 mgr-cluster2와 mgr-cluster4에 새로 만들어진 것을 확인할 수 있다. mgr-cluster2에 생긴 두 개는 이미지를 받지 못해 아직 `ImagePullBackOff` 상태다.
+mgr-cluster3에 있던 파드 세 개가 mgr-cluster2와 mgr-cluster4에 새로 만들어졌다. mgr-cluster2에 생긴 두 개는 이미지를 받지 못해 아직 `ImagePullBackOff` 상태다.
 
-drain한 노드는 cordon 상태로 남는다. 확인이 끝나면 다시 스케줄 되도록 되돌린다.
+drain한 노드는 cordon 상태로 남는다. 확인이 끝나면 다시 스케줄되도록 되돌린다.
 
 ```bash
 $ kubectl uncordon mgr-cluster3
@@ -173,7 +172,7 @@ $ kubectl uncordon mgr-cluster3
 
 #### Toleration
 
-- Toleration은 동일한 값의 Taint가 설정된 Node에 Pod를 배포할 수 있도록 Pod에 설정하는 기능
+- Toleration은 동일한 값의 Taint가 설정된 Node에도 배치될 수 있도록 Pod에 설정한다.
 - Toleration이 적용된 Pod는 Taint가 없는 Node에도 배치가 가능하다.
 
 Taint는 key, value, effect로 이뤄지고, 이 중 effect가 맞는 Toleration이 없는 Pod를 어떻게 다룰지 정한다.
@@ -184,7 +183,7 @@ Taint는 key, value, effect로 이뤄지고, 이 중 effect가 맞는 Toleration
 | `PreferNoSchedule` | 맞는 Toleration이 없는 Pod는 되도록 배치되지 않는다. 보장되는 것은 아니라서, 클러스터 리소스가 부족하면 배치될 수 있다. |
 | `NoExecute` | 맞는 Toleration이 없는 Pod는 배치되지 않고, 이미 동작 중이던 Pod도 종료된다. |
 
-cordon/uncordon은 **노드**단위로 지정하고, toleration은 **파드**단위로 설정한다. 파드의 toleration에 taint의 필드값을 지정하면 해당 속성의 Taint가 걸린 노드에도 파드를 배치하는 것이 가능해진다.
+cordon과 uncordon은 **노드** 단위로, toleration은 **파드** 단위로 설정한다. 파드의 toleration에는 노드에 걸린 Taint의 필드값을 적는다.
 
 ```yaml
 apiVersion: apps/v1                                    # 쿠버네티스 API 버전
@@ -227,11 +226,10 @@ $ kubectl delete deployment secloudit-deployment nginx-toleration --namespace de
 
 ![Cluster 하나를 monitoring과 test 네임스페이스로 나누고, 네임스페이스 안의 Service마다 Pod 세 개가 연결되는 구조](./images/kubernetes-1-node-namespace-2.svg)
 
-- 리소스를 논리적으로 나누기 위한 리소스
-- 논리적으로만 구분해 놓은 것이라, 기본적으로는 다른 네임스페이스에 있는 Pod끼리도 통신할 수 있다.
-- 네임스페이스를 지정하지 않으면 현재 context에 정해 둔 네임스페이스에 할당. context에도 정해 두지 않았다면 default 네임스페이스에 할당
-- 논리적인 그룹에 대한 권한 관리, CPU & Memory 등 리소스 제한이 가능
-- kube-system 네임스페이스는 쿠버네티스 시스템이 동작하기 위한 리소스들의 그룹
+- 클러스터의 리소스를 논리적으로 나눈다. 논리적으로만 구분하므로, 기본적으로는 다른 네임스페이스에 있는 Pod끼리도 통신할 수 있다.
+- 네임스페이스를 지정하지 않으면 현재 context에 정해 둔 네임스페이스에 할당되고, context에도 정해 두지 않았다면 default 네임스페이스에 할당된다.
+- 네임스페이스 단위로 권한을 관리하고 CPU, 메모리 같은 리소스를 제한할 수 있다.
+- kube-system 네임스페이스에는 쿠버네티스 시스템이 동작하는 데 필요한 리소스가 모여 있다.
 
 
 **생성**
@@ -254,12 +252,10 @@ $ kubectl describe namespace secloudit-namespace
 ```
 
 
-Namespace에 대해서는 이미 많이 다뤘기에, context 위주로 알아보자.
-
 ### Context
 
-- Config 파일을 사용하여 여러 개의 클러스터에 접근할 수 있도록 등록
-- 사용할 클러스터, 사용자, 네임스페이스를 하나로 묶어 어떤 클러스터에 어떤 사용자로 접근할지 설정
+- Config 파일에 여러 클러스터를 등록해 두고 접근할 수 있다.
+- 사용할 클러스터, 사용자, 네임스페이스를 하나로 묶어 어떤 클러스터에 어떤 사용자로 접근할지 정한다.
 
 **생성**
 
@@ -298,7 +294,7 @@ users:
     client-key-data: DATA+OMITTED
 ```
 
-기존 사용환경 context 이외에도 별도의 context를 만들 수 있다는 것을 확인할 수 있다.
+기존 context 외에 `secloudit-context`가 추가됐다.
 
 **Context 변경**
 
@@ -333,7 +329,7 @@ spring-music-deployment-655d5b4bd4-ddmb6          1/1     Running   1          7
 spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          21d
 ```
 
-새로 만든 context에서는 기본 네임스페이스가 mgr-namespace로 바뀌어, 기존 context의 리소스가 조회되지 않는 것을 확인할 수 있다.
+새로 만든 context에서는 기본 네임스페이스가 mgr-namespace로 바뀌어, 기존 context의 리소스가 조회되지 않는다.
 접근 권한이 막힌 것은 아니라서, `--namespace`로 네임스페이스를 지정하면 그대로 조회된다.
 
 
@@ -343,8 +339,8 @@ spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          2
 
 ![네임스페이스 안에서 ResourceQuota는 전체 requests와 limits를 제한하고, LimitRange는 값을 적지 않은 Container #2에 기본 requests와 limits를 넣어 주는 구조](./images/kubernetes-1-node-namespace-3.svg)
 
-- 특정 Namespace 에서 사용할 수 있는 총 리소스 양을 제한하는 리소스
-- 해당 Namespace에 리소스의 생성 및 개수 제한
+- 특정 Namespace에서 사용할 수 있는 총 리소스 양을 제한한다.
+- 해당 Namespace에 만들 수 있는 리소스의 개수도 제한한다.
 
 **예시 yaml코드**
 
@@ -412,8 +408,7 @@ $ kubectl delete pod secloudit-resourcequota-pod --namespace secloudit-namespace
 
 위 도식의 Container #2처럼 requests와 limits를 적지 않은 컨테이너에는 LimitRange에 정해 둔 기본 requests와 기본 limits가 들어간다.
 
-- 특정 Namespace에서 사용할 수 있는 리소스의 최소값, 최대값, 기본값을 파드나 컨테이너 하나 단위로 설정
-- 파드에서 리소스 소비에 대한 제한을 설정
+- 특정 Namespace에서 사용할 수 있는 리소스의 최소값, 최대값, 기본값을 파드나 컨테이너 하나 단위로 정한다.
 
 
 **예시 yaml코드**

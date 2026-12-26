@@ -15,11 +15,11 @@ NHN Cloud Architecture의 예시는 다음과 같다.
 
 외부 요청은 VPC-Hub의 Network Firewall을 먼저 지나고, VPC Peering으로 연결된 VPC-Spoke에서 WEB, WAS, DB Subnet 순서로 들어간다. WEB, WAS, DB는 각각 두 가용 영역(AZ-A, AZ-B)에 나뉘어 있다. 이 글의 실습은 이보다 단순하게, 디폴트 VPC 안에 만든 서브넷 하나에 인스턴스 다섯 대를 둔다.
 
-Infrastructure 관점에서는 VPC, Subnet, Compute Instance, Load Balancer, Storage, Network 등의 Resource를 구성하고, 그 위에 Kubernetes Cluster 및 Container Platform을 올리는 흐름으로 이어진다.
+VPC, Subnet, Compute Instance, Load Balancer, Storage, Network 같은 리소스를 먼저 구성하고, 그 위에 Kubernetes Cluster와 Container Platform을 올린다.
 
 ## 환경 설정
 
-본격적인 쿠버네티스 실습 진행을 위한 **IaaS 설정**을 진행하자.
+쿠버네티스를 올릴 IaaS는 다음 순서로 설정한다.
 
 ![대시보드 접속, 네트워크 설정, 인스턴스 생성 및 설정, 네트워크 인터페이스 설정, 인스턴스 접속 순서로 이어지는 환경 설정 과정](./images/iaas-kubernetes-install-1.svg)
 
@@ -29,7 +29,7 @@ Infrastructure 관점에서는 VPC, Subnet, Compute Instance, Load Balancer, Sto
 
 ![NHN Cloud 콘솔 위쪽에서 조직 이노그리드 클라우드 OPA와 프로젝트 숭실대학교1을 고른 화면](./images/iaas-kubernetes-install-2.png)
 
-실습자(글 작성자)는 **OPA(조직이름)**, **숭실대학교1(프로젝트이름)**에서 실습한다.
+실습은 조직 OPA, 프로젝트 숭실대학교1에서 진행했다.
 
 ### 네트워크 설정
 
@@ -51,22 +51,15 @@ Infrastructure 관점에서는 VPC, Subnet, Compute Instance, Load Balancer, Sto
 - 가장 작게 나눌 수 있는 크기는 `/28`이다.
 - 서브넷은 VPC 하나에 최대 10개까지 만들 수 있다.
 
-디폴트 vpc 내에서 서브넷을 생성할 것이다.
-> 커스텀 vpc을 사용한다면 **보안/격리/확장/하이브리드**를 염두에 둔 **정석 설계**가 가능하지만, 초기 구성에 손이 많이 가기에,
-디폴트 vpc를 사용하여 빠르게 실습할 것이다.
+서브넷은 디폴트 VPC 안에 만든다. 커스텀 VPC를 쓰면 보안, 격리, 확장, 하이브리드를 염두에 두고 설계할 수 있지만 초기 구성에 손이 많이 간다.
 
-사용하는 vpc 주소에서 더욱 세분화된 내가 사용할 영역을 지정한다.
-
-**필수 작업**
-- 또한 생성한 서브넷이 접근한 vpc로부터 트래픽 경로가 의도대로 이어질 수 있도록 **라우팅 테이블**에 연결해준다. 
+VPC에서 서브넷으로 트래픽 경로가 이어지도록, 만든 서브넷은 반드시 **라우팅 테이블**에 연결한다.
 
 1. 만든 서브넷을 고르고 **라우팅 테이블 연결**을 누른다.
 2. 연결할 라우팅 테이블을 고른다(예: `vpc-5bc5ca0c-b696`). 같은 VPC 안에 있는 라우팅 테이블에만 연결할 수 있다.
 3. **확인**을 누른다.
 
 ### 인스턴스 설정
-
-본 실습은 5개의 인스턴스를 만들어 컨트롤 플레인(1개), 워커노드(3개), NFS(1개) 로 작업/진행한다.
 
 Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 
@@ -91,9 +84,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 | 루트 블록 스토리지 타입 | SSD | |
 | 루트 블록 스토리지 크기 | 50 GB | 20~1000 GB |
 
-- 키페어 등록
-  - 위와 같이 진행해도 무방하나, 본 실습은 미리 생성된 키페어를 등록하여 사용했다.
-    - **키페어**는 인스턴스 접속할 때, 반드시 필요하니 분실하지 말자.
+실습에서는 미리 만들어 둔 키 페어를 등록해 썼다. 키 페어는 인스턴스에 접속할 때 반드시 필요하므로 잃어버리지 않게 보관한다.
 
 #### 인스턴스 네트워크 선택
 
@@ -102,7 +93,6 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 3. 선택된 서브넷(eth0)이 내 번호로 만든 서브넷인지 확인한다. 예시는 `edu1-subnet (192.168.1.0/24)`이다. 사용 가능한 서브넷 쪽에 있으면 눌러서 옮긴다.
 4. **닫기**를 누른다.
 
-- 설정해둔 subnet내에서 생성될 수 있도록 설정해주자.
 - 인스턴스 하나에 여러 VPC의 서브넷을 연결할 수도 있다. 여러 네트워크를 연결하면 eth0이 기본 게이트웨이가 된다.
 - Windows 이미지(MS-SQL 포함)는 정품 인증을 받아야 하므로 인터넷 게이트웨이가 연결된 서브넷을 eth0으로 둔다.
 
@@ -111,8 +101,6 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 1. 인스턴스 목록에서 컨트롤 플레인으로 쓸 cluster1을 고르고 **플로팅 IP 관리**를 누른다.
 2. 쓸 수 있는 플로팅 IP가 없으면 **+ 생성**으로 만든다.
 3. 플로팅 IP와 네트워크 인터페이스(예: `edu1-cluster1: 192.168.1.14`)를 골라 **연결**을 누른다.
-
-위 작업으로 생성된 인스턴스에 접근하기 위한 수단으로 **플로팅 IP**를 설정해주자.
 
 - 외부에서 인스턴스로 접속하려면 인스턴스에 플로팅 IP를 연결해야 한다.
 - 외부 네트워크로 나갈 수 없는 네트워크 인터페이스에는 연결할 수 없다. 서브넷에 인터넷 게이트웨이가 연결된 라우팅 테이블이 붙어 있어야 한다.
@@ -132,14 +120,9 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 | 사용자 이름 | `ubuntu` | `ubuntu` (Specify username) |
 | 인증 | 사용자 인증에서 Public Key를 고르고 `K-PaaS-Key.pem` 지정 | Advanced SSH settings에서 Use private key를 켜고 `K-PaaS-Key.pem` 지정 |
 
-앞서 저장해둔 **키페어 정보**와 **플로팅 IP**정보를 통해서 인스턴스에 접속할 수 있다.
-
 #### SSH 생성 및 배포
 
-플로팅 IP가 별도로 존재하지 않는 인스턴스는 별도의 과정을 통해서 접속할 수 있다. 일련의 과정에 대해서 알아보자.
-
-**방법** : RSA 공개키를 이용하여 SSH 접속 설정하기.
-- SSH Key 생성 및 배포 이후의 모든 설치과정은 **Control Plane Node**에서 진행한다.
+플로팅 IP가 없는 인스턴스에는 컨트롤 플레인 노드에서 SSH로 접속한다. 컨트롤 플레인에서 RSA 키를 만들고, 그 공개키를 각 워커 노드에 등록한다. SSH Key 생성 및 배포 이후의 모든 설치 과정은 **Control Plane Node**에서 진행한다.
 
 1. Control Plane 노드에서 RSA 공개키 생성
 
@@ -168,7 +151,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 
 4. 해당 값을 워커노드의 각 authorized_keys 파일에 추가하기
 
-5. 이를 통한 성공적인 (컨트롤 플레인->워커)로의 접속 확인하기
+5. 컨트롤 플레인에서 워커로 접속되는지 확인하기
 
    ```console
    ubuntu@mgr-cluster1:~$ sudo ssh ubuntu@<인스턴스 IP> -i .ssh/id_rsa
@@ -210,15 +193,11 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
    ubuntu@mgr-cluster3:~$
    ```
 
-> 물론 워커노드에 플로팅 IP가 존재하지 않는다면, 최초 접근은 다른 방식으로 해야한다.
-**sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}**
-컨트롤 플레인 노드에서 위와 같은 입력을 통해서 워커노드에 접근할 수 있고, authorized_keys 파일 수정을 통해서 rsa 공개키를 통해서 접속할 수 있게 된다.
+> 워커 노드에 플로팅 IP가 없으면 처음 한 번은 pem 파일로 접속한다. 컨트롤 플레인 노드에서 `sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}`을 입력해 워커 노드에 들어간 뒤 authorized_keys 파일을 고치면, 그다음부터 RSA 공개키로 접속할 수 있다.
 
 ### NFS 서버 설치
 
-워커노드로 사용하지 않을 것이기 때문에, authorized_keys파일을 건들지 않고, **sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}** 을 입력하여 인스턴스에 접속한다.
-> 이때, 에러가 뜰 수 있는데
-pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파일 권한모드를 변경해주자.
+NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그대로 두고, `sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}`로 접속한다. 이때 에러가 나면 `$ chmod 600 {pem파일}`로 pem 파일의 권한을 바꾼다.
 
 #### 설치 가이드
 
@@ -273,15 +252,13 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
                    <world>(rw,async,wdelay,no_root_squash,no_subtree_check,sec=sys,rw,secure,no_root_squash,no_all_squash)
    ```
 
-위 동작까지 수행했다면, 클라우드 플랫폼 사용을 위한 **IaaS 환경 구축**은 완수했다고 할 수 있다.
-
 ## 컨테이너 플랫폼 구축
 
 ### 설치 과정
 
 ![K-PaaS Container Platform을 인스턴스 환경 구성, 클러스터 설치, 포털 설치, 필요한 서비스 설치 순서로 구축하는 과정](./images/iaas-kubernetes-install-3.svg)
 
-앞서 인스턴스 환경을 구성해보았다. 이제는 클러스터를 설치해보자.
+첫 단계인 인스턴스 환경 구성은 앞에서 마쳤다. 이 글에서는 클러스터 설치까지 다룬다.
 
 ### 클러스터 설치 준비
 
@@ -416,15 +393,15 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
 git clone https://github.com/K-PaaS/cp-deployment.git
 ```
 
-git clone을 통해서 설치한다. 받은 저장소에는 `applications`, `edge`, `multi`, `single`, `standalone` 폴더가 있다. 이를 통해서 클러스터 설치에 필요한 Deployment를 다운로드했다.
+받은 저장소에는 `applications`, `edge`, `multi`, `single`, `standalone` 폴더가 있다.
 
 #### 환경변수 정의
 
-클러스터 설치에 필요한 환경변수를 사전 정의 후 쉘 스크립트를 통해 설치를 진행할 것이다.
+설치 스크립트가 쓸 환경변수를 먼저 정의한다.
 
-1. **$ cd cp-deployment/single/** 명령을 입력하여 **클러스터 설치경로로 이동**한다.
+1. `$ cd cp-deployment/single/`로 클러스터 설치 경로로 이동한다.
 
-2. **$ vi cp-cluster-vars.sh** 명령을 입력하여 **클러스터 설치에 필요한 환경변수 정보를 입력**한다.
+2. `$ vi cp-cluster-vars.sh`로 파일을 열어 환경변수를 입력한다.
 
 **(예시)**
 
@@ -517,17 +494,13 @@ v1.6.0부터는 위 표의 마지막 변수 이름이 `INGRESS_NGINX_IP`다. v1.
 
 #### 쉘 스크립트 배포
 
-**$ source deploy-cp-cluster.sh** 명령을 입력하여 진행한다.
-
-- 쉘 스크립트를 통해 필요 패키지 설치, 클러스터 설치 환경변수 설정, Ansible playbook을 통한 컨테이너 플랫폼 클러스터 설치를 순차적으로 진행한다.
-> 이때, skipping 로그를 확인할 수 있는데,
-실행 조건에 맞지 않아 건너뛴 작업이라, 무시해도 된다.
+`$ source deploy-cp-cluster.sh`를 실행한다. 스크립트가 필요한 패키지 설치, 클러스터 설치 환경변수 설정, Ansible playbook을 통한 컨테이너 플랫폼 클러스터 설치를 차례로 진행한다. 로그에 나오는 skipping은 실행 조건에 맞지 않아 건너뛴 작업이라 무시해도 된다.
 
 여기까지 하면 클러스터 설치는 끝난다. 외부에서 Ingress로 들어오려면 네트워크 인터페이스를 하나 더 붙여야 한다.
 
 #### 네트워크 인터페이스 추가
 
-우선, 설치한 클러스터에서 **$ kubectl get svc -n ingress-nginx**를 입력하여 입력한 ip주소가 잘 붙어있는지 확인하자.
+먼저 `$ kubectl get svc -n ingress-nginx`로, 환경변수에 넣은 IP가 ingress-nginx 서비스에 붙어 있는지 확인한다.
 
 ```console
 ubuntu@mgr-cluster1:~/cp-deployment/single$ kubectl get svc -n ingress-nginx
@@ -536,11 +509,7 @@ ingress-nginx-controller             LoadBalancer   <CLUSTER-IP>   <EXTERNAL-IP>
 ingress-nginx-controller-admission   ClusterIP      <CLUSTER-IP>   <none>          443/TCP                      13d
 ```
 
-> 이걸 사용하는 간단한 이유를 설명하자면
-**NGINX Ingress Controller를 통해서 바깥에서 들어오는 트래픽을 내부 서비스로 라우팅 하기 위함**이다.
-설치한 클러스터에 등록한 정보를 새로운 **네트워크 인터페이스**로 등록하여 사용하도록 한다.
-
-새로운 네트워크 인터페이스를 추가하려면 인스턴스를 중지하고 수행해주자.
+NGINX Ingress Controller는 바깥에서 들어오는 트래픽을 내부 서비스로 라우팅한다. 이 컨트롤러의 IP를 새 **네트워크 인터페이스**로 등록한다. 인터페이스를 추가할 때는 인스턴스를 중지하고 작업한다.
 
 | 항목 | 입력값 |
 | --- | --- |
@@ -564,15 +533,13 @@ ingress-nginx-controller-admission   ClusterIP      <CLUSTER-IP>   <none>       
 
 마지막 규칙은 TCP 포트 전체를 모든 주소에 연 것이다. 실제 서비스에서는 필요한 포트만 열어야 한다.
 
-네트워크 인터페이스를 사용할 서브넷까지 지정해준 뒤, 컨트롤 플레인 노드의 네트워크 인터페이스에 추가적인 연결을 진행해준다.
+서브넷까지 지정해 네트워크 인터페이스를 만들었으면 컨트롤 플레인 노드에 추가로 연결한다.
 
 ![플로팅 IP 하나는 mgr-cluster1의 기본 인터페이스에, 다른 하나는 ingress-nginx-controller의 EXTERNAL-IP를 가진 인터페이스에 연결한 플로팅 IP 관리 화면](./images/iaas-kubernetes-install-8.png)
 
-플로팅 IP 까지 추가해주면 된다. 여기까지 진행하여 클러스터 설치에 대한 작업이 완료되었다.
+마지막으로 새 인터페이스에 플로팅 IP를 연결한다.
 
 #### 클러스터 설치 확인
-
-설치된 클러스터는 아래와 같이 확인해볼 수 있다.
 
 ##### 노드 확인
 
@@ -634,7 +601,7 @@ nodelocaldns-xhvzx                        1/1     Running   0              163m
 kubectl delete -f deployment.yaml -f service.yaml 
 ```
 
-위 명령을 실행하면 `deployment.yaml`의 Deployment 객체와 `service.yaml`의 Service 객체가 지워진다. 파드를 삭제할 때에는 **kubectl delete pod {pod name}** 명령을 입력하자.
+위 명령을 실행하면 `deployment.yaml`의 Deployment 객체와 `service.yaml`의 Service 객체가 지워진다. 파드는 `kubectl delete pod {pod name}`으로 지운다.
 
 ## 참고: AWS의 퍼블릭 서브넷과 프라이빗 서브넷
 

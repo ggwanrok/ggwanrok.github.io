@@ -19,7 +19,7 @@ description: "프로세스가 보는 주소와 실제 RAM의 차이로 이해하
 
 ![Process A와 Process B가 저마다 Stack, Heap, Data, Text로 된 Virtual Address Space를 가진 모습](./images/virtual-memory-2.svg)
 
-각 프로세스는 자신의 주소 공간만 바라본다. 이렇게 프로그램이 바라보는 메모리와 실제 물리 메모리를 분리하는 것이 **가상 메모리(Virtual Memory)** 의 핵심이다.
+각 프로세스는 자신의 주소 공간만 바라본다. 이렇게 프로그램이 바라보는 메모리와 실제 물리 메모리를 분리하는 방식이 **가상 메모리(Virtual Memory)** 다.
 
 ## 가상 주소와 물리 주소
 
@@ -62,13 +62,13 @@ Physical Memory
 
 ## Page Table
 
-그렇다면 가상 페이지가 물리 메모리의 어느 프레임에 있는지는 어떻게 찾을까. 앞의 표처럼 Page와 Page Frame의 관계를 관리하는 것이 **Page Table**이다.
+가상 페이지가 물리 메모리의 어느 프레임에 있는지는 **Page Table**에서 찾는다. 앞의 표처럼 Page와 Page Frame의 관계를 관리하는 표다.
 
 프로세스가 특정 가상 주소를 사용하면 해당 주소가 속한 가상 페이지를 기준으로 Page Table을 확인해 대응되는 Page Frame을 찾는다. 주소를 개념적으로 나누면 다음과 같이 생각할 수 있다.
 
 ![Virtual Page Number가 Page Table을 거쳐 Physical Frame Number로 바뀌고 Offset은 그대로 유지되는 주소 변환](./images/virtual-memory-4.svg)
 
-페이지 자체의 위치는 바뀌지만 **페이지 내부에서의 위치인 Offset은 유지된다.** 결국 주소 변환은 크게 Virtual Page → Page Table → Physical Frame의 관계를 찾는 과정이라고 볼 수 있다.
+페이지 자체의 위치는 바뀌지만 **페이지 내부에서의 위치인 Offset은 유지된다.**
 
 ## Page Fault
 
@@ -107,11 +107,3 @@ cat /proc/<pid>/maps
 ```
 
 여기서 앞의 주소 범위는 해당 프로세스의 **가상 주소 범위**다. 이 예시는 32비트 시스템의 오래된 출력으로, `r-xp`인 첫 줄이 `/sbin/init`의 Text, `rw-p`인 둘째 줄이 Data에 해당한다. Heap과 Stack은 `[heap]`, `[stack]`으로 표시된 줄에 나타나며 이 예시에는 없다. 이처럼 `Text / Data / Heap / Stack`으로 설명했던 주소 공간을 실제 실행 중인 프로세스에서도 메모리 매핑 형태로 확인할 수 있다.
-
-## 정리
-
-가상 메모리를 단순히 **RAM이 부족할 때 디스크를 사용하는 기술**이라고 이해하면 핵심을 놓치게 된다. 가상 메모리의 출발점은 **프로세스가 사용하는 주소와 실제 물리 메모리 주소를 분리하는 것**이다.
-
-프로세스는 자신만의 가상 주소 공간을 기준으로 실행되고, Page Table을 통해 가상 페이지와 Page Frame의 관계가 관리된다. 덕분에 가상 주소 공간에서는 연속된 메모리가 실제 RAM에서는 흩어져 있을 수 있고, 서로 다른 프로세스가 동일한 가상 주소를 사용하더라도 서로 다른 물리 메모리를 사용할 수 있다.
-
-그리고 우리가 흔히 배우는 `Text`, `Data`, `Heap`, `Stack` 역시 결국 **이 가상 주소 공간 위에 구성되는 영역**이다.

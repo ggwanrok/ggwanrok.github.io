@@ -35,7 +35,7 @@ saveMemory();
 recordUsage();
 ```
 
-Spring AI에서는 이런 공통 처리를 `Advisor`로 분리할 수 있다. Tool이 **모델이 무엇을 할 수 있는가**를 확장한다면, Advisor는 **모델 호출이 어떤 과정을 거치는가**를 구성하는 쪽에 가깝다.
+Spring AI에서는 이런 공통 처리를 `Advisor`로 분리할 수 있다. Tool은 모델이 할 수 있는 일을 늘리고, Advisor는 모델 호출이 거치는 과정을 구성한다.
 
 ```text
 ChatClient
@@ -235,7 +235,7 @@ Response
 
 ## RAG와 Memory
 
-Advisor가 흥미로운 이유는 이전에 따로 배웠던 기능들도 이 Pipeline 안에서 다시 볼 수 있기 때문이다. 예를 들어 RAG의 기본 흐름은 다음과 같다.
+RAG와 Chat Memory도 Advisor로 이 Pipeline에 넣을 수 있다. RAG의 기본 흐름은 다음과 같다.
 
 ```text
 사용자 질문
@@ -249,7 +249,7 @@ Prompt에 Context 추가
 Model
 ```
 
-결국 모델 호출 전에 검색하고 검색 결과를 Prompt에 넣는 요청 처리가 추가되는 구조다. Spring AI에서는 이런 RAG 처리를 `QuestionAnswerAdvisor`나 `RetrievalAugmentationAdvisor` 같은 Advisor를 통해 `ChatClient`에 조립할 수 있다.
+모델 호출 전에 검색하고 검색 결과를 Prompt에 넣는 요청 처리가 추가되는 구조다. Spring AI에서는 이런 RAG 처리를 `QuestionAnswerAdvisor`나 `RetrievalAugmentationAdvisor` 같은 Advisor를 통해 `ChatClient`에 조립할 수 있다.
 
 Chat Memory 역시 비슷하다.
 
@@ -315,58 +315,8 @@ LLM
 
 오래된 대화 내용이 현재 정책보다 우선해서는 안 되고, Memory에 다른 사용자의 문서 내용이 들어 있다고 해서 현재 사용자의 검색 권한이 확장되어서도 안 된다.
 
-결국 Advisor는 단순히 Logging을 붙이는 부가기능 정도가 아니다. **ChatClient 요청이 모델에 도달하기 전 어떤 Context와 정책을 거칠 것인지를 조립하는 Pipeline**으로 볼 수 있다.
+## 전체 요청 흐름
 
-## 전체 구조
-
-여기까지 오면 처음의 단순한 LLM 호출과는 구조가 상당히 달라진다. 처음에는 User의 질문이 LLM을 거쳐 Response로 나오는 정도였다. RAG를 붙이면 외부 지식이 들어온다. Tool을 붙이면 실제 Application 기능을 사용할 수 있다. Agent가 되면 행동 결과를 바탕으로 다음 행동을 다시 결정한다. MCP를 붙이면 Tool의 구현 위치도 Application 밖으로 확장된다. 그리고 Advisor는 이 전체 모델 호출 Pipeline 앞뒤에 공통 정책을 적용한다.
-
-Spring Application의 구조로 한 번에 보면 다음과 같다.
+Advisor를 거친 요청에 앞의 두 글에서 본 Tool과 MCP까지 더하면 다음 순서로 처리된다.
 
 ![사용자 요청이 Controller, Service, ChatClient와 Advisor Chain을 거쳐 LLM에 가고, Tool이 필요하면 Local, Search, MCP Tool을 실행한 뒤 LLM이 다시 판단해 최종 응답을 만드는 전체 흐름](./images/tool-calling-agent-mcp-3.svg)
-
-각 요소의 역할도 명확하게 나눌 수 있다.
-
-```text
-RAG
-→ 외부 지식을 가져온다.
-
-Tool
-→ Application의 기능을 모델에게 제공한다.
-
-ToolContext
-→ 모델이 판단하지 않아야 할 값을 Tool에 전달한다.
-
-Agent
-→ 행동 결과를 보고 다음 행동을 다시 결정한다.
-
-MCP
-→ Tool과 Resource를 Application 밖과 표준 방식으로 연결한다.
-
-Advisor
-→ AI 요청과 응답에 공통 Context와 정책을 적용한다.
-```
-
-Spring AI의 역할은 이 모든 판단을 대신해주는 것이 아니다. 대신 각각 따로 구현하면 복잡해질 AI Application의 요소들을 ChatClient, Advisor, RAG, Tool, MCP 같은 추상화를 통해 Spring Application 안에서 조립할 수 있도록 해준다.
-
-## 마무리
-
-LLM Application을 처음 접하면 가장 중요한 것은 모델 자체처럼 보인다.
-
-- 어떤 모델을 사용할까?
-- Prompt를 어떻게 작성할까?
-
-물론 중요하다. 하지만 실제 서비스로 갈수록 다른 질문들이 함께 등장한다.
-
-- 모델에게 어떤 지식을 제공할 것인가?
-- 어떤 기능까지 사용할 수 있게 할 것인가?
-- 어떤 값은 모델에게 맡기지 않을 것인가?
-- 실제 행동의 허용 여부는 어디서 검증할 것인가?
-- 여러 행동이 필요하면 어떻게 반복할 것인가?
-- 그 반복은 언제 멈출 것인가?
-- 외부 Tool은 어떤 방식으로 연결할 것인가?
-- 모든 AI 요청에 적용되는 정책은 어디에 둘 것인가?
-
-이 질문들을 하나씩 해결하면서 RAG, Tool, Agent, MCP, Advisor 같은 구조가 등장한다.
-
-결국 AI Service를 만든다는 것은 모델에게 모든 것을 맡기는 것이 아니다. **모델이 잘하는 판단과 Application이 책임져야 할 실행·통제·정책을 나누고, 그 사이를 적절한 추상화로 연결하는 것**이다.

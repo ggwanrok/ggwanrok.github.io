@@ -68,7 +68,7 @@ Exception
 ROLLBACK
 ```
 
-즉 Transaction의 핵심은 **여러 Database 작업을 하나의 성공과 실패로 묶는 것**이다.
+즉 Transaction은 **여러 Database 작업을 하나의 성공과 실패로 묶는다.**
 
 ### ACID
 
@@ -110,7 +110,7 @@ public void order(
 - Commit 또는 Rollback
 - Transaction 종료
 
-그렇다면 이 코드는 누가 실행할까? 이미 앞에서 배웠던 Proxy가 다시 등장한다.
+이 코드는 앞에서 본 Proxy가 실행한다.
 
 ### @Transactional의 Proxy
 
@@ -135,7 +135,7 @@ Transaction Proxy
    └─ 실패 → ROLLBACK
 ```
 
-실제 Service Method에는 Transaction 관리 코드가 없다. Proxy가 Method 호출을 먼저 받아 Transaction을 시작하고 실제 Business Logic을 호출한다. 정상적으로 끝나면 Commit한다. RuntimeException이나 Error가 Method 밖으로 나오면 Rollback한다(자세한 규칙은 아래 Exception과 Rollback에서 다룬다). 결국 Caller → Proxy → Target이라는 호출 구조를 통해 Transaction 기능이 적용되는 것이다.
+실제 Service Method에는 Transaction 관리 코드가 없다. Proxy가 Method 호출을 먼저 받아 Transaction을 시작하고 실제 Business Logic을 호출한다. 정상적으로 끝나면 Commit한다. RuntimeException이나 Error가 Method 밖으로 나오면 Rollback한다(자세한 규칙은 아래 Exception과 Rollback에서 다룬다).
 
 ### 조회만 하는 Transaction
 
@@ -252,7 +252,7 @@ PaymentService.pay()
 
 ![Transaction A 하나 안에서 OrderService.order()가 PaymentService.pay()를 부르는 구조](./images/spring-boot-7-transaction-1.svg)
 
-둘은 같은 Transaction이다. 따라서 `pay()`에서 문제가 발생하고 Transaction이 Rollback되어야 한다면 주문 과정 전체도 영향을 받는다. 이게 `REQUIRED`의 핵심이다.
+둘은 같은 Transaction이다. 따라서 `pay()`에서 문제가 발생하고 Transaction이 Rollback되어야 한다면 주문 과정 전체도 영향을 받는다.
 
 > **호출되는 Method가 Transaction을 하나 더 만드는 것이 아니라, 이미 존재하는 업무 단위에 참여한다.**
 
@@ -374,7 +374,7 @@ Transaction A
 
 ![REQUIRES_NEW에서 Outer의 Transaction A가 작업 1 뒤에 멈추고, Inner의 Transaction B가 따로 COMMIT한 다음, Transaction A가 작업 3을 하고 COMMIT 또는 ROLLBACK하는 순서](./images/spring-boot-7-transaction-2.svg)
 
-따라서 중요한 질문은 **이 작업이 바깥 업무와 반드시 함께 성공하고 실패해야 하는가?**다. 그렇다면 같은 Transaction에 참여시키고, 정말 독립적으로 확정되어야 하는 작업이라면 별도의 Transaction 경계를 고려한다.
+이 작업이 바깥 업무와 반드시 함께 성공하고 실패해야 한다면 같은 Transaction에 참여시키고, 정말 독립적으로 확정되어야 하는 작업이라면 별도의 Transaction 경계를 고려한다.
 
 #### Self Invocation과 Transaction 설정
 
@@ -462,9 +462,7 @@ public void process() {
 
 ## 동시성 문제와 Lock
 
-여기까지 보면 Transaction이 Database의 정합성을 모두 해결해주는 것처럼 느껴질 수 있다. 하지만 중요한 문제가 하나 남아 있다.
-
-> **여러 Transaction이 동시에 같은 데이터를 수정하면 어떻게 될까?**
+Transaction으로 묶었다고 Database의 정합성이 모두 지켜지는 것은 아니다. 여러 Transaction이 동시에 같은 데이터를 수정하면 문제가 생긴다.
 
 예를 들어 상품 재고가 10개다. Transaction A가 `stock = 10`을 조회하고, 거의 동시에 Transaction B도 `stock = 10`을 조회한다. 두 Transaction 모두 재고를 하나 감소시켜 각자 `10 → 9`로 계산한다.
 
@@ -545,11 +543,11 @@ version = 4
 
 #### 낙관적 락의 충돌 감지
 
-이 부분이 중요하다. 낙관적 락은 처음부터 다른 Transaction의 접근을 막지 않는다.
+낙관적 락은 처음부터 다른 Transaction의 접근을 막지 않는다.
 
 ![A와 B가 모두 조회하고 둘 다 작업할 수 있으며, 수정할 때 충돌을 확인하는 낙관적 락의 흐름](./images/spring-boot-7-transaction-4.svg)
 
-즉 핵심은 **Lock을 먼저 획득한다.**가 아니라 **Version을 이용해 내가 읽은 뒤 다른 Transaction이 먼저 수정했는지 확인한다.**는 것이다. 충돌이 발견되면 해당 작업은 실패하게 되고 Application에서 다시 시도할지, 사용자에게 실패를 알릴지 결정해야 한다. 재시도는 `@Version`이 자동으로 해주는 것이 아니다. 필요하다면 별도의 Retry 정책을 만들어야 한다.
+Lock을 먼저 획득하는 대신 **Version을 이용해 내가 읽은 뒤 다른 Transaction이 먼저 수정했는지 확인한다.** 충돌이 발견되면 해당 작업은 실패하게 되고 Application에서 다시 시도할지, 사용자에게 실패를 알릴지 결정해야 한다. 재시도는 `@Version`이 자동으로 해주는 것이 아니다. 필요하다면 별도의 Retry 정책을 만들어야 한다.
 
 #### Optimistic Lock이 맞는 상황
 
@@ -713,15 +711,11 @@ Lock 유지 증가
 다른 Transaction 대기
 ```
 
-그래서 Transaction은 단순히 크게 묶는 것이 아니라 **같이 성공하고 실패해야 하는 Business Logic의 범위를 기준으로 명확하게 잡는 것**이 중요하다.
+그래서 Transaction의 범위는 **같이 성공하고 실패해야 하는 Business Logic**만큼만 잡는다.
 
-## 정리
+## 요청 하나가 지나가는 경로
 
-> **Transaction은 여러 Database 작업을 하나의 일관된 업무 단위로 묶어 성공과 실패의 경계를 만들고, Spring은 이를 Proxy 기반의 `@Transactional`로 관리한다. 그리고 여러 Transaction 사이에서 발생하는 충돌은 별도의 동시성 제어 전략으로 해결해야 한다.**
-
-## 시리즈 전체 요청 흐름
-
-이번 7편까지 연결하면 지금까지 따로 공부했던 Spring의 개념들도 하나의 요청 안에서 거의 전부 만난다.
+이 시리즈에서 다룬 기능은 요청 하나 안에서 다음 순서로 동작한다.
 
 ```text
 Client
@@ -771,5 +765,3 @@ Database
   ├─ Transaction
   └─ Concurrency Control
 ```
-
-IoC와 DI가 객체를 연결하고, Proxy와 AOP가 호출을 가로채고, JPA가 Entity를 관리하며, Transaction이 Database 변경의 경계를 지킨다.

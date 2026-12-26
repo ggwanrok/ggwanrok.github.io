@@ -5,7 +5,7 @@ series: cloud-native
 description: "MSA를 확장하는 세 축과 MSA의 4가지 특성, 12 Factors를 항목별로 정리하기."
 ---
 
-마이크로서비스 아키텍처를 규정하는 방법에는 정론이라 할 것이 없어서, 상황에 맞게 기준을 정하는 것이 대부분이다. 이 글에서는 자주 쓰는 기준인 **The Art of Scalability의 세 축**과 **12 Factors**를 살펴본다. 그 사이에 12 Factors와 이어지는 MSA의 네 가지 특성을 함께 정리한다.
+마이크로서비스 아키텍처를 규정하는 방법에는 정론이라 할 것이 없어서, 상황에 맞게 기준을 정하는 것이 대부분이다. 이 글에서는 자주 쓰는 기준인 **The Art of Scalability의 세 축**과 **12 Factors**, 그리고 12 Factors와 이어지는 MSA의 네 가지 특성을 정리한다.
 
 ## The Art of Scalability의 세 축
 
@@ -52,9 +52,7 @@ The Art of Scalability는 마이클 T. 피셔와 마틴 L. 애보트가 쓴 책�
 
 ## 12 Factors
 
-12 Factors는 Heroku가 Cloud 환경에서 수많은 Application을 운영한 경험을 바탕으로 정리한 12가지 원칙이다. 서비스로 제공하는 Application(SaaS)을 만들기 위한 설계 원칙이고, MSA만을 위한 규칙은 아니다. Cloud 위에서 실행되는 Application이라면 공통적으로 적용할 수 있는 점검 목록에 가까워서, 클라우드 네이티브 MSA를 설계할 때도 기준으로 많이 쓴다.
-
-각 항목을 볼 때는 정의를 외우기보다 **이 원칙을 지키지 않으면 어떤 문제가 생기는가?**를 함께 보면 이해하기 쉽다.
+12 Factors는 Heroku가 Cloud 환경에서 수많은 Application을 운영한 경험을 바탕으로 정리한 12가지 원칙이다. 서비스로 제공하는 Application(SaaS)을 만들기 위한 설계 원칙이고, MSA만을 위한 규칙은 아니다. Cloud 위에서 실행되는 Application이라면 공통적으로 적용할 수 있어서, 클라우드 네이티브 MSA를 설계할 때도 기준으로 많이 쓴다.
 
 ### 1. 코드베이스 (Codebase)
 
@@ -65,13 +63,6 @@ The Art of Scalability는 마이클 T. 피셔와 마틴 L. 애보트가 쓴 책�
   - 코드베이스는 단일 저장소일 수도 있고, 루트 커밋을 공유하는 여러 저장소일 수도 있다.
 - 같은 코드베이스로 dev, staging, prod 등 여러 환경에 배포한다.
   - 환경마다 코드가 달라지는 것이 아니라, 같은 코드에 다른 설정이 붙는다.
-
-```
-Codebase (1개)
-   ├─ dev 배포
-   ├─ staging 배포
-   └─ prod 배포
-```
 
 ### 2. 종속성 (Dependencies)
 
@@ -116,7 +107,7 @@ dependencies {
 - 실행 환경에 "이미 깔려 있을 것"이라고 가정하지 않는다.
   - 서버에 `curl`이 설치되어 있을 것이라고 믿고 호출하는 것도 암묵적인 종속성이다. 꼭 필요하면 Application에 함께 포함한다.
 - 이 원칙이 지켜져야 새로운 개발자나 새로운 서버가 런타임과 종속성 관리 도구만 설치하고 코드를 받아 바로 Build할 수 있다.
-  - Container Image는 이 원칙을 실행 환경까지 확장한 것으로 볼 수 있다.
+  - Container Image는 이 원칙을 실행 환경까지 확장한 것이다.
 
 ### 3. 설정 (Config)
 
@@ -126,8 +117,7 @@ dependencies {
   - DB나 Memcached 같은 백엔드 서비스의 주소, Amazon S3나 트위터 같은 외부 서비스의 주소와 인증 정보가 해당한다.
 - 이런 값은 Application 소스에 상수로 저장하지 않고 실행 환경에서 주입한다.
   - 위 도식은 환경별 설정 파일을 나눠 두는 예시다. 12 Factors는 이렇게 환경 이름으로 묶은 설정보다, 배포마다 따로 관리하는 환경 변수를 권한다. 환경 변수로 두면 코드를 고치지 않고 설정을 바꿀 수 있다.
-- 판단 기준은 단순하다.
-  - 지금 당장 코드를 공개해도 인증 정보가 노출되지 않는다면 설정이 잘 분리된 것이다.
+- 지금 당장 코드를 공개해도 인증 정보가 노출되지 않는다면 설정이 잘 분리된 것이다.
 - Kubernetes에서는 ConfigMap과 Secret이 이 역할을 담당한다.
 
 ### 4. 백엔드 서비스 (Backing services)
@@ -230,7 +220,7 @@ dependencies {
 
 ## 12 Factors와 네 가지 특성의 관계
 
-12 Factors를 앞에서 본 4가지 특성과 연결해서 보면 다음과 같이 묶어볼 수 있다.
+12 Factors를 앞에서 본 네 가지 특성에 따라 묶으면 다음과 같다.
 
 ```
 무상태
@@ -246,13 +236,9 @@ CI/CD
 → 빌드, 릴리즈, 실행 / dev·prod 일치 / admin 프로세스
 ```
 
-공식적으로 정해진 분류는 아니지만, 각 원칙이 어떤 특성을 만들기 위한 것인지 이해하는 데에는 도움이 된다. 결국 12 Factors가 말하는 방향은 하나로 모인다.
-
-> Application을 언제든 새로 만들고, 늘리고, 교체하고, 버릴 수 있는 상태로 유지한다.
-
-이 관점은 뒤의 Kubernetes Resource 관리 글에도 그대로 이어진다.
+공식적으로 정해진 분류는 아니다. Kubernetes에서는 이 원칙들을 다음 Resource와 기능으로 적용한다.
 
 - 설정은 ConfigMap과 Secret으로: [Kubernetes Resource 관리 6 - ConfigMap, Secret](/posts/kubernetes-6-configmap-secret/)
 - 확장은 `replicas`로: [Kubernetes Resource 관리 2 - Pod, ReplicaSet, Deployment](/posts/kubernetes-2-pod-deployment/)
 - 관리 작업은 Job으로: [Kubernetes Resource 관리 7 - Job, CronJob](/posts/kubernetes-7-job-cronjob/)
-- 종료는 SIGTERM과 Graceful Shutdown으로 연결된다.
+- 종료는 SIGTERM과 Graceful Shutdown으로

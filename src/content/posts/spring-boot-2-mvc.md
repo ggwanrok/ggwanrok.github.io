@@ -300,13 +300,13 @@ Client
 
 ![Client의 요청을 DispatcherServlet이 받아 UserController, OrderController, ProductController로 나누어 보내는 구조](./images/spring-boot-2-mvc-2.svg)
 
-즉 DispatcherServlet은 **Spring MVC의 모든 HTTP Request를 받아 적절한 Controller로 연결해주는 중앙 진입점**이라고 볼 수 있다.
+즉 DispatcherServlet은 **Spring MVC의 모든 HTTP Request를 받아 적절한 Controller로 연결해주는 중앙 진입점**이다.
 
 ### HandlerMapping
 
 DispatcherServlet이 `GET /api/users/10`을 받은 시점에는 아직 어떤 Controller Method를 실행해야 하는지 모른다. 이를 찾는 역할이 **HandlerMapping**이다.
 
-HandlerMapping은 현재 Request를 처리할 **Handler**를 찾는다. Spring MVC에서 일반적인 Handler는 Controller Method라고 이해하면 된다. 다음 Controller가 있다고 하자.
+HandlerMapping은 현재 Request를 처리할 **Handler**를 찾는다. Spring MVC에서 일반적인 Handler는 Controller Method다. 다음 Controller가 있다고 하자.
 
 ```java
 @RestController
@@ -344,7 +344,7 @@ HandlerMapping
 UserController.getUser(...)
 ```
 
-대표적으로 `RequestMappingHandlerMapping`이 이러한 역할을 한다. 즉 HandlerMapping의 역할을 한 문장으로 정리하면 **누가 이 Request를 처리할 것인가?**이다.
+대표적으로 `RequestMappingHandlerMapping`이 이러한 역할을 한다. 즉 HandlerMapping은 **누가 이 Request를 처리할 것인가?**에 답한다.
 
 ### HandlerAdapter
 
@@ -403,7 +403,7 @@ public class UserController {
 }
 ```
 
-Client가 `GET /api/users/10`을 요청하면 Spring MVC가 이 Request를 위 Method와 연결하고, `getUser(10L)` 형태로 실행할 수 있도록 처리한다. Controller는 결국 HTTP 세계와 Application 내부 사이의 경계라고 볼 수 있다. Controller에서는 주로 다음과 같은 일을 담당한다.
+Client가 `GET /api/users/10`을 요청하면 Spring MVC가 이 Request를 위 Method와 연결하고, `getUser(10L)` 형태로 실행할 수 있도록 처리한다. Controller는 HTTP와 Application 내부 사이의 경계다. Controller에서는 주로 다음과 같은 일을 담당한다.
 
 - 요청 URL 연결
 - HTTP Method 연결
@@ -676,8 +676,6 @@ Controller Method에서 **필요한 데이터가 무엇인지 선언하기만 �
 | `@CookieValue`    | Cookie                      |
 | `@ModelAttribute` | Query/Form 데이터를 객체에 Binding |
 
-모두 외우기보다는 **HTTP의 어느 부분에서 데이터를 가져오는가?**를 기준으로 이해하는 것이 좋다.
-
 #### Spring의 Controller Method 실행 방법
 
 `userController.getUser(10L);`처럼 Controller Method를 직접 호출하는 코드는 어디에도 없다. HandlerMapping이 찾은 Controller Method 정보를 HandlerAdapter가 받아 Parameter를 준비하고, Java의 **Reflection**으로 실행한다. Reflection은 **실행 중인 Java 프로그램이 클래스나 Method의 정보를 확인하고 동적으로 다룰 수 있도록 제공하는 기능**이다. 개념적인 형태는 다음과 같다.
@@ -692,15 +690,15 @@ Reflection은 다음 글에서 IoC와 DI의 내부 동작을 볼 때 다시 다�
 
 ## Framework 영역과 개발자 영역
 
-이 흐름을 이해할 때 한 번 더 나누어 보면 좋다. 우리가 직접 구현하는 영역과 Tomcat, Spring MVC가 대신 처리하는 영역이다.
+이 흐름은 우리가 직접 구현하는 영역과 Tomcat, Spring MVC가 대신 처리하는 영역으로 나뉜다.
 
 ![Servlet Container인 Tomcat 다음에 Spring MVC의 DispatcherServlet, HandlerMapping, HandlerAdapter가 이어지고, Controller, Service, Repository는 개발자 영역이라는 구분](./images/spring-boot-2-mvc-4.svg)
 
-물론 내부적으로는 훨씬 많은 Component들이 동작한다. 하지만 개발자 입장에서 중요한 것은 **Framework가 HTTP Request를 우리가 작성한 Controller Method까지 연결해준다는 것**이다. 그 이후부터 우리가 작성한 Controller, Service, Repository가 Application의 기능을 수행한다.
+내부에서는 그림보다 더 많은 Component가 동작한다. Framework가 HTTP Request를 우리가 작성한 Controller Method까지 연결해주고, 그 이후부터 우리가 작성한 Controller, Service, Repository가 Application의 기능을 수행한다.
 
 ### Spring MVC를 직접 만든다면?
 
-지금까지의 구조를 보면 Spring MVC가 굉장히 많은 일을 대신하고 있다는 것을 알 수 있다. Socket 연결과 HTTP Parsing은 Tomcat이 맡는다. Spring MVC 없이 Servlet만으로 만든다면 개발자가 그 뒤의 다음 작업들을 직접 구현해야 한다.
+Socket 연결과 HTTP Parsing은 Tomcat이 맡는다. Spring MVC 없이 Servlet만으로 만든다면 개발자가 그 뒤의 다음 작업들을 직접 구현해야 한다.
 
 - URL과 Method를 비교하기
 - 어떤 Controller를 실행할지 찾기
@@ -708,7 +706,7 @@ Reflection은 다음 글에서 IoC와 DI의 내부 동작을 볼 때 다시 다�
 - Controller Method 실행하기
 - 반환값을 JSON 같은 응답 형식으로 바꾸기
 
-Spring MVC는 이 구조를 Framework 내부에 이미 구현해두고 `@GetMapping("/users/{id}")` 같은 선언만으로 사용할 수 있게 해준다. 따라서 Spring Boot가 편리하다는 것은 내부 과정이 사라졌다는 뜻이 아니라, **Spring MVC가 Servlet 위에서 요청을 Controller Method까지 이어 주는 일을 대신하고 있다는 의미다.**
+Spring MVC는 이 구조를 Framework 내부에 이미 구현해두고 `@GetMapping("/users/{id}")` 같은 선언만으로 사용할 수 있게 해준다.
 
 ## Controller, Service, Repository로 나누는 이유
 
@@ -804,7 +802,7 @@ Service는 데이터를 **왜 필요한지**에 집중하고, Repository는 데�
 
 #### Repository의 역할
 
-Repository는 Application과 데이터 저장소 사이의 경계라고 볼 수 있다.
+Repository는 Application과 데이터 저장소 사이의 경계다.
 
 ```text
 Application
@@ -851,7 +849,7 @@ public class UserRepositoryImpl
 
 Spring Data JPA를 사용하면 이 구현 클래스를 직접 작성하지 않는다. 이 내용은 [JPA와 영속성 컨텍스트](/posts/spring-boot-6-jpa/)에서 다룬다.
 
-Service 입장에서는 실제 데이터가 어떤 방법으로 저장되어 있는지보다 `userRepository.findById(id);`처럼 필요한 기능을 사용할 수 있다는 것이 중요하다. 구체적인 데이터 저장 기술은 이후 별도의 영역에서 다룰 수 있다. 이번 글에서는 **Repository가 데이터 접근 책임을 다른 계층으로부터 분리해준다.** 정도로 이해하면 충분하다.
+Service는 데이터가 어떤 방법으로 저장되어 있는지 몰라도 `userRepository.findById(id);`처럼 필요한 기능을 쓸 수 있다. Repository가 데이터 접근 책임을 다른 계층에서 분리해 주기 때문이다.
 
 ### Controller가 Repository를 바로 호출하지 않는 이유
 
@@ -889,13 +887,13 @@ Controller는 여전히 HTTP에 집중하고, Service는 회원 가입이라는 
 
 ### 계층별 역할 분리
 
-결국 Controller, Service, Repository를 나누는 핵심은 **역할 분리**다. 각 계층이 자신의 책임에 집중하게 만드는 것이다.
+Controller, Service, Repository는 저마다 다른 책임을 맡는다.
 
 - **Controller**: HTTP를 이해한다. Application의 업무를 직접 구현하지 않는다.
 - **Service**: Application의 업무를 이해한다. HTTP나 데이터 저장 방법에는 최대한 의존하지 않는다.
 - **Repository**: 데이터 접근을 이해한다. HTTP 요청 처리나 비즈니스 규칙을 담당하지 않는다.
 
-이를 그림으로 보면 더 명확하다.
+그림으로 보면 다음과 같다.
 
 ```text
 Client
@@ -971,9 +969,3 @@ Repository
 
 "10번 데이터를 가져온다."
 ```
-
-## 정리
-
-Tomcat이 받은 HTTP Request는 DispatcherServlet으로 전달된다. HandlerMapping이 요청을 처리할 Controller Method를 찾고, HandlerAdapter가 그 Method를 실행한다.
-
-그런데 우리는 `UserController`도 직접 만들지 않았고, `UserService`도 직접 만들지 않았다. 그럼에도 두 객체는 생성되어 있고 서로 연결되어 있다. 이 객체의 생성과 연결에 대한 제어권을 누가 가지고 있는지는 다음 글에서 **IoC와 DI**로 살펴본다.

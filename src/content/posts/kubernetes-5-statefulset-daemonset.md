@@ -9,9 +9,9 @@ description: "StatefulSet과 Headless Service, 파드별 저장소 연결, 전�
 
 ![StatefulSet이 Pod 세 개를 관리하고 Pod마다 자기 Volume을 따로 가지는 구조](./images/kubernetes-5-statefulset-daemonset-1.svg)
 
-상태가 있는 애플리케이션을 배포하고 관리하기 위한 리소스다. 파드가 고유한 네트워크 ID와 스토리지를 가지고 순차적으로 생성되고 순차적으로 삭제되는 구조로, msa 에서 활용되기 좋은 구조를 가진다.
+상태가 있는 애플리케이션을 배포하고 관리하기 위한 리소스다. 파드가 고유한 네트워크 ID와 스토리지를 가지며, 번호 순서대로 생성되고 줄일 때는 역순으로 삭제된다.
 
-MSA라고 해서 모든 서비스가 상태가 없는(Stateless) 것은 아니다. 각 마이크로서비스는 보통 자신만의 데이터 저장소(DB, Redis, Kafka 등)를 가지는데, 이 저장소를 쿠버네티스에 올릴 때 StatefulSet을 주로 사용한다. Deployment와 비교하면 이유를 알 수 있다.
+MSA라고 해서 모든 서비스가 상태가 없는(Stateless) 것은 아니다. 각 마이크로서비스는 보통 자신만의 데이터 저장소(DB, Redis, Kafka 등)를 가지는데, 이 저장소를 쿠버네티스에 올릴 때 StatefulSet을 주로 사용한다. Deployment와 비교하면 다음과 같다.
 
 - **고유한 이름**
   - Deployment: 파드 이름 끝에 `78f9c`처럼 무작위 문자열이 붙는다. 죽어서 새로 만들어지면 `a1b2c`처럼 다른 이름이 되어, 어느 파드가 어느 파드였는지 구분할 수 없다.
@@ -64,7 +64,7 @@ spec:
         emptyDir: {}
 ```
 
-serviceName 필드를 통해서 헤드리스서비스의 이름을 지정한다.
+`serviceName` 필드에는 Headless Service의 이름을 적는다.
 
 **CLI를 이용한 생성**
 
@@ -83,13 +83,13 @@ secloudit-statefulset-1   1/1     Running   0          6s
 secloudit-statefulset-2   1/1     Running   0          2s
 ```
 
-StatefulSet으로 배포한 파드의 이름은 위와 같이 고유하게 부여되고, 0번부터 차례로 생성되는 것을 확인할 수 있다.
+파드마다 고유한 번호가 붙고, 0번부터 차례로 생성됐다.
 
 ### 노드별 저장소 연결
 
 ![워커 노드 세 대에 걸친 StatefulSet의 Pod가 각각 PVC와 PV를 거쳐 자기 노드의 /mnt/common에 연결되는 정적 프로비저닝 구조](./images/kubernetes-5-statefulset-daemonset-2.svg)
 
-statefulSet 리소스를 이용하여 위와 같은 정적 프로비저닝 구조의 저장소를 구축할 수 있다.
+StatefulSet의 파드마다 자기 노드의 저장소를 정적 프로비저닝으로 연결한다.
 
 앞의 `secloudit-statefulset`은 아래 예제와 같은 `app: nginx` 라벨을 쓴다. 남겨 두면 아래 Headless Service가 그 파드까지 함께 고르므로 지우고 시작한다.
 
@@ -199,7 +199,7 @@ spec:
           - mgr-cluster4
 ```
 
-- 물론 해당 PV를 정상적으로 이용하기 위해선 이용하고자 하는 저장소에 **/mnt/common** 경로가 존재하고, 권한을 부여받은 상태여야 한다.
+PV를 쓰려면 각 노드에 **/mnt/common** 경로가 있고 권한도 부여되어 있어야 한다.
 
 #### PVC
 
@@ -270,8 +270,7 @@ spec:
     app: nginx
 ```
 
-- StatefulSet을 사용하기 위한 Headless Service 를 배포해준다.
-  - **clusterIP: None**을 통해 헤드리스 서비스로 동작하도록 구성한다.
+StatefulSet이 쓸 Headless Service다. **clusterIP: None**을 적으면 Headless Service로 동작한다.
 
 #### StatefulSet
 
@@ -310,7 +309,7 @@ spec:
           storage: 5Gi
 ```
 
-statefulSet까지 배포해준다면 각 statefulset의 pod들과 연결된 저장소에 정보가 잘 저장된다.
+StatefulSet까지 배포하면 각 파드와 연결된 노드의 저장소에 로그 파일이 생긴다.
 
 ```console
 ubuntu@mgr-cluster2:/mnt/common$ ls
@@ -388,4 +387,4 @@ secloudit-daemonset-jghlj   1/1     Running   0          8s    10.233.122.16    
 secloudit-daemonset-tmrr4   1/1     Running   0          8s    10.233.88.12     secloudit-master-4   <none>           <none>
 ```
 
-이 예제는 로그 수집기라서 kube-system 네임스페이스에 배포했고, DaemonSet이라서 전체 노드에 파드가 하나씩 배포된 것을 확인할 수 있다.
+DaemonSet이라서 전체 노드에 파드가 하나씩 배포됐다. 이 예제는 로그 수집기라서 kube-system 네임스페이스에 배포했다.
