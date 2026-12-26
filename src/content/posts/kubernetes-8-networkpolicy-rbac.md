@@ -1,20 +1,18 @@
 ---
-title: "Kubernetes Resource 관리 8 - Networkpolicy, RBAC"
+title: "Kubernetes Resource 관리 8 - NetworkPolicy, RBAC"
 date: 2025-12-17T17:22:55.469+09:00
 series: cloud-native
 description: "NetworkPolicy로 네임스페이스 간 통신을 제한하고, Role과 ClusterRole을 서비스어카운트와 유저에 연결하기."
 ---
 
-## Networkpolicy
+## NetworkPolicy
 
 ![np-test-1 네임스페이스에서 나온 트래픽이 NetworkPolicy를 거쳐 np-test-2 네임스페이스로 들어가고, 각 네임스페이스 안에서는 Service가 envoy sidecar를 가진 Pod로 연결되는 구조](./images/kubernetes-8-networkpolicy-rbac-1.svg)
 
 서비스 네트워킹을 할 때,
 파드간의 네트워크 트래픽을 제어하는 리소스는 네임스페이스 단위로 만든다.
 
-클러스터 내에서 트래픽을 제어할 수 있는 방화벽 역할을 수행하는 개념을 **네트워크 폴리시**라고 한다.
-
-네트워크 폴리시는 파드에 적용되며, 라벨, IP 주소, 포트 등을 기준으로 허용할 통신을 정한다. 정책이 적용된 파드는 정책에 적힌 방향(Ingress, Egress)에서 허용한 통신만 주고받고 나머지는 차단한다.
+클러스터 내에서 트래픽을 제어할 수 있는 방화벽 역할을 수행하는 개념을 **네트워크 폴리시**라고 한다. 네트워크 폴리시는 파드에 적용되며, 라벨, IP 주소, 포트 등을 기준으로 허용할 통신을 정한다. 정책이 적용된 파드는 정책에 적힌 방향(Ingress, Egress)에서 허용한 통신만 주고받고 나머지는 차단한다.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -38,11 +36,11 @@ spec:
       port: 80
 ```
 
+이 yaml 파일은 다음과 같은 의미를 가진다.
+
 - app: web 이라는 **key-value 를 가지는 label**의 **파드들에 접근**을 하기 위해선,
   - **namespace**에 **purpose: production 의 label**이 부여되어 있는 상태일 때,
   - tcp 연결을 통해서 80 포트로 접근할 수 있다.
-  
-라는 의미를 가지는 yaml 파일이다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl create ns dev
@@ -177,9 +175,7 @@ metadata:                                            # 리소스의 메타데이
 
 **주의**
 
-쿠버네티스 v1.24부터는 서비스 어카운트를 만들어도 토큰이 담긴 시크릿이 자동으로 생성되지 않는다.
-
-파드에는 만료 시간이 있는 토큰이 기본으로 마운트되므로 보통은 따로 준비할 것이 없다. 만료되지 않는 토큰이 필요하거나 토큰의 경로, 만료 시간, 사용 대상(audience)을 직접 정하고 싶을 때는 아래 방법으로 토큰을 별도로 준비한다.
+쿠버네티스 v1.24부터는 서비스 어카운트를 만들어도 토큰이 담긴 시크릿이 자동으로 생성되지 않는다. 파드에는 만료 시간이 있는 토큰이 기본으로 마운트되므로 보통은 따로 준비할 것이 없다. 만료되지 않는 토큰이 필요하거나 토큰의 경로, 만료 시간, 사용 대상(audience)을 직접 정하고 싶을 때는 아래 방법으로 토큰을 별도로 준비한다.
 
 ##### 해결방법 1
 
@@ -217,9 +213,7 @@ spec:
         secretName: secloudit-secret # 사용할 시크릿 객체의 이름 지정
 ```
 
-서비스어카운트의 토큰을 담을 시크릿을 만들어 두면 컨트롤 플레인이 토큰을 발급해 그 시크릿에 채워 넣는다. 이 토큰은 만료되지 않으며, 파드는 해당 시크릿을 마운트해 같은 토큰을 계속 사용한다.
-
-위 YAML 템플릿처럼 `enforce-mountable-secrets` 어노테이션을 켜 둔 서비스어카운트라면, 마운트할 시크릿을 서비스어카운트의 `secrets`에 등록해야 한다. 등록하지 않으면 파드 생성이 거부된다.
+서비스어카운트의 토큰을 담을 시크릿을 만들어 두면 컨트롤 플레인이 토큰을 발급해 그 시크릿에 채워 넣는다. 이 토큰은 만료되지 않으며, 파드는 해당 시크릿을 마운트해 같은 토큰을 계속 사용한다. 위 YAML 템플릿처럼 `enforce-mountable-secrets` 어노테이션을 켜 둔 서비스어카운트라면, 마운트할 시크릿을 서비스어카운트의 `secrets`에 등록해야 한다. 등록하지 않으면 파드 생성이 거부된다.
 
 ```yaml
 apiVersion: v1
@@ -262,9 +256,7 @@ spec:
               audience: "https://kubernetes.default.svc" # 토큰을 받을 대상, 생략하면 API 서버가 기본값
 ```
 
-projected 사용 방식은 **TokenRequest API** 기술을 사용하여 물리적인 시크릿파일 없이 토큰을 발급하여 사용할 수 있도록 한다.
-
-위 예시는 기본 경로에 토큰만 마운트하므로, 기본으로 함께 들어오던 `ca.crt`와 `namespace` 파일은 들어가지 않는다.
+projected 사용 방식은 **TokenRequest API** 기술을 사용하여 물리적인 시크릿파일 없이 토큰을 발급하여 사용할 수 있도록 한다. 위 예시는 기본 경로에 토큰만 마운트하므로, 기본으로 함께 들어오던 `ca.crt`와 `namespace` 파일은 들어가지 않는다.
 
 #### ClusterRole
 
@@ -323,9 +315,7 @@ roleRef:                                  # ClusterRoleBinding의 주체에게 �
   apiGroup: rbac.authorization.k8s.io     # 역할 기반 접근 제어(RBAC) 시스템을 위한 API 그룹
 ```
 
-이를 위해선 클러스터롤바인딩이 필요하다.
-
-클러스터롤바인딩에서 클러스터롤과 유저, 그룹, 서비스어카운트를 바인딩해주는 일이 수행된다.
+이를 위해선 클러스터롤바인딩이 필요하다. 클러스터롤바인딩에서 클러스터롤과 유저, 그룹, 서비스어카운트를 바인딩해주는 일이 수행된다.
 
 #### 실습
 
@@ -697,6 +687,4 @@ $ kubectl get pod -n default
 Error from server (Forbidden): pods is forbidden: User "secloudit" cannot list resource "pods" in API group "" in the namespace "default"
 ```
 
-새로운 유저를 등록한 컨텍스트로 전환한 뒤 default 네임스페이스의 파드를 조회하면, 권한이 없기 때문에 에러가 나는 것을 확인할 수 있다.
-
-부여받은 권한과 범위에 대해서만 이용이 가능해진다.
+새로운 유저를 등록한 컨텍스트로 전환한 뒤 default 네임스페이스의 파드를 조회하면, 권한이 없기 때문에 에러가 나는 것을 확인할 수 있다. 부여받은 권한과 범위에 대해서만 이용이 가능해진다.

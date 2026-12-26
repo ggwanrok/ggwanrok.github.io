@@ -5,11 +5,10 @@ series: cloud-native
 description: "K-PaaS 포털로 리소스를 만들고, 파이프라인으로 spring-music을 빌드해 배포하기."
 ---
 
-컨테이너 플랫폼 구축에 대한 수행은 완료되었다.
-
-이번에는 해당 플랫폼을 이용해서 cli로 진행하던 관리나, 이용을 대시보드로 진행해보는 실습을 진행할 것이다.
+컨테이너 플랫폼 구축에 대한 수행은 완료되었다. 이번에는 해당 플랫폼을 이용해서 cli로 진행하던 관리나, 이용을 대시보드로 진행해보는 실습을 진행할 것이다.
 
 ## 사전 작업
+
 쿠버네티스에서, OpenBao(=Vault 포크)는 프로세스/파드가 재시작되면 기본적으로 다시 sealed(잠금)상태로 올라오게 된다.
 
 > OpenBao 파드는 클러스터에서 **시크릿/자격증명/암호화의 "신뢰 중심"** 역할을 한다.
@@ -26,6 +25,7 @@ openbao-agent-injector-6567764cc9-pv6rz   0/1     Error     0          6d23h
 ```
 
  **해제하기 위한 작업** 
+
 ```console
  [Openbao Unseal]
 #Openbao 파드가 확인되지만, 0/1로 파드가 seal되어 이용할 수 없는 것을 확인
@@ -75,7 +75,6 @@ Maximum concurrent sessions for each user per keycloak client 값을 -1로 설�
 
 ![realm별, client별 최대 동시 세션 수가 모두 -1로 입력된 User session count limiter 설정 화면](./images/container-platform-hands-on-2.png)
 
-
 ### 포털 사용
 
 Clusters > Namespaces 화면에서 만든 네임스페이스의 상세 정보는 아래와 같다.
@@ -111,6 +110,7 @@ trainee00           Active   35s
 
 > https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#creating-a-deployment
 쿠버네티스에 존재하는 deployment 생성 디폴트 코드를 다음과 같이 변경해준다.
+
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -183,9 +183,7 @@ soongsil-service   NodePort   10.233.9.241   <none>        80:30007/TCP   88s
 
 ### 파이프라인 사용
 
-파이프라인도 포털과 마찬가지로 작업해둔 ingress를 통해서 접속할 수 있다.
-
-이번 실습에는 'spring-music 레포지토리'로 진행할 것이다.
+파이프라인도 포털과 마찬가지로 작업해둔 ingress를 통해서 접속할 수 있다. 이번 실습에는 'spring-music 레포지토리'로 진행할 것이다.
 
 #### **파이프라인 생성**
 
@@ -197,11 +195,7 @@ Pipeline new creation 화면에서 필수 항목인 pipeline name에 `spring-mus
 
 ![pipeline이 0개이고 Click here to add a new task 버튼만 있는 새 파이프라인 화면](./images/container-platform-hands-on-5.png)
 
-생성된 파이프라인은 비어있는 상태이다.
-
-'Click here to add a new task'를 클릭한다.
-
-Configuration Detail 화면에 입력한 값은 다음과 같다.
+생성된 파이프라인은 비어있는 상태이다. 'Click here to add a new task'를 클릭한다. Configuration Detail 화면에 입력한 값은 다음과 같다.
 
 | 항목 | 입력값 |
 |---|---|
@@ -243,15 +237,11 @@ ENTRYPOINT ["java","-jar","$buildFile"]
 
 ![실행 전 상태인 1. Build job 카드 하나가 생긴 파이프라인 화면](./images/container-platform-hands-on-6.png)
 
-save 버튼을 클릭하여 Build job이 성공적으로 생성된 것을 확인할 수 있다.
-
-빌드잡 하단에 존재하는 add 버튼을 클릭하여 **파이프라인 구조에서 해당 작업이 종료되고 수행될 다음 동작**을 추가할 수 있다.
+save 버튼을 클릭하여 Build job이 성공적으로 생성된 것을 확인할 수 있다. 빌드잡 하단에 존재하는 add 버튼을 클릭하여 **파이프라인 구조에서 해당 작업이 종료되고 수행될 다음 동작**을 추가할 수 있다.
 
 ##### static-analysis
 
-동작을 추가하기 전에, 해당 동작을 수행하기 위해 필요한 전처리 작업을 진행한다.
-
-Quality control 메뉴에는 Quality issues, Coding rules, Quality profile, Quality Gate가 있다.
+동작을 추가하기 전에, 해당 동작을 수행하기 위해 필요한 전처리 작업을 진행한다. Quality control 메뉴에는 Quality issues, Coding rules, Quality profile, Quality Gate가 있다.
 
 소스코드의 품질 기준을 검사하는 Quality control의 quality gate 기능을 정적 분석 파트에 넣을 것이기에, 하나 만들어준다.
 - 실제로는 정적인 코드를 분석할 무언가가 들어갈 것
@@ -275,7 +265,7 @@ Quality control 메뉴에는 Quality issues, Coding rules, Quality profile, Qual
 JACOCO plugin script의 GRADLE, MAVEN을 클릭하면, 그에 대응되는 JACOCO 플러그인 적용 예시가 나온다.
 > JACOCO plugin script (GRADLE/MAVEN) 는
 빌드에서 커버리지 리포트를 만들도록 `build.gradle`이나 `pom.xml`에 추가하는 템플릿이다.
-- 분석도구가 해당 리포트를 읽어서 내용을 검사할 수 있도록 하는 느낌이다.
+- 분석도구가 해당 리포트를 읽어서 내용을 검사할 수 있게 한다.
 
 트리거도 디폴트 값으로 두고 생성한다.
 
@@ -289,16 +279,11 @@ JACOCO plugin script의 GRADLE, MAVEN을 클릭하면, 그에 대응되는 JACOC
 | Input type | 1. Build job |
 | Job Trigger | Trigger when previous job is complete (이전 작업이 끝나면 실행) |
 
-
 테스트는 그냥 기본값으로 만들자.
 
 #### 배포
 
-위 파이프라인에 내가 배포할 클러스터를 지정해줘야 한다.
-
-이는 해당 파이프라인이 내 클러스터를 **인식**할 수 있는 수단이 필요하다고 할 수 있다.
-
-알아챌 수 있는 수단 : **kubeconfig file**
+위 파이프라인에 내가 배포할 클러스터를 지정해줘야 한다. 이는 해당 파이프라인이 내 클러스터를 **인식**할 수 있는 수단이 필요하다고 할 수 있다. 알아챌 수 있는 수단 : **kubeconfig file**
 
 파이프라인에 해당 내용이 입력되어야,
 해당 파이프라인이 나의 클러스터에 배포를 할 수 있다.
@@ -337,16 +322,13 @@ test 파이프라인 뒤에 **deploy** 작업유형을 만들어주자.
 - deploy : namespace, replica, container port(8080) 변경
 - service : namespace, port, target port (8080) 변경
 
-
-이렇게 디플로이까지 갖춘 파이프라인을 구성했고, 빌드잡 단계를 실행해주면
+이렇게 디플로이까지 갖춘 파이프라인을 구성했고, 빌드잡 단계를 실행해주면 다음과 같이 순차적으로 진행된다.
 
 ![Build job은 완료, Static analysis는 Running, JUnit-Test와 Deployment는 실행 전인 파이프라인 작업 카드 네 개](./images/container-platform-hands-on-8.png)
 
-순차적으로 진행되어
+작업이 모두 끝나면 다음과 같이 완성되는 것을 확인할 수 있다.
 
 ![Build job, Static analysis, JUnit-Test, Deployment 네 작업이 모두 완료로 바뀐 파이프라인 작업 카드](./images/container-platform-hands-on-9.png)
-
-완성되는 것을 확인할 수 있다.
 
 포털의 Services > Services 화면에서 default 네임스페이스를 보면 서비스가 생겨 있다.
 
@@ -355,8 +337,6 @@ test 파이프라인 뒤에 **deploy** 작업유형을 만들어주자.
 | spring-music-deployment-service | default | NodePort | 10.233.37.106 | 8080:31597/TCP | 2025-10-21 16:40:18 |
 | kubernetes | default | ClusterIP | 10.233.0.1 | 443/TCP | 2025-09-30 16:00:20 |
 
-배포한 어플리케이션의 서비스 노드포트는 따로 지정하지 않아서 임의로 생성되는데, 그 정보를 찾아 `http://<공인 IP>:31597`로 접속해보면
+배포한 어플리케이션의 서비스 노드포트는 따로 지정하지 않아서 임의로 생성되는데, 그 정보를 찾아 `http://<공인 IP>:31597`로 접속해보면 성공적으로 배포되었음을 확인할 수 있다.
 
 ![Spring Music 앱에 접속해 앨범 카드 목록이 나온 화면](./images/container-platform-hands-on-10.png)
-
-성공적으로 배포되었음을 확인할 수 있다.

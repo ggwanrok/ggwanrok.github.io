@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 174" width="564" height="174" role="img" aria-label="키 30, 60, 90을 가진 노드에서 0~29, 30~59, 60~89, 90 이상 네 범위의 자식으로 갈라지는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="177.0" y="12" width="70" height="42" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="247.0" y="12" width="70" height="42" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="317.0" y="12" width="70" height="42" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="10" y="120" width="124" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="150" y="120" width="124" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="290" y="120" width="124" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="430" y="120" width="124" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M72 120L67.5 111L76.5 111Z" fill="#6b7280"/>
+<path d="M177 54 L177 76 L72 76 L72 113" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M212 120L207.5 111L216.5 111Z" fill="#6b7280"/>
+<path d="M247 54 L247 94 L212 94 L212 113" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M352 120L347.5 111L356.5 111Z" fill="#6b7280"/>
+<path d="M317 54 L317 94 L352 94 L352 113" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M492 120L487.5 111L496.5 111Z" fill="#6b7280"/>
+<path d="M387 54 L387 76 L492 76 L492 113" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="212" y="38.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">30</text>
+<text x="282" y="38.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">60</text>
+<text x="352" y="38.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">90</text>
+<text x="72" y="146.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">0~29</text>
+<text x="212" y="146.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">30~59</text>
+<text x="352" y="146.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">60~89</text>
+<text x="492" y="146.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">90 이상</text>
+</svg>

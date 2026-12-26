@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 120" width="640" height="120" role="img" aria-label="Chunk 1은 A부터 F까지, Chunk 2는 E부터 J까지 담아 E와 F가 겹치는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="90" y="12" width="48" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="144" y="12" width="48" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="198" y="12" width="48" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="252" y="12" width="48" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="306" y="12" width="48" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="360" y="12" width="48" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="306" y="68" width="48" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="360" y="68" width="48" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="414" y="68" width="48" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="468" y="68" width="48" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="522" y="68" width="48" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="576" y="68" width="48" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="12" y="38" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Chunk 1</text>
+<text x="114" y="37.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">A</text>
+<text x="168" y="37.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">B</text>
+<text x="222" y="37.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">C</text>
+<text x="276" y="37.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">D</text>
+<text x="330" y="37.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">E</text>
+<text x="384" y="37.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">F</text>
+<text x="12" y="94" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Chunk 2</text>
+<text x="330" y="93.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">E</text>
+<text x="384" y="93.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">F</text>
+<text x="438" y="93.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">G</text>
+<text x="492" y="93.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">H</text>
+<text x="546" y="93.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">I</text>
+<text x="600" y="93.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">J</text>
+</svg>

@@ -10,11 +10,9 @@ description: "EC2 한 대에 Docker Compose로 Spring Boot, MySQL, RabbitMQ를 �
 
 **큰 흐름**
 
-```
-프로젝트는 GitHub Repository에서 관리하고 있으며, `dev` 브랜치에 코드가 push되면 GitHub Actions가 자동으로 실행된다. 
-GitHub Actions는 프로젝트를 빌드하고 테스트한 뒤 Docker 이미지를 생성하고, 이를 GHCR, 즉 GitHub Container Registry에 업로드한다.
-이후 EC2 서버에 SSH로 접속하여 최신 이미지를 pull 받고 Docker Compose를 통해 애플리케이션을 재실행한다.
-```
+- 프로젝트는 GitHub Repository에서 관리하고 있으며, `dev` 브랜치에 코드가 push되면 GitHub Actions가 자동으로 실행된다.
+- GitHub Actions는 프로젝트를 빌드하고 테스트한 뒤 Docker 이미지를 생성하고, 이를 GHCR, 즉 GitHub Container Registry에 업로드한다.
+- 이후 EC2 서버에 SSH로 접속하여 최신 이미지를 pull 받고 Docker Compose를 통해 애플리케이션을 재실행한다.
 
 최종적으로 구성한 배포 흐름은 다음과 같다.
 
@@ -57,9 +55,7 @@ solvesync-dozzle    컨테이너 로그 모니터링 도구
 
 ## CI/CD를 도입한 이유
 
-초기에는 EC2에 직접 접속해서 jar 파일을 실행하거나, 서버에서 직접 코드를 pull 받은 뒤 빌드하는 방식도 고려할 수 있다.
-
-예를 들면 다음과 같은 방식이다.
+초기에는 EC2에 직접 접속해서 jar 파일을 실행하거나, 서버에서 직접 코드를 pull 받은 뒤 빌드하는 방식도 고려할 수 있다. 예를 들면 다음과 같은 방식이다.
 
 ```text
 EC2 접속
@@ -80,13 +76,11 @@ java -jar app.jar
 
 그래서 이번 프로젝트에서는 다음과 같은 방향으로 배포 구조를 잡았다.
 
-```text
-빌드와 테스트는 GitHub Actions에서 수행한다.
-애플리케이션은 Docker 이미지로 패키징한다.
-이미지는 GHCR에 저장한다.
-EC2는 완성된 이미지를 pull 받아 실행만 한다.
-MySQL, RabbitMQ 등 의존 서비스는 Docker Compose로 함께 관리한다.
-```
+- 빌드와 테스트는 GitHub Actions에서 수행한다.
+- 애플리케이션은 Docker 이미지로 패키징한다.
+- 이미지는 GHCR에 저장한다.
+- EC2는 완성된 이미지를 pull 받아 실행만 한다.
+- MySQL, RabbitMQ 등 의존 서비스는 Docker Compose로 함께 관리한다.
 
 즉, EC2는 빌드 서버가 아니라 실행 서버로만 사용한다.
 
@@ -94,44 +88,37 @@ MySQL, RabbitMQ 등 의존 서비스는 Docker Compose로 함께 관리한다.
 
 ## 최종 아키텍처
 
-
 ```text
-[개발자 로컬 환경]
-    |
-    | git push origin dev
-    v
-
-[GitHub Repository]
-    |
-    | push event 감지
-    v
-
-[GitHub Actions Runner]
-    |
-    | 1. 코드 checkout
-    | 2. Java 17 설정
-    | 3. Gradle test / bootJar
-    | 4. Docker image build
-    | 5. GHCR push
-    v
-
-[GHCR]
-    |
-    | ghcr.io/solvesyncproject/solve_sync_spring_server:latest
-    v
-
-[EC2]
-    |
-    | 1. docker compose pull app
-    | 2. docker compose up -d
-    v
-
-[Docker Containers]
-    |
-    |-- solvesync-app
-    |-- solvesync-mysql
-    |-- solvesync-rabbitmq
-    |-- solvesync-dozzle
+개발자 로컬 환경
+  │
+  │ git push origin dev
+  ▼
+GitHub Repository
+  │
+  │ push event 감지
+  ▼
+GitHub Actions Runner
+  ├─ 1. 코드 checkout
+  ├─ 2. Java 17 설정
+  ├─ 3. Gradle test / bootJar
+  ├─ 4. Docker image build
+  └─ 5. GHCR push
+  │
+  ▼
+GHCR
+ghcr.io/solvesyncproject/solve_sync_spring_server:latest
+  │
+  ▼
+EC2
+  ├─ 1. docker compose pull app
+  └─ 2. docker compose up -d
+  │
+  ▼
+Docker Containers
+  ├─ solvesync-app
+  ├─ solvesync-mysql
+  ├─ solvesync-rabbitmq
+  └─ solvesync-dozzle
 ```
 
 이 구조에서 핵심 파일은 두 개다.

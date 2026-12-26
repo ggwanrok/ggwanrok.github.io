@@ -190,7 +190,7 @@ Taint는 key, value, effect로 이뤄지고, 이 중 effect가 맞는 Toleration
 cordon/uncordon은 노드단위로 지정하는 성격이라고 할 수 있다.
 
 여기서 toleration의 차이를 알 수 있는데,
-toleration은 **파드**단위로 설정할 수 있는 느낌이다.
+toleration은 **파드**단위로 설정한다.
 
 toleration에서 taint의 필드값을 지정하여 파드를 만들어주고자 한다면 해당 속성의 Taint가 걸린 노드에도 파드를 배치하는 것이 가능해진다.
 

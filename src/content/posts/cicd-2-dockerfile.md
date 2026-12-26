@@ -34,13 +34,9 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 FROM eclipse-temurin:17-jre
 ```
 
-이 줄은 Docker 이미지의 기반 이미지를 지정한다.
+이 줄은 Docker 이미지의 기반 이미지를 지정한다. `eclipse-temurin:17-jre`는 Java 17 실행 환경을 포함한 이미지다. 여기서 중요한 점은 `jre`를 사용했다는 것이다.
 
-`eclipse-temurin:17-jre`는 Java 17 실행 환경을 포함한 이미지다. 여기서 중요한 점은 `jre`를 사용했다는 것이다.
-
-Java 애플리케이션을 빌드하려면 JDK가 필요하지만, 이미 GitHub Actions에서 `bootJar`를 통해 jar 파일을 생성한다. 따라서 Docker 이미지 안에서는 Java 코드를 컴파일할 필요가 없다. 이미 만들어진 jar 파일을 실행하기만 하면 된다.
-
-그래서 역할이 다음처럼 나뉜다.
+Java 애플리케이션을 빌드하려면 JDK가 필요하지만, 이미 GitHub Actions에서 `bootJar`를 통해 jar 파일을 생성한다. 따라서 Docker 이미지 안에서는 Java 코드를 컴파일할 필요가 없다. 이미 만들어진 jar 파일을 실행하기만 하면 된다. 그래서 역할이 다음처럼 나뉜다.
 
 ```text
 GitHub Actions
@@ -62,11 +58,7 @@ Docker Container
 WORKDIR /app
 ```
 
-컨테이너 내부의 작업 디렉토리를 `/app`으로 지정한다.
-
-이후 실행되는 명령어들은 기본적으로 `/app` 디렉토리를 기준으로 동작한다.
-
-즉, 아래 명령어는
+컨테이너 내부의 작업 디렉토리를 `/app`으로 지정한다. 이후 실행되는 명령어들은 기본적으로 `/app` 디렉토리를 기준으로 동작한다. 즉, 아래 명령어는
 
 ```dockerfile
 COPY ${JAR_FILE} app.jar
@@ -74,10 +66,8 @@ COPY ${JAR_FILE} app.jar
 
 실제로는 다음과 같은 의미가 된다.
 
-```text
-GitHub Actions에서 생성된 jar 파일을
-컨테이너 내부 /app/app.jar 위치에 복사한다.
-```
+> GitHub Actions에서 생성된 jar 파일을
+> 컨테이너 내부 /app/app.jar 위치에 복사한다.
 
 컨테이너 내부 구조는 대략 다음과 같다.
 
@@ -94,9 +84,7 @@ GitHub Actions에서 생성된 jar 파일을
 ARG JAR_FILE=build/libs/*.jar
 ```
 
-`ARG`는 Docker 이미지를 빌드할 때 사용하는 빌드 시점 변수다.
-
-Spring Boot 프로젝트에서 다음 명령을 실행하면
+`ARG`는 Docker 이미지를 빌드할 때 사용하는 빌드 시점 변수다. Spring Boot 프로젝트에서 다음 명령을 실행하면
 
 ```bash
 ./gradlew bootJar
@@ -108,13 +96,9 @@ Spring Boot 프로젝트에서 다음 명령을 실행하면
 build/libs/solve-sync-spring-server-0.0.1-SNAPSHOT.jar
 ```
 
-하지만 jar 파일 이름은 프로젝트명, 버전, Gradle 설정에 따라 달라질 수 있다. 그래서 정확한 파일명을 고정하지 않고 `build/libs/*.jar`로 지정했다.
+하지만 jar 파일 이름은 프로젝트명, 버전, Gradle 설정에 따라 달라질 수 있다. 그래서 정확한 파일명을 고정하지 않고 `build/libs/*.jar`로 지정했다. 즉, 이 설정은 다음 의미다.
 
-즉, 이 설정은 다음 의미다.
-
-```text
-Docker 이미지를 빌드할 때 build/libs 디렉토리 안의 jar 파일을 사용한다.
-```
+> Docker 이미지를 빌드할 때 build/libs 디렉토리 안의 jar 파일을 사용한다.
 
 ---
 
@@ -124,9 +108,7 @@ Docker 이미지를 빌드할 때 build/libs 디렉토리 안의 jar 파일을 �
 COPY ${JAR_FILE} app.jar
 ```
 
-이 줄은 빌드된 jar 파일을 Docker 이미지 내부로 복사한다.
-
-예를 들어 GitHub Actions에서 다음 파일이 생성되었다고 하자.
+이 줄은 빌드된 jar 파일을 Docker 이미지 내부로 복사한다. 예를 들어 GitHub Actions에서 다음 파일이 생성되었다고 하자.
 
 ```text
 build/libs/solve-sync-spring-server-0.0.1-SNAPSHOT.jar
@@ -148,15 +130,7 @@ Dockerfile의 `COPY` 명령에 의해 이 파일은 컨테이너 내부에서 �
 EXPOSE 8080
 ```
 
-이 줄은 컨테이너가 8080 포트를 사용한다는 것을 명시한다.
-
-Spring Boot의 기본 포트가 보통 8080이므로, 컨테이너 내부에서 애플리케이션이 8080 포트로 실행된다는 의미를 나타낸다.
-
-다만 `EXPOSE 8080`만으로 외부 접속이 가능해지는 것은 아니다.
-
-실제로 EC2의 포트와 컨테이너 내부 포트를 연결하는 것은 `docker-compose.yml`의 `ports` 설정이다.
-
-예를 들어 다음 설정이 있다면
+이 줄은 컨테이너가 8080 포트를 사용한다는 것을 명시한다. Spring Boot의 기본 포트가 보통 8080이므로, 컨테이너 내부에서 애플리케이션이 8080 포트로 실행된다는 의미를 나타낸다. 다만 `EXPOSE 8080`만으로 외부 접속이 가능해지는 것은 아니다. 실제로 EC2의 포트와 컨테이너 내부 포트를 연결하는 것은 `docker-compose.yml`의 `ports` 설정이다. 예를 들어 다음 설정이 있다면
 
 ```yaml
 ports:
@@ -180,24 +154,18 @@ EC2 내부의 127.0.0.1:8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
 ```
 
-컨테이너가 실행될 때 수행할 기본 명령어를 지정한다.
-
-이 Docker 이미지로 컨테이너가 실행되면 내부적으로 다음 명령이 실행된다.
+컨테이너가 실행될 때 수행할 기본 명령어를 지정한다. 이 Docker 이미지로 컨테이너가 실행되면 내부적으로 다음 명령이 실행된다.
 
 ```bash
 java -jar app.jar
 ```
 
-즉, Spring Boot 애플리케이션이 실행된다.
+즉, Spring Boot 애플리케이션이 실행된다. 정리하면 이 Dockerfile은 다음과 같은 역할을 한다.
 
-정리하면 이 Dockerfile은 다음과 같은 역할을 한다.
-
-```text
 1. Java 17 실행 환경을 준비한다.
 2. 컨테이너 내부 작업 디렉토리를 /app으로 지정한다.
-3. GitHub Actions에서 생성된 jar 파일을 app.jar로 복사한다.
+3. GitHub Actions에서 생성된 jar 파일을 `app.jar`로 복사한다.
 4. 8080 포트를 사용한다고 명시한다.
-5. 컨테이너 실행 시 java -jar app.jar를 실행한다.
-```
+5. 컨테이너 실행 시 java -jar `app.jar`를 실행한다.
 
 ---

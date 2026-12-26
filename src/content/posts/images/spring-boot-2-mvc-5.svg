@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 300" width="660" height="300" role="img" aria-label="Client 요청이 Spring Framework의 Tomcat과 DispatcherServlet을 거쳐 개발자 코드인 Controller, Service, Repository와 DB로 이어지는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="126" y="12" width="250" height="196" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="410" y="12" width="238" height="196" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="78" width="84" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="142" y="46" width="218" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="142" y="112" width="218" height="80" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="426" y="44" width="206" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="426" y="98" width="206" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="426" y="152" width="206" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M469 241v38a60 9 0 0 0 120 0v-38" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="529" cy="241" rx="60" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M142 66L133 70.5L133 61.5Z" fill="#6b7280"/>
+<path d="M54 78 L54 66 L135 66" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M251 112L246.5 103L255.5 103Z" fill="#6b7280"/>
+<path d="M251 86 L251 105" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M426 63L417 67.5L417 58.5Z" fill="#6b7280"/>
+<path d="M360 152 L393 152 L393 63 L419 63" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M529 98L524.5 89L533.5 89Z" fill="#6b7280"/>
+<path d="M529 82 L529 91" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M529 152L524.5 143L533.5 143Z" fill="#6b7280"/>
+<path d="M529 136 L529 145" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M529 232L524.5 223L533.5 223Z" fill="#6b7280"/>
+<path d="M529 190 L529 225" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="54" y="105.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Client</text>
+<text x="140" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Spring Framework</text>
+<text x="251" y="71.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Tomcat</text>
+<text x="251" y="139.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">DispatcherServlet</text>
+<text x="251" y="158.08" font-size="13" fill="#3f5a9e" text-anchor="middle">HandlerMapping</text>
+<text x="251" y="176.28" font-size="13" fill="#3f5a9e" text-anchor="middle">HandlerAdapter</text>
+<text x="424" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">개발자 코드</text>
+<text x="529" y="68.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Controller</text>
+<text x="529" y="122.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Service</text>
+<text x="529" y="176.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Repository</text>
+<text x="529" y="272.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">DB</text>
+</svg>

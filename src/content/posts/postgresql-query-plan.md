@@ -7,9 +7,7 @@ description: "EXPLAIN으로 실행계획을 읽는 순서와 cost, 통계정보,
 
 ### SQL 처리 과정부터 EXPLAIN ANALYZE, 스캔·조인·튜닝까지
 
-SQL은 사용자가 원하는 결과를 선언하는 언어다.
-
-사용자는 다음과 같이 작성한다.
+SQL은 사용자가 원하는 결과를 선언하는 언어다. 사용자는 다음과 같이 작성한다.
 
 ```sql
 SELECT e.employee_id, e.full_name, d.department_name
@@ -21,23 +19,19 @@ WHERE e.salary >= 5000;
 
 이 SQL은 다음 내용만 표현한다.
 
-```text
-어떤 데이터를 원하는가?
-어떤 테이블을 연결하는가?
-어떤 조건을 적용하는가?
-```
+- 어떤 데이터를 원하는가?
+- 어떤 테이블을 연결하는가?
+- 어떤 조건을 적용하는가?
 
 하지만 다음 내용은 직접 지정하지 않는다.
 
-```text
-어느 테이블부터 읽을 것인가?
-전체 테이블을 읽을 것인가?
-인덱스를 사용할 것인가?
-어떤 조인 알고리즘을 사용할 것인가?
-어느 조건을 먼저 적용할 것인가?
-정렬은 메모리에서 처리할 것인가?
-병렬 처리를 사용할 것인가?
-```
+- 어느 테이블부터 읽을 것인가?
+- 전체 테이블을 읽을 것인가?
+- 인덱스를 사용할 것인가?
+- 어떤 조인 알고리즘을 사용할 것인가?
+- 어느 조건을 먼저 적용할 것인가?
+- 정렬은 메모리에서 처리할 것인가?
+- 병렬 처리를 사용할 것인가?
 
 이러한 실행 방법은 DBMS의 옵티마이저가 결정한다.
 
@@ -55,9 +49,7 @@ SQL
 
 ## 1. 실행계획이란?
 
-실행계획은 DBMS가 SQL을 처리하기 위해 선택한 물리적 연산들의 트리다.
-
-예를 들어 다음 SQL이 있다고 하자.
+실행계획은 DBMS가 SQL을 처리하기 위해 선택한 물리적 연산들의 트리다. 예를 들어 다음 SQL이 있다고 하자.
 
 ```sql
 SELECT *
@@ -67,47 +59,21 @@ WHERE employee_id = 100;
 
 DBMS는 다음과 같은 방법을 고려할 수 있다.
 
-```text
 1. employees 테이블 전체를 순차적으로 읽는다.
-
-2. employee_id 인덱스에서 100을 찾고
-   해당 행이 저장된 위치로 이동한다.
-
+2. employee_id 인덱스에서 100을 찾고 해당 행이 저장된 위치로 이동한다.
 3. 병렬로 테이블을 나누어 읽는다.
+4. 인덱스에서 필요한 컬럼까지 얻어 테이블 접근을 생략한다.
 
-4. 인덱스에서 필요한 컬럼까지 얻어
-   테이블 접근을 생략한다.
-```
+어떤 방법이 항상 정답인 것은 아니다. 테이블 크기, 조건을 만족하는 행 수, 데이터 분포, 인덱스 상태, 메모리 크기, 캐시 상태, 디스크 접근 비용, 병렬 처리 가능 여부에 따라 최적의 실행 방법은 달라진다. 따라서 실행계획을 보는 목적은 단순히 다음을 확인하는 것이 아니다.
 
-어떤 방법이 항상 정답인 것은 아니다.
-
-```text
-테이블 크기
-조건을 만족하는 행 수
-데이터 분포
-인덱스 상태
-메모리 크기
-캐시 상태
-디스크 접근 비용
-병렬 처리 가능 여부
-```
-
-에 따라 최적의 실행 방법은 달라진다.
-
-따라서 실행계획을 보는 목적은 단순히 다음을 확인하는 것이 아니다.
-
-```text
-인덱스를 사용했는가?
-```
+> 인덱스를 사용했는가?
 
 더 중요한 질문은 다음과 같다.
 
-```text
-PostgreSQL이 왜 이 계획을 선택했는가?
-예상한 데이터 양과 실제 데이터 양이 일치하는가?
-어느 노드에서 가장 많은 작업이 발생했는가?
-더 적은 비용으로 같은 결과를 만들 수 있는가?
-```
+- PostgreSQL이 왜 이 계획을 선택했는가?
+- 예상한 데이터 양과 실제 데이터 양이 일치하는가?
+- 어느 노드에서 가장 많은 작업이 발생했는가?
+- 더 적은 비용으로 같은 결과를 만들 수 있는가?
 
 ---
 
@@ -121,16 +87,14 @@ SQL을 실행계획으로 변환할 때는 논리적인 연산과 물리적인 �
 
 논리적 연산은 SQL이 요구하는 관계형 연산이다.
 
-```text
-테이블에서 조건에 맞는 행 선택
-필요한 컬럼만 추출
-두 테이블 결합
-그룹별 집계
-결과 정렬
-중복 제거
-```
+- 테이블에서 조건에 맞는 행 선택
+- 필요한 컬럼만 추출
+- 두 테이블 결합
+- 그룹별 집계
+- 결과 정렬
+- 중복 제거
 
-예를 들어 다음 SQL:
+다음 SQL을 예로 들어보자.
 
 ```sql
 SELECT department_id, COUNT(*)
@@ -139,7 +103,7 @@ WHERE salary >= 5000
 GROUP BY department_id;
 ```
 
-은 논리적으로 다음 과정을 요구한다.
+이 SQL은 논리적으로 다음 과정을 요구한다.
 
 ```text
 employees에서 salary >= 5000인 행 선택
@@ -151,42 +115,32 @@ employees에서 salary >= 5000인 행 선택
 
 ### 2.2 물리적 연산
 
-같은 논리적 연산도 여러 물리적 방법으로 수행할 수 있다.
+같은 논리적 연산도 여러 물리적 방법으로 수행할 수 있다. 조건 검색:
 
-조건 검색:
-
-```text
-Sequential Scan
-Index Scan
-Index Only Scan
-Bitmap Heap Scan
-Parallel Sequential Scan
-```
+- Sequential Scan
+- Index Scan
+- Index Only Scan
+- Bitmap Heap Scan
+- Parallel Sequential Scan
 
 조인:
 
-```text
-Nested Loop Join
-Hash Join
-Merge Join
-```
+- Nested Loop Join
+- Hash Join
+- Merge Join
 
 집계:
 
-```text
-HashAggregate
-GroupAggregate
-Plain Aggregate
-```
+- HashAggregate
+- GroupAggregate
+- Plain Aggregate
 
 정렬:
 
-```text
-메모리 Quicksort
-Top-N Heapsort
-Incremental Sort
-디스크 External Merge
-```
+- 메모리 Quicksort
+- Top-N Heapsort
+- Incremental Sort
+- 디스크 External Merge
 
 옵티마이저는 가능한 물리적 연산의 조합을 평가하고 그중 비용이 가장 낮다고 예상되는 계획을 선택한다.
 
@@ -226,15 +180,13 @@ WHERE employee_id = 100;
 
 다음 내용을 구분한다.
 
-```text
-SELECT 절
-FROM 절
-WHERE 절
-연산자
-상수
-테이블명
-컬럼명
-```
+- SELECT 절
+- FROM 절
+- WHERE 절
+- 연산자
+- 상수
+- 테이블명
+- 컬럼명
 
 문법이 잘못되면 이 단계에서 오류가 발생한다.
 
@@ -244,22 +196,17 @@ WHERE 절
 
 Analyzer는 SQL에 등장한 객체와 자료형을 확인한다.
 
-```text
-employees 테이블이 실제로 존재하는가?
-employee_id 컬럼이 존재하는가?
-비교되는 값의 자료형이 호환되는가?
-사용자에게 접근 권한이 있는가?
-```
+- employees 테이블이 실제로 존재하는가?
+- `employee_id` 컬럼이 존재하는가?
+- 비교되는 값의 자료형이 호환되는가?
 
-문자열로 작성한 테이블명과 컬럼명이 실제 데이터베이스 객체와 연결된다.
+문자열로 작성한 테이블명과 컬럼명이 실제 데이터베이스 객체와 연결된다. 테이블 접근 권한은 이 단계가 아니라 실행을 시작할 때 확인한다.
 
 ---
 
 ### 3.3 Rewriter
 
-Rewriter는 규칙과 뷰 정의 등을 바탕으로 쿼리를 다시 작성할 수 있다.
-
-예를 들어 View를 조회하면 View 정의가 실제 기반 테이블 쿼리로 확장될 수 있다.
+Rewriter는 규칙과 뷰 정의 등을 바탕으로 쿼리를 다시 작성할 수 있다. 예를 들어 View를 조회하면 View 정의가 실제 기반 테이블 쿼리로 확장될 수 있다.
 
 ```text
 View 조회
@@ -273,28 +220,20 @@ View 조회
 
 Planner는 실행 가능한 여러 계획을 탐색한다.
 
-```text
-어느 테이블부터 읽을 것인가?
-어떤 스캔 방식을 사용할 것인가?
-어떤 순서로 조인할 것인가?
-어떤 조인 알고리즘을 사용할 것인가?
-정렬을 먼저 할 것인가?
-병렬 처리를 사용할 것인가?
-```
+- 어느 테이블부터 읽을 것인가?
+- 어떤 스캔 방식을 사용할 것인가?
+- 어떤 순서로 조인할 것인가?
+- 어떤 조인 알고리즘을 사용할 것인가?
+- 정렬을 먼저 할 것인가?
+- 병렬 처리를 사용할 것인가?
 
 Optimizer는 통계정보와 비용 모델을 이용하여 각 후보 계획의 비용을 계산한다.
 
-```text
-후보 계획 A: 예상 비용 100
-후보 계획 B: 예상 비용 350
-후보 계획 C: 예상 비용 80
-```
+- 후보 계획 A: 예상 비용 100
+- 후보 계획 B: 예상 비용 350
+- 후보 계획 C: 예상 비용 80
 
-이 경우 일반적으로 계획 C가 선택된다.
-
-다만 비용은 실제 실행시간이 아니라 **예측값**이다.
-
-통계정보가 부정확하면 가장 낮은 비용으로 선택한 계획이 실제로는 느릴 수 있다.
+이 경우 일반적으로 계획 C가 선택된다. 다만 비용은 실제 실행시간이 아니라 **예측값**이다. 통계정보가 부정확하면 가장 낮은 비용으로 선택한 계획이 실제로는 느릴 수 있다.
 
 ---
 
@@ -302,16 +241,14 @@ Optimizer는 통계정보와 비용 모델을 이용하여 각 후보 계획의 
 
 Executor는 선택된 실행계획의 노드를 실제로 수행한다.
 
-```text
-테이블 읽기
-인덱스 탐색
-조건 검사
-정렬
-Hash Table 생성
-조인
-집계
-결과 반환
-```
+- 테이블 읽기
+- 인덱스 탐색
+- 조건 검사
+- 정렬
+- Hash Table 생성
+- 조인
+- 집계
+- 결과 반환
 
 실행계획은 트리 구조이며, 하위 노드가 만든 결과를 상위 노드가 소비한다.
 
@@ -327,11 +264,9 @@ Hash Table 생성
 
 미리 정의된 우선순위 규칙을 이용한다.
 
-```text
-인덱스가 있으면 인덱스 사용
-작은 테이블을 먼저 읽음
-특정 조인 방식 우선
-```
+- 인덱스가 있으면 인덱스 사용
+- 작은 테이블을 먼저 읽음
+- 특정 조인 방식 우선
 
 구조는 단순하지만 데이터 분포와 실제 비용을 충분히 반영하기 어렵다.
 
@@ -339,27 +274,21 @@ Hash Table 생성
 
 ### 4.2 비용 기반 최적화
 
-Cost-Based Optimizer는 여러 후보 계획의 예상 비용을 계산한다.
+Cost-Based Optimizer는 여러 후보 계획의 예상 비용을 계산한다. 다음 정보를 활용한다.
 
-다음 정보를 활용한다.
+- 테이블 행 수
+- 테이블 페이지 수
+- 컬럼 값 분포
+- NULL 비율
+- 고유값 개수
+- 자주 등장하는 값
+- 인덱스 정보
+- 정렬 여부
+- 메모리 설정
+- CPU 연산 비용
+- 디스크 페이지 접근 비용
 
-```text
-테이블 행 수
-테이블 페이지 수
-컬럼 값 분포
-NULL 비율
-고유값 개수
-자주 등장하는 값
-인덱스 정보
-정렬 여부
-메모리 설정
-CPU 연산 비용
-디스크 페이지 접근 비용
-```
-
-PostgreSQL은 비용 기반 옵티마이저를 사용한다.
-
-따라서 인덱스가 존재하더라도 Sequential Scan의 비용이 더 낮다고 판단하면 인덱스를 사용하지 않는다.
+PostgreSQL은 비용 기반 옵티마이저를 사용한다. 따라서 인덱스가 존재하더라도 Sequential Scan의 비용이 더 낮다고 판단하면 인덱스를 사용하지 않는다.
 
 ---
 
@@ -378,9 +307,7 @@ FROM employees
 WHERE employee_id = 100;
 ```
 
-`EXPLAIN`은 SQL을 실제로 끝까지 실행하지 않고 옵티마이저가 선택한 예상 계획을 보여준다.
-
-예:
+`EXPLAIN`은 SQL을 실제로 끝까지 실행하지 않고 옵티마이저가 선택한 예상 계획을 보여준다. 예:
 
 ```text
 Index Scan using employees_pkey on employees
@@ -390,24 +317,20 @@ Index Scan using employees_pkey on employees
 
 확인할 수 있는 내용:
 
-```text
-선택된 실행 노드
-예상 비용
-예상 행 수
-예상 행 크기
-인덱스 조건
-필터 조건
-조인 방식
-```
+- 선택된 실행 노드
+- 예상 비용
+- 예상 행 수
+- 예상 행 크기
+- 인덱스 조건
+- 필터 조건
+- 조인 방식
 
 그러나 실제 수행 결과는 알 수 없다.
 
-```text
-실제 반환 행 수
-실제 실행시간
-실제 반복 횟수
-실제 버퍼 사용량
-```
+- 실제 반환 행 수
+- 실제 실행시간
+- 실제 반복 횟수
+- 실제 버퍼 사용량
 
 등은 표시되지 않는다.
 
@@ -422,9 +345,7 @@ FROM employees
 WHERE employee_id = 100;
 ```
 
-`EXPLAIN ANALYZE`는 SQL을 실제로 실행하고 측정값을 추가한다.
-
-예:
+`EXPLAIN ANALYZE`는 SQL을 실제로 실행하고 측정값을 추가한다. 예:
 
 ```text
 Index Scan using employees_pkey on employees
@@ -437,26 +358,20 @@ Execution Time: 0.041 ms
 
 이를 통해 다음을 비교할 수 있다.
 
-```text
-예상 행 수와 실제 행 수
-예상 비용과 실제 소요시간
-예상 반복 구조와 실제 반복 횟수
-```
+- 예상 행 수와 실제 행 수
+- 예상 비용과 실제 소요시간
+- 예상 반복 구조와 실제 반복 횟수
 
 ---
 
 ### 5.3 데이터 변경 SQL 주의
 
-`EXPLAIN ANALYZE`는 실제로 SQL을 실행한다.
+`EXPLAIN ANALYZE`는 실제로 SQL을 실행한다. 따라서 다음 명령에 사용하면 실제 데이터가 변경된다.
 
-따라서 다음 명령에 사용하면 실제 데이터가 변경된다.
-
-```text
-INSERT
-UPDATE
-DELETE
-MERGE
-```
+- INSERT
+- UPDATE
+- DELETE
+- MERGE
 
 테스트 목적으로 실행할 때는 트랜잭션에서 수행한 뒤 롤백할 수 있다.
 
@@ -501,14 +416,12 @@ SELECT ...;
 
 각 실행 노드가 사용한 데이터 페이지 정보를 보여준다.
 
-```text
-shared hit
-shared read
-shared dirtied
-shared written
-temp read
-temp written
-```
+- shared hit
+- shared read
+- shared dirtied
+- shared written
+- temp read
+- temp written
 
 실행시간뿐 아니라 실제로 얼마나 많은 페이지를 읽었는지 분석할 수 있다.
 
@@ -516,21 +429,13 @@ temp written
 
 ### 6.3 TIMING OFF
 
-각 노드의 세밀한 시간 측정을 비활성화한다.
-
-실제 행 수와 반복 횟수, 전체 실행시간은 계속 측정한다.
-
-각 행에 대한 시간 측정 오버헤드를 줄일 수 있어 대량 데이터를 처리하는 실행계획 비교에 유용하다.
-
-세부 노드 시간이 필요하다면 `TIMING ON`을 사용한다.
+각 노드의 세밀한 시간 측정을 비활성화한다. 실제 행 수와 반복 횟수, 전체 실행시간은 계속 측정한다. 각 행에 대한 시간 측정 오버헤드를 줄일 수 있어 대량 데이터를 처리하는 실행계획 비교에 유용하다. 세부 노드 시간이 필요하다면 `TIMING ON`을 사용한다.
 
 ---
 
 ### 6.4 SUMMARY
 
-Planning Time과 Execution Time 등의 요약 정보를 출력한다.
-
-`ANALYZE`를 사용하면 일반적으로 요약 정보가 함께 표시된다.
+Planning Time과 Execution Time 등의 요약 정보를 출력한다. `ANALYZE`를 사용하면 일반적으로 요약 정보가 함께 표시된다.
 
 ---
 
@@ -538,12 +443,10 @@ Planning Time과 Execution Time 등의 요약 정보를 출력한다.
 
 다음과 같은 추가 정보를 표시한다.
 
-```text
-출력 컬럼
-스키마 이름
-내부 별칭
-표현식의 상세 구조
-```
+- 출력 컬럼
+- 스키마 이름
+- 내부 별칭
+- 표현식의 상세 구조
 
 ```sql
 EXPLAIN (
@@ -573,11 +476,9 @@ UPDATE ...;
 
 다음 정보를 확인하는 데 도움이 된다.
 
-```text
-WAL Record 수
-Full Page Image 수
-생성된 WAL 바이트
-```
+- WAL Record 수
+- Full Page Image 수
+- 생성된 WAL 바이트
 
 ---
 
@@ -601,12 +502,10 @@ SELECT ...;
 
 실행계획 출력 형식을 지정할 수 있다.
 
-```text
-TEXT
-JSON
-XML
-YAML
-```
+- TEXT
+- JSON
+- XML
+- YAML
 
 예:
 
@@ -625,11 +524,7 @@ SELECT ...;
 
 ## 7. 실행계획은 트리다
 
-실행계획은 위에서 아래로 실행되는 명령 목록이 아니다.
-
-하위 노드가 데이터를 생성하고 상위 노드가 그 결과를 받는 트리다.
-
-예:
+실행계획은 위에서 아래로 실행되는 명령 목록이 아니다. 하위 노드가 데이터를 생성하고 상위 노드가 그 결과를 받는 트리다. 예:
 
 ```text
 Hash Join
@@ -667,7 +562,6 @@ employees Seq Scan
 
 실행계획을 볼 때 다음 순서가 유용하다.
 
-```text
 1. 최상위 노드가 무엇인지 확인한다.
 
 2. 가장 깊은 자식 노드부터 읽는다.
@@ -685,7 +579,6 @@ employees Seq Scan
 8. Buffers에서 페이지 접근량을 확인한다.
 
 9. 전체 Planning Time과 Execution Time을 확인한다.
-```
 
 ---
 
@@ -706,20 +599,14 @@ Index Scan using employees_pkey on employees
 0.29
 ```
 
-첫 번째 결과 행을 반환하기 전까지 필요한 예상 비용이다.
+첫 번째 결과 행을 반환하기 전까지 필요한 예상 비용이다. 다음 작업은 Startup Cost가 클 수 있다.
 
-다음 작업은 Startup Cost가 클 수 있다.
+- 전체 정렬
+- Hash Table 생성
+- 집계 준비
+- Materialize
 
-```text
-전체 정렬
-Hash Table 생성
-집계 준비
-Materialize
-```
-
-반면 인덱스에서 첫 행을 빠르게 찾을 수 있다면 Startup Cost가 낮을 수 있다.
-
-`LIMIT` 쿼리에서는 Startup Cost가 특히 중요하다.
+반면 인덱스에서 첫 행을 빠르게 찾을 수 있다면 Startup Cost가 낮을 수 있다. `LIMIT` 쿼리에서는 Startup Cost가 특히 중요하다.
 
 ```sql
 SELECT *
@@ -738,9 +625,7 @@ LIMIT 10;
 8.31
 ```
 
-해당 노드가 예상되는 모든 결과를 반환할 때까지의 총비용이다.
-
-Total Cost에는 Startup Cost가 포함된다.
+해당 노드가 예상되는 모든 결과를 반환할 때까지의 총비용이다. Total Cost에는 Startup Cost가 포함된다.
 
 ```text
 Startup Cost = 0.29
@@ -759,22 +644,16 @@ Total Cost   = 8.31
 
 ### 9.3 Cost는 시간이 아니다
 
-Cost는 밀리초가 아니다.
+Cost는 밀리초가 아니다. PostgreSQL 내부의 상대적인 비용 단위다. 다음 요소를 조합하여 계산한다.
 
-PostgreSQL 내부의 상대적인 비용 단위다.
-
-다음 요소를 조합하여 계산한다.
-
-```text
-순차 페이지 읽기
-무작위 페이지 읽기
-행 처리 CPU 비용
-인덱스 엔트리 처리 비용
-조건식 계산 비용
-함수 실행 비용
-정렬 비용
-Hash 생성 비용
-```
+- 순차 페이지 읽기
+- 무작위 페이지 읽기
+- 행 처리 CPU 비용
+- 인덱스 엔트리 처리 비용
+- 조건식 계산 비용
+- 함수 실행 비용
+- 정렬 비용
+- Hash 생성 비용
 
 따라서 다음 비교는 직접적으로 할 수 없다.
 
@@ -793,9 +672,7 @@ Cost는 후보 계획끼리 비교하기 위한 값이다.
 rows=1
 ```
 
-해당 노드가 반환할 것으로 옵티마이저가 예상한 행 수다.
-
-이는 스캔한 행 수가 아니라 부모 노드로 전달할 것으로 예상한 행 수다.
+해당 노드가 반환할 것으로 옵티마이저가 예상한 행 수다. 이는 스캔한 행 수가 아니라 부모 노드로 전달할 것으로 예상한 행 수다.
 
 ```text
 테이블에서 100만 행 읽음
@@ -813,17 +690,13 @@ rows=1
 width=50
 ```
 
-한 행의 예상 평균 크기를 바이트 단위로 나타낸다.
+한 행의 예상 평균 크기를 바이트 단위로 나타낸다. Width는 다음 비용에 영향을 준다.
 
-Width는 다음 비용에 영향을 준다.
-
-```text
-정렬 메모리
-Hash Table 크기
-Materialize 크기
-네트워크 전송량
-중간 결과 크기
-```
+- 정렬 메모리
+- Hash Table 크기
+- Materialize 크기
+- 네트워크 전송량
+- 중간 결과 크기
 
 불필요한 컬럼을 많이 조회하면 중간 행의 Width가 커질 수 있다.
 
@@ -853,19 +726,13 @@ SELECT *
 0.021
 ```
 
-해당 노드가 첫 번째 행을 반환하기까지 걸린 평균 시간이다.
-
-두 번째 값:
+해당 노드가 첫 번째 행을 반환하기까지 걸린 평균 시간이다. 두 번째 값:
 
 ```text
 0.024
 ```
 
-해당 노드가 모든 행을 반환하기까지 걸린 평균 시간이다.
-
-이 시간에는 일반적으로 자식 노드 수행시간도 포함된다.
-
-따라서 부모 노드와 자식 노드의 시간을 단순히 전부 더하면 전체 실행시간보다 커질 수 있다.
+해당 노드가 모든 행을 반환하기까지 걸린 평균 시간이다. 이 시간에는 일반적으로 자식 노드 수행시간도 포함된다. 따라서 부모 노드와 자식 노드의 시간을 단순히 전부 더하면 전체 실행시간보다 커질 수 있다.
 
 ---
 
@@ -875,13 +742,9 @@ SELECT *
 rows=1
 ```
 
-한 번의 반복에서 해당 노드가 실제로 반환한 평균 행 수다.
+한 번의 반복에서 해당 노드가 실제로 반환한 평균 행 수다. `loops`가 여러 번이면 전체 반환 행 수를 대략 다음처럼 판단할 수 있다.
 
-`loops`가 여러 번이면 전체 반환 행 수를 대략 다음처럼 판단할 수 있다.
-
-```text
-actual rows × loops
-```
+> actual rows × loops
 
 예:
 
@@ -899,9 +762,7 @@ rows=3 loops=100
 loops=1
 ```
 
-해당 노드가 실행된 횟수다.
-
-Nested Loop의 내부 노드는 외부 노드가 반환한 행 수만큼 반복될 수 있다.
+해당 노드가 실행된 횟수다. Nested Loop의 내부 노드는 외부 노드가 반환한 행 수만큼 반복될 수 있다.
 
 ```text
 Nested Loop
@@ -912,9 +773,7 @@ Nested Loop
        rows=20 loops=100
 ```
 
-내부 Index Scan은 한 번에 평균 20행을 반환하고 총 100번 실행되었다.
-
-대략적인 총 반환 행 수:
+내부 Index Scan은 한 번에 평균 20행을 반환하고 총 100번 실행되었다. 대략적인 총 반환 행 수:
 
 ```text
 20 × 100 = 2,000
@@ -937,15 +796,12 @@ Execution Time: 35.500 ms
 
 ### 11.1 Planning Time
 
-SQL을 분석하고 실행계획을 선택하는 데 걸린 시간이다.
+분석이 끝난 쿼리로 실행계획을 만들고 선택하는 데 걸린 시간이다. 파싱과 재작성에 걸린 시간은 들어가지 않는다.
 
-```text
-쿼리 분석
-후보 계획 탐색
-조인 순서 탐색
-비용 계산
-최종 계획 생성
-```
+- 후보 계획 탐색
+- 조인 순서 탐색
+- 비용 계산
+- 최종 계획 생성
 
 테이블과 조인이 많고 후보 계획이 복잡하면 Planning Time이 증가할 수 있다.
 
@@ -955,18 +811,14 @@ SQL을 분석하고 실행계획을 선택하는 데 걸린 시간이다.
 
 선택된 실행계획을 실제로 수행하는 데 걸린 전체 시간이다.
 
-```text
-스캔
-필터
-조인
-정렬
-집계
-결과 생성
-```
+- 스캔
+- 필터
+- 조인
+- 정렬
+- 집계
+- 결과 생성
 
-이 포함된다.
-
-다만 클라이언트가 전체 결과를 네트워크로 전달받고 화면에 표시하는 시간과 완전히 같지는 않다.
+이 포함된다. 다만 클라이언트가 전체 결과를 네트워크로 전달받고 화면에 표시하는 시간과 완전히 같지는 않다.
 
 ---
 
@@ -982,14 +834,11 @@ actual rows
 
 예:
 
-```text
-예상 rows = 10
-실제 rows = 100,000
-```
+| 예상 rows | 실제 rows |
+| --- | --- |
+| 10 | 100,000 |
 
-옵티마이저는 10행만 처리할 것으로 예상했지만 실제로는 10만 행을 처리했다.
-
-이러한 추정 오류는 잘못된 실행계획 선택으로 이어질 수 있다.
+옵티마이저는 10행만 처리할 것으로 예상했지만 실제로는 10만 행을 처리했다. 이러한 추정 오류는 잘못된 실행계획 선택으로 이어질 수 있다.
 
 ---
 
@@ -1004,7 +853,7 @@ actual rows
 내부 Index Scan 1회
 ```
 
-하지만 실제 외부 결과가 10만 행이라면:
+하지만 실제 외부 결과가 10만 행이라면 다음과 같이 된다.
 
 ```text
 실제:
@@ -1013,47 +862,37 @@ actual rows
 내부 Index Scan 100,000회
 ```
 
-가 된다.
-
 Hash Join이 더 적합한 상황에서도 잘못된 행 수 추정으로 Nested Loop가 선택될 수 있다.
 
 ---
 
 ### 12.2 추정 오류의 대표 원인
 
-```text
-통계정보가 오래됨
-데이터가 특정 값에 집중됨
-컬럼 간 강한 상관관계
-복잡한 함수 또는 표현식
-암시적 형변환
-OR 조건
-복잡한 서브쿼리
-조인 컬럼의 분포 차이
-준비된 문장의 일반 계획
-테이블 값이 급격히 변경됨
-```
+- 통계정보가 오래됨
+- 데이터가 특정 값에 집중됨
+- 컬럼 간 강한 상관관계
+- 복잡한 함수 또는 표현식
+- 암시적 형변환
+- OR 조건
+- 복잡한 서브쿼리
+- 조인 컬럼의 분포 차이
+- 준비된 문장의 일반 계획
+- 테이블 값이 급격히 변경됨
 
 ---
 
 ## 13. 통계정보
 
-옵티마이저는 테이블 전체 데이터를 매번 직접 확인하지 않는다.
+옵티마이저는 테이블 전체 데이터를 매번 직접 확인하지 않는다. 대신 `ANALYZE`가 수집한 통계정보를 사용한다. 대표적인 통계정보는 다음과 같다.
 
-대신 `ANALYZE`가 수집한 통계정보를 사용한다.
-
-대표적인 통계정보는 다음과 같다.
-
-```text
-전체 행 수 추정
-페이지 수
-NULL 비율
-고유값 개수
-자주 등장하는 값
-값의 분포 구간
-물리적 저장 순서와 값 순서의 상관관계
-평균 컬럼 크기
-```
+- 전체 행 수 추정
+- 페이지 수
+- NULL 비율
+- 고유값 개수
+- 자주 등장하는 값
+- 값의 분포 구간
+- 물리적 저장 순서와 값 순서의 상관관계
+- 평균 컬럼 크기
 
 PostgreSQL에서는 `pg_stats` View를 통해 일부 통계를 확인할 수 있다.
 
@@ -1074,9 +913,7 @@ WHERE tablename = 'employees'
 
 ### 13.2 n_distinct
 
-서로 다른 값의 개수를 나타내는 통계다.
-
-음수로 표시되면 전체 행 수에 대한 비율 형태의 추정값을 의미할 수 있다.
+서로 다른 값의 개수를 나타내는 통계다. 음수로 표시되면 전체 행 수에 대한 비율 형태의 추정값을 의미할 수 있다.
 
 ---
 
@@ -1088,17 +925,13 @@ WHERE tablename = 'employees'
 
 ### 13.4 most_common_freqs
 
-`most_common_vals`의 각 값이 등장하는 비율이다.
-
-데이터가 특정 값에 몰려 있을 때 옵티마이저가 단순한 균등 분포 가정을 하지 않도록 돕는다.
+`most_common_vals`의 각 값이 등장하는 비율이다. 데이터가 특정 값에 몰려 있을 때 옵티마이저가 단순한 균등 분포 가정을 하지 않도록 돕는다.
 
 ---
 
 ### 13.5 histogram_bounds
 
-자주 등장하는 값을 제외한 나머지 값의 분포를 여러 구간으로 요약한 히스토그램이다.
-
-범위 조건의 선택도를 추정하는 데 사용된다.
+자주 등장하는 값을 제외한 나머지 값의 분포를 여러 구간으로 요약한 히스토그램이다. 범위 조건의 선택도를 추정하는 데 사용된다.
 
 ```sql
 WHERE salary BETWEEN 5000 AND 10000
@@ -1108,11 +941,7 @@ WHERE salary BETWEEN 5000 AND 10000
 
 ### 13.6 correlation
 
-컬럼 값의 정렬 순서와 테이블의 물리적 저장 순서가 얼마나 비슷한지를 나타낸다.
-
-값이 1 또는 -1에 가까우면 인덱스 순서로 접근할 때 관련 Heap 페이지도 비교적 순차적으로 접근할 가능성이 높다.
-
-0에 가까우면 값과 물리적 위치의 상관관계가 낮아 무작위 접근이 많아질 수 있다.
+컬럼 값의 정렬 순서와 테이블의 물리적 저장 순서가 얼마나 비슷한지를 나타낸다. 값이 1 또는 -1에 가까우면 인덱스 순서로 접근할 때 관련 Heap 페이지도 비교적 순차적으로 접근할 가능성이 높다. 0에 가까우면 값과 물리적 위치의 상관관계가 낮아 무작위 접근이 많아질 수 있다.
 
 ---
 
@@ -1134,15 +963,11 @@ SET STATISTICS 1000;
 ANALYZE employees;
 ```
 
-통계 수집량을 늘리면 더 많은 표본과 분포 정보를 저장할 수 있어 선택도 추정이 개선될 수 있다.
+통계 수집량을 늘리면 더 많은 표본과 분포 정보를 저장할 수 있어 선택도 추정이 개선될 수 있다. 하지만 다음 비용도 증가한다.
 
-하지만 다음 비용도 증가한다.
-
-```text
-ANALYZE 시간 증가
-통계정보 저장량 증가
-Planning Time 증가 가능
-```
+- ANALYZE 시간 증가
+- 통계정보 저장량 증가
+- Planning Time 증가 가능
 
 따라서 무조건 최대값으로 높이는 것이 아니라 추정 오류가 중요한 컬럼에 선택적으로 적용해야 한다.
 
@@ -1150,9 +975,7 @@ Planning Time 증가 가능
 
 ## 15. 다중 컬럼 통계
 
-옵티마이저가 각 컬럼을 독립적이라고 가정하면 실제 결과를 크게 잘못 추정할 수 있다.
-
-예를 들어 다음 두 컬럼이 강하게 연결되어 있다고 하자.
+옵티마이저가 각 컬럼을 독립적이라고 가정하면 실제 결과를 크게 잘못 추정할 수 있다. 예를 들어 다음 두 컬럼이 강하게 연결되어 있다고 하자.
 
 ```text
 country = 'KR'
@@ -1195,13 +1018,9 @@ MCV
 
 ## 16. Sequential Scan
 
-Sequential Scan은 테이블의 페이지를 처음부터 끝까지 순차적으로 읽는다.
+Sequential Scan은 테이블의 페이지를 처음부터 끝까지 순차적으로 읽는다. 실행계획:
 
-실행계획:
-
-```text
-Seq Scan on employees
-```
+> Seq Scan on employees
 
 조건이 있으면 다음과 같이 표시된다.
 
@@ -1214,13 +1033,11 @@ Seq Scan on employees
 
 ### 16.1 Seq Scan이 적합한 경우
 
-```text
-테이블이 작음
-조회 대상이 전체에서 차지하는 비율이 큼
-적절한 인덱스가 없음
-대부분의 페이지를 읽어야 함
-순차 I/O가 무작위 I/O보다 효율적임
-```
+- 테이블이 작음
+- 조회 대상이 전체에서 차지하는 비율이 큼
+- 적절한 인덱스가 없음
+- 대부분의 페이지를 읽어야 함
+- 순차 I/O가 무작위 I/O보다 효율적임
 
 예를 들어 전체 행의 90%를 조회해야 한다면 인덱스로 각 행의 위치를 찾아가는 것보다 테이블을 한 번 순차적으로 읽는 것이 빠를 수 있다.
 
@@ -1228,32 +1045,14 @@ Seq Scan on employees
 
 ### 16.2 Seq Scan은 항상 나쁜가?
 
-그렇지 않다.
+그렇지 않다. `Seq Scan = 무조건 나쁨`은 잘못된 판단이다. 작은 코드 테이블을 읽는 경우 **Seq Scan으로 2페이지 읽기**가 인덱스 탐색과 Heap 접근보다 빠를 수 있다. 중요한 것은 노드 이름이 아니라 다음 정보다.
 
-```text
-Seq Scan = 무조건 나쁨
-```
-
-은 잘못된 판단이다.
-
-작은 코드 테이블을 읽는 경우:
-
-```text
-Seq Scan으로 2페이지 읽기
-```
-
-가 인덱스 탐색과 Heap 접근보다 빠를 수 있다.
-
-중요한 것은 노드 이름이 아니라 다음 정보다.
-
-```text
-테이블 크기
-실제 반환 행 수
-읽은 페이지 수
-필터 제거 행 수
-반복 횟수
-전체 실행시간
-```
+- 테이블 크기
+- 실제 반환 행 수
+- 읽은 페이지 수
+- 필터 제거 행 수
+- 반복 횟수
+- 전체 실행시간
 
 ---
 
@@ -1278,24 +1077,13 @@ Leader와 Worker가 테이블 블록을 나누어 읽음
 
 확인할 항목:
 
-```text
-Workers Planned
-Workers Launched
-각 Worker의 실제 행 수
-병렬 처리 시작 비용
-Gather 병목
-```
+- Workers Planned
+- Workers Launched
+- 각 Worker의 실제 행 수
+- 병렬 처리 시작 비용
+- Gather 병목
 
-병렬 처리는 항상 빠른 것은 아니다.
-
-```text
-테이블이 작음
-결과가 매우 적음
-병렬 프로세스 시작 비용이 큼
-Leader가 결과를 모으는 비용이 큼
-```
-
-인 경우 단일 프로세스가 더 효율적일 수 있다.
+병렬 처리는 항상 빠른 것은 아니다. 테이블이 작음, 결과가 매우 적음, 병렬 프로세스 시작 비용이 큼, Leader가 결과를 모으는 비용이 큼인 경우 단일 프로세스가 더 효율적일 수 있다.
 
 ---
 
@@ -1326,9 +1114,7 @@ Index Scan using idx_employees_department
 Index Cond: (department_id = 10)
 ```
 
-인덱스 탐색 단계에서 사용된 조건이다.
-
-인덱스 검색 범위를 직접 좁힌다.
+인덱스 탐색 단계에서 사용된 조건이다. 인덱스 검색 범위를 직접 좁힌다.
 
 ---
 
@@ -1338,9 +1124,7 @@ Index Cond: (department_id = 10)
 Filter: (salary >= 5000)
 ```
 
-인덱스에서 후보 행을 찾고 Heap 행을 읽은 뒤 적용한 조건이다.
-
-예:
+인덱스에서 후보 행을 찾고 Heap 행을 읽은 뒤 적용한 조건이다. 예:
 
 ```text
 Index Cond: (department_id = 10)
@@ -1355,9 +1139,7 @@ department_id = 10인 인덱스 범위 탐색
 → salary >= 5000인지 검사
 ```
 
-`Filter`에서 많은 행이 제거된다면 복합 인덱스나 부분 인덱스, SQL 조건 재구성을 검토할 수 있다.
-
-다만 Filter가 존재한다고 무조건 문제가 있는 것은 아니다.
+`Filter`에서 많은 행이 제거된다면 복합 인덱스나 부분 인덱스, SQL 조건 재구성을 검토할 수 있다. 다만 Filter가 존재한다고 무조건 문제가 있는 것은 아니다.
 
 ---
 
@@ -1388,28 +1170,22 @@ Index Only Scan using idx_employees_department_cover
 
 필요 조건:
 
-```text
-검색 조건에 필요한 컬럼이 인덱스에 있음
-결과 반환에 필요한 컬럼도 인덱스에 있음
-인덱스 접근 방식이 Index Only Scan을 지원함
-```
+- 검색 조건에 필요한 컬럼이 인덱스에 있음
+- 결과 반환에 필요한 컬럼도 인덱스에 있음
+- 인덱스 접근 방식이 Index Only Scan을 지원함
 
 ---
 
 ### 19.1 MVCC 가시성 확인
 
-PostgreSQL에서는 인덱스 엔트리만 보고 행의 가시성을 항상 판단할 수 있는 것은 아니다.
-
-따라서 Heap 페이지가 Visibility Map에서 `all-visible`로 표시되어 있지 않으면 Heap을 확인해야 한다.
+PostgreSQL에서는 인덱스 엔트리만 보고 행의 가시성을 항상 판단할 수 있는 것은 아니다. 따라서 Heap 페이지가 Visibility Map에서 `all-visible`로 표시되어 있지 않으면 Heap을 확인해야 한다.
 
 ```text
 Index Only Scan
   Heap Fetches: 120
 ```
 
-`Heap Fetches`가 많다면 실행계획 이름은 Index Only Scan이지만 실제 Heap 접근이 많이 발생한 것이다.
-
-이상적인 형태:
+`Heap Fetches`가 많다면 실행계획 이름은 Index Only Scan이지만 실제 Heap 접근이 많이 발생한 것이다. 이상적인 형태:
 
 ```text
 Heap Fetches: 0
@@ -1421,9 +1197,7 @@ VACUUM이 적절히 수행되어 Visibility Map이 관리되면 Heap Fetches를 
 
 ## 20. Bitmap Index Scan과 Bitmap Heap Scan
 
-Bitmap Scan은 조회 결과가 적지도 많지도 않은 중간 영역에서 유리할 수 있다.
-
-실행계획:
+Bitmap Scan은 조회 결과가 적지도 많지도 않은 중간 영역에서 유리할 수 있다. 실행계획:
 
 ```text
 Bitmap Heap Scan on employees
@@ -1434,7 +1208,6 @@ Bitmap Heap Scan on employees
 
 동작:
 
-```text
 1. 인덱스에서 조건에 맞는 TID 수집
 
 2. TID를 Bitmap으로 구성
@@ -1444,7 +1217,6 @@ Bitmap Heap Scan on employees
 4. 같은 페이지의 행을 묶어서 읽음
 
 5. 필요한 경우 조건 재검사
-```
 
 일반 Index Scan보다 Heap 페이지에 대한 무작위 접근을 줄일 수 있다.
 
@@ -1466,9 +1238,7 @@ BitmapOr
   → Bitmap Index Scan on idx_orders_pending
 ```
 
-이를 통해 하나의 복합 인덱스가 없어도 여러 단일 인덱스의 결과를 결합할 수 있다.
-
-하지만 항상 복합 인덱스보다 효율적인 것은 아니다.
+이를 통해 하나의 복합 인덱스가 없어도 여러 단일 인덱스의 결과를 결합할 수 있다. 하지만 항상 복합 인덱스보다 효율적인 것은 아니다.
 
 ---
 
@@ -1488,9 +1258,7 @@ Lossy Bitmap
 → 이 페이지에 후보 행이 있다는 것만 저장
 ```
 
-Lossy Bitmap에서는 페이지의 행을 다시 확인해야 한다.
-
-실행계획에 다음 정보가 나타날 수 있다.
+Lossy Bitmap에서는 페이지의 행을 다시 확인해야 한다. 실행계획에 다음 정보가 나타날 수 있다.
 
 ```text
 Heap Blocks: exact=100 lossy=50
@@ -1513,13 +1281,9 @@ WHERE ctid = '(10,3)';
 
 실행계획:
 
-```text
-Tid Scan on employees
-```
+> Tid Scan on employees
 
-일반적인 업무 SQL에서 자주 사용할 방식은 아니다.
-
-`ctid`는 행이 갱신되거나 테이블이 재작성되면 변경될 수 있으므로 영구적인 식별자로 사용하면 안 된다.
+일반적인 업무 SQL에서 자주 사용할 방식은 아니다. `ctid`는 행이 갱신되거나 테이블이 재작성되면 변경될 수 있으므로 영구적인 식별자로 사용하면 안 된다.
 
 ---
 
@@ -1527,22 +1291,18 @@ Tid Scan on employees
 
 다음은 논리적 조인 종류다.
 
-```text
-INNER JOIN
-LEFT OUTER JOIN
-RIGHT OUTER JOIN
-FULL OUTER JOIN
-SEMI JOIN
-ANTI JOIN
-```
+- INNER JOIN
+- LEFT OUTER JOIN
+- RIGHT OUTER JOIN
+- FULL OUTER JOIN
+- SEMI JOIN
+- ANTI JOIN
 
 다음은 물리적 조인 알고리즘이다.
 
-```text
-Nested Loop
-Hash Join
-Merge Join
-```
+- Nested Loop
+- Hash Join
+- Merge Join
 
 둘은 서로 다른 분류다.
 
@@ -1556,19 +1316,15 @@ Hash Join
 
 따라서 다음과 같은 실행계획이 모두 가능하다.
 
-```text
-Nested Loop Left Join
-Hash Left Join
-Merge Left Join
-```
+- Nested Loop Left Join
+- Hash Left Join
+- Merge Left Join
 
 ---
 
 ## 23. Nested Loop Join
 
-Nested Loop는 외부 입력의 각 행마다 내부 입력을 반복 탐색한다.
-
-개념:
+Nested Loop는 외부 입력의 각 행마다 내부 입력을 반복 탐색한다. 개념:
 
 ```text
 for each outer_row:
@@ -1588,12 +1344,10 @@ Nested Loop
 
 ### 23.1 적합한 상황
 
-```text
-외부 결과 행 수가 적음
-내부 테이블에 적절한 인덱스가 있음
-내부에서 일치하는 행이 적음
-LIMIT으로 빠르게 소수 결과만 필요함
-```
+- 외부 결과 행 수가 적음
+- 내부 테이블에 적절한 인덱스가 있음
+- 내부에서 일치하는 행이 적음
+- LIMIT으로 빠르게 소수 결과만 필요함
 
 예:
 
@@ -1607,11 +1361,9 @@ LIMIT으로 빠르게 소수 결과만 필요함
 
 ### 23.2 위험 신호
 
-```text
-외부 결과 행 수가 예상보다 많음
-내부 노드 loops가 매우 큼
-내부 인덱스 탐색이 수만~수백만 번 반복됨
-```
+- 외부 결과 행 수가 예상보다 많음
+- 내부 노드 loops가 매우 큼
+- 내부 인덱스 탐색이 수만~수백만 번 반복됨
 
 예:
 
@@ -1651,24 +1403,18 @@ Nested Loop
        → Index Scan on customers
 ```
 
-같은 `customer_id`가 반복되면 이전 조회 결과를 캐시에서 재사용할 수 있다.
+같은 `customer_id`가 반복되면 이전 조회 결과를 캐시에서 재사용할 수 있다. 확인할 항목:
 
-확인할 항목:
-
-```text
-Cache Hits
-Cache Misses
-Evictions
-Memory Usage
-```
+- Cache Hits
+- Cache Misses
+- Evictions
+- Memory Usage
 
 ---
 
 ## 24. Hash Join
 
-Hash Join은 한쪽 입력으로 Hash Table을 만들고 다른 쪽 입력의 조인 키로 Hash Table을 탐색한다.
-
-실행계획:
+Hash Join은 한쪽 입력으로 Hash Table을 만들고 다른 쪽 입력의 조인 키로 Hash Table을 탐색한다. 실행계획:
 
 ```text
 Hash Join
@@ -1680,7 +1426,6 @@ Hash Join
 
 동작:
 
-```text
 1. 일반적으로 작은 쪽 입력을 읽음
 
 2. 조인 키를 기준으로 Hash Table 생성
@@ -1690,18 +1435,15 @@ Hash Join
 4. 각 행의 조인 키로 Hash Table 탐색
 
 5. 일치하는 행 결합
-```
 
 ---
 
 ### 24.1 적합한 상황
 
-```text
-동등 조인
-대량 데이터 조인
-Hash Table을 만들 입력이 비교적 작음
-양쪽 입력이 정렬되어 있지 않음
-```
+- 동등 조인
+- 대량 데이터 조인
+- Hash Table을 만들 입력이 비교적 작음
+- 양쪽 입력이 정렬되어 있지 않음
 
 Hash Join은 일반적으로 다음 조건에 사용된다.
 
@@ -1715,11 +1457,9 @@ ON a.key = b.key
 
 ### 24.2 확인할 정보
 
-```text
-Buckets
-Batches
-Memory Usage
-```
+- Buckets
+- Batches
+- Memory Usage
 
 예:
 
@@ -1730,17 +1470,7 @@ Hash
   Memory Usage: 2048kB
 ```
 
-`Batches: 1`이면 Hash Table이 한 번에 메모리에서 처리되었다는 의미다.
-
-메모리가 부족하면:
-
-```text
-Batches: 8
-```
-
-처럼 여러 Batch로 나뉠 수 있다.
-
-이 경우 임시 디스크 I/O가 발생하고 성능이 크게 저하될 수 있다.
+`Batches: 1`이면 Hash Table이 한 번에 메모리에서 처리되었다는 의미다. 메모리가 부족하면 Batches: 8처럼 여러 Batch로 나뉠 수 있다. 이 경우 임시 디스크 I/O가 발생하고 성능이 크게 저하될 수 있다.
 
 ---
 
@@ -1754,17 +1484,13 @@ Build Side 전체 읽기
 → 첫 조인 결과 반환
 ```
 
-따라서 Nested Loop보다 Startup Cost가 클 수 있다.
-
-하지만 대량 데이터 전체를 처리할 때는 효율적일 수 있다.
+따라서 Nested Loop보다 Startup Cost가 클 수 있다. 하지만 대량 데이터 전체를 처리할 때는 효율적일 수 있다.
 
 ---
 
 ## 25. Merge Join
 
-Merge Join은 양쪽 입력을 조인 키 순서로 정렬한 뒤 함께 이동하면서 결합한다.
-
-실행계획:
+Merge Join은 양쪽 입력을 조인 키 순서로 정렬한 뒤 함께 이동하면서 결합한다. 실행계획:
 
 ```text
 Merge Join
@@ -1793,14 +1519,12 @@ Merge Join
 
 ### 25.1 적합한 상황
 
-```text
-양쪽 입력이 이미 조인 키 순서로 정렬됨
-대량 데이터 조인
-정렬된 결과가 이후에도 필요함
-범위 성격의 조인 조건
-```
+- 조인 조건이 동등 비교(=)
+- 양쪽 입력이 이미 조인 키 순서로 정렬됨
+- 대량 데이터 조인
+- 정렬된 결과가 이후에도 필요함
 
-인덱스를 통해 이미 정렬된 순서로 데이터를 읽을 수 있다면 별도의 Sort를 생략할 수 있다.
+PostgreSQL의 Merge Join은 동등 조건에서만 쓸 수 있다. 범위 조건만으로 조인하면 선택되지 않는다. 인덱스를 통해 이미 정렬된 순서로 데이터를 읽을 수 있다면 별도의 Sort를 생략할 수 있다.
 
 ---
 
@@ -1830,9 +1554,7 @@ Hash Join
   Rows Removed by Join Filter: 100000
 ```
 
-`Hash Cond`는 Hash Table 탐색에 사용된 조건이다.
-
-`Join Filter`는 조인 후보를 만든 뒤 추가로 적용한 조건이다.
+`Hash Cond`는 Hash Table 탐색에 사용된 조건이다. `Join Filter`는 조인 후보를 만든 뒤 추가로 적용한 조건이다.
 
 ```text
 Hash Cond로 후보 결합
@@ -1842,20 +1564,16 @@ Hash Cond로 후보 결합
 
 `Rows Removed by Join Filter`가 매우 크다면 다음을 검토할 수 있다.
 
-```text
-더 적합한 조인 조건이 있는가?
-조인 전에 데이터를 줄일 수 있는가?
-조건을 더 이른 단계에 적용할 수 있는가?
-잘못된 조인으로 중간 결과가 폭증하는가?
-```
+- 더 적합한 조인 조건이 있는가?
+- 조인 전에 데이터를 줄일 수 있는가?
+- 조건을 더 이른 단계에 적용할 수 있는가?
+- 잘못된 조인으로 중간 결과가 폭증하는가?
 
 ---
 
 ## 27. Semi Join
 
-Semi Join은 왼쪽 행에 대해 오른쪽에 일치하는 행이 존재하는지만 확인한다.
-
-대표적인 SQL:
+Semi Join은 왼쪽 행에 대해 오른쪽에 일치하는 행이 존재하는지만 확인한다. 대표적인 SQL:
 
 ```sql
 SELECT *
@@ -1869,11 +1587,9 @@ WHERE EXISTS (
 
 실행계획:
 
-```text
-Hash Semi Join
-Nested Loop Semi Join
-Merge Semi Join
-```
+- Hash Semi Join
+- Nested Loop Semi Join
+- Merge Semi Join
 
 오른쪽의 모든 일치 행을 반환할 필요가 없다.
 
@@ -1887,9 +1603,7 @@ Merge Semi Join
 
 ## 28. Anti Join
 
-Anti Join은 왼쪽 행에 대해 오른쪽에 일치하는 행이 없는 경우만 반환한다.
-
-대표적인 SQL:
+Anti Join은 왼쪽 행에 대해 오른쪽에 일치하는 행이 없는 경우만 반환한다. 대표적인 SQL:
 
 ```sql
 SELECT *
@@ -1904,11 +1618,9 @@ WHERE NOT EXISTS (
 
 실행계획:
 
-```text
-Hash Anti Join
-Nested Loop Anti Join
-Merge Anti Join
-```
+- Hash Anti Join
+- Nested Loop Anti Join
+- Merge Anti Join
 
 다음 SQL도 Anti Join으로 최적화될 수 있다.
 
@@ -1942,9 +1654,7 @@ WHERE e.employee_id NOT IN (
 3 NOT IN (1, 2, NULL)
 
 =
-3 <> 1
-AND 3 <> 2
-AND 3 <> NULL
+3 <> 1 AND 3 <> 2 AND 3 <> NULL
 
 =
 TRUE AND TRUE AND UNKNOWN
@@ -1953,9 +1663,7 @@ TRUE AND TRUE AND UNKNOWN
 UNKNOWN
 ```
 
-WHERE 절은 TRUE인 행만 반환하므로 결과가 예상과 달라질 수 있다.
-
-안티 조인을 표현하려는 경우 일반적으로 `NOT EXISTS`가 의미적으로 더 안전하고 명확하다.
+WHERE 절은 TRUE인 행만 반환하므로 결과가 예상과 달라질 수 있다. 안티 조인을 표현하려는 경우 일반적으로 `NOT EXISTS`가 의미적으로 더 안전하고 명확하다.
 
 ---
 
@@ -1971,13 +1679,11 @@ Sort
 
 확인할 항목:
 
-```text
-Sort Key
-Sort Method
-Memory
-Disk
-실제 행 수
-```
+- Sort Key
+- Sort Method
+- Memory
+- Disk
+- 실제 행 수
 
 ---
 
@@ -1994,9 +1700,7 @@ Memory: 2048kB
 
 ### 30.2 Top-N Heapsort
 
-```text
-Sort Method: top-N heapsort
-```
+> Sort Method: top-N heapsort
 
 다음과 같이 정렬 후 일부 행만 필요한 경우 사용할 수 있다.
 
@@ -2018,19 +1722,13 @@ Sort Method: external merge
 Disk: 200MB
 ```
 
-정렬 데이터가 허용된 메모리를 초과해 임시 디스크 파일을 사용한 것이다.
+정렬 데이터가 허용된 메모리를 초과해 임시 디스크 파일을 사용한 것이다. 성능 저하의 중요한 단서다. 검토할 항목:
 
-성능 저하의 중요한 단서다.
-
-검토할 항목:
-
-```text
-정렬 대상 행을 먼저 줄일 수 있는가?
-불필요한 컬럼을 제거할 수 있는가?
-ORDER BY를 지원하는 인덱스가 있는가?
-work_mem이 지나치게 작은가?
-행 수 추정이 잘못되었는가?
-```
+- 정렬 대상 행을 먼저 줄일 수 있는가?
+- 불필요한 컬럼을 제거할 수 있는가?
+- ORDER BY를 지원하는 인덱스가 있는가?
+- `work_mem`이 지나치게 작은가?
+- 행 수 추정이 잘못되었는가?
 
 ---
 
@@ -2044,37 +1742,19 @@ Incremental Sort
   Presorted Key: department_id
 ```
 
-입력은 `department_id` 순서로 정렬되어 있으므로 각 부서 그룹 안에서 `salary`만 추가로 정렬한다.
-
-전체 데이터를 처음부터 정렬하는 것보다 메모리와 연산량을 줄일 수 있다.
+입력은 `department_id` 순서로 정렬되어 있으므로 각 부서 그룹 안에서 `salary`만 추가로 정렬한다. 전체 데이터를 처음부터 정렬하는 것보다 메모리와 연산량을 줄일 수 있다.
 
 ---
 
 ## 31. work_mem 주의
 
-`work_mem`은 정렬과 Hash 연산에 사용할 수 있는 메모리 크기에 영향을 준다.
-
-하지만 다음처럼 이해하면 안 된다.
+`work_mem`은 정렬과 Hash 연산에 사용할 수 있는 메모리 크기에 영향을 준다. 하지만 다음처럼 이해하면 안 된다.
 
 ```text
 쿼리 하나당 work_mem 한 번 사용
 ```
 
-하나의 쿼리에 여러 Sort와 Hash 노드가 있으면 각 노드가 별도로 메모리를 사용할 수 있다.
-
-병렬 Worker도 각자 메모리를 사용할 수 있다.
-
-```text
-Sort 3개
-+
-Hash 2개
-+
-Worker 4개
-```
-
-인 경우 전체 메모리 사용량이 크게 증가할 수 있다.
-
-따라서 디스크 Spill이 보인다는 이유만으로 전역 `work_mem`을 과도하게 높이면 동시 요청이 많은 환경에서 메모리 부족이 발생할 수 있다.
+하나의 쿼리에 여러 Sort와 Hash 노드가 있으면 각 노드가 별도로 메모리를 사용할 수 있다. 병렬 Worker도 각자 메모리를 사용할 수 있다. Sort 3개, Hash 2개, Worker 4개인 경우 전체 메모리 사용량이 크게 증가할 수 있다. 따라서 디스크 Spill이 보인다는 이유만으로 전역 `work_mem`을 과도하게 높이면 동시 요청이 많은 환경에서 메모리 부족이 발생할 수 있다.
 
 ---
 
@@ -2124,19 +1804,9 @@ department_id를 Hash Key로 사용
 
 장점:
 
-```text
-입력 정렬이 필요하지 않음
-```
+> 입력 정렬이 필요하지 않음
 
-주의점:
-
-```text
-그룹 수가 많음
-행이 큼
-메모리 부족
-```
-
-인 경우 여러 Batch와 임시 디스크 사용이 발생할 수 있다.
+그룹 수가 많거나 행이 크거나 메모리가 부족하면 여러 Batch와 임시 디스크 사용이 발생할 수 있다.
 
 ```text
 Batches: 8
@@ -2272,9 +1942,7 @@ Limit
   → Index Scan Backward using idx_orders_created_at
 ```
 
-`Limit`의 자식 노드는 전체 데이터를 모두 반환하지 않고 필요한 행이 충족되면 조기에 멈출 수 있다.
-
-따라서 `LIMIT` 쿼리에서는 전체 Total Cost보다 Startup Cost와 첫 행 반환 속도가 중요할 수 있다.
+`Limit`의 자식 노드는 전체 데이터를 모두 반환하지 않고 필요한 행이 충족되면 조기에 멈출 수 있다. 따라서 `LIMIT` 쿼리에서는 전체 Total Cost보다 Startup Cost와 첫 행 반환 속도가 중요할 수 있다.
 
 ---
 
@@ -2312,18 +1980,14 @@ WHERE ordered_at >= DATE '2026-07-01'
 
 실행계획에서 일부 파티션만 나타나거나 다음 정보가 보일 수 있다.
 
-```text
-Subplans Removed
-```
+> Subplans Removed
 
 확인할 내용:
 
-```text
-필요한 파티션만 읽는가?
-파티션 키 조건이 적절한가?
-실행 시점 파티션 프루닝이 적용되는가?
-모든 파티션을 반복해서 읽고 있지 않은가?
-```
+- 필요한 파티션만 읽는가?
+- 파티션 키 조건이 적절한가?
+- 실행 시점 파티션 프루닝이 적용되는가?
+- 모든 파티션을 반복해서 읽고 있지 않은가?
 
 ---
 
@@ -2338,33 +2002,23 @@ Materialize
 
 다음 상황에서 나타날 수 있다.
 
-```text
-Nested Loop 내부 결과 반복 사용
-자식 계획을 매번 다시 실행하는 것보다 저장이 저렴함
-재스캔 가능한 결과가 필요함
-```
+- Nested Loop 내부 결과 반복 사용
+- 자식 계획을 매번 다시 실행하는 것보다 저장이 저렴함
+- 재스캔 가능한 결과가 필요함
 
-결과가 메모리를 초과하면 임시 파일을 사용할 수 있다.
-
-Materialize가 있다고 무조건 나쁜 것은 아니다.
-
-반복 계산을 줄여 전체 성능을 높일 수 있다.
+결과가 메모리를 초과하면 임시 파일을 사용할 수 있다. Materialize가 있다고 무조건 나쁜 것은 아니다. 반복 계산을 줄여 전체 성능을 높일 수 있다.
 
 ---
 
 ## 38. SubPlan과 InitPlan
 
-서브쿼리가 항상 독립적인 SubPlan으로 실행되는 것은 아니다.
+서브쿼리가 항상 독립적인 SubPlan으로 실행되는 것은 아니다. 옵티마이저는 다음 형태로 변환할 수 있다.
 
-옵티마이저는 다음 형태로 변환할 수 있다.
-
-```text
-일반 Join
-Semi Join
-Anti Join
-InitPlan
-SubPlan
-```
+- 일반 Join
+- Semi Join
+- Anti Join
+- InitPlan
+- SubPlan
 
 ---
 
@@ -2450,9 +2104,7 @@ WHERE e.salary > a.avg_salary;
 
 상관되지 않은 `IN` 서브쿼리 결과를 Hash 구조로 저장해 반복 비교할 수 있다.
 
-```text
-Filter: (hashed SubPlan 1)
-```
+> Filter: (hashed SubPlan 1)
 
 서브쿼리 결과를 한 번 만들어 Hash로 조회하므로 매 외부 행마다 서브쿼리를 다시 실행하는 것보다 효율적일 수 있다.
 
@@ -2472,15 +2124,11 @@ SELECT *
 FROM high_salary;
 ```
 
-현대 PostgreSQL에서는 부작용이 없는 일부 비재귀 CTE가 외부 쿼리와 통합되어 최적화될 수 있다.
+현대 PostgreSQL에서는 부작용이 없는 일부 비재귀 CTE가 외부 쿼리와 통합되어 최적화될 수 있다. 실행계획에는 다음 중 하나가 나타날 수 있다.
 
-실행계획에는 다음 중 하나가 나타날 수 있다.
-
-```text
-CTE가 외부 쿼리에 Inline됨
-CTE Scan으로 별도 실행됨
-Materialize됨
-```
+- CTE가 외부 쿼리에 Inline됨
+- CTE Scan으로 별도 실행됨
+- Materialize됨
 
 명시적으로 제어할 수도 있다.
 
@@ -2496,16 +2144,7 @@ WITH high_salary AS NOT MATERIALIZED (
 )
 ```
 
-CTE로 바꾸면 무조건 빨라지거나 느려진다고 단정할 수 없다.
-
-```text
-중간 결과 재사용
-필터 Pushdown
-Materialize 비용
-CTE 실행 횟수
-```
-
-를 실행계획으로 확인해야 한다.
+CTE로 바꾸면 무조건 빨라지거나 느려진다고 단정할 수 없다. 중간 결과 재사용, 필터 Pushdown, Materialize 비용, CTE 실행 횟수를 실행계획으로 확인해야 한다.
 
 ---
 
@@ -2519,21 +2158,15 @@ Seq Scan on employees
   Rows Removed by Filter: 900000
 ```
 
-테이블의 행을 읽은 뒤 90만 행을 Filter에서 제거했다는 뜻이다.
+테이블의 행을 읽은 뒤 90만 행을 Filter에서 제거했다는 뜻이다. 다음 가능성을 검토할 수 있다.
 
-다음 가능성을 검토할 수 있다.
+- 조건에 적합한 인덱스가 없는가?
+- 조건이 SARGable하지 않은가?
+- 조회 결과는 실제로 적은가?
+- 통계정보가 잘못되었는가?
+- Sequential Scan이 여전히 합리적인가?
 
-```text
-조건에 적합한 인덱스가 없는가?
-조건이 SARGable하지 않은가?
-조회 결과는 실제로 적은가?
-통계정보가 잘못되었는가?
-Sequential Scan이 여전히 합리적인가?
-```
-
-`Rows Removed by Filter`가 많다고 무조건 인덱스가 필요한 것은 아니다.
-
-전체 1억 건 중 9천만 건을 제거하고 1천만 건을 반환한다면 여전히 Sequential Scan이 합리적일 수 있다.
+`Rows Removed by Filter`가 많다고 무조건 인덱스가 필요한 것은 아니다. 전체 1억 건 중 9천만 건을 제거하고 1천만 건을 반환한다면 여전히 Sequential Scan이 합리적일 수 있다.
 
 ---
 
@@ -2565,9 +2198,7 @@ shared hit=100
 shared read=20
 ```
 
-주의할 점은 `shared read`가 반드시 물리 디스크에서 직접 읽었다는 뜻은 아니라는 것이다.
-
-운영체제 파일 캐시에 존재했을 수도 있다.
+주의할 점은 `shared read`가 반드시 물리 디스크에서 직접 읽었다는 뜻은 아니라는 것이다. 운영체제 파일 캐시에 존재했을 수도 있다.
 
 ---
 
@@ -2595,12 +2226,10 @@ shared written=5
 
 임시 테이블 등의 Local Buffer 사용량이다.
 
-```text
-local hit
-local read
-local dirtied
-local written
-```
+- local hit
+- local read
+- local dirtied
+- local written
 
 ---
 
@@ -2613,18 +2242,14 @@ temp read=5000
 temp written=5000
 ```
 
-임시 파일 사용은 중요한 성능 저하 신호다.
+임시 파일 사용은 중요한 성능 저하 신호다. 다음 원인을 검토한다.
 
-다음 원인을 검토한다.
-
-```text
-정렬 대상이 너무 큼
-Hash Table이 메모리를 초과함
-중간 결과 행 수가 예상보다 많음
-work_mem이 부족함
-불필요하게 넓은 행을 처리함
-잘못된 조인 순서
-```
+- 정렬 대상이 너무 큼
+- Hash Table이 메모리를 초과함
+- 중간 결과 행 수가 예상보다 많음
+- `work_mem`이 부족함
+- 불필요하게 넓은 행을 처리함
+- 잘못된 조인 순서
 
 ---
 
@@ -2640,19 +2265,15 @@ work_mem이 부족함
 → Shared Buffer 또는 OS Cache에서 읽음
 ```
 
-따라서 실행시간 한 번만 비교하면 잘못된 결론을 내릴 수 있다.
+따라서 실행시간 한 번만 비교하면 잘못된 결론을 내릴 수 있다. 성능 비교 시 다음을 함께 확인한다.
 
-성능 비교 시 다음을 함께 확인한다.
-
-```text
-Execution Time
-shared hit
-shared read
-temp read/write
-반복 실행 결과
-동일한 파라미터
-동일한 데이터 상태
-```
+- Execution Time
+- `shared hit`
+- `shared read`
+- `temp read/write`
+- 반복 실행 결과
+- 동일한 파라미터
+- 동일한 데이터 상태
 
 운영 환경의 실제 캐시 상태와 동시 부하도 고려해야 한다.
 
@@ -2660,9 +2281,7 @@ temp read/write
 
 ## 43. JIT
 
-복잡한 표현식 계산이나 대량 집계에서는 JIT 컴파일이 사용될 수 있다.
-
-실행계획에 다음과 같은 정보가 나타날 수 있다.
+복잡한 표현식 계산이나 대량 집계에서는 JIT 컴파일이 사용될 수 있다. 실행계획에 다음과 같은 정보가 나타날 수 있다.
 
 ```text
 JIT:
@@ -2671,9 +2290,7 @@ JIT:
   Timing: Generation ..., Optimization ..., Emission ...
 ```
 
-JIT는 반복되는 표현식 평가를 기계어로 컴파일해 대량 처리 성능을 높일 수 있다.
-
-하지만 컴파일 자체의 Startup Cost가 발생한다.
+JIT는 반복되는 표현식 평가를 기계어로 컴파일해 대량 처리 성능을 높일 수 있다. 하지만 컴파일 자체의 Startup Cost가 발생한다.
 
 ```text
 짧은 쿼리
@@ -2715,80 +2332,60 @@ Gather Merge
        → Parallel Seq Scan
 ```
 
-각 Worker의 정렬된 결과를 전체 정렬 순서를 유지하면서 병합한다.
-
-`ORDER BY` 결과를 병렬로 처리할 때 나타날 수 있다.
+각 Worker의 정렬된 결과를 전체 정렬 순서를 유지하면서 병합한다. `ORDER BY` 결과를 병렬로 처리할 때 나타날 수 있다.
 
 ---
 
 ## 45. 비용 모델의 주요 설정
 
-PostgreSQL의 비용 계산에는 여러 설정값이 사용된다.
+PostgreSQL의 비용 계산에는 여러 설정값이 사용된다. 대표적인 항목은 다음과 같다.
 
-대표적인 항목은 다음과 같다.
-
-```text
-seq_page_cost
-random_page_cost
-cpu_tuple_cost
-cpu_index_tuple_cost
-cpu_operator_cost
-effective_cache_size
-work_mem
-parallel_setup_cost
-parallel_tuple_cost
-```
+- `seq_page_cost`
+- `random_page_cost`
+- `cpu_tuple_cost`
+- `cpu_index_tuple_cost`
+- `cpu_operator_cost`
+- `effective_cache_size`
+- `work_mem`
+- `parallel_setup_cost`
+- `parallel_tuple_cost`
 
 ---
 
 ### 45.1 seq_page_cost
 
-순차 페이지 읽기의 기준 비용이다.
-
-다른 비용 설정의 기준점 역할을 한다.
+순차 페이지 읽기의 기준 비용이다. 다른 비용 설정의 기준점 역할을 한다.
 
 ---
 
 ### 45.2 random_page_cost
 
-무작위 페이지 읽기의 예상 비용이다.
-
-이 값이 높으면 많은 Heap 페이지를 무작위로 접근하는 Index Scan의 비용이 크게 계산될 수 있다.
-
-스토리지 특성과 캐시 상태를 반영하지 않은 채 임의로 낮추면 옵티마이저가 인덱스를 과도하게 선택할 수 있다.
+무작위 페이지 읽기의 예상 비용이다. 이 값이 높으면 많은 Heap 페이지를 무작위로 접근하는 Index Scan의 비용이 크게 계산될 수 있다. 스토리지 특성과 캐시 상태를 반영하지 않은 채 임의로 낮추면 옵티마이저가 인덱스를 과도하게 선택할 수 있다.
 
 ---
 
 ### 45.3 effective_cache_size
 
-PostgreSQL이 직접 확보하는 메모리 크기가 아니다.
-
-옵티마이저에게 운영체제 캐시와 Shared Buffer를 포함해 얼마나 많은 데이터가 캐시될 것으로 기대하는지를 알려주는 추정값이다.
+PostgreSQL이 직접 확보하는 메모리 크기가 아니다. 옵티마이저에게 운영체제 캐시와 Shared Buffer를 포함해 얼마나 많은 데이터가 캐시될 것으로 기대하는지를 알려주는 추정값이다.
 
 ---
 
 ### 45.4 work_mem
 
-각 Sort, Hash, Materialize 등의 연산이 사용할 수 있는 메모리에 영향을 준다.
-
-동시 쿼리와 병렬 Worker 수를 고려해 조정해야 한다.
+각 Sort, Hash, Materialize 등의 연산이 사용할 수 있는 메모리에 영향을 준다. 동시 쿼리와 병렬 Worker 수를 고려해 조정해야 한다.
 
 ---
 
 ### 45.5 비용 설정 조정 주의
 
-비용 설정은 인덱스를 강제로 사용하기 위한 도구가 아니다.
+비용 설정은 인덱스를 강제로 사용하기 위한 도구가 아니다. 먼저 다음을 확인해야 한다.
 
-먼저 다음을 확인해야 한다.
-
-```text
-SQL 구조
-통계정보
-행 수 추정
-데이터 분포
-인덱스 설계
-실제 저장장치 특성
-```
+- SQL 구조
+- 통계정보
+- 행 수 추정
+- 데이터 분포
+- 인덱스 설계
+- 실제 저장장치 특성
 
 비용 설정은 충분한 측정과 시스템 전반의 검토 후 조정해야 한다.
 
@@ -2798,14 +2395,12 @@ SQL 구조
 
 PostgreSQL에는 다음과 같은 Planner 설정이 있다.
 
-```text
-enable_seqscan
-enable_indexscan
-enable_bitmapscan
-enable_hashjoin
-enable_mergejoin
-enable_nestloop
-```
+- `enable_seqscan`
+- `enable_indexscan`
+- `enable_bitmapscan`
+- `enable_hashjoin`
+- `enable_mergejoin`
+- `enable_nestloop`
 
 예:
 
@@ -2813,9 +2408,7 @@ enable_nestloop
 SET enable_seqscan = off;
 ```
 
-이는 특정 실행 방법의 비용을 매우 불리하게 만들어 다른 계획을 시험하는 데 사용할 수 있다.
-
-하지만 운영 쿼리의 해결책으로 상시 비활성화하는 것은 일반적으로 적절하지 않다.
+이는 특정 실행 방법의 비용을 매우 불리하게 만들어 다른 계획을 시험하는 데 사용할 수 있다. 하지만 운영 쿼리의 해결책으로 상시 비활성화하는 것은 일반적으로 적절하지 않다. 둘은 다음과 같이 구분해야 한다.
 
 ```text
 진단 목적
@@ -2825,43 +2418,26 @@ SET enable_seqscan = off;
 → SQL, 통계, 인덱스, 데이터 구조 개선
 ```
 
-으로 구분해야 한다.
-
 ---
 
 ## 47. 실행계획에서 자주 보이는 경고 신호
 
 다음 항목이 나타나면 상세히 확인해야 한다.
 
-```text
-예상 rows와 actual rows가 크게 다름
-
-Nested Loop 내부 노드의 loops가 지나치게 큼
-
-Rows Removed by Filter가 매우 많음
-
-Rows Removed by Join Filter가 매우 많음
-
-Sort Method가 external merge임
-
-Hash의 Batches가 여러 개임
-
-HashAggregate에서 Disk Usage가 발생함
-
-Index Only Scan인데 Heap Fetches가 많음
-
-Bitmap Heap Scan에서 Lossy Block이 많음
-
-상관 SubPlan이 외부 행마다 반복됨
-
-불필요한 파티션을 모두 읽음
-
-같은 대형 테이블을 여러 번 반복 스캔함
-
-중간 결과의 rows와 width가 지나치게 큼
-
-Workers Planned보다 Workers Launched가 적음
-```
+- 예상 rows와 actual rows가 크게 다름
+- Nested Loop 내부 노드의 loops가 지나치게 큼
+- Rows Removed by Filter가 매우 많음
+- Rows Removed by Join Filter가 매우 많음
+- Sort Method가 external merge임
+- Hash의 Batches가 여러 개임
+- HashAggregate에서 Disk Usage가 발생함
+- Index Only Scan인데 Heap Fetches가 많음
+- Bitmap Heap Scan에서 Lossy Block이 많음
+- 상관 SubPlan이 외부 행마다 반복됨
+- 불필요한 파티션을 모두 읽음
+- 같은 대형 테이블을 여러 번 반복 스캔함
+- 중간 결과의 rows와 width가 지나치게 큼
+- Workers Planned보다 Workers Launched가 적음
 
 하지만 하나의 신호만 보고 결론을 내리면 안 된다.
 
@@ -2871,67 +2447,48 @@ Workers Planned보다 Workers Launched가 적음
 
 다음과 같은 공식은 성립하지 않는다.
 
-```text
-Seq Scan = 무조건 나쁨
+- Seq Scan = 무조건 나쁨
+- Index Scan = 무조건 좋음
+- Nested Loop = 무조건 나쁨
+- Hash Join = 무조건 좋음
+- Sort = 무조건 문제
+- Materialize = 무조건 비효율
 
-Index Scan = 무조건 좋음
+예를 들어 작은 테이블의 Sequential Scan은 가장 효율적인 계획일 수 있다. 반대로 Index Scan이 100만 번 반복된다면 큰 병목이 될 수 있다. 항상 다음 정보를 함께 본다.
 
-Nested Loop = 무조건 나쁨
-
-Hash Join = 무조건 좋음
-
-Sort = 무조건 문제
-
-Materialize = 무조건 비효율
-```
-
-예를 들어 작은 테이블의 Sequential Scan은 가장 효율적인 계획일 수 있다.
-
-반대로 Index Scan이 100만 번 반복된다면 큰 병목이 될 수 있다.
-
-항상 다음 정보를 함께 본다.
-
-```text
-행 수
-반복 횟수
-버퍼 접근량
-필터 제거량
-정렬·Hash의 메모리 사용
-디스크 Spill
-전체 실행시간
-통계 추정 정확도
-```
+- 행 수
+- 반복 횟수
+- 버퍼 접근량
+- 필터 제거량
+- 정렬·Hash의 메모리 사용
+- 디스크 Spill
+- 전체 실행시간
+- 통계 추정 정확도
 
 ---
 
 ## 49. 실행계획이 보여주지 못하는 것
 
-실행계획은 SQL 내부의 데이터 처리 구조를 분석하는 핵심 도구지만 모든 성능 문제를 설명하지는 못한다.
+실행계획은 SQL 내부의 데이터 처리 구조를 분석하는 핵심 도구지만 모든 성능 문제를 설명하지는 못한다. 다음 문제는 별도로 확인해야 할 수 있다.
 
-다음 문제는 별도로 확인해야 할 수 있다.
-
-```text
-잠금 대기
-데드락
-커넥션 풀 대기
-네트워크 지연
-클라이언트의 느린 결과 소비
-스토리지 장애
-CPU 포화
-메모리 압박
-체크포인트 I/O
-다른 쿼리와의 자원 경쟁
-```
+- 잠금 대기
+- 데드락
+- 커넥션 풀 대기
+- 네트워크 지연
+- 클라이언트의 느린 결과 소비
+- 스토리지 장애
+- CPU 포화
+- 메모리 압박
+- 체크포인트 I/O
+- 다른 쿼리와의 자원 경쟁
 
 실행계획이 단순한데 실행시간이 길다면 다음도 확인한다.
 
-```text
-현재 세션의 Wait Event
-Blocking Transaction
-시스템 CPU와 I/O
-동시 실행 중인 쿼리
-커넥션 상태
-```
+- 현재 세션의 Wait Event
+- Blocking Transaction
+- 시스템 CPU와 I/O
+- 동시 실행 중인 쿼리
+- 커넥션 상태
 
 실행계획은 성능 분석의 중심이지만 시스템 전체 모니터링을 대체하지 않는다.
 
@@ -2993,9 +2550,9 @@ Seq Scan on departments
 
 ```text
 Hash
-→ department_id 기준 Hash Table 생성
-→ Batches: 1
-→ 메모리에서 처리
+├─ department_id 기준 Hash Table 생성
+├─ Batches: 1
+└─ 메모리에서 처리
 ```
 
 이후 employees를 전체 스캔한다.
@@ -3020,23 +2577,13 @@ Hash Join
 
 예상 행 수:
 
-```text
-50,000
-```
+> 50,000
 
 실제 행 수:
 
-```text
-45,000
-```
+> 45,000
 
-추정이 크게 어긋나지 않는다.
-
-departments는 100행으로 작으므로 Sequential Scan과 Hash 생성이 합리적이다.
-
-employees 결과가 45%라면 인덱스로 수많은 Heap 페이지를 방문하는 것보다 Sequential Scan이 합리적일 수 있다.
-
-따라서 이 계획에서 `Seq Scan`이 나타났다는 이유만으로 인덱스를 추가할 필요는 없다.
+추정이 크게 어긋나지 않는다. departments는 100행으로 작으므로 Sequential Scan과 Hash 생성이 합리적이다. employees 결과가 45%라면 인덱스로 수많은 Heap 페이지를 방문하는 것보다 Sequential Scan이 합리적일 수 있다. 따라서 이 계획에서 `Seq Scan`이 나타났다는 이유만으로 인덱스를 추가할 필요는 없다.
 
 ---
 
@@ -3069,18 +2616,14 @@ orders 100,000행
 → order_items 인덱스 탐색 100,000회
 ```
 
-병목의 핵심은 Index Scan 자체가 아니라 외부 행 수 추정 오류다.
+병목의 핵심은 Index Scan 자체가 아니라 외부 행 수 추정 오류다. 검토할 내용:
 
-검토할 내용:
-
-```text
-orders 조건의 통계정보
-조건식이 인덱스와 통계에 적합한가?
-데이터가 특정 값에 치우쳤는가?
-다중 컬럼 통계가 필요한가?
-Hash Join이 더 적합한가?
-조인 전에 orders를 줄일 수 있는가?
-```
+- orders 조건의 통계정보
+- 조건식이 인덱스와 통계에 적합한가?
+- 데이터가 특정 값에 치우쳤는가?
+- 다중 컬럼 통계가 필요한가?
+- Hash Join이 더 적합한가?
+- 조인 전에 orders를 줄일 수 있는가?
 
 단순히 Nested Loop를 비활성화하는 것보다 추정 오류의 원인을 해결하는 것이 우선이다.
 
@@ -3110,17 +2653,7 @@ Seq Scan on employees e
               (department_id = e.department_id)
 ```
 
-외부 employees가 10만 행이라면 SubPlan도 최대 10만 번 실행될 수 있다.
-
-```text
-employees 전체 스캔
-×
-외부 행 수
-```
-
-로 인해 작업량이 폭증한다.
-
-개선 방향:
+외부 employees가 10만 행이라면 SubPlan도 최대 10만 번 실행될 수 있다. employees 전체 스캔이 외부 행 수만큼 반복되어 작업량이 폭증한다. 개선 방향:
 
 ```text
 부서별 평균을 한 번 계산
@@ -3144,13 +2677,11 @@ WHERE e.salary > a.avg_salary;
 
 변경 후 실행계획에서 다음을 확인한다.
 
-```text
-employees 반복 스캔 제거 여부
-집계 실행 횟수
-Hash Join 또는 Merge Join 사용 여부
-전체 Buffer 사용량
-Execution Time
-```
+- employees 반복 스캔 제거 여부
+- 집계 실행 횟수
+- Hash Join 또는 Merge Join 사용 여부
+- 전체 Buffer 사용량
+- Execution Time
 
 ---
 
@@ -3177,13 +2708,11 @@ Sort
 
 가능한 개선:
 
-```text
-정렬 전에 WHERE 조건으로 행 수 감소
-필요한 컬럼만 SELECT
-LIMIT과 정렬 인덱스 조합
-쿼리 단위 work_mem 검토
-파티셔닝 검토
-```
+- 정렬 전에 WHERE 조건으로 행 수 감소
+- 필요한 컬럼만 SELECT
+- LIMIT과 정렬 인덱스 조합
+- 쿼리 단위 `work_mem` 검토
+- 파티셔닝 검토
 
 예:
 
@@ -3215,9 +2744,7 @@ Limit
 
 ## 54. 성능 개선의 올바른 순서
 
-실행계획 튜닝은 무조건 인덱스를 추가하는 작업이 아니다.
-
-다음 순서로 접근하는 것이 좋다.
+실행계획 튜닝은 무조건 인덱스를 추가하는 작업이 아니다. 다음 순서로 접근하는 것이 좋다.
 
 ---
 
@@ -3225,14 +2752,12 @@ Limit
 
 먼저 SQL이 올바른 결과를 반환하는지 확인한다.
 
-```text
-잘못된 JOIN 조건
-중복 행 발생
-NOT IN의 NULL 문제
-LEFT JOIN 조건 위치 오류
-잘못된 GROUP BY
-불필요한 DISTINCT
-```
+- 잘못된 JOIN 조건
+- 중복 행 발생
+- NOT IN의 NULL 문제
+- LEFT JOIN 조건 위치 오류
+- 잘못된 GROUP BY
+- 불필요한 DISTINCT
 
 잘못된 결과를 빠르게 반환하는 것은 최적화가 아니다.
 
@@ -3240,12 +2765,10 @@ LEFT JOIN 조건 위치 오류
 
 ### 2단계: 실제 환경과 유사한 데이터 준비
 
-```text
-실제 데이터 양
-실제 데이터 분포
-대표적인 파라미터
-동시 요청 특성
-```
+- 실제 데이터 양
+- 실제 데이터 분포
+- 대표적인 파라미터
+- 동시 요청 특성
 
 이 다르면 테스트 실행계획도 운영 환경과 달라질 수 있다.
 
@@ -3265,19 +2788,17 @@ SELECT ...;
 
 다음 정보를 기록한다.
 
-```text
-Planning Time
-Execution Time
-estimated rows
-actual rows
-loops
-Buffers
-Rows Removed by Filter
-Heap Fetches
-Sort Method
-Hash Batches
-Disk Usage
-```
+- Planning Time
+- Execution Time
+- estimated rows
+- actual rows
+- loops
+- Buffers
+- Rows Removed by Filter
+- Heap Fetches
+- Sort Method
+- Hash Batches
+- Disk Usage
 
 ---
 
@@ -3285,12 +2806,10 @@ Disk Usage
 
 가장 안쪽 노드부터 다음을 추적한다.
 
-```text
-어디서 데이터를 읽는가?
-각 노드는 몇 행을 생성하는가?
-어디에서 행 수가 급증하는가?
-어디에서 대부분의 행을 제거하는가?
-```
+- 어디서 데이터를 읽는가?
+- 각 노드는 몇 행을 생성하는가?
+- 어디에서 행 수가 급증하는가?
+- 어디에서 대부분의 행을 제거하는가?
 
 ---
 
@@ -3304,13 +2823,11 @@ actual rows
 
 차이가 크다면 먼저 통계와 조건을 확인한다.
 
-```text
-ANALYZE
-통계 수집량
-Extended Statistics
-함수와 형변환
-데이터 편향
-```
+- ANALYZE
+- 통계 수집량
+- Extended Statistics
+- 함수와 형변환
+- 데이터 편향
 
 ---
 
@@ -3328,29 +2845,25 @@ loops가 수만~수백만인가?
 
 ### 7단계: 메모리와 디스크 Spill 확인
 
-```text
-external merge
-temp read/write
-Hash Batches > 1
-Disk Usage
-Lossy Bitmap
-```
+다음 항목이 나타나는지 확인한다.
 
-가 나타나는지 확인한다.
+- `external merge`
+- `temp read/write`
+- Hash Batches > 1
+- Disk Usage
+- Lossy Bitmap
 
 ---
 
 ### 8단계: SQL 구조 개선
 
-```text
-반복 상관 서브쿼리 → 조인 또는 사전 집계
-필터를 더 이른 단계에 적용
-SELECT * 제거
-불필요한 DISTINCT 제거
-NOT IN → 의미에 맞는 NOT EXISTS
-불필요한 CTE Materialize 제거
-중복 조인 제거
-```
+- 반복 상관 서브쿼리 → 조인 또는 사전 집계
+- 필터를 더 이른 단계에 적용
+- `SELECT *` 제거
+- 불필요한 `DISTINCT` 제거
+- `NOT IN` → 의미에 맞는 `NOT EXISTS`
+- 불필요한 CTE Materialize 제거
+- 중복 조인 제거
 
 ---
 
@@ -3358,15 +2871,13 @@ NOT IN → 의미에 맞는 NOT EXISTS
 
 실제 쿼리 패턴을 기준으로 검토한다.
 
-```text
-단일 인덱스
-복합 인덱스
-부분 인덱스
-표현식 인덱스
-INCLUDE
-파티셔닝
-물리적 데이터 배치
-```
+- 단일 인덱스
+- 복합 인덱스
+- 부분 인덱스
+- 표현식 인덱스
+- INCLUDE
+- 파티셔닝
+- 물리적 데이터 배치
 
 ---
 
@@ -3374,13 +2885,11 @@ INCLUDE
 
 SQL, 통계, 인덱스를 먼저 검토한 뒤 다음을 고려한다.
 
-```text
-work_mem
-effective_cache_size
-random_page_cost
-병렬 처리 설정
-JIT 설정
-```
+- `work_mem`
+- `effective_cache_size`
+- `random_page_cost`
+- 병렬 처리 설정
+- JIT 설정
 
 ---
 
@@ -3388,14 +2897,12 @@ JIT 설정
 
 개선 전후를 동일한 조건으로 비교한다.
 
-```text
-Execution Time
-Buffers
-actual rows
-loops
-temp I/O
-Heap Fetches
-```
+- Execution Time
+- Buffers
+- `actual rows`
+- `loops`
+- temp I/O
+- Heap Fetches
 
 인덱스를 사용하게 되었다는 사실보다 실제 페이지 접근량과 실행시간이 줄었는지가 중요하다.
 
@@ -3405,14 +2912,12 @@ Heap Fetches
 
 조회 성능 개선이 다음 문제를 만들 수 있다.
 
-```text
-INSERT·UPDATE·DELETE 비용 증가
-인덱스 저장공간 증가
-VACUUM 부담 증가
-메모리 사용량 증가
-다른 쿼리의 계획 변화
-동시 사용자 환경의 자원 부족
-```
+- INSERT·UPDATE·DELETE 비용 증가
+- 인덱스 저장공간 증가
+- VACUUM 부담 증가
+- 메모리 사용량 증가
+- 다른 쿼리의 계획 변화
+- 동시 사용자 환경의 자원 부족
 
 단일 쿼리만 빠르게 만드는 것이 아니라 시스템 전체의 처리량을 함께 봐야 한다.
 
@@ -3422,153 +2927,91 @@ VACUUM 부담 증가
 
 ### 기본 정보
 
-```text
-Planning Time은 얼마인가?
-Execution Time은 얼마인가?
-결과 행 수는 몇 개인가?
-```
+- Planning Time은 얼마인가?
+- Execution Time은 얼마인가?
+- 결과 행 수는 몇 개인가?
 
 ### 행 수 추정
 
-```text
-estimated rows와 actual rows가 비슷한가?
-차이가 어느 노드부터 커지는가?
-```
+- estimated rows와 actual rows가 비슷한가?
+- 차이가 어느 노드부터 커지는가?
 
 ### 반복 구조
 
-```text
-loops가 큰 노드는 무엇인가?
-Nested Loop 내부가 과도하게 반복되는가?
-SubPlan이 행마다 실행되는가?
-```
+- loops가 큰 노드는 무엇인가?
+- Nested Loop 내부가 과도하게 반복되는가?
+- SubPlan이 행마다 실행되는가?
 
 ### 스캔
 
-```text
-Seq Scan이 합리적인가?
-Index Cond가 조건을 충분히 좁히는가?
-Filter에서 많은 행을 제거하는가?
-Index Only Scan의 Heap Fetches가 많은가?
-Bitmap이 Lossy 상태인가?
-```
+- Seq Scan이 합리적인가?
+- Index Cond가 조건을 충분히 좁히는가?
+- Filter에서 많은 행을 제거하는가?
+- Index Only Scan의 Heap Fetches가 많은가?
+- Bitmap이 Lossy 상태인가?
 
 ### 조인
 
-```text
-조인 순서가 적절한가?
-Hash Build 입력이 충분히 작은가?
-Hash Batches가 증가했는가?
-Merge Join 전에 비싼 정렬이 발생하는가?
-Join Filter에서 많은 행이 제거되는가?
-```
+- 조인 순서가 적절한가?
+- Hash Build 입력이 충분히 작은가?
+- Hash Batches가 증가했는가?
+- Merge Join 전에 비싼 정렬이 발생하는가?
+- Join Filter에서 많은 행이 제거되는가?
 
 ### 정렬과 집계
 
-```text
-Sort가 메모리에서 수행되는가?
-external merge가 발생하는가?
-HashAggregate가 디스크를 사용하는가?
-불필요한 DISTINCT가 있는가?
-```
+- Sort가 메모리에서 수행되는가?
+- external merge가 발생하는가?
+- HashAggregate가 디스크를 사용하는가?
+- 불필요한 DISTINCT가 있는가?
 
 ### 버퍼
 
-```text
-shared hit와 read는 얼마인가?
-temp read/write가 발생했는가?
-같은 테이블을 반복해서 많이 읽는가?
-```
+- shared hit와 read는 얼마인가?
+- temp read/write가 발생했는가?
+- 같은 테이블을 반복해서 많이 읽는가?
 
 ### 병렬 처리
 
-```text
-Workers Planned와 Launched가 같은가?
-병렬 처리 비용보다 이점이 큰가?
-Gather가 병목이 아닌가?
-```
+- Workers Planned와 Launched가 같은가?
+- 병렬 처리 비용보다 이점이 큰가?
+- Gather가 병목이 아닌가?
 
 ---
 
 ## 반드시 기억해야 할 핵심 문장
 
-```text
-1. 실행계획은 SQL을 처리하기 위해 DBMS가 선택한
-   물리적 연산의 트리다.
-
-2. SQL은 무엇을 원하는지 선언하고,
-   실행계획은 그것을 어떻게 얻을지 결정한다.
-
+1. 실행계획은 SQL을 처리하기 위해 DBMS가 선택한 물리적 연산의 트리다.
+2. SQL은 무엇을 원하는지 선언하고, 실행계획은 그것을 어떻게 얻을지 결정한다.
 3. 실행계획은 가장 깊은 자식 노드부터 읽는다.
-
-4. Cost는 실제 시간이 아니라 후보 계획을 비교하기 위한
-   상대적인 비용 단위다.
-
-5. Startup Cost는 첫 행을 반환하기 전의 비용이고,
-   Total Cost는 전체 결과를 반환하는 비용이다.
-
-6. rows는 스캔한 행 수가 아니라
-   해당 노드가 반환할 것으로 예상한 행 수다.
-
-7. actual rows와 actual time은 loops가 여러 번이면
-   반복당 평균값으로 표시될 수 있다.
-
-8. 예상 rows와 actual rows의 차이는
-   잘못된 실행계획의 가장 중요한 단서 중 하나다.
-
+4. Cost는 실제 시간이 아니라 후보 계획을 비교하기 위한 상대적인 비용 단위다.
+5. Startup Cost는 첫 행을 반환하기 전의 비용이고, Total Cost는 전체 결과를 반환하는 비용이다.
+6. rows는 스캔한 행 수가 아니라 해당 노드가 반환할 것으로 예상한 행 수다.
+7. actual rows와 actual time은 loops가 여러 번이면 반복당 평균값으로 표시될 수 있다.
+8. 예상 rows와 actual rows의 차이는 잘못된 실행계획의 가장 중요한 단서 중 하나다.
 9. Seq Scan이 나타났다고 무조건 문제가 있는 것은 아니다.
-
 10. Index Scan이 사용되었다고 무조건 빠른 것도 아니다.
-
-11. Index Cond는 인덱스 탐색에 사용된 조건이고,
-    Filter는 후보 행을 읽은 뒤 검사한 조건이다.
-
-12. Index Only Scan도 MVCC 가시성 확인 때문에
-    Heap Fetch가 발생할 수 있다.
-
-13. Bitmap Scan은 여러 행의 위치를 페이지 단위로 정리해
-    무작위 Heap 접근을 줄인다.
-
+11. Index Cond는 인덱스 탐색에 사용된 조건이고, Filter는 후보 행을 읽은 뒤 검사한 조건이다.
+12. Index Only Scan도 MVCC 가시성 확인 때문에 Heap Fetch가 발생할 수 있다.
+13. Bitmap Scan은 여러 행의 위치를 페이지 단위로 정리해 무작위 Heap 접근을 줄인다.
 14. Nested Loop는 내부 노드의 loops를 반드시 확인해야 한다.
-
-15. Hash Join은 동등 조인과 대량 데이터에 유리하지만,
-    메모리를 초과하면 여러 Batch와 임시 I/O가 발생한다.
-
-16. Merge Join은 정렬된 입력에 강하지만
-    입력 정렬 비용이 병목이 될 수 있다.
-
+15. Hash Join은 동등 조인과 대량 데이터에 유리하지만, 메모리를 초과하면 여러 Batch와 임시 I/O가 발생한다.
+16. Merge Join은 정렬된 입력에 강하지만 입력 정렬 비용이 병목이 될 수 있다.
 17. Sort의 external merge는 디스크 정렬이 발생했다는 뜻이다.
-
-18. 상관 SubPlan이 외부 행마다 반복되면
-    실행 횟수가 폭증할 수 있다.
-
-19. Buffers는 실행시간보다 더 안정적으로
-    쿼리의 데이터 접근량을 보여줄 수 있다.
-
+18. 상관 SubPlan이 외부 행마다 반복되면 실행 횟수가 폭증할 수 있다.
+19. Buffers는 실행시간보다 더 안정적으로 쿼리의 데이터 접근량을 보여줄 수 있다.
 20. shared read는 반드시 물리 디스크 읽기만을 의미하지 않는다.
-
-21. work_mem은 쿼리 전체가 아니라
-    각 Sort·Hash 연산과 병렬 Worker에 적용될 수 있다.
-
+21. work_mem은 쿼리 전체가 아니라 각 Sort·Hash 연산과 병렬 Worker에 적용될 수 있다.
 22. 실행계획의 노드 이름만 보고 좋고 나쁨을 판단하면 안 된다.
-
-23. 먼저 SQL 정확성을 확인하고,
-    실제 실행계획을 측정한 뒤 병목을 찾아야 한다.
-
-24. SQL 구조, 통계, 인덱스, 설정 순서로 검토하고
-    변경 후 반드시 다시 측정해야 한다.
-
-25. 실행계획은 SQL 처리 구조를 보여주지만
-    잠금 대기와 시스템 자원 문제까지 모두 설명하지는 않는다.
-```
+23. 먼저 SQL 정확성을 확인하고, 실제 실행계획을 측정한 뒤 병목을 찾아야 한다.
+24. SQL 구조, 통계, 인덱스, 설정 순서로 검토하고 변경 후 반드시 다시 측정해야 한다.
+25. 실행계획은 SQL 처리 구조를 보여주지만 잠금 대기와 시스템 자원 문제까지 모두 설명하지는 않는다.
 
 ---
 
 ## 최종 정리
 
-실행계획 분석은 단순히 인덱스 사용 여부를 확인하는 작업이 아니다.
-
-다음 흐름을 분석하는 과정이다.
+실행계획 분석은 단순히 인덱스 사용 여부를 확인하는 작업이 아니다. 다음 흐름을 분석하는 과정이다.
 
 ```text
 SQL이 요구하는 논리적 연산
@@ -3594,16 +3037,14 @@ SQL이 요구하는 논리적 연산
 
 성능 문제는 대개 다음 중 하나로 나타난다.
 
-```text
-예상보다 많은 행
-과도한 반복
-너무 늦게 적용되는 필터
-부적절한 조인 순서
-메모리를 초과한 정렬과 Hash
-불필요한 Heap 접근
-반복되는 SubPlan
-과도한 페이지 읽기
-```
+- 예상보다 많은 행
+- 과도한 반복
+- 너무 늦게 적용되는 필터
+- 부적절한 조인 순서
+- 메모리를 초과한 정렬과 Hash
+- 불필요한 Heap 접근
+- 반복되는 SubPlan
+- 과도한 페이지 읽기
 
 따라서 실행계획 튜닝의 핵심은 다음과 같다.
 

@@ -380,9 +380,7 @@ Tue Dec  2 06:38:30 UTC 2025
 
 #### 전처리 작업
 
-정적 프로비저닝인 만큼, pv로 관리자가 만들 실제 volume에 대해서 해당 스토리지 경로를 **미리 구성**해야하고 **권한 부여**를 해둬야 한다.
-
-각 워커노드에 디렉터리를 만들고 권한을 준다.
+정적 프로비저닝인 만큼, pv로 관리자가 만들 실제 volume에 대해서 해당 스토리지 경로를 **미리 구성**해야하고 **권한 부여**를 해둬야 한다. 각 워커노드에 디렉터리를 만들고 권한을 준다.
 
 ```bash
 # secloudit-k8s-worker-1
@@ -643,9 +641,7 @@ NAME             STATUS   VOLUME          CAPACITY   ACCESS MODES   STORAGECLASS
 secloudit-pvc1   Bound    secloudit-pv1   1G         RWO            secloudit-storageclass   <unset>                 2s
 ```
 
-PVC 용량을 1G로 설정했고 StorageClass 이름이 같아서, 세 개의 PV 가운데 1G로 배포된 `secloudit-pv1`과 Bound된 것을 확인할 수 있다.
-
-물론 PVC 또한 위와 같은 상태 확인이 가능하다.
+PVC 용량을 1G로 설정했고 StorageClass 이름이 같아서, 세 개의 PV 가운데 1G로 배포된 `secloudit-pv1`과 Bound된 것을 확인할 수 있다. 물론 PVC 또한 위와 같은 상태 확인이 가능하다.
 
 
 #### Pod 배포
@@ -801,7 +797,7 @@ ubuntu@mgr-cluster4:/data/volumes/pv3$ cat error.log
 이렇게 배포된 Pod는 필드로 선언한 PVC에 바인딩된 PV를 볼륨으로 잘 사용하고 있는 것을 확인할 수 있다.
 
 각 워커노드에 잘 기록된 것을 확인할 수 있고, 작업한 파드 자체에서도 확인할 수 있다!
-- 파드에서 작업할 일이 수행되는 경로와 노드에서 작업되는 일이 수행되는 경로는 달라도 된다는 것을 인지하자!!
+- 파드에서 작업할 일이 수행되는 경로와 노드에서 작업되는 일이 수행되는 경로는 달라도 된다.
 
 **CLI를 이용한 생성**
 
@@ -898,9 +894,7 @@ NAME            STATUS   VOLUME         CAPACITY   ACCESS MODES   STORAGECLASS  
 secloudit-pvc   Bound    secloudit-pv   1Gi        RWX            secloudit-storageclass   <unset>                 2s
 ```
 
-PVC 용량을 1Gi로 설정했고 StorageClass 이름이 같아서, 1Gi로 배포된 PV인 `secloudit-pv`와 Bound된다.
-
-아래는 PV와 PVC 이름 뒤에 `-nfs`를 붙여 배포한 결과다. 파드도 같은 방식으로 이름을 붙였다.
+PVC 용량을 1Gi로 설정했고 StorageClass 이름이 같아서, 1Gi로 배포된 PV인 `secloudit-pv`와 Bound된다. 아래는 PV와 PVC 이름 뒤에 `-nfs`를 붙여 배포한 결과다. 파드도 같은 방식으로 이름을 붙였다.
 
 ```console
 secloudit-pv-nfs   1Gi   RWX   Retain   Bound   default/secloudit-pvc-nfs   secloudit-storageclass   <unset>   66s
@@ -975,11 +969,7 @@ Platform as a service!
 
 ### 실습 5 : 동적 프로비저닝
 
-동적 프로비저닝을 위해선 no-provisioner 가 적힌 스토리지클래스가 아닌,
-
-진짜 스토리지클래스를 사용해야 한다.
-
-본실습 때에는 **Helm Chart**에서 제공하는 스토리지클래스를 사용할 것이다.
+동적 프로비저닝을 위해선 no-provisioner 가 적힌 스토리지클래스가 아닌, 진짜 스토리지클래스를 사용해야 한다. 본실습 때에는 **Helm Chart**에서 제공하는 스토리지클래스를 사용할 것이다.
 
 #### StorageClass
 

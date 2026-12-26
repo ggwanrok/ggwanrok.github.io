@@ -25,31 +25,22 @@ docker start ...
 
 하지만 실제 서비스에서는 Container 하나만 실행되는 경우가 드물다.
 
-```text
-Frontend × N
-Backend × N
-AI Server × N
-Cache
-Database
-Monitoring
-...
-```
+- Frontend × N
+- Backend × N
+- AI Server × N
+- Cache
+- Database
+- Monitoring
+- ...
 
 Container가 여러 Server에 걸쳐 실행되기 시작하면 새로운 문제가 생긴다.
 
-```text
-어디에서 실행할까?
-
-몇 개를 실행할까?
-
-하나가 죽으면?
-
-Traffic이 증가하면?
-
-새 Version은 어떻게 배포할까?
-
-각 Container는 어떻게 통신할까?
-```
+- 어디에서 실행할까?
+- 몇 개를 실행할까?
+- 하나가 죽으면?
+- Traffic이 증가하면?
+- 새 Version은 어떻게 배포할까?
+- 각 Container는 어떻게 통신할까?
 
 즉 관심사가 바뀐다.
 
@@ -57,7 +48,6 @@ Traffic이 증가하면?
 Container 하나를 실행
         ↓
 Docker / Container Runtime
-
 
 많은 Container를 운영
         ↓
@@ -70,9 +60,7 @@ Container Platform / Orchestration
 
 ## Container Platform
 
-Container Runtime이 있다고 해서 실제 서비스 운영 환경이 완성되는 것은 아니다.
-
-Container 기반 Application을 운영하려면 여러 기능이 함께 필요하다.
+Container Runtime이 있다고 해서 실제 서비스 운영 환경이 완성되는 것은 아니다. Container 기반 Application을 운영하려면 여러 기능이 함께 필요하다.
 
 ### 필요한 기능
 
@@ -118,21 +106,13 @@ Container Platform
 
 ### Container Orchestration
 
-`Orchestration`은 여러 요소를 하나의 목적에 맞게 **조율하고 관리하는 것**을 의미한다.
+`Orchestration`은 여러 요소를 하나의 목적에 맞게 **조율하고 관리하는 것**을 의미한다. Container 환경에서는 다음과 같은 문제를 다룬다.
 
-Container 환경에서는 다음과 같은 문제를 다룬다.
-
-```text
-Container를 어느 Node에 배치할까?
-
-몇 개를 유지할까?
-
-죽은 Container는 어떻게 복구할까?
-
-Traffic 증가 시 어떻게 확장할까?
-
-새 Version은 어떻게 교체할까?
-```
+- Container를 어느 Node에 배치할까?
+- 몇 개를 유지할까?
+- 죽은 Container는 어떻게 복구할까?
+- Traffic 증가 시 어떻게 확장할까?
+- 새 Version은 어떻게 교체할까?
 
 #### 역할
 
@@ -145,12 +125,11 @@ Traffic 증가 시 어떻게 확장할까?
 * Storage 연결
 * Lifecycle 관리
 
-정리하면,
+정리하면 다음과 같다.
 
 ```text
 Container Runtime
 → "Container를 실행한다."
-
 
 Container Orchestration
 → "많은 Container를 어떤 상태로 운영할지 관리한다."
@@ -164,9 +143,7 @@ Container Orchestration
 
 ### 정의
 
-**Kubernetes(K8s)** 는 Container 기반 Application의 배포와 운영을 자동화하기 위한 **Open Source Container Orchestration Platform**이다.
-
-컨테이너화된 애플리케이션을 자동으로 배포하고 스케일링하고 관리해 주며, 이식성이 있고 확장할 수 있다.
+**Kubernetes(K8s)** 는 Container 기반 Application의 배포와 운영을 자동화하기 위한 **Open Source Container Orchestration Platform**이다. 컨테이너화된 애플리케이션을 자동으로 배포하고 스케일링하고 관리해 주며, 이식성이 있고 확장할 수 있다.
 
 ### 주요 기능
 
@@ -180,27 +157,15 @@ Container Orchestration
 
 Docker와 비교하면 다루는 문제의 범위가 다르다.
 
-```text
-Docker / Container Runtime
+- Docker / Container Runtime
+- Container를 어떻게 실행할까?
+- Kubernetes
+- 어떤 Application을
+  어느 Node에
+  몇 개 실행하고
+  어떤 상태로 유지할까?
 
-Container를 어떻게 실행할까?
-
-
-Kubernetes
-
-어떤 Application을
-어느 Node에
-몇 개 실행하고
-어떤 상태로 유지할까?
-```
-
-여기서 Kubernetes를 단순히
-
-> Container를 많이 실행해주는 Tool
-
-정도로 이해하면 조금 부족하다.
-
-Kubernetes의 핵심은 **원하는 상태를 선언하고 그 상태를 계속 유지한다는 것**에 있다.
+여기서 Kubernetes를 단순히 **Container를 많이 실행해주는 Tool** 정도로 이해하면 조금 부족하다. Kubernetes의 핵심은 **원하는 상태를 선언하고 그 상태를 계속 유지한다는 것**에 있다.
 
 ---
 
@@ -227,8 +192,8 @@ Backend Pod = 3
 현재 상태도 3개라면 별다른 작업이 필요 없다.
 
 ```text
-Desired State : 3
-Current State : 3
+- Desired State : 3
+- Current State : 3
 
         ↓
 
@@ -237,10 +202,9 @@ Current State : 3
 
 그런데 하나가 장애로 사라졌다.
 
-```text
-Desired State : 3
-Current State : 2
-```
+| Desired State | Current State |
+| --- | --- |
+| 3 | 2 |
 
 두 상태 사이에 차이가 생긴다.
 
@@ -267,9 +231,7 @@ Current State : 3
 
 ### Reconciliation
 
-Kubernetes는 원하는 상태를 한 번 만들어놓고 끝나는 것이 아니다.
-
-지속적으로 현재 상태를 관찰한다.
+Kubernetes는 원하는 상태를 한 번 만들어놓고 끝나는 것이 아니다. 지속적으로 현재 상태를 관찰한다.
 
 ```text
 Desired State
@@ -297,22 +259,9 @@ Desired State로 수렴
 * 차이 발생 시 조정
 * Desired State 유지
 
-이러한 구조를 기반으로 Kubernetes의
+이러한 구조를 기반으로 Kubernetes의 Self-Healing, Replica 유지, Scaling, Rolling Update 등이 가능해진다.
 
-* Self-Healing
-* Replica 유지
-* Scaling
-* Rolling Update
-
-등이 가능해진다.
-
-```text
-사용자가 작업 절차를 하나씩 명령
-              X
-
-사용자가 최종적으로 원하는 상태를 선언
-              O
-```
+즉 사용자는 작업 절차를 하나씩 명령하는 것이 아니라, **최종적으로 원하는 상태를 선언한다.**
 
 ---
 
@@ -326,9 +275,7 @@ Kubernetes가 Workload를 관리하는 전체 운영 단위를 **Cluster**라고
 * Control Plane(Master): Cluster 전체를 제어하고 모든 Node를 관리하는 Node
 * Worker: Control Plane의 명령을 받아 실제 Container가 생성되고 일을 하는 Node
 
-Cluster는 크게 두 영역으로 나누어 볼 수 있다.
-
-기존 자료에서는 `Master Node`라는 표현도 많이 사용했지만, 현재는 일반적으로 **Control Plane**이라는 표현을 사용한다.
+Cluster는 크게 두 영역으로 나누어 볼 수 있다. 기존 자료에서는 `Master Node`라는 표현도 많이 사용했지만, 현재는 일반적으로 **Control Plane**이라는 표현을 사용한다.
 
 ---
 
@@ -344,18 +291,11 @@ Cluster 전체를 판단하고 관리하는 영역.
 * Desired State 유지
 * Worker Node 관리
 
-```text
-Control Plane
-
-무엇을 실행할까?
-
-몇 개가 필요할까?
-
-어디에서 실행할까?
-
-현재 상태는 정상인가?
-```
-
+- Control Plane
+- 무엇을 실행할까?
+- 몇 개가 필요할까?
+- 어디에서 실행할까?
+- 현재 상태는 정상인가?
 
 ---
 
@@ -383,13 +323,7 @@ Worker Node
     └─ Container
 ```
 
-Node는 반드시 물리 Server일 필요는 없다.
-
-* Physical Server
-* Virtual Machine
-* Cloud VM
-
-등이 Node가 될 수 있다.
+Node는 반드시 물리 Server일 필요는 없다. Physical Server, Virtual Machine, Cloud VM 등이 Node가 될 수 있다.
 
 ### 정리
 
@@ -407,11 +341,7 @@ Worker Node
 
 ![kubectl, Control Plane 구성요소, Cloud, Worker Node 세 대의 kubelet과 kube-proxy가 kube-apiserver를 중심으로 연결된 구조](./images/kubernetes-basics-2.svg)
 
-`kubectl`과 Cloud는 Cluster 밖에 있고, Cluster 안의 Component는 kube-apiserver를 중심으로 통신한다.
-
-Kubernetes Component를 이름부터 외우면 상당히 복잡하다.
-
-각 Component가 **왜 필요한가**를 기준으로 보면 훨씬 단순해진다.
+`kubectl`과 Cloud는 Cluster 밖에 있고, Cluster 안의 Component는 kube-apiserver를 중심으로 통신한다. Kubernetes Component를 이름부터 외우면 상당히 복잡하다. 각 Component가 **왜 필요한가**를 기준으로 보면 훨씬 단순해진다.
 
 ---
 
@@ -468,8 +398,7 @@ Cluster State
 * Kubernetes Cluster 상태의 핵심 저장소
 
 ```text
-현재 Cluster가
-어떤 상태인지 어디에 기억할까?
+현재 Cluster가 어떤 상태인지 어디에 기억할까?
         ↓
        etcd
 ```
@@ -499,8 +428,7 @@ Worker Node 선택
 * Scheduling 조건
 
 ```text
-이 Pod를
-어느 Node에 실행할까?
+이 Pod를 어느 Node에 실행할까?
         ↓
 kube-scheduler
 ```
@@ -524,20 +452,12 @@ Current State
 필요한 조정
 ```
 
-예를 들어,
-
-```text
-Desired Pod : 3
-Current Pod : 2
-```
-
-상태라면 필요한 Controller가 이를 확인하고 원하는 상태로 맞추도록 동작한다.
+예를 들어, Desired Pod는 3인데 Current Pod가 2라면 필요한 Controller가 이를 확인하고 원하는 상태로 맞추도록 동작한다.
 
 ##### 핵심
 
 ```text
-원하는 상태와
-현재 상태가 다른데?
+원하는 상태와 현재 상태가 다른데?
         ↓
 Controller
         ↓
@@ -691,9 +611,7 @@ Cluster의 구조를 알아봤다면 이제 Kubernetes가 **무엇을 관리하�
 
 ### Pod
 
-Docker에서는 Container 자체를 실행 단위로 다뤘다.
-
-Kubernetes에서는 그 위에 **Pod**라는 개념이 추가된다.
+Docker에서는 Container 자체를 실행 단위로 다뤘다. Kubernetes에서는 그 위에 **Pod**라는 개념이 추가된다.
 
 ![Pod 하나 안에 Container 세 개가 들어 있는 구조](./images/kubernetes-basics-3.svg)
 
@@ -701,15 +619,10 @@ Pod는 하나 이상의 Container를 묶은 그룹이고, Container가 실제로
 
 ```text
 Docker
-
-Container
-
+→ Container
 
 Kubernetes
-
-Pod
- ↓
-Container
+→ Pod → Container
 ```
 
 Pod는 Kubernetes의 **최소 배포 단위**다.
@@ -747,9 +660,7 @@ Pod의 구체적인 생성과 ReplicaSet, Deployment와의 관계는 이후 Reso
 
 ### Namespace
 
-하나의 Cluster에는 많은 Resource가 존재할 수 있다.
-
-이를 논리적인 영역으로 나누는 단위가 **Namespace**다.
+하나의 Cluster에는 많은 Resource가 존재할 수 있다. 이를 논리적인 영역으로 나누는 단위가 **Namespace**다.
 
 ![dev1, dev2, dev3 Namespace가 Control Plane과 Worker Node 세 대에 걸쳐 논리적으로 나뉜 모습](./images/kubernetes-basics-4.svg)
 
@@ -785,11 +696,7 @@ Namespace
 → Cluster 내부의 논리적 관리 범위
 ```
 
-대부분의 Application Resource는 Namespace에 속한다.
-
-반면 Node와 같이 Cluster 전체 범위에서 관리되는 Resource도 존재한다.
-
-Namespace의 실제 생성과 관리 방법은 이후 `Node / Namespace` 글에서 다룬다.
+대부분의 Application Resource는 Namespace에 속한다. 반면 Node와 같이 Cluster 전체 범위에서 관리되는 Resource도 존재한다. Namespace의 실제 생성과 관리 방법은 이후 `Node / Namespace` 글에서 다룬다.
 
 ---
 
@@ -799,9 +706,7 @@ Kubernetes에서는 Application 운영에 필요한 요소를 **Resource**라는
 
 ![Namespace 안에서 Service가 Deployment의 ReplicaSet이 관리하는 Pod 두 개로 연결되고 두 Pod가 Volume을 쓰는 구조](./images/kubernetes-basics-5.svg)
 
-중요한 것은 Resource 이름을 모두 외우는 것이 아니다.
-
-각 Resource는 **Application 운영에서 서로 다른 문제를 담당한다.**
+중요한 것은 Resource 이름을 모두 외우는 것이 아니다. 각 Resource는 **Application 운영에서 서로 다른 문제를 담당한다.**
 
 ---
 
@@ -809,15 +714,13 @@ Kubernetes에서는 Application 운영에 필요한 요소를 **Resource**라는
 
 **Application을 어떻게 실행하고 유지할 것인가**
 
-```text
-Pod
-ReplicaSet
-Deployment
-StatefulSet
-DaemonSet
-Job
-CronJob
-```
+- Pod
+- ReplicaSet
+- Deployment
+- StatefulSet
+- DaemonSet
+- Job
+- CronJob
 
 #### 역할
 
@@ -846,10 +749,8 @@ CronJob
 
 **Application에 어떻게 접근할 것인가**
 
-```text
-Service
-Ingress
-```
+- Service
+- Ingress
 
 #### 역할
 
@@ -866,12 +767,10 @@ Ingress
 
 **Application의 Data를 어떻게 유지할 것인가**
 
-```text
-Volume
-PersistentVolume
-PersistentVolumeClaim
-StorageClass
-```
+- Volume
+- PersistentVolume
+- PersistentVolumeClaim
+- StorageClass
 
 Docker에서도 다음과 같은 문제를 살펴봤다.
 
@@ -889,10 +788,8 @@ Kubernetes에서도 Pod와 Data의 생명주기를 분리하기 위한 Storage R
 
 **Application 설정을 어떻게 분리할 것인가**
 
-```text
-ConfigMap
-Secret
-```
+- ConfigMap
+- Secret
 
 #### 역할
 
@@ -913,9 +810,7 @@ Deployment의 Pod 템플릿을 바꾸면 새 ReplicaSet이 만들어지고, 이�
 
 ![Ingress와 Service가 Pod를 노출하고, Pod는 ConfigMap, Secret, PVC를 쓰며, Deployment 등 다섯 가지 Resource가 Pod 실행을 제어하는 관계](./images/kubernetes-basics-7.svg)
 
-Pod 실행을 제어하는 Resource 가운데 Deployment는 ReplicaSet을, CronJob은 Job을 거쳐 Pod를 만든다.
-
-각 Resource의 관계를 크게 보면 다음과 같다.
+Pod 실행을 제어하는 Resource 가운데 Deployment는 ReplicaSet을, CronJob은 Job을 거쳐 Pod를 만든다. 각 Resource의 관계를 크게 보면 다음과 같다.
 
 ```text
 Application 실행
@@ -923,7 +818,6 @@ Application 실행
        Pod
         ↓
     Container
-
 
 배포 / 개수 관리
         ↓
@@ -933,7 +827,6 @@ Application 실행
         ↓
        Pod
 
-
 Network 접근
         ↓
      Ingress
@@ -942,11 +835,9 @@ Network 접근
         ↓
        Pod
 
-
 Data 관리
         ↓
  Storage Resource
-
 
 Configuration
         ↓
@@ -965,11 +856,7 @@ ConfigMap / Secret
 
 ## Kubernetes의 선언적 관리
 
-앞에서 Kubernetes는 **Desired State**를 유지한다고 했다.
-
-그렇다면 사용자는 원하는 상태를 Kubernetes에 어떻게 전달할까?
-
-Kubernetes에서는 주로 **선언적 관리(Declarative Management)** 방식을 사용한다.
+앞에서 Kubernetes는 **Desired State**를 유지한다고 했다. 그렇다면 사용자는 원하는 상태를 Kubernetes에 어떻게 전달할까? Kubernetes에서는 주로 **선언적 관리(Declarative Management)** 방식을 사용한다.
 
 ---
 
@@ -977,15 +864,10 @@ Kubernetes에서는 주로 **선언적 관리(Declarative Management)** 방식�
 
 수행할 작업을 하나씩 지정한다.
 
-```text
-Pod 하나 만들어
-
-하나 더 만들어
-
-하나 삭제해
-
-죽으면 다시 만들어
-```
+- Pod 하나 만들어
+- 하나 더 만들어
+- 하나 삭제해
+- 죽으면 다시 만들어
 
 ---
 
@@ -993,10 +875,8 @@ Pod 하나 만들어
 
 최종적으로 원하는 상태를 지정한다.
 
-```text
-Backend Pod가
-항상 3개 존재해야 한다.
-```
+- Backend Pod가
+- 항상 3개 존재해야 한다.
 
 그 이후 상태 조정은 Kubernetes가 담당한다.
 
@@ -1017,7 +897,6 @@ Desired State 유지
 ```text
 명령형
 → "어떻게 할 것인가?"
-
 
 선언형
 → "어떤 상태여야 하는가?"
@@ -1096,13 +975,11 @@ spec:
 
 **Resource 종류**
 
-```text
-Pod
-Deployment
-Service
-ConfigMap
-...
-```
+- Pod
+- Deployment
+- Service
+- ConfigMap
+- ...
 
 ---
 
@@ -1137,13 +1014,7 @@ spec
 → 어떤 상태여야 하는가?
 ```
 
-Manifest는 작업 순서를 기록한 Script라기보다
-
-> **Kubernetes Resource가 가져야 할 원하는 상태를 표현한 선언문**
-
-에 가깝다.
-
-Deployment나 Service의 실제 YAML 구조는 이후 각 Resource를 직접 사용하면서 살펴본다.
+Manifest는 작업 순서를 기록한 Script라기보다 **Kubernetes Resource가 가져야 할 원하는 상태를 표현한 선언문**에 가깝다. Deployment나 Service의 실제 YAML 구조는 이후 각 Resource를 직접 사용하면서 살펴본다.
 
 ---
 
@@ -1185,15 +1056,17 @@ kubectl [command] [TYPE] [NAME] [flags]
 
 **yaml 파일의 리소스 생성**
 
-파일 이름만 적을 때는 yaml 파일이 있는 위치에서 실행한다.
+파일 이름만 적을 때는 yaml 파일이 있는 위치에서 실행한다. 아래 출력은 예시다.
 
 ```console
-I:\kubeyaml>kubectl apply -f nginx-deployment.yaml
+$ kubectl apply -f nginx-deployment.yaml
 deployment.apps/nginx created
 ```
 
+`create`로도 만들 수 있다. 두 명령은 각각 리소스가 없는 상태에서 실행한 결과이고, 이미 있는 리소스에 `create`를 실행하면 `AlreadyExists` 오류가 난다.
+
 ```console
-I:\kubeyaml>kubectl create -f nginx-deployment.yaml
+$ kubectl create -f nginx-deployment.yaml
 deployment.apps/nginx created
 ```
 
@@ -1205,7 +1078,7 @@ deployment.apps/nginx created
 **리소스 조회**
 
 ```console
-I:\kubeyaml>kubectl get pods
+$ kubectl get pods
 NAME                     READY   STATUS    RESTARTS   AGE
 nginx-559d75d76b-4zhsz   1/1     Running   0          2m2s
 nginx-559d75d76b-7b8s2   1/1     Running   0          2m2s
@@ -1213,26 +1086,11 @@ nginx-559d75d76b-7b8s2   1/1     Running   0          2m2s
 
 **리소스 상세 조회**
 
-```console
-I:\kubeyaml>kubectl describe pod nginx-559d75d76b-4zhsz
-Name:         nginx-559d75d76b-4zhsz
-Namespace:    paas-83cc724a-4425-4f1e-aab4-63a4f23fcd99-caas
-Priority:     0
-Node:         playpark-caas-worker-6/10.0.50.254
-Start Time:   Fri, 29 Oct 2021 14:47:49 +0900
-Labels:       app=nginx
-              pod-template-hash=559d75d76b
-Annotations:  cni.projectcalico.org/podIP: 10.233.117.192/32
-              cni.projectcalico.org/podIPs: 10.233.117.192/32
-              kubernetes.io/limit-ranger: LimitRanger plugin set: cpu, memory request for container nginx; cpu, memory limit for container nginx
-Status:       Running
-IP:           10.233.117.192
-IPs:
-  IP:           10.233.117.192
-Controlled By:  ReplicaSet/nginx-559d75d76b
-Containers:
-...
+```bash
+$ kubectl describe pod nginx-559d75d76b-4zhsz
 ```
+
+Pod가 배치된 Node와 시작 시각, Label, 상태, IP, 이 Pod를 관리하는 ReplicaSet, Container 정보를 볼 수 있다.
 
 | 명령 | 의미 | 기본 형태 |
 | --- | --- | --- |
@@ -1241,21 +1099,11 @@ Containers:
 
 **로그 조회**
 
-```console
-I:\kubeyaml>kubectl logs -f edu-msa-zuul-647b787d7-g5st7
-
-  .   ____          _            __ _ _
- /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
-( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
- \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
-  '  |____| .__|_| |_|_| |_\__, | / / / /
- =========|_|==============|___/=/_/_/_/
- :: Spring Boot ::  (v2.3.8.BUILD-SNAPSHOT)
-
-2021-10-29 09:15:55.805  INFO 1 --- [           main] paasta.msa.zuul.ZuulApplication          : No active profile set, falling back to default profiles: default
-2021-10-29 09:17:06.104  WARN 1 --- [           main] o.s.boot.actuate.endpoint.EndpointId     : Endpoint ID 'hystrix.stream' contains invalid characters, please migrate to a valid format.
-...
+```bash
+$ kubectl logs -f nginx-559d75d76b-4zhsz
 ```
+
+`-f`를 붙이면 새로 쌓이는 로그를 계속 출력한다.
 
 **리소스 수정**
 
@@ -1280,19 +1128,9 @@ kube-apiserver
 Kubernetes
 ```
 
-즉,
-
-```text
-kubectl
-= Kubernetes API Client
-```
-
-라고 이해하면 된다.
-
-실제 `kubectl` 명령과 각 Resource 관리 방법은 이후 실습에서 다룬다.
+즉, `kubectl`은 Kubernetes API Client라고 이해하면 된다. 실제 `kubectl` 명령과 각 Resource 관리 방법은 이후 실습에서 다룬다.
 
 ---
-
 
 ## 전체 흐름
 
@@ -1345,7 +1183,7 @@ Kubernetes Resource
 └─ Configuration
 ```
 
-그리고 사용자는 이를 직접 하나씩 조작하기보다,
+그리고 사용자는 이를 직접 하나씩 조작하기보다, 다음과 같은 방식으로 관리한다.
 
 ```text
 Manifest
@@ -1363,8 +1201,6 @@ Kubernetes
    ▼
 Desired State 유지
 ```
-
-의 방식으로 관리한다.
 
 ---
 

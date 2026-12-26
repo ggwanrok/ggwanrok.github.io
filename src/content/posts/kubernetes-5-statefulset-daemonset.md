@@ -28,11 +28,7 @@ MSA라고 해서 모든 서비스가 상태가 없는(Stateless) 것은 아니�
   - StatefulSet: 기본 설정에서는 0번이 준비(Ready)될 때까지 기다렸다가 1번을 띄우고, 1번이 준비되면 2번을 띄운다. 파드 수를 줄일 때는 반대로 번호가 큰 파드부터 종료한다.
   - MSA 활용: 클러스터를 구축할 때 마스터 노드를 먼저 띄우고 워커 노드를 붙이는 것처럼 순서가 중요한 시스템에 적합하다.
 
-각 스테이트풀 파드는 고유의 식별자를 부여받아 수행되기 때문에, deployment-pod의 구조의 로드밸런싱과는 다르다.
-
-이는 **Headless Service**를 통해서 사용된다.
-
-Headless Service는 대표 IP(ClusterIP)가 없는 서비스다. 대표 IP를 거치는 로드밸런싱이 없고, 클라이언트가 원하는 파드에 직접 연결한다.
+각 스테이트풀 파드는 고유의 식별자를 부여받아 수행되기 때문에, deployment-pod의 구조의 로드밸런싱과는 다르다. 이는 **Headless Service**를 통해서 사용된다. Headless Service는 대표 IP(ClusterIP)가 없는 서비스다. 대표 IP를 거치는 로드밸런싱이 없고, 클라이언트가 원하는 파드에 직접 연결한다.
 
 | 구분 | 일반 Service (ClusterIP) | Headless Service |
 |---|---|---|

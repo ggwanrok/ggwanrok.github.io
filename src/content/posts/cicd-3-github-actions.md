@@ -5,9 +5,7 @@ series: cicd
 description: "테스트, 이미지 빌드, GHCR push, EC2 배포까지 이어지는 deploy.yml의 상세 흐름."
 ---
 
-CI/CD의 핵심은 `.github/workflows/deploy.yml` 파일이다.
-
-이 파일은 GitHub Actions가 어떤 조건에서 실행되고, 어떤 순서로 작업을 수행할지 정의한다.
+CI/CD의 핵심은 `.github/workflows/deploy.yml` 파일이다. 이 파일은 GitHub Actions가 어떤 조건에서 실행되고, 어떤 순서로 작업을 수행할지 정의한다.
 
 ```yaml
 name: Deploy
@@ -95,9 +93,7 @@ jobs:
 name: Deploy
 ```
 
-GitHub Actions 화면에 표시될 workflow 이름이다.
-
-GitHub Repository의 `Actions` 탭에 들어가면 `Deploy`라는 이름으로 실행 기록을 확인할 수 있다.
+GitHub Actions 화면에 표시될 workflow 이름이다. GitHub Repository의 `Actions` 탭에 들어가면 `Deploy`라는 이름으로 실행 기록을 확인할 수 있다.
 
 ---
 
@@ -123,19 +119,13 @@ push:
     - dev
 ```
 
-이 설정은 `dev` 브랜치에 push가 발생하면 workflow를 자동으로 실행한다는 의미다.
-
-예를 들어 다음 명령을 실행하면
+이 설정은 `dev` 브랜치에 push가 발생하면 workflow를 자동으로 실행한다는 의미다. 예를 들어 다음 명령을 실행하면
 
 ```bash
 git push origin dev
 ```
 
-GitHub는 `dev` 브랜치에 push 이벤트가 발생한 것을 감지하고, `Deploy` workflow를 실행한다.
-
-즉, 현재 구조에서 `dev` 브랜치는 배포 기준 브랜치 역할을 한다.
-
-일반적인 개발 흐름은 다음과 같다.
+GitHub는 `dev` 브랜치에 push 이벤트가 발생한 것을 감지하고, `Deploy` workflow를 실행한다. 즉, 현재 구조에서 `dev` 브랜치는 배포 기준 브랜치 역할을 한다. 일반적인 개발 흐름은 다음과 같다.
 
 ```text
 feature 브랜치에서 기능 개발
@@ -157,14 +147,10 @@ GitHub Actions 자동 배포 실행
 workflow_dispatch:
 ```
 
-`workflow_dispatch`는 GitHub Actions 화면에서 수동으로 workflow를 실행할 수 있게 해준다.
+`workflow_dispatch`는 GitHub Actions 화면에서 수동으로 workflow를 실행할 수 있게 해준다. 즉, 이 workflow는 두 가지 방식으로 실행될 수 있다.
 
-즉, 이 workflow는 두 가지 방식으로 실행될 수 있다.
-
-```text
 1. dev 브랜치에 push될 때 자동 실행
 2. GitHub Actions 화면에서 Run workflow 버튼으로 수동 실행
-```
 
 수동 실행 기능을 넣어두면, 서버에서 문제가 발생했거나 같은 커밋을 다시 배포하고 싶을 때 유용하다.
 
@@ -188,11 +174,7 @@ GitHub Actions에서 사용할 권한을 명시한 부분이다.
 contents: read
 ```
 
-Repository의 코드를 읽을 수 있는 권한이다.
-
-workflow의 첫 단계에서 사용하는 `actions/checkout`은 GitHub Repository의 코드를 Actions Runner로 가져온다.
-
-따라서 Repository 내용을 읽을 수 있어야 한다.
+Repository의 코드를 읽을 수 있는 권한이다. workflow의 첫 단계에서 사용하는 `actions/checkout`은 GitHub Repository의 코드를 Actions Runner로 가져온다. 따라서 Repository 내용을 읽을 수 있어야 한다.
 
 ---
 
@@ -202,15 +184,11 @@ workflow의 첫 단계에서 사용하는 `actions/checkout`은 GitHub Repositor
 packages: write
 ```
 
-GitHub Packages, 즉 GHCR에 이미지를 업로드하기 위한 권한이다.
-
-GitHub Actions에서 Docker 이미지를 빌드한 뒤 GHCR에 push하려면 package write 권한이 필요하다.
-
-이 권한 덕분에 다음 이미지 push가 가능해진다.
+GitHub Packages, 즉 GHCR에 이미지를 업로드하기 위한 권한이다. GitHub Actions에서 Docker 이미지를 빌드한 뒤 GHCR에 push하려면 package write 권한이 필요하다. 이 권한 덕분에 다음 이미지 push가 가능해진다.
 
 ```text
 ghcr.io/solvesyncproject/solve_sync_spring_server:latest
-ghcr.io/solvesyncproject/solve_sync_spring_server:${github.sha}
+ghcr.io/solvesyncproject/solve_sync_spring_server:${{ github.sha }}
 ```
 
 ---
@@ -222,11 +200,7 @@ env:
   IMAGE_NAME: ghcr.io/solvesyncproject/solve_sync_spring_server
 ```
 
-workflow 전체에서 사용할 환경 변수를 정의한 부분이다.
-
-`IMAGE_NAME`에는 Docker 이미지 이름을 저장했다.
-
-이미지 이름 구조는 다음과 같다.
+workflow 전체에서 사용할 환경 변수를 정의한 부분이다. `IMAGE_NAME`에는 Docker 이미지 이름을 저장했다. 이미지 이름 구조는 다음과 같다.
 
 ```text
 ghcr.io/{GitHub 조직 또는 계정명}/{이미지 이름}
@@ -238,9 +212,7 @@ ghcr.io/{GitHub 조직 또는 계정명}/{이미지 이름}
 ghcr.io/solvesyncproject/solve_sync_spring_server
 ```
 
-환경 변수로 분리한 이유는 같은 이미지 이름을 여러 곳에서 반복해서 작성하지 않기 위해서다.
-
-예를 들어 이미지 태그를 붙일 때 다음처럼 재사용할 수 있다.
+환경 변수로 분리한 이유는 같은 이미지 이름을 여러 곳에서 반복해서 작성하지 않기 위해서다. 예를 들어 이미지 태그를 붙일 때 다음처럼 재사용할 수 있다.
 
 ```yaml
 tags: |
@@ -260,17 +232,13 @@ jobs:
     runs-on: ubuntu-latest
 ```
 
-GitHub Actions에서 실제 작업 단위를 `job`이라고 한다.
-
-여기서는 `deploy`라는 job 하나를 정의했다.
+GitHub Actions에서 실제 작업 단위를 `job`이라고 한다. 여기서는 `deploy`라는 job 하나를 정의했다.
 
 ```yaml
 runs-on: ubuntu-latest
 ```
 
-이 설정은 GitHub가 제공하는 Ubuntu 기반 가상 머신에서 작업을 실행한다는 뜻이다.
-
-즉, CI/CD 작업은 내 로컬 PC나 EC2에서 처음부터 실행되는 것이 아니라, GitHub Actions가 임시로 제공하는 서버에서 실행된다.
+이 설정은 GitHub가 제공하는 Ubuntu 기반 가상 머신에서 작업을 실행한다는 뜻이다. 즉, CI/CD 작업은 내 로컬 PC나 EC2에서 처음부터 실행되는 것이 아니라, GitHub Actions가 임시로 제공하는 서버에서 실행된다.
 
 ```text
 GitHub Actions Runner
@@ -299,9 +267,7 @@ EC2 SSH 접속
   uses: actions/checkout@v5
 ```
 
-이 단계는 GitHub Repository의 코드를 Actions Runner로 가져오는 역할을 한다.
-
-쉽게 말해 Actions Runner에서 다음과 비슷한 작업을 수행하는 것이다.
+이 단계는 GitHub Repository의 코드를 Actions Runner로 가져오는 역할을 한다. 쉽게 말해 Actions Runner에서 다음과 비슷한 작업을 수행하는 것이다.
 
 ```bash
 git clone https://github.com/SolveSyncProject/solve_sync_spring_server.git
@@ -334,13 +300,7 @@ Actions Runner 작업 디렉토리
     java-version: '17'
 ```
 
-이 단계는 Actions Runner에 Java 17 환경을 설정한다.
-
-Spring Boot 프로젝트가 Java 17 기반으로 작성되어 있기 때문에, 빌드를 수행하려면 Java 17이 필요하다.
-
-여기서는 `temurin` 배포판을 사용했다.
-
-앞서 Dockerfile에서는 `eclipse-temurin:17-jre`를 사용했는데, 둘의 역할은 다르다.
+이 단계는 Actions Runner에 Java 17 환경을 설정한다. Spring Boot 프로젝트가 Java 17 기반으로 작성되어 있기 때문에, 빌드를 수행하려면 Java 17이 필요하다. 여기서는 `temurin` 배포판을 사용했다. 앞서 Dockerfile에서는 `eclipse-temurin:17-jre`를 사용했는데, 둘의 역할은 다르다.
 
 ```text
 GitHub Actions의 Java 17
@@ -373,9 +333,7 @@ Dockerfile의 Java 17 JRE
 chmod +x ./gradlew
 ```
 
-Linux 환경에서 `gradlew` 파일을 실행할 수 있도록 실행 권한을 부여한다.
-
-권한이 없으면 다음 명령을 실행할 수 없다.
+Linux 환경에서 `gradlew` 파일을 실행할 수 있도록 실행 권한을 부여한다. 권한이 없으면 다음 명령을 실행할 수 없다.
 
 ```bash
 ./gradlew
@@ -404,13 +362,7 @@ bootJar
 → 실행 가능한 Spring Boot jar 파일 생성
 ```
 
-`clean`은 기존 `build` 디렉토리의 결과물을 정리한다.
-
-`test`는 테스트 코드를 실행한다. 테스트가 실패하면 이후 단계로 넘어가지 않는다. 즉, 테스트가 실패한 코드는 Docker 이미지로 만들어지지도 않고 EC2에 배포되지도 않는다.
-
-`bootJar`는 Spring Boot 실행 가능한 jar 파일을 생성한다.
-
-실행 후에는 보통 다음 경로에 jar 파일이 생성된다.
+`clean`은 기존 `build` 디렉토리의 결과물을 정리한다. `test`는 테스트 코드를 실행한다. 테스트가 실패하면 이후 단계로 넘어가지 않는다. 즉, 테스트가 실패한 코드는 Docker 이미지로 만들어지지도 않고 EC2에 배포되지도 않는다. `bootJar`는 Spring Boot 실행 가능한 jar 파일을 생성한다. 실행 후에는 보통 다음 경로에 jar 파일이 생성된다.
 
 ```text
 build/libs/*.jar
@@ -452,18 +404,12 @@ EC2 배포 안 됨
   uses: docker/setup-buildx-action@v3
 ```
 
-Docker Buildx는 Docker 이미지를 빌드하기 위한 확장 빌드 도구다.
+Docker Buildx는 Docker 이미지를 빌드하기 위한 확장 빌드 도구다. 일반적인 `docker build`보다 더 다양한 기능을 제공한다. 예를 들면 다음과 같다.
 
-일반적인 `docker build`보다 더 다양한 기능을 제공한다.
-
-예를 들면 다음과 같다.
-
-```text
-멀티 플랫폼 이미지 빌드
-빌드 캐시 활용
-고급 빌드 옵션 지원
-GitHub Actions와의 자연스러운 통합
-```
+- 멀티 플랫폼 이미지 빌드
+- 빌드 캐시 활용
+- 고급 빌드 옵션 지원
+- GitHub Actions와의 자연스러운 통합
 
 이번 프로젝트에서는 복잡한 멀티 플랫폼 빌드를 사용하지는 않았지만, `docker/build-push-action`을 사용하기 위한 표준적인 구성으로 Buildx를 설정했다.
 
@@ -490,9 +436,7 @@ GitHub Actions와의 자연스러운 통합
 registry: ghcr.io
 ```
 
-로그인할 Docker Registry를 지정한다.
-
-여기서는 GitHub Container Registry를 사용하므로 `ghcr.io`를 지정했다.
+로그인할 Docker Registry를 지정한다. 여기서는 GitHub Container Registry를 사용하므로 `ghcr.io`를 지정했다.
 
 ---
 
@@ -502,9 +446,7 @@ registry: ghcr.io
 username: ${{ github.actor }}
 ```
 
-`github.actor`는 현재 workflow를 실행한 GitHub 사용자 또는 주체를 의미한다.
-
-예를 들어 내가 `dev` 브랜치에 push해서 workflow가 실행되었다면, 내 GitHub 계정명이 들어간다.
+`github.actor`는 현재 workflow를 실행한 GitHub 사용자 또는 주체를 의미한다. 예를 들어 내가 `dev` 브랜치에 push해서 workflow가 실행되었다면, 내 GitHub 계정명이 들어간다.
 
 ---
 
@@ -514,11 +456,7 @@ username: ${{ github.actor }}
 password: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-`GITHUB_TOKEN`은 GitHub Actions가 자동으로 제공하는 토큰이다.
-
-이 토큰은 별도로 GitHub Secrets에 등록하지 않아도 사용할 수 있다.
-
-앞서 권한 설정에서 다음 권한을 부여했다.
+`GITHUB_TOKEN`은 GitHub Actions가 자동으로 제공하는 토큰이다. 이 토큰은 별도로 GitHub Secrets에 등록하지 않아도 사용할 수 있다. 앞서 권한 설정에서 다음 권한을 부여했다.
 
 ```yaml
 permissions:
@@ -526,9 +464,7 @@ permissions:
   packages: write
 ```
 
-따라서 이 `GITHUB_TOKEN`은 GHCR에 이미지를 push할 수 있는 권한을 갖는다.
-
-여기서 중요한 점은 `GITHUB_TOKEN`과 `GHCR_PAT`의 역할이 다르다는 것이다.
+따라서 이 `GITHUB_TOKEN`은 GHCR에 이미지를 push할 수 있는 권한을 갖는다. 여기서 중요한 점은 `GITHUB_TOKEN`과 `GHCR_PAT`의 역할이 다르다는 것이다.
 
 ```text
 GITHUB_TOKEN
@@ -565,11 +501,7 @@ GitHub Actions 내부에서는 `GITHUB_TOKEN`을 사용할 수 있지만, EC2는
 context: .
 ```
 
-Docker 빌드 컨텍스트를 현재 프로젝트 루트로 지정한다.
-
-즉, Docker는 현재 Repository 루트를 기준으로 Dockerfile과 필요한 파일을 찾는다.
-
-현재 구조는 다음과 같다.
+Docker 빌드 컨텍스트를 현재 프로젝트 루트로 지정한다. 즉, Docker는 현재 Repository 루트를 기준으로 Dockerfile과 필요한 파일을 찾는다. 현재 구조는 다음과 같다.
 
 ```text
 프로젝트 루트
@@ -580,9 +512,7 @@ Docker 빌드 컨텍스트를 현재 프로젝트 루트로 지정한다.
 └── .github/workflows/deploy.yml
 ```
 
-Dockerfile은 프로젝트 루트에 있고, Gradle build 결과물인 jar 파일도 `build/libs` 아래에 존재한다.
-
-따라서 `context: .`로 지정하면 Dockerfile의 다음 명령이 정상적으로 동작한다.
+Dockerfile은 프로젝트 루트에 있고, Gradle build 결과물인 jar 파일도 `build/libs` 아래에 존재한다. 따라서 `context: .`로 지정하면 Dockerfile의 다음 명령이 정상적으로 동작한다.
 
 ```dockerfile
 ARG JAR_FILE=build/libs/*.jar
@@ -597,11 +527,7 @@ COPY ${JAR_FILE} app.jar
 push: true
 ```
 
-이미지를 빌드한 뒤 Registry에 업로드하겠다는 의미다.
-
-만약 `push: false`라면 이미지는 GitHub Actions Runner 내부에서만 생성되고, GHCR에는 올라가지 않는다.
-
-EC2는 GHCR에서 이미지를 pull 받아야 하므로 반드시 `push: true`가 필요하다.
+이미지를 빌드한 뒤 Registry에 업로드하겠다는 의미다. 만약 `push: false`라면 이미지는 GitHub Actions Runner 내부에서만 생성되고, GHCR에는 올라가지 않는다. EC2는 GHCR에서 이미지를 pull 받아야 하므로 반드시 `push: true`가 필요하다.
 
 ---
 
@@ -613,9 +539,7 @@ tags: |
   ${{ env.IMAGE_NAME }}:${{ github.sha }}
 ```
 
-이미지에 두 개의 태그를 붙인다.
-
-예를 들어 커밋 SHA가 `abc123`이라면 다음 두 이미지 태그가 생성된다.
+이미지에 두 개의 태그를 붙인다. 예를 들어 커밋 SHA가 `abc123`이라면 다음 두 이미지 태그가 생성된다.
 
 ```text
 ghcr.io/solvesyncproject/solve_sync_spring_server:latest
@@ -632,9 +556,7 @@ ghcr.io/solvesyncproject/solve_sync_spring_server:abc123
 ghcr.io/solvesyncproject/solve_sync_spring_server:latest
 ```
 
-`latest`는 최신 배포 이미지를 쉽게 가져오기 위해 사용한다.
-
-EC2의 `docker-compose.yml`에서는 다음과 같이 이미지를 지정한다.
+`latest`는 최신 배포 이미지를 쉽게 가져오기 위해 사용한다. EC2의 `docker-compose.yml`에서는 다음과 같이 이미지를 지정한다.
 
 ```yaml
 image: ghcr.io/solvesyncproject/solve_sync_spring_server:latest
@@ -651,20 +573,14 @@ docker compose pull app
 #### Docker 이미지 build & push-5. `${{ github.sha }}` 태그
 
 ```text
-ghcr.io/solvesyncproject/solve_sync_spring_server:${github.sha}
+ghcr.io/solvesyncproject/solve_sync_spring_server:${{ github.sha }}
 ```
 
-`github.sha`는 현재 workflow를 실행한 커밋의 고유 해시값이다.
+`github.sha`는 현재 workflow를 실행한 커밋의 고유 해시값이다. 이 태그를 함께 남겨두면 특정 커밋과 Docker 이미지를 연결할 수 있다. 예를 들어 배포 후 문제가 발생했을 때 다음과 같은 추적이 가능하다.
 
-이 태그를 함께 남겨두면 특정 커밋과 Docker 이미지를 연결할 수 있다.
-
-예를 들어 배포 후 문제가 발생했을 때 다음과 같은 추적이 가능하다.
-
-```text
-현재 배포된 latest 이미지는 어떤 커밋에서 만들어졌는가?
-문제가 생긴 버전의 커밋은 무엇인가?
-이전 커밋 이미지로 롤백할 수 있는가?
-```
+- 현재 배포된 latest 이미지는 어떤 커밋에서 만들어졌는가?
+- 문제가 생긴 버전의 커밋은 무엇인가?
+- 이전 커밋 이미지로 롤백할 수 있는가?
 
 따라서 `latest`는 운영 편의성을 위한 태그이고, `github.sha`는 추적성과 롤백 가능성을 높이기 위한 태그라고 볼 수 있다.
 
@@ -708,9 +624,7 @@ env:
   GHCR_PAT: ${{ secrets.GHCR_PAT }}
 ```
 
-이 값들은 GitHub Repository Secrets에 등록해둔 값이다.
-
-각각의 의미는 다음과 같다.
+이 값들은 GitHub Repository Secrets에 등록해둔 값이다. 각각의 의미는 다음과 같다.
 
 ```text
 EC2_HOST
@@ -730,18 +644,14 @@ GHCR_PAT
 → EC2에서 GHCR private image를 pull하기 위한 Personal Access Token
 ```
 
-민감한 값들은 코드에 직접 작성하지 않고 GitHub Secrets에 저장했다.
+민감한 값들은 코드에 직접 작성하지 않고 GitHub Secrets에 저장했다. 특히 다음 값들은 절대 Repository에 올리면 안 된다.
 
-특히 다음 값들은 절대 Repository에 올리면 안 된다.
-
-```text
-EC2 private key
-GHCR PAT
-DB password
-JWT secret
-OAuth client secret
-OpenAI API key
-```
+- EC2 private key
+- GHCR PAT
+- DB password
+- JWT secret
+- OAuth client secret
+- OpenAI API key
 
 ---
 
@@ -753,9 +663,7 @@ echo "$EC2_SSH_KEY" > ~/.ssh/ec2_key
 chmod 600 ~/.ssh/ec2_key
 ```
 
-GitHub Actions Runner는 매번 새로 생성되는 임시 서버다. 따라서 EC2 접속용 SSH key 파일이 기본적으로 존재하지 않는다.
-
-그래서 GitHub Secrets에 저장해둔 `EC2_SSH_KEY` 값을 꺼내서 파일로 만든다.
+GitHub Actions Runner는 매번 새로 생성되는 임시 서버다. 따라서 EC2 접속용 SSH key 파일이 기본적으로 존재하지 않는다. 그래서 GitHub Secrets에 저장해둔 `EC2_SSH_KEY` 값을 꺼내서 파일로 만든다.
 
 ```bash
 echo "$EC2_SSH_KEY" > ~/.ssh/ec2_key
@@ -767,14 +675,10 @@ echo "$EC2_SSH_KEY" > ~/.ssh/ec2_key
 chmod 600 ~/.ssh/ec2_key
 ```
 
-SSH private key는 권한이 너무 열려 있으면 SSH 클라이언트가 보안상 사용을 거부할 수 있다.
+SSH private key는 권한이 너무 열려 있으면 SSH 클라이언트가 보안상 사용을 거부할 수 있다. `600` 권한은 다음 의미다.
 
-`600` 권한은 다음 의미다.
-
-```text
-소유자만 읽기/쓰기 가능
-다른 사용자 접근 불가
-```
+- 소유자만 읽기/쓰기 가능
+- 다른 사용자 접근 불가
 
 ---
 
@@ -786,9 +690,7 @@ ssh -i ~/.ssh/ec2_key -o StrictHostKeyChecking=no "$EC2_USER@$EC2_HOST" "
 "
 ```
 
-이 명령은 GitHub Actions Runner에서 EC2로 SSH 접속을 수행한다.
-
-예를 들어 Secrets 값이 다음과 같다면
+이 명령은 GitHub Actions Runner에서 EC2로 SSH 접속을 수행한다. 예를 들어 Secrets 값이 다음과 같다면
 
 ```text
 EC2_USER=ubuntu
@@ -807,9 +709,7 @@ ssh -i ~/.ssh/ec2_key ubuntu@13.125.xxx.xxx
 -o StrictHostKeyChecking=no
 ```
 
-이 옵션은 처음 접속하는 서버의 host key 확인 절차를 생략한다.
-
-초기 자동 배포 환경에서는 편리하지만, 보안적으로는 개선 여지가 있다. 실제 운영 환경에서는 EC2 host key를 `known_hosts`에 등록하고 검증하는 방식이 더 안전하다.
+이 옵션은 처음 접속하는 서버의 host key 확인 절차를 생략한다. 초기 자동 배포 환경에서는 편리하지만, 보안적으로는 개선 여지가 있다. 실제 운영 환경에서는 EC2 host key를 `known_hosts`에 등록하고 검증하는 방식이 더 안전하다.
 
 ---
 
@@ -845,9 +745,7 @@ EC2
 cd ~/solvesync
 ```
 
-EC2 내부의 배포 디렉토리로 이동한다.
-
-이 디렉토리에는 `docker-compose.yml`, `application.yml`, `.env` 등의 파일이 있어야 한다.
+EC2 내부의 배포 디렉토리로 이동한다. 이 디렉토리에는 `docker-compose.yml`, `application.yml`, `.env` 등의 파일이 있어야 한다.
 
 ```text
 ~/solvesync
@@ -866,11 +764,9 @@ GitHub Actions는 이 디렉토리에서 Docker Compose 명령을 실행한다.
 echo '$GHCR_PAT' | docker login ghcr.io -u '$GHCR_USERNAME' --password-stdin
 ```
 
-EC2에서 GHCR에 로그인하는 명령어다.
+EC2에서 GHCR에 로그인하는 명령어다. GHCR 이미지가 private이면 인증 없이 pull할 수 없다. 따라서 EC2가 이미지를 pull하기 전에 GHCR 로그인이 필요하다. `--password-stdin`을 사용한 이유는 토큰을 `docker login`의 인자로 넘기지 않기 위해서다.
 
-GHCR 이미지가 private이면 인증 없이 pull할 수 없다. 따라서 EC2가 이미지를 pull하기 전에 GHCR 로그인이 필요하다.
-
-`--password-stdin`을 사용한 이유는 토큰을 명령어 인자에 직접 노출하지 않기 위해서다.
+다만 이 명령은 `ssh`의 큰따옴표 안에 있어서, `$GHCR_PAT`은 Runner에서 실제 값으로 바뀐 뒤 EC2로 전달된다. 토큰이 어떤 명령에도 드러나지 않는 것은 아니다.
 
 ---
 
@@ -880,9 +776,7 @@ GHCR 이미지가 private이면 인증 없이 pull할 수 없다. 따라서 EC2�
 docker compose pull app
 ```
 
-`docker-compose.yml`에 정의된 `app` 서비스의 이미지를 최신 버전으로 pull한다.
-
-예를 들어 Compose 파일에 다음 설정이 있다면
+`docker-compose.yml`에 정의된 `app` 서비스의 이미지를 최신 버전으로 pull한다. 예를 들어 Compose 파일에 다음 설정이 있다면
 
 ```yaml
 services:
@@ -906,11 +800,7 @@ ghcr.io/solvesyncproject/solve_sync_spring_server:latest
 docker compose up -d
 ```
 
-Docker Compose에 정의된 서비스들을 백그라운드에서 실행한다.
-
-이미 컨테이너가 실행 중이고, `app` 이미지가 새로 pull되었다면 기존 app 컨테이너를 새 이미지 기준으로 교체한다.
-
-대략 다음과 같은 일이 일어난다.
+Docker Compose에 정의된 서비스들을 백그라운드에서 실행한다. 이미 컨테이너가 실행 중이고, `app` 이미지가 새로 pull되었다면 기존 app 컨테이너를 새 이미지 기준으로 교체한다. 대략 다음과 같은 일이 일어난다.
 
 ```text
 기존 solvesync-app 컨테이너 확인

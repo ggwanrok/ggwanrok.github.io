@@ -1,5 +1,5 @@
 ---
-title: "PostgreSQL PL/pgSQ 정리"
+title: "PostgreSQL PL/pgSQL 정리"
 date: 2026-07-31T00:21:47.464+09:00
 series: database
 description: "Function, Procedure, Trigger의 차이와 성능, 보안, 객체를 고르는 기준."
@@ -9,9 +9,9 @@ description: "Function, Procedure, Trigger의 차이와 성능, 보안, 객체�
 
 ```text
 PL/pgSQL
-→ 함수(Function)
-→ 프로시저(Procedure)
-→ 트리거(Trigger)
+├─ 함수(Function)
+├─ 프로시저(Procedure)
+└─ 트리거(Trigger)
 ```
 
 * **PL/pgSQL**: 함수·프로시저·트리거 함수의 내부 로직을 작성하는 언어
@@ -19,20 +19,17 @@ PL/pgSQL
 * **Procedure**: 여러 SQL을 하나의 업무 절차로 묶어 실행
 * **Trigger**: 테이블 이벤트가 발생했을 때 자동 실행
 
-
 ---
 
 ## PL/pgSQL
 
 PL/pgSQL은 일반 SQL에 다음 기능을 추가한 PostgreSQL의 절차형 언어다.
 
-```text
-변수
-조건문
-반복문
-예외 처리
-동적 SQL
-```
+- 변수
+- 조건문
+- 반복문
+- 예외 처리
+- 동적 SQL
 
 기본 구조는 다음과 같다.
 
@@ -140,9 +137,7 @@ ELSE
 END IF;
 ```
 
-반복문은 `LOOP`, `WHILE`, `FOR` 등을 사용할 수 있다.
-
-다만 여러 행에 같은 처리를 적용한다면 반복문보다 다음과 같은 **집합 기반 SQL**을 우선한다.
+반복문은 `LOOP`, `WHILE`, `FOR` 등을 사용할 수 있다. 다만 여러 행에 같은 처리를 적용한다면 반복문보다 다음과 같은 **집합 기반 SQL**을 우선한다.
 
 ```sql
 UPDATE products
@@ -327,13 +322,11 @@ $$;
 
 다음 기능이 필요할 때 사용한다.
 
-```text
-지역 변수
-IF·CASE
-반복문
-예외 처리
-동적 SQL
-```
+- 지역 변수
+- `IF`, `CASE`
+- 반복문
+- 예외 처리
+- 동적 SQL
 
 가장 복잡한 언어를 쓰는 것이 아니라 **가장 단순하게 표현 가능한 언어를 선택**하는 것이 원칙이다.
 
@@ -365,17 +358,7 @@ INSERT·UPDATE·DELETE → VOLATILE
 STRICT
 ```
 
-인자 중 하나라도 `NULL`이면 함수 본문을 실행하지 않고 바로 `NULL`을 반환한다.
-
-따라서 `NULL` 자체를 특별한 의미로 사용해야 하는 함수에는 `STRICT`를 붙이면 안 된다.
-
-예를 들어:
-
-```sql
-fn_orders_by_status(NULL)
-```
-
-에서 `NULL`을 “전체 상태 조회”로 사용한다면 `STRICT`를 붙이지 않아야 한다.
+인자 중 하나라도 `NULL`이면 함수 본문을 실행하지 않고 바로 `NULL`을 반환한다. 따라서 `NULL` 자체를 특별한 의미로 사용해야 하는 함수에는 `STRICT`를 붙이면 안 된다. 예를 들어 `fn_orders_by_status(NULL)`에서 `NULL`을 “전체 상태 조회”로 사용한다면 `STRICT`를 붙이지 않아야 한다.
 
 ---
 
@@ -477,13 +460,7 @@ CALL pr_create_order(...);
 COMMIT;
 ```
 
-중간에 오류가 발생하면:
-
-```sql
-ROLLBACK;
-```
-
-으로 재고 차감, 주문 생성, 주문 상세 생성을 모두 취소할 수 있다.
+중간에 오류가 발생하면 `ROLLBACK;`으로 재고 차감, 주문 생성, 주문 상세 생성을 모두 취소할 수 있다.
 
 > 업무의 원자성은 프로시저 자체가 아니라 프로시저를 감싸는 트랜잭션 경계에서 만들어진다.
 
@@ -502,9 +479,7 @@ SET customer_name = EXCLUDED.customer_name
 RETURNING customer_id;
 ```
 
-`UPSERT`를 사용하면 같은 요청이 반복돼도 중복 고객을 생성하지 않을 수 있다.
-
-배치 작업에서는 `batch_key`를 별도 테이블에 먼저 기록해 같은 배치가 다시 실행되는 것을 막을 수 있다.
+`UPSERT`를 사용하면 같은 요청이 반복돼도 중복 고객을 생성하지 않을 수 있다. 배치 작업에서는 `batch_key`를 별도 테이블에 먼저 기록해 같은 배치가 다시 실행되는 것을 막을 수 있다.
 
 ```text
 같은 키 + 같은 조건
@@ -521,19 +496,15 @@ RETURNING customer_id;
 트리거는 테이블에서 특정 이벤트가 발생했을 때 **트리거 함수를 자동 실행**한다.
 
 ```text
-INSERT
-UPDATE
-DELETE
+INSERT, UPDATE, DELETE
 → Trigger
 → Trigger Function 실행
 ```
 
 트리거는 두 단계로 만든다.
 
-```text
 1. RETURNS trigger인 함수 작성
 2. CREATE TRIGGER로 이벤트와 함수 연결
-```
 
 ---
 
@@ -569,25 +540,21 @@ $$;
 
 원본 작업 전에 실행한다.
 
-```text
-입력값 수정
-유효성 검사
-작업 차단
-```
+- 입력값 수정
+- 유효성 검사
+- 작업 차단
 
 #### `AFTER`
 
 원본 작업이 성공한 뒤 실행한다.
 
-```text
-감사 로그
-이력 저장
-연관 테이블 동기화
-```
+- 감사 로그
+- 이력 저장
+- 연관 테이블 동기화
 
 #### `INSTEAD OF`
 
-주로 뷰에서 원래 작업 대신 트리거 로직을 실행한다.
+원래 작업 대신 트리거 로직을 실행한다. 테이블에는 쓸 수 없고 뷰에만 만들 수 있다.
 
 ---
 
@@ -670,13 +637,11 @@ order_items INSERT·UPDATE·DELETE
 
 루틴의 성능은 PL/pgSQL 문법보다 내부 SQL에서 대부분 결정된다.
 
-```text
-반복문보다 집합 SQL 우선
-WHERE 컬럼을 불필요한 함수로 감싸지 않기
-동적 SQL 최소화
-핵심 SQL을 밖으로 꺼내 EXPLAIN ANALYZE 확인
-변동성 속성 정확히 지정
-```
+- 반복문보다 집합 SQL 우선
+- WHERE 컬럼을 불필요한 함수로 감싸지 않기
+- 동적 SQL 최소화
+- 핵심 SQL을 밖으로 꺼내 EXPLAIN ANALYZE 확인
+- 변동성 속성 정확히 지정
 
 ---
 
@@ -697,6 +662,7 @@ SECURITY DEFINER
 ```sql
 SET search_path = pg_catalog, proc_lab, pg_temp;
 ```
+
 > 이걸 통해 코드 수행 여부를 따질 스키마를 한정지어 위험으로부터 보호하고자 한다.
 
 그리고 불필요한 PUBLIC 실행 권한을 제거하고 필요한 사용자에게만 `GRANT EXECUTE`를 제공한다.
@@ -736,5 +702,3 @@ Trigger
 ```
 
 > **함수는 값을 얻기 위한 도구, 프로시저는 업무 흐름을 실행하는 도구, 트리거는 데이터 변경에 자동으로 반응하는 도구다.**
-
-이 구성은 자료의 **PL/pgSQL 문법 → Function → Procedure → Trigger → 성능·보안·테스트** 흐름을 유지하면서 핵심 내용을 압축한 것이다.

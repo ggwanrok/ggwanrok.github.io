@@ -5,15 +5,11 @@ series: spring-boot
 description: "Proxy Pattern과 AOP, Spring이 Bean 앞에 Proxy를 세우는 구조."
 ---
 
-지난 글에서는 Spring의 IoC와 DI를 살펴봤다.
-
-Spring에서는 개발자가 객체를 직접 생성하고 연결하는 것이 아니라 IoC Container가 Bean을 생성하고 의존 관계를 구성한다.
+지난 글에서는 Spring의 IoC와 DI를 살펴봤다. Spring에서는 개발자가 객체를 직접 생성하고 연결하는 것이 아니라 IoC Container가 Bean을 생성하고 의존 관계를 구성한다.
 
 ![Spring IoC Container 안에서 UserController, UserService, UserRepository Bean이 차례로 의존하는 구조](./images/spring-boot-4-proxy-aop-1.svg)
 
-그런데 Spring은 Bean을 단순히 생성하고 보관하는 것에서 끝나지 않는다.
-
-때로는 우리가 만든 객체를 그대로 제공하지 않고 **그 객체 앞에 또 다른 객체를 하나 세운다.**
+그런데 Spring은 Bean을 단순히 생성하고 보관하는 것에서 끝나지 않는다. 때로는 우리가 만든 객체를 그대로 제공하지 않고 **그 객체 앞에 또 다른 객체를 하나 세운다.**
 
 ```text
 호출자
@@ -25,9 +21,7 @@ Proxy
 실제 Bean
 ```
 
-왜 굳이 중간에 객체를 하나 더 둘까?
-
-예를 들어 모든 Service Method가 호출될 때마다 실행 시간을 측정하고 싶다고 해보자.
+왜 굳이 중간에 객체를 하나 더 둘까? 예를 들어 모든 Service Method가 호출될 때마다 실행 시간을 측정하고 싶다고 해보자.
 
 ```java
 public User getUser(Long id) {
@@ -74,56 +68,28 @@ public void deleteUser(...) {
 
 비즈니스 로직 사이에 실행 시간 측정 코드가 계속 섞이기 시작한다.
 
-```text
-UserService
+**UserService**
 
-비즈니스 로직
-실행 시간 측정
+- 비즈니스 로직
+- 실행 시간 측정
 
-OrderService
+**OrderService**
 
-비즈니스 로직
-실행 시간 측정
+- 비즈니스 로직
+- 실행 시간 측정
 
-ProductService
+**ProductService**
 
-비즈니스 로직
-실행 시간 측정
-```
+- 비즈니스 로직
+- 실행 시간 측정
 
-우리가 정말 작성하고 싶은 것은
-
-```text
-사용자 조회
-주문 처리
-상품 처리
-```
-
-같은 비즈니스 로직이다.
-
-그런데
-
-```text
-Logging
-성능 측정
-Transaction
-Validation
-Security
-```
-
-같은 부가 기능들이 여러 Class에 반복해서 들어온다.
-
-이런 문제를 해결하는 중요한 기반이 **Proxy Pattern**이다.
+우리가 정말 작성하고 싶은 것은 사용자 조회, 주문 처리, 상품 처리 같은 비즈니스 로직이다. 그런데 Logging, 성능 측정, Transaction, Validation, Security 같은 부가 기능들이 여러 Class에 반복해서 들어온다. 이런 문제를 해결하는 중요한 기반이 **Proxy Pattern**이다.
 
 ---
 
 ## Proxy Pattern
 
-Proxy는 한국어로 **대리자** 정도로 이해할 수 있다.
-
-Client가 실제 객체를 직접 호출하지 않고,
-
-**실제 객체와 동일한 역할을 하는 Proxy 객체를 먼저 호출하는 구조**다.
+Proxy는 한국어로 **대리자** 정도로 이해할 수 있다. Client가 실제 객체를 직접 호출하지 않고, **실제 객체와 동일한 역할을 하는 Proxy 객체를 먼저 호출하는 구조**다.
 
 ```text
 Client
@@ -148,9 +114,7 @@ RealSubject
 → 실제 기능을 수행하는 객체
 ```
 
-중요한 것은 Client 입장에서 Proxy와 실제 객체를 비슷한 방식으로 사용할 수 있어야 한다는 것이다.
-
-그래서 전형적인 Proxy Pattern에서는 같은 Interface를 구현한다.
+중요한 것은 Client 입장에서 Proxy와 실제 객체를 비슷한 방식으로 사용할 수 있어야 한다는 것이다. 그래서 전형적인 Proxy Pattern에서는 같은 Interface를 구현한다.
 
 ![Proxy와 RealSubject가 같은 Subject를 따르는 구조](./images/spring-boot-4-proxy-aop-2.svg)
 
@@ -237,19 +201,13 @@ Proxy
 Client
 ```
 
-Proxy가 실제 객체를 내부에 가지고 있다가 요청을 넘기는 것이다.
-
-이런 구조를 흔히 **Wrapping**한다고 표현한다. Proxy가 RealSubject를 감싸고 실제 Method 호출을 위임하면서 호출 전후에 추가 작업을 수행할 수 있다.
+Proxy가 실제 객체를 내부에 가지고 있다가 요청을 넘기는 것이다. 이런 구조를 흔히 **Wrapping**한다고 표현한다. Proxy가 RealSubject를 감싸고 실제 Method 호출을 위임하면서 호출 전후에 추가 작업을 수행할 수 있다.
 
 ---
 
 ### Proxy가 중요한 이유
 
-Proxy의 핵심은 단순히 객체를 한 번 더 거쳐간다는 데 있지 않다.
-
-**실제 객체를 수정하지 않고 호출 과정에 새로운 기능을 삽입할 수 있다는 것**이 중요하다.
-
-기존 구조가
+Proxy의 핵심은 단순히 객체를 한 번 더 거쳐간다는 데 있지 않다. **실제 객체를 수정하지 않고 호출 과정에 새로운 기능을 삽입할 수 있다는 것**이 중요하다. 기존 구조는 다음과 같았다.
 
 ```text
 Client
@@ -261,7 +219,7 @@ UserService
 Business Logic
 ```
 
-이었다면 Proxy를 이용해 다음처럼 만들 수 있다.
+이제 Proxy를 이용해 다음처럼 만들 수 있다.
 
 ```text
 Client
@@ -311,24 +269,20 @@ Target
 
 ### 실제 객체를 대신한다
 
-Proxy Pattern에서 중요한 포인트가 하나 더 있다.
-
-Client는 실제 객체를 직접 사용하지 않는다.
+Proxy Pattern에서 중요한 포인트가 하나 더 있다. Client는 실제 객체를 직접 사용하지 않는다.
 
 ```text
-X
-
+# 직접 호출 (X)
 Client
    │
    ▼
 RealSubject
 ```
 
-Proxy를 사용하기로 했다면
+Proxy를 사용하기로 했다면 다음과 같은 구조가 되어야 한다.
 
 ```text
-O
-
+# Proxy를 거친 호출 (O)
 Client
    │
    ▼
@@ -338,18 +292,15 @@ Proxy
 RealSubject
 ```
 
-가 되어야 한다.
-
 왜냐하면 Client가 원본 객체를 직접 호출해버리면 Proxy가 끼어들 기회 자체가 없기 때문이다.
 
 ```text
-Client ─────────────▶ RealSubject
-                         ▲
-                         │
-                       Proxy
-
-Proxy 우회
-→ 부가 기능 실행 X
+Client
+   │
+   │ Proxy 우회
+   ▼
+RealSubject
+부가 기능 실행 X
 ```
 
 이 사실이 Spring Proxy를 이해할 때 굉장히 중요하다.
@@ -358,9 +309,7 @@ Proxy 우회
 
 ### Proxy Bean 직접 만들기
 
-지난 글에서 `@Configuration`과 `@Bean`을 살펴봤다.
-
-Spring Bean은 Component Scan으로만 만들 수 있는 것이 아니다.
+Spring Bean은 Component Scan으로만 만들 수 있는 것이 아니다. 다음과 같이 직접 Bean을 등록할 수도 있다.
 
 ```java
 @Configuration
@@ -373,8 +322,6 @@ public class AppConfig {
     }
 }
 ```
-
-처럼 직접 Bean을 등록할 수도 있다.
 
 그렇다면 Container에 실제 `UserService`가 아니라 Proxy를 넣는 것도 가능하다.
 
@@ -395,7 +342,7 @@ public class AppConfig {
 }
 ```
 
-구조적으로 보면
+구조적으로 보면 다음과 같다.
 
 ```text
 UserService
@@ -408,11 +355,7 @@ UserServiceProxy가 감쌈
 Spring Container에 등록
 ```
 
-이 된다.
-
-여기서 중요한 점은 **다른 Bean이 받아가는 객체가 무엇인가**다.
-
-예를 들어 Controller가
+여기서 중요한 점은 **다른 Bean이 받아가는 객체가 무엇인가**다. 예를 들어 Controller가 다음과 같이 작성되어 있다고 하자.
 
 ```java
 public UserController(
@@ -422,12 +365,9 @@ public UserController(
 }
 ```
 
-라고 해도,
-
-실제로 Container에서 전달받는 객체는 우리가 등록한 Proxy일 수 있다.
+이렇게 작성했더라도, 실제로 Container에서 전달받는 객체는 우리가 등록한 Proxy일 수 있다.
 
 ![Spring IoC Container의 UserService Bean 자리에 UserServiceProxy가 있고 그 안에 실제 UserService Target이 들어 있는 구조](./images/spring-boot-4-proxy-aop-3.svg)
-
 
 **Container에서 다른 객체에게 제공되는 Bean Reference가 Proxy일 수 있다.**
 
@@ -443,7 +383,7 @@ Controller에서는 여전히 평범하게 호출한다.
 userService.getUser(id);
 ```
 
-하지만 `userService`에 들어 있는 Reference가 Proxy라면 실제 흐름은
+하지만 `userService`에 들어 있는 Reference가 Proxy라면 실제 흐름은 다음과 같다.
 
 ```text
 Controller
@@ -466,11 +406,7 @@ Proxy
 Controller
 ```
 
-가 된다.
-
-Controller는 Proxy 존재 여부를 몰라도 된다.
-
-이것이 Proxy Pattern의 장점이다.
+Controller는 Proxy 존재 여부를 몰라도 된다. 이것이 Proxy Pattern의 장점이다.
 
 ---
 
@@ -490,42 +426,19 @@ public class UserServiceProxy
 
 그런데 Service가 100개라면?
 
-```text
-UserServiceProxy
-OrderServiceProxy
-ProductServiceProxy
-PaymentServiceProxy
-...
-```
+- UserServiceProxy
+- OrderServiceProxy
+- ProductServiceProxy
+- PaymentServiceProxy
+- ...
 
-비슷한 Proxy Class를 계속 만들어야 한다.
-
-그리고 각각
-
-```text
-Logging
-실행 시간 측정
-Transaction
-Security
-```
-
-같은 동일한 코드를 반복하게 될 수 있다.
-
-이러면 Proxy Pattern으로 중복을 제거하려다가 **Proxy 자체의 중복 코드가 생긴다.**
-
-그래서 Java와 Spring은 Proxy를 동적으로 생성하는 방법을 사용한다.
+비슷한 Proxy Class를 계속 만들어야 한다. 그리고 각각 Logging, 실행 시간 측정, Transaction, Security 같은 동일한 코드를 반복하게 될 수 있다. 이러면 Proxy Pattern으로 중복을 제거하려다가 **Proxy 자체의 중복 코드가 생긴다.** 그래서 Java와 Spring은 Proxy를 동적으로 생성하는 방법을 사용한다.
 
 ---
 
 #### Dynamic Proxy
 
-Dynamic Proxy는 이름 그대로
-
-> **개발자가 구체적인 Proxy Class를 직접 작성하지 않고 Runtime에 Proxy 객체를 생성하는 방식**
-
-이다.
-
-Spring AOP에서 대표적으로 사용되는 Proxy 방식은 두 가지다.
+Dynamic Proxy는 이름 그대로 **개발자가 구체적인 Proxy Class를 직접 작성하지 않고 Runtime에 Proxy 객체를 생성하는 방식**이다. Spring AOP에서 대표적으로 사용되는 Proxy 방식은 두 가지다.
 
 ```text
 Spring AOP Proxy
@@ -555,17 +468,11 @@ Target
 
 ##### JDK Dynamic Proxy
 
-JDK Dynamic Proxy는 **Interface를 기준으로 Proxy 객체를 생성하는 방식**이다.
-
-다음 구조를 보자.
+JDK Dynamic Proxy는 **Interface를 기준으로 Proxy 객체를 생성하는 방식**이다. 다음 구조를 보자.
 
 ![UserServiceImpl인 Target과 JDK Proxy가 같은 UserService Interface를 구현하는 구조](./images/spring-boot-4-proxy-aop-4.svg)
 
-Target과 Proxy가 서로 상속 관계인 것은 아니다.
-
-둘 다 **같은 Interface를 구현한다.**
-
-예를 들어 다음 Interface와 구현체가 있다고 하자.
+Target과 Proxy가 서로 상속 관계인 것은 아니다. 둘 다 **같은 Interface를 구현한다.** 예를 들어 다음 Interface와 구현체가 있다고 하자.
 
 ```java
 public interface UserService {
@@ -585,9 +492,7 @@ public class UserServiceImpl
 }
 ```
 
-Java에서는 `java.lang.reflect.Proxy`를 이용해 `UserService` Interface를 구현하는 Proxy 객체를 Runtime에 생성할 수 있다.
-
-개념적인 형태는 다음과 같다.
+Java에서는 `java.lang.reflect.Proxy`를 이용해 `UserService` Interface를 구현하는 Proxy 객체를 Runtime에 생성할 수 있다. 개념적인 형태는 다음과 같다.
 
 ```java
 UserService target =
@@ -618,82 +523,38 @@ class UserServiceProxy
         implements UserService
 ```
 
-`UserService`처럼 사용할 수 있는 Proxy 객체가 만들어진다.
-
-실제 호출은 다음처럼 생각할 수 있다.
+`UserService`처럼 사용할 수 있는 Proxy 객체가 만들어진다. 실제 호출은 다음처럼 생각할 수 있다.
 
 ```text
 Controller
-    │
-    │ UserService.getUser()
-    ▼
+  │ UserService.getUser()
+  ▼
 JDK Dynamic Proxy
-    │
-    │ InvocationHandler
-    ├─ 실행 전 처리
-    │
-    ▼
+InvocationHandler
+  ├─ 실행 전 처리
+  ▼
 UserServiceImpl
-    │
-    │ 실제 Method 실행
-    ▼
+실제 Method 실행
+  ▼
 JDK Dynamic Proxy
-    │
-    ├─ 실행 후 처리
-    ▼
+  ├─ 실행 후 처리
+  ▼
 Controller
 ```
 
-여기서 중요한 것이 `InvocationHandler`다.
-
-Proxy가 Method 호출을 받으면
-
-```text
-어떤 Method가 호출됐는지
-어떤 Argument가 들어왔는지
-```
-
-를 전달받고, 필요한 부가기능을 수행한 뒤 실제 Target으로 호출을 넘긴다.
+여기서 중요한 것이 `InvocationHandler`다. Proxy가 Method 호출을 받으면 어떤 Method가 호출됐는지, 어떤 Argument가 들어왔는지를 전달받고, 필요한 부가기능을 수행한 뒤 실제 Target으로 호출을 넘긴다.
 
 ```java
 method.invoke(target, args);
 ```
 
-이전 글에서 살펴본 **Reflection**이 여기서 다시 등장한다.
-
-```text
-JDK Dynamic Proxy
-
-Interface
-   +
-InvocationHandler
-   +
-Reflection
-```
-
-을 이용해 호출을 중간에서 가로채고 Target에게 위임할 수 있는 것이다.
-
-즉 JDK Dynamic Proxy의 핵심은 단순히
-
-```text
-Interface가 있으면 사용한다.
-```
-
-가 아니라,
-
-> **Target과 Proxy가 같은 Interface를 구현하고, Runtime에 만들어진 Proxy가 Method 호출을 가로챈다.**
-
-는 구조다.
+이전 글에서 살펴본 **Reflection**이 여기서 다시 등장한다. JDK Dynamic Proxy는 Interface, InvocationHandler, Reflection을 이용해 호출을 중간에서 가로채고 Target에게 위임할 수 있는 것이다. 즉 JDK Dynamic Proxy의 핵심은 단순히 **Interface가 있으면 사용한다.**가 아니라, **Target과 Proxy가 같은 Interface를 구현하고, Runtime에 만들어진 Proxy가 Method 호출을 가로챈다.**는 구조다.
 
 ---
 
 ##### CGLIB Proxy
 
-CGLIB는 접근 방식이 다르다.
-
-Interface를 기준으로 별도의 Proxy 객체를 만드는 대신 **Target Class를 상속한 Subclass를 Runtime에 생성한다.**
-
-예를 들어 다음 Class가 있다고 하자.
+CGLIB는 접근 방식이 다르다. Interface를 기준으로 별도의 Proxy 객체를 만드는 대신 **Target Class를 상속한 Subclass를 Runtime에 생성한다.** 예를 들어 다음 Class가 있다고 하자.
 
 ```java
 public class UserService {
@@ -710,13 +571,19 @@ CGLIB 방식은 개념적으로 다음과 같은 Proxy Class를 동적으로 만
 public class UserServiceProxy
         extends UserService {
 
+    private final UserService target;
+
+    public UserServiceProxy(UserService target) {
+        this.target = target;
+    }
+
     @Override
     public User getUser(Long id) {
 
         // 실행 전 부가기능
 
         User result =
-                super.getUser(id);
+                target.getUser(id);
 
         // 실행 후 부가기능
 
@@ -725,38 +592,30 @@ public class UserServiceProxy
 }
 ```
 
-구조를 보면
+Proxy는 Target Class를 상속하지만, 실제 Logic은 따로 존재하는 Target 객체를 호출해서 실행한다. 구조를 보면 다음과 같다.
 
 ```text
-UserService
-   Target
-     ▲
-     │ extends
-     │
 UserService Proxy
+  │ extends
+  ▼
+UserService
+Target
 ```
-
-가 된다.
 
 JDK Dynamic Proxy와 비교하면 차이가 분명해진다.
 
 ![JDK Dynamic Proxy에서 Target과 Proxy가 같은 Interface를 구현하는 구조](./images/spring-boot-4-proxy-aop-5.svg)
 
 ```text
-CGLIB Proxy
-
-Target Class
-     ▲
-     │ 상속
-     │
+# CGLIB Proxy
 Proxy Subclass
-
-→ Target Class를 상속
+     │
+     │ 상속
+     ▼
+Target Class
 ```
 
-따라서 CGLIB는 별도의 Interface가 없어도 Class 자체를 기준으로 Proxy를 만들 수 있다.
-
-호출을 단순화하면
+따라서 CGLIB는 별도의 Interface가 없어도 Class 자체를 기준으로 Proxy를 만들 수 있다. 호출을 단순화하면 다음과 같은 형태로 이해할 수 있다.
 
 ```text
 Controller
@@ -770,42 +629,13 @@ UserService의 Subclass Proxy
 Target의 실제 Logic
 ```
 
-형태로 이해할 수 있다.
-
-즉 CGLIB의 핵심은
-
-```text
-Target Class 상속
-        │
-        ▼
-Method Override
-        │
-        ▼
-호출 가로채기
-```
-
-다.
-
-Spring Framework의 Spring AOP는 JDK Dynamic Proxy와 CGLIB 방식을 모두 사용할 수 있다.
-
-다만 **Spring Boot의 AOP Auto Configuration은 기본적으로 CGLIB 기반 Class Proxy를 사용한다.**
-
-따라서 Spring Boot 기준으로
-
-```text
-Interface가 있으면 무조건 JDK Proxy
-Interface가 없으면 무조건 CGLIB
-```
-
-라고 외우는 것은 정확하지 않다.
-
-JDK Proxy를 사용하도록 바꾸고 싶다면 다음 설정을 사용할 수 있다.
+즉 CGLIB의 핵심은 Target Class 상속 → Method Override → 호출 가로채기다. Spring Framework의 Spring AOP는 JDK Dynamic Proxy와 CGLIB 방식을 모두 사용할 수 있다. 다만 **Spring Boot의 AOP Auto Configuration은 기본적으로 CGLIB 기반 Class Proxy를 사용한다.** 따라서 Spring Boot 기준으로 Interface가 있으면 무조건 JDK Proxy, Interface가 없으면 무조건 CGLIB라고 외우는 것은 정확하지 않다. JDK Proxy를 사용하도록 바꾸고 싶다면 다음 설정을 사용할 수 있다.
 
 ```properties
 spring.aop.proxy-target-class=false
 ```
 
-정리하면
+정리하면 다음과 같다.
 
 ```text
 Spring AOP가 지원하는 Proxy 방식
@@ -817,56 +647,27 @@ CGLIB
 → Target Class 상속 기반
 ```
 
-그리고
-
-```text
-Spring Boot AOP 기본 설정
-→ CGLIB 기반 Class Proxy
-```
-
-라고 구분해서 이해하면 된다.
+그리고 Spring Boot AOP의 기본 설정은 CGLIB 기반 Class Proxy라고 구분해서 이해하면 된다.
 
 ---
 
 ##### CGLIB의 상속 제약
 
-CGLIB가 Target Class를 상속하고 Method를 Override하는 방식이라는 점을 이해하면 제약도 자연스럽게 따라온다.
-
-예를 들어
+CGLIB가 Target Class를 상속하고 Method를 Override하는 방식이라는 점을 이해하면 제약도 자연스럽게 따라온다. 예를 들어 다음과 같이 Class 자체가 `final`이면 상속할 수 없다.
 
 ```java
 public final class UserService {
 }
 ```
 
-처럼 Class 자체가 `final`이면 상속할 수 없다.
-
-Method 역시
+Method 역시 다음과 같이 `final`이라면 Override할 수 없다.
 
 ```java
 public final void updateUser() {
 }
 ```
 
-라면 Override할 수 없다.
-
-`private` Method도 Subclass에서 Override할 수 없기 때문에 일반적인 CGLIB Proxy 방식으로 Advice를 적용할 수 없다.
-
-결국 CGLIB의 제약은 전부
-
-```text
-Target 상속
-      │
-      ▼
-Method Override
-      │
-      ▼
-호출 가로채기
-```
-
-라는 동작 원리에서 나온다.
-
-두 방식을 최종적으로 비교하면 다음과 같다.
+`private` Method도 Subclass에서 Override할 수 없기 때문에 일반적인 CGLIB Proxy 방식으로 Advice를 적용할 수 없다. 결국 CGLIB의 제약은 전부 Target 상속 → Method Override → 호출 가로채기라는 동작 원리에서 나온다. 두 방식을 최종적으로 비교하면 다음과 같다.
 
 ```text
 JDK Dynamic Proxy
@@ -876,36 +677,13 @@ CGLIB
 → Target을 상속하는 Subclass Proxy를 Runtime에 생성
 ```
 
-따라서 단순히 `Interface 있음 / 없음`으로 외우기보다
-
-> **Proxy 객체가 실제로 어떤 타입 구조로 만들어지는가**
-
-를 기준으로 이해하는 것이 좋다.
+따라서 단순히 `Interface 있음 / 없음`으로 외우기보다 **Proxy 객체가 실제로 어떤 타입 구조로 만들어지는가**를 기준으로 이해하는 것이 좋다.
 
 ---
 
 ### Spring에서 Proxy
 
-Spring에서는 Proxy 기반으로 다양한 기능을 적용할 수 있다.
-
-대표적으로
-
-```text
-AOP
-
-@Transactional
-
-@Cacheable
-@CacheEvict
-
-@Async
-
-@Validated
-```
-
-같은 기능들이 있다.
-
-개발자가 Service에
+Spring에서는 Proxy 기반으로 다양한 기능을 적용할 수 있다. 대표적으로 AOP, `@Transactional`, `@Cacheable`, `@CacheEvict`, `@Async`, `@Validated` 같은 기능들이 있다. 개발자가 Service에 다음과 같이 작성했다고 하자.
 
 ```java
 @Transactional
@@ -914,7 +692,7 @@ public void order() {
 }
 ```
 
-라고 작성했다고 해서 `order()` Method 안에
+그렇다고 해서 `order()` Method 안에 다음 코드가 자동으로 들어가는 것은 아니다.
 
 ```java
 transaction.begin();
@@ -924,9 +702,7 @@ transaction.begin();
 transaction.commit();
 ```
 
-코드가 자동으로 들어가는 것은 아니다.
-
-큰 개념으로 보면
+큰 개념으로 보면 다음 구조를 이용해서 Target Method 호출 전후에 Spring이 필요한 작업을 수행할 수 있게 된다.
 
 ```text
 호출자
@@ -940,11 +716,7 @@ Proxy
 Target
 ```
 
-구조를 이용해서 Target Method 호출 전후에 Spring이 필요한 작업을 수행할 수 있게 된다.
-
-이제 이 구조를 개발자가 매번 직접 Proxy로 구현하지 않고 **선언적으로 사용하고 싶다.**
-
-여기서 AOP가 등장한다.
+이제 이 구조를 개발자가 매번 직접 Proxy로 구현하지 않고 **선언적으로 사용하고 싶다.** 여기서 AOP가 등장한다.
 
 ---
 
@@ -954,18 +726,12 @@ AOP는
 
 **Aspect-Oriented Programming**
 
-즉 **관점 지향 프로그래밍**이다.
+즉 **관점 지향 프로그래밍**이다. AOP가 해결하려는 문제부터 보는 것이 이해하기 쉽다. 다음과 같은 Service들이 있다고 하자.
 
-AOP가 해결하려는 문제부터 보는 것이 이해하기 쉽다.
-
-다음과 같은 Service들이 있다고 하자.
-
-```text
-UserService
-OrderService
-PaymentService
-DeliveryService
-```
+- UserService
+- OrderService
+- PaymentService
+- DeliveryService
 
 각 Service는 서로 다른 핵심 기능을 가지고 있다.
 
@@ -983,16 +749,12 @@ DeliveryService
 → 배송 관리
 ```
 
-이것들이 **핵심 관심사(Core Concern)**다.
+이것들이 **핵심 관심사(Core Concern)**다. 그런데 모든 Service에 공통적으로 필요한 기능도 존재한다.
 
-그런데 모든 Service에 공통적으로 필요한 기능도 존재한다.
-
-```text
-Logging
-Transaction
-Security
-Performance Measurement
-```
+- Logging
+- Transaction
+- Security
+- Performance Measurement
 
 이러한 기능은 한 Class에만 속하지 않고 여러 비즈니스 영역을 가로질러 등장한다.
 
@@ -1004,17 +766,11 @@ Performance Measurement
 
 ### OOP와 AOP
 
-AOP가 OOP를 대체하는 것은 아니다.
+AOP가 OOP를 대체하는 것은 아니다. OOP에서는 보통 기능별로 객체의 역할을 분리한다.
 
-OOP에서는 보통 기능별로 객체의 역할을 분리한다.
-
-```text
-UserService
-
-OrderService
-
-PaymentService
-```
+- UserService
+- OrderService
+- PaymentService
 
 하지만 Logging 같은 기능은 객체 하나에만 속하기 어렵다.
 
@@ -1032,13 +788,11 @@ PaymentService
  └─ Logging
 ```
 
-OOP만으로도 해결할 수는 있지만 공통 코드가 여러 객체에 흩어지기 쉽다.
-
-AOP는 이 횡단 관심사를 별도로 분리한다.
+OOP만으로도 해결할 수는 있지만 공통 코드가 여러 객체에 흩어지기 쉽다. AOP는 이 횡단 관심사를 별도로 분리한다.
 
 ![Logging Aspect 하나가 UserService, OrderService, PaymentService에 적용되는 구조](./images/spring-boot-4-proxy-aop-7.svg)
 
-따라서
+따라서 다음과 같이 이해하면 좋다.
 
 ```text
 OOP
@@ -1048,25 +802,11 @@ AOP
 → 여러 객체를 가로지르는 공통 관심사를 분리
 ```
 
-라고 이해하면 좋다.
-
 ---
 
 ### AOP와 Proxy의 관계
 
-여기서 Proxy와 AOP가 연결된다.
-
-AOP는
-
-```text
-"이 Method 실행 전에 Logging을 수행해."
-```
-
-라고 선언했다고 해서 Target Method의 Source Code를 직접 수정하는 것이 아니다.
-
-Spring은 필요한 Bean에 Proxy를 적용하고,
-
-호출을 Proxy가 먼저 받게 만든다.
+여기서 Proxy와 AOP가 연결된다. AOP는 "이 Method 실행 전에 Logging을 수행해."라고 선언했다고 해서 Target Method의 Source Code를 직접 수정하는 것이 아니다. Spring은 필요한 Bean에 Proxy를 적용하고, 호출을 Proxy가 먼저 받게 만든다.
 
 ```text
 호출자
@@ -1080,19 +820,13 @@ AOP Proxy
 Target Bean
 ```
 
-따라서 Spring AOP를 아주 크게 보면
-
-> **Proxy Pattern을 이용해 공통 기능을 필요한 Method 호출 전후에 자동으로 적용하는 구조**
-
-라고 볼 수 있다.
-
-Spring의 `@AspectJ` 스타일도 런타임 자체는 Spring AOP의 Proxy 기반으로 동작한다.
+따라서 Spring AOP를 아주 크게 보면 **Proxy Pattern을 이용해 공통 기능을 필요한 Method 호출 전후에 자동으로 적용하는 구조**라고 볼 수 있다. Spring의 `@AspectJ` 스타일도 런타임 자체는 Spring AOP의 Proxy 기반으로 동작한다.
 
 ---
 
 ### 직접 Proxy와 AOP의 차이
 
-직접 Proxy를 만들었을 때는
+직접 Proxy를 만들었을 때는 다음 과정을 모두 개발자가 해야 했다.
 
 ```text
 개발자
@@ -1106,9 +840,7 @@ Target 감싸기
 Bean 등록
 ```
 
-까지 개발자가 해야 했다.
-
-AOP를 사용하면
+AOP를 사용하면 다음과 같이 바뀐다.
 
 ```text
 개발자
@@ -1128,9 +860,7 @@ Spring
 Proxy 자동 생성
 ```
 
-이 된다.
-
-즉 AOP를 이해할 때는
+즉 AOP를 이해할 때는 다음과 같이 연결하면 훨씬 이해하기 쉽다.
 
 ```text
 Proxy
@@ -1140,24 +870,18 @@ AOP
 → 그 Proxy 적용을 선언적으로 관리하는 방식
 ```
 
-으로 연결하면 훨씬 이해하기 쉽다.
-
 ---
 
 ### Spring AOP의 구성요소
 
-Spring AOP 코드를 보면 처음에는 용어가 많아서 복잡해 보인다.
+Spring AOP 코드를 보면 처음에는 용어가 많아서 복잡해 보인다. 대표적인 용어는 다음과 같다.
 
-대표적인 용어는 다음과 같다.
-
-```text
-Aspect
-Pointcut
-Advice
-JoinPoint
-Target
-Proxy
-```
+- Aspect
+- Pointcut
+- Advice
+- JoinPoint
+- Target
+- Proxy
 
 하나의 코드로 먼저 보자.
 
@@ -1190,9 +914,7 @@ public class LoggingAspect {
 
 #### Aspect
 
-Aspect는 **공통 관심사를 모아놓은 단위**다.
-
-예를 들어 Logging을 모아놓은 Class라면
+Aspect는 **공통 관심사를 모아놓은 단위**다. 예를 들어 Logging을 모아놓은 Class라면 다음과 같다.
 
 ```java
 @Aspect
@@ -1201,7 +923,7 @@ public class LoggingAspect {
 }
 ```
 
-가 된다.
+이렇게 하면 다음과 같은 기능을 하나의 Aspect에서 관리할 수 있다.
 
 ```text
 LoggingAspect
@@ -1211,36 +933,13 @@ LoggingAspect
 └─ 예외 Logging
 ```
 
-같은 기능을 하나의 Aspect에서 관리할 수 있다.
-
-여기서 `@Aspect`는
-
-```text
-"이 Class는 AOP 설정을 담고 있다."
-```
-
-는 의미다.
-
-그리고 Spring AOP가 해당 Aspect를 사용하려면 Spring이 관리할 수 있는 Bean이어야 한다.
-
-그래서 흔히
-
-```java
-@Aspect
-@Component
-```
-
-를 함께 사용한다.
-
-`@Aspect` 자체만으로 Component Scan의 대상이 되는 것은 아니기 때문에 Aspect를 일반 Bean처럼 등록하려면 `@Component` 또는 별도의 `@Bean` 등록이 필요하다.
+여기서 `@Aspect`는 "이 Class는 AOP 설정을 담고 있다."는 의미다. 그리고 Spring AOP가 해당 Aspect를 사용하려면 Spring이 관리할 수 있는 Bean이어야 한다. 그래서 흔히 `@Aspect`, `@Component`를 함께 사용한다. `@Aspect` 자체만으로 Component Scan의 대상이 되는 것은 아니기 때문에 Aspect를 일반 Bean처럼 등록하려면 `@Component` 또는 별도의 `@Bean` 등록이 필요하다.
 
 ---
 
 #### Target
 
-Target은 Advice가 적용되는 **실제 비즈니스 객체**다.
-
-예를 들어
+Target은 Advice가 적용되는 **실제 비즈니스 객체**다. 예를 들어 다음 Class에 AOP를 적용했다고 하자.
 
 ```java
 @Service
@@ -1252,17 +951,7 @@ public class UserService {
 }
 ```
 
-에 AOP를 적용했다면
-
-```text
-UserService
-=
-Target
-```
-
-이다.
-
-Proxy가 감싸고 있는 실제 원본 객체라고 보면 된다.
+이때 `UserService`가 Target이다. Proxy가 감싸고 있는 실제 원본 객체라고 보면 된다.
 
 ---
 
@@ -1286,38 +975,7 @@ UserService Target
 
 #### JoinPoint
 
-JoinPoint는
-
-> **AOP를 적용할 수 있는 실행 지점**
-
-을 의미한다.
-
-일반적인 AOP 개념에서는 여러 실행 지점이 존재할 수 있지만 **Spring AOP는 Spring Bean의 Method 실행을 중심으로 JoinPoint를 제공한다.**
-
-그래서 Spring AOP를 처음 이해할 때는
-
-```text
-JoinPoint
-≈ 실행되고 있는 Method 지점
-```
-
-으로 생각해도 좋다.
-
-예를 들어
-
-```java
-userService.getUser(10L);
-```
-
-이라는 호출이 있다면
-
-```text
-UserService.getUser()
-```
-
-Method 실행이 JoinPoint가 된다.
-
-Advice에서는 `JoinPoint` 객체를 이용해서 현재 Method에 대한 정보를 얻을 수 있다.
+JoinPoint는 **AOP를 적용할 수 있는 실행 지점**을 의미한다. 일반적인 AOP 개념에서는 여러 실행 지점이 존재할 수 있지만 **Spring AOP는 Spring Bean의 Method 실행을 중심으로 JoinPoint를 제공한다.** 그래서 Spring AOP를 처음 이해할 때는 JoinPoint를 실행되고 있는 Method 지점으로 생각해도 좋다. 예를 들어 `userService.getUser(10L);`이라는 호출이 있다면 `UserService.getUser()` Method 실행이 JoinPoint가 된다. Advice에서는 `JoinPoint` 객체를 이용해서 현재 Method에 대한 정보를 얻을 수 있다.
 
 ```java
 @Before("serviceMethods()")
@@ -1332,35 +990,13 @@ public void before(
 }
 ```
 
-`JoinPoint`를 통해 대표적으로
-
-```text
-어떤 Method인지
-
-어떤 Target인지
-
-어떤 Argument가 들어왔는지
-```
-
-같은 정보를 확인할 수 있다.
+`JoinPoint`를 통해 대표적으로 어떤 Method인지, 어떤 Target인지, 어떤 Argument가 들어왔는지 같은 정보를 확인할 수 있다.
 
 ---
 
 #### Pointcut
 
-JoinPoint가
-
-```text
-"AOP가 적용될 수 있는 Method 실행 지점"
-```
-
-이라면 Pointcut은
-
-> **그중 실제로 Advice를 적용할 대상을 선택하는 조건**
-
-이다.
-
-예를 들어 Service Package의 모든 Method에 Logging을 적용하고 싶다고 하자.
+JoinPoint가 "AOP가 적용될 수 있는 Method 실행 지점"이라면 Pointcut은 **그중 실제로 Advice를 적용할 대상을 선택하는 조건**이다. 예를 들어 Service Package의 모든 Method에 Logging을 적용하고 싶다고 하자.
 
 ```java
 @Pointcut(
@@ -1370,7 +1006,7 @@ public void serviceMethods() {
 }
 ```
 
-이 Pointcut은
+이 Pointcut은 다음 역할을 한다.
 
 ```text
 수많은 Method 실행 지점
@@ -1382,9 +1018,7 @@ Pointcut 조건 적용
 Service Method만 선택
 ```
 
-하는 역할을 한다.
-
-정리하면
+정리하면 다음과 같다.
 
 ```text
 JoinPoint
@@ -1394,25 +1028,11 @@ Pointcut
 → 그중 어디에 적용할지 선택하는 조건
 ```
 
-이다.
-
 ---
 
 #### Advice
 
-Pointcut을 통해
-
-```text
-어디에 적용할지
-```
-
-정했다면,
-
-실제로 실행할 기능이 필요하다.
-
-그것이 **Advice**다.
-
-예를 들어
+Pointcut을 통해 어디에 적용할지 정했다면, 실제로 실행할 기능이 필요하다. 그것이 **Advice**다. 예를 들어 다음 코드에서 `System.out.println("실행 전");` 같은 실제 공통 기능이 Advice다.
 
 ```java
 @Before("serviceMethods()")
@@ -1424,15 +1044,7 @@ public void before(
 }
 ```
 
-에서
-
-```text
-System.out.println("실행 전");
-```
-
-같은 실제 공통 기능이 Advice다.
-
-즉
+즉 다음과 같이 생각하면 쉽다.
 
 ```text
 Pointcut
@@ -1442,13 +1054,11 @@ Advice
 → 무엇을?
 ```
 
-이라고 생각하면 쉽다.
-
 ---
 
 #### Aspect 정리
 
-예를 들어
+예를 들어 다음 Aspect가 있다고 하자.
 
 ```java
 @Aspect
@@ -1474,9 +1084,7 @@ public class LoggingAspect {
 }
 ```
 
-가 있다고 하자.
-
-이를 해석하면
+이를 해석하면 다음과 같다.
 
 ```text
 Aspect
@@ -1498,8 +1106,6 @@ Proxy
 → Target 앞에서 Advice를 실행하는 객체
 ```
 
-가 된다.
-
 ---
 
 ##### Pointcut 표현식
@@ -1510,9 +1116,7 @@ Pointcut에서 가장 많이 볼 수 있는 것이 `execution`이다.
 execution(* com.example.service.*.*(..))
 ```
 
-처음 보면 암호처럼 보인다.
-
-하나씩 쪼개보자.
+처음 보면 암호처럼 보인다. 하나씩 쪼개보자.
 
 ```text
 execution(
@@ -1539,13 +1143,7 @@ com.example.service.*
 → Parameter 개수와 타입에 관계없이
 ```
 
-즉
-
-> **`com.example.service` Package의 모든 Class에 있는 모든 Method 실행**
-
-을 대상으로 한다.
-
-Spring AOP에서 `execution`은 Method 실행을 선택하는 대표적인 Pointcut Designator다.
+즉 **`com.example.service` Package의 모든 Class에 있는 모든 Method 실행**을 대상으로 한다. Spring AOP에서 `execution`은 Method 실행을 선택하는 대표적인 Pointcut Designator다.
 
 ---
 
@@ -1561,7 +1159,7 @@ public void serviceLayer() {
 }
 ```
 
-여기서
+여기서 두 기호는 다음과 같이 이해할 수 있다.
 
 ```text
 *
@@ -1571,15 +1169,7 @@ public void serviceLayer() {
 → 하위 Package까지 포함
 ```
 
-으로 이해할 수 있다.
-
-따라서
-
-```text
-com.example.service..*
-```
-
-는 `service`와 하위 Package 영역을 대상으로 사용할 수 있다.
+따라서 `com.example.service..*`는 `service`와 하위 Package 영역을 대상으로 사용할 수 있다.
 
 ---
 
@@ -1593,7 +1183,7 @@ public void orderService() {
 }
 ```
 
-또는
+또는 다음과 같은 Pattern도 사용할 수 있다.
 
 ```java
 @Pointcut("bean(*Service)")
@@ -1601,9 +1191,7 @@ public void allServices() {
 }
 ```
 
-처럼 Pattern도 사용할 수 있다.
-
-즉
+즉 다음과 같이 볼 수 있다.
 
 ```text
 execution
@@ -1616,15 +1204,11 @@ bean
 → Spring Bean 이름 기준
 ```
 
-으로 볼 수 있다.
-
 ---
 
 ##### @annotation
 
-개인적으로 Spring AOP에서 굉장히 직관적인 방식이 Annotation 기반 Pointcut이다.
-
-예를 들어 직접 Annotation을 만든다.
+개인적으로 Spring AOP에서 굉장히 직관적인 방식이 Annotation 기반 Pointcut이다. 예를 들어 직접 Annotation을 만든다.
 
 ```java
 @Retention(RetentionPolicy.RUNTIME)
@@ -1653,14 +1237,7 @@ public void metrics() {
 }
 ```
 
-이제
-
-```text
-@Metrics가 붙은 Method
-```
-
-만 AOP 대상이 된다.
-
+이제 **@Metrics가 붙은 Method**만 AOP 대상이 된다.
 
 ---
 
@@ -1694,7 +1271,7 @@ public void before(
 }
 ```
 
-흐름은
+흐름은 다음과 같다.
 
 ```text
 호출
@@ -1708,8 +1285,6 @@ Proxy
  ▼
 Target Method
 ```
-
-이다.
 
 로그를 남기거나 Method 실행 전에 필요한 정보를 확인할 때 사용할 수 있다.
 
@@ -1751,15 +1326,8 @@ public void success() {
 
 ```text
 Target Method
-     │
-     ├─ 정상 Return
-     │      │
-     │      ▼
-     │ @AfterReturning
-     │
-     └─ Exception
-            │
-            └─ 실행 X
+├─ 정상 Return → @AfterReturning
+└─ Exception → 실행 X
 ```
 
 ---
@@ -1778,24 +1346,15 @@ public void error() {
 
 ```text
 Target Method
-     │
-     ├─ 정상 Return
-     │      │
-     │      └─ 실행 X
-     │
-     └─ Exception
-            │
-            ▼
-      @AfterThrowing
+├─ 정상 Return → 실행 X
+└─ Exception → @AfterThrowing
 ```
 
 ---
 
 ###### @Around
 
-`@Around`는 다른 Advice보다 조금 특별하다.
-
-Target Method 전체를 감싼다.
+`@Around`는 다른 Advice보다 조금 특별하다. Target Method 전체를 감싼다.
 
 ```java
 @Around("serviceMethods()")
@@ -1814,7 +1373,7 @@ public Object around(
 }
 ```
 
-흐름은
+흐름은 다음과 같다.
 
 ```text
 @Around 시작
@@ -1836,8 +1395,6 @@ Target Method
 Return
 ```
 
-가 된다.
-
 ---
 
 ###### Around만 ProceedingJoinPoint인 이유
@@ -1852,7 +1409,7 @@ public void before(
 }
 ```
 
-그런데 `@Around`는
+그런데 `@Around`는 다음과 같이 `ProceedingJoinPoint`를 사용한다.
 
 ```java
 @Around(...)
@@ -1862,33 +1419,16 @@ public Object around(
 }
 ```
 
-를 사용한다.
-
-왜 타입이 다를까?
-
-`@Before`는 단순히 **현재 어떤 Method가 호출되는지에 대한 정보**가 필요하다.
+왜 타입이 다를까? `@Before`는 단순히 **현재 어떤 Method가 호출되는지에 대한 정보**가 필요하다.
 
 ```text
 JoinPoint
-
-→ Method 정보
-→ Target 정보
-→ Argument 정보
+├─ Method 정보
+├─ Target 정보
+└─ Argument 정보
 ```
 
-하지만 `@Around`는 Target Method의 실행 자체를 제어해야 한다.
-
-```java
-joinPoint.proceed();
-```
-
-를 호출해야 실제 Target Method가 실행된다.
-
-그래서 `ProceedingJoinPoint`에는
-
-> **“이제 실제 Method를 계속 실행해라.”**
-
-라는 의미의 `proceed()`가 존재한다.
+하지만 `@Around`는 Target Method의 실행 자체를 제어해야 한다. `joinPoint.proceed();`를 호출해야 실제 Target Method가 실행된다. 그래서 `ProceedingJoinPoint`에는 **“이제 실제 Method를 계속 실행해라.”**라는 의미의 `proceed()`가 존재한다. 둘은 다음과 같이 이해하면 된다.
 
 ```text
 JoinPoint
@@ -1899,9 +1439,6 @@ ProceedingJoinPoint
   +
   실제 실행을 계속 진행하는 proceed()
 ```
-
-라고 이해하면 된다.
-
 
 ---
 
@@ -1942,7 +1479,7 @@ public Object measure(
 }
 ```
 
-실제 구조는
+실제 구조는 다음과 같다.
 
 ```text
 Service Method 호출
@@ -1964,8 +1501,6 @@ AOP Proxy
 Return
 ```
 
-이다.
-
 비즈니스 Method는 실행 시간 측정에 대해 아무것도 알 필요가 없다.
 
 ```java
@@ -1978,11 +1513,10 @@ public User getUser(Long id) {
 이게 AOP를 사용하는 이유를 아주 잘 보여주는 예다.
 
 ---
+
 ## Bean과 AOP
 
-이제 IoC Container와 AOP를 하나로 연결해보자.
-
-우리가 다음 Bean을 만들었다.
+이제 IoC Container와 AOP를 하나로 연결해보자. 우리가 다음 Bean을 만들었다.
 
 ```java
 @Service
@@ -1994,21 +1528,14 @@ public class UserService {
 }
 ```
 
-그리고 해당 Bean Method가 AOP 대상이라고 하자.
+그리고 해당 Bean Method가 AOP 대상이라고 하자. 개념적으로 Spring은 Target Bean을 준비한 뒤 Proxy를 통해 호출이 가로채질 수 있는 구조를 만든다.
 
-개념적으로 Spring은 Target Bean을 준비한 뒤 Proxy를 통해 호출이 가로채질 수 있는 구조를 만든다.
+- 원본
+- UserService Bean
 
-```text
-원본
-
-UserService Bean
-```
-
-AOP가 적용되면 호출 구조는
+AOP가 적용되면 호출 구조는 다음과 같다.
 
 ![Spring IoC Container 안에서 UserService Proxy가 UserService Target을 부르는 구조](./images/spring-boot-4-proxy-aop-9.svg)
-
-가 된다.
 
 다른 Bean이 `UserService`를 주입받아 호출하면 Proxy Reference를 통해 호출이 들어간다.
 
@@ -2030,9 +1557,7 @@ AOP 대상 Bean이 Proxy로 Wrapping되어 외부 호출이 Proxy를 거치도�
 
 ### @Transactional
 
-이제 Spring에서 자주 보게 되는 Annotation들이 왜 Proxy와 관련 있는지 이해할 수 있다.
-
-예를 들어
+이제 Spring에서 자주 보게 되는 Annotation들이 왜 Proxy와 관련 있는지 이해할 수 있다. 예를 들어 다음 Method가 있다.
 
 ```java
 @Transactional
@@ -2042,9 +1567,7 @@ public void order() {
 }
 ```
 
-라는 Method가 있다.
-
-개념적으로는
+개념적으로는 다음과 같은 구조를 생각할 수 있다.
 
 ```text
 호출자
@@ -2065,8 +1588,6 @@ Transactional Proxy
 호출자
 ```
 
-같은 구조를 생각할 수 있다.
-
 핵심 비즈니스 Method 안에는 Transaction 관리 코드가 없다.
 
 ```java
@@ -2077,19 +1598,13 @@ public void order() {
 }
 ```
 
-Transaction이라는 횡단 관심사가 Proxy 영역으로 분리된 것이다.
-
-`@Async`, Method Validation, Cache 등도 이런 **Spring이 Bean 호출을 가로채 부가기능을 적용할 수 있는 구조**를 이해하고 나면 훨씬 자연스럽게 볼 수 있다.
+Transaction이라는 횡단 관심사가 Proxy 영역으로 분리된 것이다. `@Async`, Method Validation, Cache 등도 이런 **Spring이 Bean 호출을 가로채 부가기능을 적용할 수 있는 구조**를 이해하고 나면 훨씬 자연스럽게 볼 수 있다.
 
 ---
 
 ### 유의사항
 
-Proxy 구조를 이해하면 Spring에서 굉장히 유명한 문제 하나도 자연스럽게 이해할 수 있다.
-
-**자기 자신 내부 호출(Self Invocation)**이다.
-
-다음 코드가 있다고 하자.
+Proxy 구조를 이해하면 Spring에서 굉장히 유명한 문제 하나도 자연스럽게 이해할 수 있다. **자기 자신 내부 호출(Self Invocation)**이다. 다음 코드가 있다고 하자.
 
 ```java
 @Service
@@ -2108,7 +1623,7 @@ public class UserService {
 }
 ```
 
-외부 객체가 `inner()`를 호출하면
+외부 객체가 `inner()`를 호출하면 다음과 같이 Proxy를 통과할 수 있다.
 
 ```text
 Controller
@@ -2122,52 +1637,22 @@ UserService Proxy
 UserService.inner()
 ```
 
-처럼 Proxy를 통과할 수 있다.
-
-그런데 `outer()`가 실행된 뒤 내부에서
-
-```java
-inner();
-```
-
-를 호출하면 상황이 다르다.
-
-이미 Target 객체 내부에 들어와 있다.
+그런데 `outer()`가 실행된 뒤 내부에서 `inner();`를 호출하면 상황이 다르다. 이미 Target 객체 내부에 들어와 있다.
 
 ```text
 Controller
-    │
-    ▼
+  ▼
 Proxy
-    │
-    ▼
+  ▼
+outer()
 UserService Target
-    │
-    │ outer()
-    │
-    └──▶ inner()
+  │ 직접 호출
+  ▼
+inner()
+UserService Target
 ```
 
-`outer()`에서 `inner()`로 가는 호출은 다시 Proxy 밖으로 나갔다 들어오는 것이 아니다.
-
-Target 내부에서
-
-```text
-this.inner()
-```
-
-에 가까운 직접 호출이 발생한다.
-
-따라서
-
-```text
-Proxy
-→ 우회
-```
-
-하게 된다.
-
-Spring 공식 문서 역시 Proxy 기반 Spring AOP에서는 Target 내부에서 발생한 자기 호출이 Proxy에 의해 다시 intercept되지 않는다고 설명한다.
+`outer()`에서 `inner()`로 가는 호출은 다시 Proxy 밖으로 나갔다 들어오는 것이 아니다. Target 내부에서 `this.inner()`에 가까운 직접 호출이 발생한다. 따라서 Proxy를 우회하게 된다. Spring 공식 문서 역시 Proxy 기반 Spring AOP에서는 Target 내부에서 발생한 자기 호출이 Proxy에 의해 다시 intercept되지 않는다고 설명한다.
 
 ---
 
@@ -2250,9 +1735,7 @@ Controller
 userService.getUser(10)
         │
         ▼
-──────────────────────────
-      AOP Proxy
-──────────────────────────
+AOP Proxy
         │
         ├─ Pointcut 확인
         │
@@ -2261,9 +1744,7 @@ userService.getUser(10)
         ├─ @Before 실행
         │
         ▼
-──────────────────────────
-      Target Bean
-──────────────────────────
+Target Bean
         │
         ▼
 UserService.getUser(10)
@@ -2272,9 +1753,7 @@ UserService.getUser(10)
 Return
         │
         ▼
-──────────────────────────
-      AOP Proxy
-──────────────────────────
+AOP Proxy
         │
         ├─ Around 후처리
         │
@@ -2282,18 +1761,7 @@ Return
 Controller
 ```
 
-이제
-
-```text
-Aspect
-Pointcut
-Advice
-JoinPoint
-Target
-Proxy
-```
-
-라는 용어가 하나의 구조 안에서 연결된다.
+이제 Aspect, Pointcut, Advice, JoinPoint, Target, Proxy라는 용어가 하나의 구조 안에서 연결된다.
 
 ---
 
@@ -2303,7 +1771,7 @@ Proxy
 
 ![Spring IoC Container 안에서 Controller Bean, Service Proxy, Service Target, Repository Bean 순서로 호출되고 Service Proxy가 Advice를 실행하는 구조](./images/spring-boot-4-proxy-aop-10.svg)
 
-HTTP Request 흐름으로 보면
+HTTP Request 흐름으로 보면 다음과 같이 큰 구조를 생각할 수 있다.
 
 ```text
 Client
@@ -2332,31 +1800,13 @@ Service Target
 Repository
 ```
 
-정도로 큰 구조를 생각할 수 있다.
-
-물론 모든 기능이 항상 같은 Proxy 하나에서 동일하게 처리된다는 의미는 아니다.
-
-중요한 것은 **Spring의 여러 선언적 기능이 Bean Method 호출을 가로채는 Proxy 구조와 밀접하게 연결되어 있다**는 점이다.
+물론 모든 기능이 항상 같은 Proxy 하나에서 동일하게 처리된다는 의미는 아니다. 중요한 것은 **Spring의 여러 선언적 기능이 Bean Method 호출을 가로채는 Proxy 구조와 밀접하게 연결되어 있다**는 점이다.
 
 ---
 
 ## 정리
 
-Proxy Pattern의 핵심부터 다시 보면
-
-```text
-Client
-  │
-  ▼
-Proxy
-  │
-  ▼
-Target
-```
-
-이다.
-
-Proxy는 Target 대신 호출을 받아 실제 Method 호출 전후에 추가 기능을 수행할 수 있다.
+Proxy Pattern의 핵심부터 다시 보면 Client → Proxy → Target이다. Proxy는 Target 대신 호출을 받아 실제 Method 호출 전후에 추가 기능을 수행할 수 있다.
 
 ```text
 Proxy
@@ -2370,19 +1820,7 @@ Target Method
 실행 후 기능
 ```
 
-Spring은 이를 Dynamic Proxy 형태로 자동화할 수 있으며 대표적으로 JDK Dynamic Proxy와 CGLIB 기반 Proxy가 사용된다.
-
-그리고 Proxy를 직접 하나씩 작성하지 않고
-
-```text
-어디에 적용할 것인가?
-
-무엇을 실행할 것인가?
-
-언제 실행할 것인가?
-```
-
-를 선언적으로 분리한 것이 Spring AOP를 이해하는 핵심이다.
+Spring은 이를 Dynamic Proxy 형태로 자동화할 수 있으며 대표적으로 JDK Dynamic Proxy와 CGLIB 기반 Proxy가 사용된다. 그리고 Proxy를 직접 하나씩 작성하지 않고 어디에 적용할 것인가?, 무엇을 실행할 것인가?, 언제 실행할 것인가?를 선언적으로 분리한 것이 Spring AOP를 이해하는 핵심이다.
 
 ```text
 Aspect
@@ -2404,35 +1842,10 @@ Proxy
 → Target을 감싸 호출을 가로채는 객체
 ```
 
-Advice는 실행 시점에 따라
+Advice는 실행 시점에 따라 `@Before`, `@After`, `@AfterReturning`, `@AfterThrowing`, `@Around`으로 나눌 수 있다. 특히 `@Around`는 `joinPoint.proceed();`를 통해 실제 Target Method 실행 자체를 제어할 수 있기 때문에 Method 실행 전후를 모두 다룰 수 있다. 그리고 Spring Proxy에서 가장 중요한 주의점은 **Proxy를 통과해야 부가기능이 적용된다는 것**이다.
 
 ```text
-@Before
-
-@After
-
-@AfterReturning
-
-@AfterThrowing
-
-@Around
-```
-
-으로 나눌 수 있다.
-
-특히 `@Around`는
-
-```java
-joinPoint.proceed();
-```
-
-를 통해 실제 Target Method 실행 자체를 제어할 수 있기 때문에 Method 실행 전후를 모두 다룰 수 있다.
-
-그리고 Spring Proxy에서 가장 중요한 주의점은 **Proxy를 통과해야 부가기능이 적용된다는 것**이다.
-
-```text
-외부 호출
-
+# 외부 호출
 Caller
   │
   ▼
@@ -2444,42 +1857,18 @@ Target
 → AOP 적용 가능
 ```
 
-반면
+반면 내부 호출은 다음과 같이 Proxy를 우회할 수 있다.
 
 ```text
-내부 호출
-
+# 내부 호출
 Target.outer()
     │
+    │ Proxy 우회
     ▼
 Target.inner()
-
-→ Proxy 우회
 ```
 
-가 될 수 있다.
-
-그래서 `@Transactional`, AOP Advice와 같은 Proxy 기반 기능을 사용할 때
-
-> **“Annotation이 붙어 있는가?”**
-
-뿐만 아니라
-
-> **“이 호출이 Proxy를 통과하는가?”**
-
-를 함께 생각해야 한다.
-
-지난 글에서 Spring Container가
-
-```text
-Bean 생성
-DI
-Bean 관리
-```
-
-를 담당한다고 했다.
-
-이번 글까지 연결하면 한 단계 더 확장된다.
+그래서 `@Transactional`, AOP Advice와 같은 Proxy 기반 기능을 사용할 때 **“Annotation이 붙어 있는가?”** 뿐만 아니라 **“이 호출이 Proxy를 통과하는가?”**를 함께 생각해야 한다. 지난 글에서 Spring Container가 Bean 생성, DI, Bean 관리를 담당한다고 했다. 이번 글까지 연결하면 한 단계 더 확장된다.
 
 ```text
 Spring IoC Container
@@ -2497,8 +1886,4 @@ Spring IoC Container
                     └─ Cache
 ```
 
-즉 Spring에서 Proxy는 단순한 디자인 패턴 하나가 아니라,
-
-**Spring의 여러 선언적 기능을 이해하기 위한 핵심 기반 구조**다.
-
-다음에는 이 Proxy 구조 위에서 동작하는 기능 중 하나인 **입력값 검증과 Bean Validation**을 살펴본다.
+즉 Spring에서 Proxy는 단순한 디자인 패턴 하나가 아니라, **Spring의 여러 선언적 기능을 이해하기 위한 핵심 기반 구조**다. 다음에는 이 Proxy 구조 위에서 동작하는 기능 중 하나인 **입력값 검증과 Bean Validation**을 살펴본다.

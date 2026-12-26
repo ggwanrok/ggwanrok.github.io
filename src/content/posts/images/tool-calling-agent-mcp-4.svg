@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 150" width="620" height="150" role="img" aria-label="Chatbot이 MCP로 Jira MCP Server와 DB MCP Server에 연결되고, IDE Agent도 MCP로 연결되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="16" width="140" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="92" width="140" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="236" y="54" width="110" height="46" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="430" y="16" width="178" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="430" y="92" width="178" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M152 39 L194 39 L194 77 L236 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M152 115 L194 115 L194 77 L236 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M346 77 L388 77 L388 39 L430 39" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M346 77 L388 77 L388 115 L430 115" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="82" y="44.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Chatbot</text>
+<text x="82" y="120.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">IDE Agent</text>
+<text x="291" y="82.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">MCP</text>
+<text x="519" y="44.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Jira MCP Server</text>
+<text x="519" y="120.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">DB MCP Server</text>
+</svg>

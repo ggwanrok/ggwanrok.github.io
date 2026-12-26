@@ -1,26 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 210" width="520" height="210" role="img" aria-label="Transient가 persist나 find로 Managed가 되고, detach나 clear로 Detached가, remove로 Removed가 되는 Entity 상태 변화" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
-<rect x="12" y="12" width="130" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<rect x="300" y="12" width="130" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
-<rect x="205" y="142" width="130" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<rect x="378" y="142" width="130" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<path d="M300 40L291 44.5L291 35.5Z" fill="#6b7280"/>
-<path d="M142 40 L293 40" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M270 142L265.5 133L274.5 133Z" fill="#6b7280"/>
-<path d="M345.5 68 L345.5 105 L270 105 L270 135" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M443 142L438.5 133L447.5 133Z" fill="#6b7280"/>
-<path d="M384.5 68 L384.5 105 L443 105 L443 135" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="77" y="36.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Transient</text>
-<text x="77" y="55.18" font-size="13" fill="#4b5563" text-anchor="middle">비영속</text>
-<text x="365" y="36.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Managed</text>
-<text x="365" y="55.18" font-size="13" fill="#3f5a9e" text-anchor="middle">영속</text>
-<rect x="178.495" y="31" width="85.01" height="18" fill="#ffffff"/>
-<text x="221" y="44.5" font-size="13" fill="#4b5563" text-anchor="middle">persist / find</text>
-<text x="270" y="166.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Detached</text>
-<text x="270" y="185.18" font-size="13" fill="#4b5563" text-anchor="middle">준영속</text>
-<text x="443" y="166.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Removed</text>
-<text x="443" y="185.18" font-size="13" fill="#4b5563" text-anchor="middle">삭제</text>
-<rect x="223.542" y="96" width="92.915" height="18" fill="#ffffff"/>
-<text x="270" y="109.5" font-size="13" fill="#4b5563" text-anchor="middle">detach / clear</text>
-<rect x="415.413" y="96" width="55.175" height="18" fill="#ffffff"/>
-<text x="443" y="109.5" font-size="13" fill="#4b5563" text-anchor="middle">remove</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 268" width="540" height="268" role="img" aria-label="Transient가 persist로, Database의 Record가 find로 Managed가 되고, detach나 clear로 Detached가, remove로 Removed가 되는 Entity 상태 변화" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="140" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="56" width="140" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="12" y="100" width="140" height="56" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="222" y="200" width="140" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="390" y="200" width="140" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M310 84L301 88.5L301 79.5Z" fill="#6b7280"/>
+<path d="M152 40 L231 40 L231 84 L303 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M310 84L301 88.5L301 79.5Z" fill="#6b7280"/>
+<path d="M152 128 L231 128 L231 84 L303 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M292 200L287.5 191L296.5 191Z" fill="#6b7280"/>
+<path d="M359 112 L359 156 L292 156 L292 193" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M460 200L455.5 191L464.5 191Z" fill="#6b7280"/>
+<path d="M401 112 L401 156 L460 156 L460 193" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="82" y="36.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Transient</text>
+<text x="82" y="55.18" font-size="13" fill="#4b5563" text-anchor="middle">비영속</text>
+<text x="380" y="80.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Managed</text>
+<text x="380" y="99.18" font-size="13" fill="#3f5a9e" text-anchor="middle">영속</text>
+<text x="82" y="124.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Database</text>
+<text x="82" y="143.18" font-size="13" fill="#4b5563" text-anchor="middle">저장된 Record</text>
+<rect x="166.718" y="31" width="49.565" height="18" fill="#ffffff"/>
+<text x="191.5" y="44.5" font-size="13" fill="#4b5563" text-anchor="middle">persist</text>
+<rect x="175.387" y="119" width="32.225" height="18" fill="#ffffff"/>
+<text x="191.5" y="132.5" font-size="13" fill="#4b5563" text-anchor="middle">find</text>
+<text x="292" y="224.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Detached</text>
+<text x="292" y="243.18" font-size="13" fill="#4b5563" text-anchor="middle">준영속</text>
+<text x="460" y="224.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Removed</text>
+<text x="460" y="243.18" font-size="13" fill="#4b5563" text-anchor="middle">삭제</text>
+<rect x="279.043" y="147" width="92.915" height="18" fill="#ffffff"/>
+<text x="325.5" y="160.5" font-size="13" fill="#4b5563" text-anchor="middle">detach / clear</text>
+<rect x="402.913" y="147" width="55.175" height="18" fill="#ffffff"/>
+<text x="430.5" y="160.5" font-size="13" fill="#4b5563" text-anchor="middle">remove</text>
 </svg>

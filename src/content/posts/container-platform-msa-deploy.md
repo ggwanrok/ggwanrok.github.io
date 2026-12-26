@@ -40,9 +40,7 @@ data:
   MSA_GATEWAY_URL: http://{K8S_MASTER_NODE_IP}:30012
 ```
 
-`{K8S_MASTER_NODE_IP}`는 마스터 노드의 IP로 바꿔서 사용한다.
-
-컨피그맵 정보를 포털을 통해서 등록해준다.
+`{K8S_MASTER_NODE_IP}`는 마스터 노드의 IP로 바꿔서 사용한다. 컨피그맵 정보를 포털을 통해서 등록해준다.
 
 ![포털의 Configs, ConfigMaps 화면에서 Create를 눌러 네임스페이스를 default로 두고 ConfigMap YAML을 입력한 창](./images/container-platform-msa-deploy-2.png)
 
@@ -81,9 +79,7 @@ data:
 
 ![msa-sample-pipeline에 UI, GATEWAY, SD-API, API마다 Build job과 Deployment job이 하나씩, 모두 8개 등록된 화면](./images/container-platform-msa-deploy-4.png)
 
-모두 실행해준다면,
-
-`{K8S_MASTER_NODE_IP}:30011/hello`로 접속했을 때 K-PaaS 소개 화면이 나온다. 화면의 각 부분은 서로 다른 서비스가 준 정보로 채워진다.
+모두 실행해준다면, `{K8S_MASTER_NODE_IP}:30011/hello`로 접속했을 때 K-PaaS 소개 화면이 나온다. 화면의 각 부분은 서로 다른 서비스가 준 정보로 채워진다.
 
 | 화면 위치 | 보이는 내용 | 정보를 주는 서비스 |
 |---|---|---|

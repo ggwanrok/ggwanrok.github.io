@@ -14,13 +14,11 @@ description: "배포에 필요한 GitHub Secrets 등록과 GHCR 접근 권한 �
 
 Repository Settings에서 다음 Secrets를 등록했다.
 
-```text
-EC2_HOST
-EC2_USER
-EC2_SSH_KEY
-GHCR_USERNAME
-GHCR_PAT
-```
+- `EC2_HOST`
+- `EC2_USER`
+- `EC2_SSH_KEY`
+- `GHCR_USERNAME`
+- `GHCR_PAT`
 
 경로는 다음과 같다.
 
@@ -72,13 +70,7 @@ GitHub Actions에서 GHCR에 이미지를 push할 때는 `GITHUB_TOKEN`을 사�
 password: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-`GITHUB_TOKEN`은 GitHub Actions에서 자동으로 제공되므로 직접 등록할 필요가 없다.
-
-하지만 EC2는 GitHub Actions 내부 환경이 아니기 때문에 `GITHUB_TOKEN`을 사용할 수 없다.
-
-따라서 EC2가 GHCR에서 private image를 pull하기 위해 별도의 Personal Access Token을 발급하고, 이를 `GHCR_PAT`로 등록했다.
-
-정리하면 다음과 같다.
+`GITHUB_TOKEN`은 GitHub Actions에서 자동으로 제공되므로 직접 등록할 필요가 없다. 하지만 EC2는 GitHub Actions 내부 환경이 아니기 때문에 `GITHUB_TOKEN`을 사용할 수 없다. 따라서 EC2가 GHCR에서 private image를 pull하기 위해 별도의 Personal Access Token을 발급하고, 이를 `GHCR_PAT`로 등록했다. 정리하면 다음과 같다.
 
 ```text
 GitHub Actions

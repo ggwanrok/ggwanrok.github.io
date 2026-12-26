@@ -5,31 +5,11 @@ series: ai
 description: "LLM이 도구를 쓰는 Tool Calling에서 AI Agent, MCP, Advisor로 이어지는 구조."
 ---
 
-이전 글에서는 RAG를 통해 LLM에게 외부 지식을 가져오는 방법을 살펴봤다.
+이전 글에서는 RAG를 통해 LLM에게 외부 지식을 가져오는 방법을 살펴봤다. 그런데 **정보를 안다고 해서 일을 할 수 있는 것은 아니다.**
 
-그런데 **정보를 안다고 해서 일을 할 수 있는 것은 아니다.**
+> "배송 규정이 어떻게 돼?"
 
-```text
-"배송 규정이 어떻게 돼?"
-```
-
-이런 질문은 문서를 검색하면 된다.
-
-반면
-
-```text
-"내 주문 지금 어디야?"
-
-"그럼 취소해줘."
-```
-
-는 다르다.
-
-첫 번째 질문은 현재 주문 데이터를 조회해야 하고, 두 번째 요청은 실제 시스템의 기능을 실행해야 한다.
-
-RAG가 LLM에게 **지식**을 붙여주는 과정이었다면,
-
-이번에는 LLM에게 **행동할 수 있는 수단**을 붙여본다.
+이런 질문은 문서를 검색하면 된다. 반면 "내 주문 지금 어디야?", "그럼 취소해줘."는 다르다. 첫 번째 질문은 현재 주문 데이터를 조회해야 하고, 두 번째 요청은 실제 시스템의 기능을 실행해야 한다. RAG가 LLM에게 **지식**을 붙여주는 과정이었다면, 이번에는 LLM에게 **행동할 수 있는 수단**을 붙여본다.
 
 ```text
 RAG
@@ -54,17 +34,13 @@ Advisor
 
 ## Tool Calling
 
-Tool Calling은 LLM이 Application에 존재하는 기능을 선택해서 사용할 수 있도록 만드는 방식이다.
-
-다만 한 가지를 먼저 분명히 해야 한다.
+Tool Calling은 LLM이 Application에 존재하는 기능을 선택해서 사용할 수 있도록 만드는 방식이다. 다만 한 가지를 먼저 분명히 해야 한다.
 
 > **무엇을 사용할지는 모델이 판단하지만, 실제 실행은 Application이 한다.**
 
 예를 들어 사용자가 다음과 같이 질문했다고 해보자.
 
-```text
-"주문번호 12345 배송 상태 알려줘."
-```
+> "주문번호 12345 배송 상태 알려줘."
 
 모델에게 `getOrderStatus`라는 Tool이 제공되어 있다면 모델은 배송 상태를 지어내는 대신 다음과 같은 Tool Call을 만들 수 있다.
 
@@ -74,37 +50,16 @@ getOrderStatus({
 })
 ```
 
-이것은 실제 Java Method가 실행된 것이 아니다.
-
-모델이
-
-```text
-이 기능을
-이 Argument로 실행해줘.
-```
-
-라고 요청한 것이다.
-
-Application은 이 Tool Call을 받아 실제 코드를 실행한다.
+이것은 실제 Java Method가 실행된 것이 아니다. 모델이 **이 기능을 이 Argument로 실행해줘.**라고 요청한 것이다. Application은 이 Tool Call을 받아 실제 코드를 실행한다.
 
 ```java
 orderService.getOrderStatus("12345");
 ```
 
-결과가
+결과가 **배송 중, 8월 24일 도착 예정**이라면 해당 결과를 다시 모델에게 전달한다. 모델은 그 결과를 바탕으로 최종 답변을 만든다.
 
-```text
-배송 중, 8월 24일 도착 예정
-```
-
-이라면 해당 결과를 다시 모델에게 전달한다.
-
-모델은 그 결과를 바탕으로 최종 답변을 만든다.
-
-```text
-"주문번호 12345는 현재 배송 중이며,
-8월 24일 도착 예정입니다."
-```
+> "주문번호 12345는 현재 배송 중이며,
+> 8월 24일 도착 예정입니다."
 
 전체 흐름은 다음과 같다.
 
@@ -178,7 +133,7 @@ String answer = chatClient.prompt()
     .content();
 ```
 
-개발자가 직접
+개발자가 직접 다음과 같은 분기문을 작성하는 구조가 아니다.
 
 ```java
 if (question.contains("배송")) {
@@ -186,21 +141,7 @@ if (question.contains("배송")) {
 }
 ```
 
-같은 분기문을 작성하는 구조가 아니다.
-
-사용 가능한 Tool을 모델에게 알려주고,
-
-```text
-Tool이 필요한가?
-
-필요하다면 어떤 Tool인가?
-
-어떤 Argument가 필요한가?
-```
-
-를 모델이 판단하도록 한다.
-
-여러 Tool이 있다면 함께 제공할 수도 있다.
+사용 가능한 Tool을 모델에게 알려주고, Tool이 필요한지, 필요하다면 어떤 Tool인지, 어떤 Argument가 필요한지를 모델이 판단하도록 한다. 여러 Tool이 있다면 함께 제공할 수도 있다.
 
 ```java
 chatClient.prompt()
@@ -231,11 +172,7 @@ chatClient.prompt()
 
 ### Tool Schema
 
-모델은 `getOrderStatus()`의 Java 구현을 직접 읽지 않는다.
-
-모델에게 필요한 것은 이 Tool을 **어떻게 사용해야 하는지에 대한 정보**다.
-
-대략 다음과 같은 형태다.
+모델은 `getOrderStatus()`의 Java 구현을 직접 읽지 않는다. 모델에게 필요한 것은 이 Tool을 **어떻게 사용해야 하는지에 대한 정보**다. 대략 다음과 같은 형태다.
 
 ```text
 name
@@ -248,27 +185,7 @@ parameters
 → orderId : String
 ```
 
-즉 모델 입장에서는
-
-```text
-어떤 기능인가?
-
-언제 사용하는가?
-
-어떤 값을 넣어야 하는가?
-```
-
-만 알면 된다.
-
-그래서 `description`은 단순한 코드 설명용 주석이 아니다.
-
-```java
-@Tool(description = "조회한다.")
-```
-
-처럼 애매하게 작성하면 모델 입장에서도 이 Tool을 언제 사용해야 하는지 판단하기 어렵다.
-
-반대로
+즉 모델 입장에서는 어떤 기능인지, 언제 사용하는지, 어떤 값을 넣어야 하는지만 알면 된다. 그래서 `description`은 단순한 코드 설명용 주석이 아니다. `@Tool(description = "조회한다.")`처럼 애매하게 작성하면 모델 입장에서도 이 Tool을 언제 사용해야 하는지 판단하기 어렵다. 반대로 다음과 같이 사용 목적을 명확하게 적으면 Tool 선택의 근거가 분명해진다.
 
 ```java
 @Tool(
@@ -277,67 +194,31 @@ parameters
 )
 ```
 
-처럼 사용 목적을 명확하게 적으면 Tool 선택의 근거가 분명해진다.
-
 Tool Calling에서는 결국 **Tool Schema가 모델과 Application 사이의 Interface**가 된다.
 
 ---
 
 ### Tool의 경계
 
-여기서 Tool을 단순히
+여기서 Tool을 단순히 **LLM이 Java Method를 호출하는 기능**으로만 보면 중요한 부분을 놓치기 쉽다. 사용자의 요청은 자연어다.
 
-```text
-LLM이 Java Method를 호출하는 기능
-```
-
-으로만 보면 중요한 부분을 놓치기 쉽다.
-
-사용자의 요청은 자연어다.
-
-```text
-"내 주문 지금 어디야?"
-```
+> "내 주문 지금 어디야?"
 
 하지만 Application은 자연어 자체를 가지고 업무 Method를 실행하지 않는다.
 
 ```text
 자연어 요청
-
 "내 주문 지금 어디야?"
-
-        ↓
-
+  ▼
 LLM의 판단
-
-        ↓
-
+  ▼
 구조화된 Tool Call
-
-getOrderStatus({
-    "orderId": "12345"
-})
-
-        ↓
-
+getOrderStatus({ "orderId": "12345" })
+  ▼
 Application
 ```
 
-LLM이 다루는 비정형적인 자연어가 Application 영역으로 넘어오는 순간
-
-```text
-어떤 기능인가?
-
-어떤 Parameter가 필요한가?
-
-어떤 값을 전달할 것인가?
-```
-
-가 명확해진다.
-
-그래서 Tool은 **LLM의 비정형적인 판단을 기존 Application의 정형화된 기능과 연결하는 경계**라고 볼 수 있다.
-
-기존 Application의 Service나 Repository를 버리고 AI가 새로운 업무 로직을 대신하는 것이 아니다.
+LLM이 다루는 비정형적인 자연어가 Application 영역으로 넘어오는 순간 어떤 기능인지, 어떤 Parameter가 필요한지, 어떤 값을 전달할 것인지가 명확해진다. 그래서 Tool은 **LLM의 비정형적인 판단을 기존 Application의 정형화된 기능과 연결하는 경계**라고 볼 수 있다. 기존 Application의 Service나 Repository를 버리고 AI가 새로운 업무 로직을 대신하는 것이 아니다.
 
 ```text
 LLM
@@ -355,17 +236,7 @@ Repository / API
 
 ### Tool 실행
 
-Tool Calling에서는 첫 번째 모델 호출에서 바로 최종 답변이 나오는 것이 아닐 수 있다.
-
-사용자가
-
-```text
-"주문번호 12345 배송 상태 알려줘."
-```
-
-라고 요청했다고 해보자.
-
-첫 번째 모델 호출에서는 다음과 같은 판단이 이루어진다.
+Tool Calling에서는 첫 번째 모델 호출에서 바로 최종 답변이 나오는 것이 아닐 수 있다. 사용자가 "주문번호 12345 배송 상태 알려줘."라고 요청했다고 해보자. 첫 번째 모델 호출에서는 다음과 같은 판단이 이루어진다.
 
 ```text
 사용자 질문
@@ -421,19 +292,7 @@ LLM
 최종 답변
 ```
 
-Spring AI는 이 왕복 과정에서 Tool Call을 실제 실행 코드와 연결하고 그 결과를 다시 모델 호출에 이어주는 역할을 한다.
-
-개발자가 매번
-
-```text
-Tool Call 파싱
-→ Argument 추출
-→ Method 실행
-→ 결과를 Prompt에 추가
-→ 모델 재호출
-```
-
-하는 코드를 직접 작성할 필요가 없다.
+Spring AI는 이 왕복 과정에서 Tool Call을 실제 실행 코드와 연결하고 그 결과를 다시 모델 호출에 이어주는 역할을 한다. 개발자가 매번 Tool Call 파싱 → Argument 추출 → Method 실행 → 결과를 Prompt에 추가 → 모델 재호출하는 코드를 직접 작성할 필요가 없다.
 
 ---
 
@@ -447,22 +306,18 @@ getOrderStatus({
 })
 ```
 
-Spring AI 입장에서는 이것을 실제 실행 코드와 연결할 수 있어야 한다.
+Spring AI 입장에서는 이것을 실제 실행 코드와 연결할 수 있어야 한다. Tool 하나에는 크게 두 종류의 정보가 필요하다.
 
-Tool 하나에는 크게 두 종류의 정보가 필요하다.
-
-```text
-모델에게 필요한 정보
-
-이름
-설명
-Input Schema
-
-
-Application에게 필요한 정보
-
-실제 실행 로직
-```
+> 모델에게 필요한 정보
+>
+> 이름
+> 설명
+> Input Schema
+>
+>
+> Application에게 필요한 정보
+>
+> 실제 실행 로직
 
 Spring AI에서는 Tool을 `ToolCallback`이라는 낮은 수준의 추상화로 다룰 수 있다.
 
@@ -481,7 +336,7 @@ Tool Definition
 ToolCallback
 ```
 
-일반적인 경우 개발자가 `ToolCallback`을 직접 만들 필요는 없다.
+일반적인 경우 개발자가 `ToolCallback`을 직접 만들 필요는 없다. 예를 들어 다음 Method가 있다고 하자.
 
 ```java
 @Tool
@@ -490,19 +345,7 @@ public String getOrderStatus(String orderId) {
 }
 ```
 
-처럼 Method를 Tool로 만들고 `.tools()`에 제공하면 Spring AI가 필요한 연결을 처리한다.
-
-`ToolCallback`이 중요한 이유는 Tool의 형태가 항상 로컬의 `@Tool` Method만 있는 것은 아니기 때문이다.
-
-```text
-Local Method
-Function
-외부 MCP Tool
-```
-
-처럼 출처가 달라질 수 있다.
-
-Spring AI는 이런 Tool들을 공통된 형태로 다룰 수 있다.
+이처럼 Method를 Tool로 만들고 `.tools()`에 제공하면 Spring AI가 필요한 연결을 처리한다. `ToolCallback`이 중요한 이유는 Tool의 형태가 항상 로컬의 `@Tool` Method만 있는 것은 아니기 때문이다. Local Method, Function, 외부 MCP Tool처럼 출처가 달라질 수 있다. Spring AI는 이런 Tool들을 공통된 형태로 다룰 수 있다.
 
 ```text
 개발자가 보는 Tool
@@ -522,7 +365,7 @@ ToolCallback
 ChatClient
 ```
 
-즉 `@Tool`과 `ToolCallback`은 서로 경쟁하는 기능이 아니다.
+즉 `@Tool`과 `ToolCallback`은 서로 경쟁하는 기능이 아니다. 다음과 같이 이해하면 충분하다.
 
 ```text
 @Tool
@@ -532,17 +375,11 @@ ToolCallback
 → Tool을 더 낮은 수준에서 표현하고 실행하기 위한 단위
 ```
 
-정도로 이해하면 충분하다.
-
 ---
 
 ### ToolContext
 
-Tool Calling을 사용하면 모델이 Tool의 Argument도 결정한다.
-
-그렇다고 모든 값을 모델에게 맡겨도 되는 것은 아니다.
-
-다음 Tool을 생각해보자.
+Tool Calling을 사용하면 모델이 Tool의 Argument도 결정한다. 그렇다고 모든 값을 모델에게 맡겨도 되는 것은 아니다. 다음 Tool을 생각해보자.
 
 ```java
 @Tool
@@ -554,15 +391,7 @@ public Order getOrder(
 }
 ```
 
-사용자가
-
-```text
-"내 주문 12345 보여줘."
-```
-
-라고 말했다.
-
-`orderId`는 질문에서 찾을 수 있다.
+사용자가 "내 주문 12345 보여줘."라고 말했다. `orderId`는 질문에서 찾을 수 있다.
 
 ```text
 orderId = 12345
@@ -574,11 +403,7 @@ orderId = 12345
 userId = ?
 ```
 
-현재 로그인한 사용자가 누구인지는 모델이 추론할 값이 아니다.
-
-이미 Application의 인증 시스템이 알고 있는 값이다.
-
-이런 값까지 Tool Parameter로 노출하면 모델이 Tool Call을 만들면서 해당 값까지 생성해야 한다.
+현재 로그인한 사용자가 누구인지는 모델이 추론할 값이 아니다. 이미 Application의 인증 시스템이 알고 있는 값이다. 이런 값까지 Tool Parameter로 노출하면 모델이 Tool Call을 만들면서 해당 값까지 생성해야 한다.
 
 ```text
 getOrder({
@@ -587,9 +412,7 @@ getOrder({
 })
 ```
 
-모델은 인증 시스템이 아니다.
-
-Spring AI에서는 이런 값을 `ToolContext`를 통해 별도로 전달할 수 있다.
+모델은 인증 시스템이 아니다. Spring AI에서는 이런 값을 `ToolContext`를 통해 별도로 전달할 수 있다.
 
 ```java
 @Tool(
@@ -653,23 +476,20 @@ Application이 알고 있는 신뢰 정보
 
 예를 들면 다음과 같다.
 
-```text
-Tool Argument
+**Tool Argument**
 
-orderId
-검색어
-도시
-조회 기간
+- orderId
+- 검색어
+- 도시
+- 조회 기간
 
+**ToolContext**
 
-ToolContext
-
-userId
-tenantId
-role
-requestId
-인증 정보
-```
+- userId
+- tenantId
+- role
+- requestId
+- 인증 정보
 
 Tool Schema에 포함시키지 않아도 되는 값까지 굳이 모델에게 넘길 필요가 없는 것이다.
 
@@ -677,26 +497,7 @@ Tool Schema에 포함시키지 않아도 되는 값까지 굳이 모델에게 �
 
 ### 실행 통제
 
-`ToolContext`로 신뢰할 수 있는 `userId`를 전달했다고 해서 보안 처리가 끝난 것은 아니다.
-
-ToolContext의 역할은
-
-```text
-Application이 알고 있는 값을
-Tool 실행까지 안전하게 전달
-```
-
-하는 것이다.
-
-실제로 사용자가 해당 주문을 조회하거나 수정할 수 있는지는 기존 업무 계층에서 다시 검증해야 한다.
-
-예를 들어
-
-```java
-repository.findById(orderId);
-```
-
-로 주문을 찾은 뒤 소유자를 비교하기보다
+`ToolContext`로 신뢰할 수 있는 `userId`를 전달했다고 해서 보안 처리가 끝난 것은 아니다. ToolContext의 역할은 Application이 알고 있는 값을 Tool 실행까지 안전하게 전달하는 것이다. 실제로 사용자가 해당 주문을 조회하거나 수정할 수 있는지는 기존 업무 계층에서 다시 검증해야 한다. 예를 들어 `repository.findById(orderId);`로 주문을 찾은 뒤 소유자를 비교하기보다 다음과 같이 애초에 소유권 조건을 함께 적용할 수 있다.
 
 ```java
 repository.findByIdAndOwnerId(
@@ -704,8 +505,6 @@ repository.findByIdAndOwnerId(
     userId
 );
 ```
-
-처럼 애초에 소유권 조건을 함께 적용할 수 있다.
 
 역할을 나누면 다음과 같다.
 
@@ -723,53 +522,21 @@ Service / Repository
 → 실제 권한과 업무 규칙 검증
 ```
 
-모델이 Tool을 선택했다고 해서 그 행동을 무조건 실행해야 하는 것은 아니다.
-
-Application은 여전히
-
-```text
-이 사용자가 실행 가능한가?
-
-현재 상태에서 가능한 작업인가?
-
-업무 규칙에 위배되지 않는가?
-```
-
-를 판단해야 한다.
+모델이 Tool을 선택했다고 해서 그 행동을 무조건 실행해야 하는 것은 아니다. Application은 여전히 이 사용자가 실행 가능한지, 현재 상태에서 가능한 작업인지, 업무 규칙에 위배되지 않는지를 판단해야 한다.
 
 ---
 
 ### HITL
 
-조회 기능은 상대적으로 위험이 적다.
+조회 기능은 상대적으로 위험이 적다. 하지만 다음과 같은 Tool은 이야기가 달라진다.
 
-하지만 다음과 같은 Tool은 이야기가 달라진다.
+- 환불
+- 결제
+- 삭제
+- 메일 발송
+- 계정 정지
 
-```text
-환불
-
-결제
-
-삭제
-
-메일 발송
-
-계정 정지
-```
-
-모델의 판단이 실제 시스템 변경으로 이어지기 때문이다.
-
-이런 작업을
-
-```text
-LLM 판단
-    ↓
-즉시 실행
-```
-
-하도록 만들지 않을 수도 있다.
-
-예를 들어 환불 Tool이 실제 환불을 수행하는 대신 승인 요청까지만 생성하도록 만들 수 있다.
+모델의 판단이 실제 시스템 변경으로 이어지기 때문이다. 이런 작업을 LLM 판단 → 즉시 실행 하도록 만들지 않을 수도 있다. 예를 들어 환불 Tool이 실제 환불을 수행하는 대신 승인 요청까지만 생성하도록 만들 수 있다.
 
 ```java
 @Tool(
@@ -815,9 +582,7 @@ LLM
 실제 환불
 ```
 
-이런 방식이 HITL(Human In The Loop)이다.
-
-Tool Calling에서 중요한 것은 모델에게 많은 권한을 주는 것이 아니다.
+이런 방식이 HITL(Human In The Loop)이다. Tool Calling에서 중요한 것은 모델에게 많은 권한을 주는 것이 아니다.
 
 > **어디까지 모델에게 판단시키고 어디부터 Application이 통제할 것인지 정하는 것**
 
@@ -845,22 +610,16 @@ LLM
 
 그런데 하나의 Tool 호출만으로 끝나지 않는 요청도 있다.
 
-```text
-"배송이 아직 시작되지 않았다면
-취소 가능한지 확인해줘."
-```
+> "배송이 아직 시작되지 않았다면
+> 취소 가능한지 확인해줘."
 
 먼저 현재 주문 상태를 알아야 한다.
 
-```text
-주문 상태 조회
-```
+> 주문 상태 조회
 
 배송 전이라면 취소 규정을 확인해야 한다.
 
-```text
-취소 규정 검색
-```
+> 취소 규정 검색
 
 그 결과를 다시 보고 최종 판단을 해야 한다.
 
@@ -896,25 +655,13 @@ LLM
 다시 판단
 ```
 
-Tool의 실행 결과를 바탕으로 다음 행동을 다시 선택하기 시작한다.
-
-이 반복 구조가 Agent를 이해하는 핵심이다.
+Tool의 실행 결과를 바탕으로 다음 행동을 다시 선택하기 시작한다. 이 반복 구조가 Agent를 이해하는 핵심이다.
 
 ---
 
 ### ReAct
 
-Agent의 대표적인 패턴 중 하나가 `ReAct`다.
-
-이름 그대로
-
-```text
-Reasoning
-+
-Acting
-```
-
-의 반복이다.
+Agent의 대표적인 패턴 중 하나가 `ReAct`다. 이름 그대로 Reasoning과 Acting의 반복이다.
 
 ```text
 현재 상황 판단
@@ -930,27 +677,13 @@ Tool 실행
 다음 행동
 ```
 
-Agent를 단순히
-
-```text
-스스로 생각하는 AI
-```
-
-라고 표현하면 실제 구조가 잘 보이지 않는다.
-
-Application 관점에서는
-
-> **행동 결과를 새로운 Context로 받아 다음 행동을 계속 결정하는 실행 구조**
-
-라고 보는 편이 명확하다.
+Agent를 단순히 **스스로 생각하는 AI**라고 표현하면 실제 구조가 잘 보이지 않는다. Application 관점에서는 **행동 결과를 새로운 Context로 받아 다음 행동을 계속 결정하는 실행 구조**라고 보는 편이 명확하다.
 
 ---
 
 ### Context
 
-Agent가 다음 행동을 결정할 수 있는 이유는 이전 Tool의 결과가 다음 판단의 Context가 되기 때문이다.
-
-첫 번째 Step에서는 다음 정보로 판단한다.
+Agent가 다음 행동을 결정할 수 있는 이유는 이전 Tool의 결과가 다음 판단의 Context가 되기 때문이다. 첫 번째 Step에서는 다음 정보로 판단한다.
 
 ```text
 Step 1
@@ -970,9 +703,7 @@ Tool A
 
 Tool이 실행되면 새로운 정보가 생긴다.
 
-```text
-Tool A Result
-```
+> Tool A Result
 
 다음 Step에서는 이 결과까지 포함해서 다시 모델이 판단한다.
 
@@ -1010,9 +741,7 @@ Context 갱신
 재판단
 ```
 
-결국 Agent Loop는 단순히 모델을 여러 번 호출하는 것이 아니다.
-
-**행동으로 얻은 정보를 계속 축적하면서 다음 의사결정을 이어가는 과정**이다.
+결국 Agent Loop는 단순히 모델을 여러 번 호출하는 것이 아니다. **행동으로 얻은 정보를 계속 축적하면서 다음 의사결정을 이어가는 과정**이다.
 
 ---
 
@@ -1036,11 +765,7 @@ Tool
 ...
 ```
 
-호출이 반복될수록 모델 사용 비용과 실행 시간도 증가한다.
-
-모델이 항상 적절한 시점에 멈춘다고 보장할 수도 없다.
-
-예를 들어 같은 검색을 반복할 수 있다.
+호출이 반복될수록 모델 사용 비용과 실행 시간도 증가한다. 모델이 항상 적절한 시점에 멈춘다고 보장할 수도 없다. 예를 들어 같은 검색을 반복할 수 있다.
 
 ```text
 search("환불 규정")
@@ -1058,21 +783,12 @@ search("환불 규정")
 
 따라서 Agent에는 실행 범위를 제한하는 장치가 필요하다.
 
-```text
-최대 Step
+- 최대 Step
+- 최대 Token
+- 최대 실행 시간
+- 동일 Tool + 동일 Argument 반복 제한
 
-최대 Token
-
-최대 실행 시간
-
-동일 Tool + 동일 Argument 반복 제한
-```
-
-Agent Loop의 상한은 단순한 성능 최적화가 아니다.
-
-**비용과 안정성을 통제하기 위한 실행 정책**이다.
-
-Tool 실패도 고려해야 한다.
+Agent Loop의 상한은 단순한 성능 최적화가 아니다. **비용과 안정성을 통제하기 위한 실행 정책**이다. Tool 실패도 고려해야 한다.
 
 ```text
 Tool 실행
@@ -1089,44 +805,18 @@ Tool 실행
  다른 Tool / 다른 Argument / 종료
 ```
 
-특히 실제 상태를 변경하는 Tool은 반복 실행에 더욱 주의해야 한다.
+특히 실제 상태를 변경하는 Tool은 반복 실행에 더욱 주의해야 한다. 환불, 결제, 티켓 생성, 메일 발송 같은 Tool이 실수로 두 번 실행된다면 단순한 비용 문제가 아니라 실제 데이터의 중복 변경으로 이어질 수 있다. Agent에서는 **어떤 행동을 할 수 있는가?** 뿐 아니라 다음 내용까지 함께 설계해야 한다.
 
-```text
-환불
-결제
-티켓 생성
-메일 발송
-```
-
-같은 Tool이 실수로 두 번 실행된다면 단순한 비용 문제가 아니라 실제 데이터의 중복 변경으로 이어질 수 있다.
-
-Agent에서는
-
-```text
-어떤 행동을 할 수 있는가?
-```
-
-뿐 아니라
-
-```text
-몇 번까지 할 수 있는가?
-
-실패하면 어떻게 할 것인가?
-
-같은 행동을 다시 실행해도 되는가?
-
-언제 목표가 달성되었다고 볼 것인가?
-```
-
-까지 함께 설계해야 한다.
+- 몇 번까지 할 수 있는가?
+- 실패하면 어떻게 할 것인가?
+- 같은 행동을 다시 실행해도 되는가?
+- 언제 목표가 달성되었다고 볼 것인가?
 
 ---
 
 ### Agentic RAG
 
-여기서 이전 글의 RAG와 다시 연결된다.
-
-일반적인 RAG에서는 Retrieval이 Application Pipeline에 고정되어 있다.
+여기서 이전 글의 RAG와 다시 연결된다. 일반적인 RAG에서는 Retrieval이 Application Pipeline에 고정되어 있다.
 
 ```text
 질문
@@ -1138,15 +828,7 @@ Context
 LLM
 ```
 
-Application이
-
-```text
-질문이 들어오면 검색한다.
-```
-
-라는 흐름을 미리 정해둔 것이다.
-
-모듈형 RAG라면 이 과정을 더 세분화할 수도 있다.
+Application이 **질문이 들어오면 검색한다.**라는 흐름을 미리 정해둔 것이다. 모듈형 RAG라면 이 과정을 더 세분화할 수도 있다.
 
 ```text
 Query Rewrite
@@ -1160,9 +842,7 @@ Post Processing
 LLM
 ```
 
-그래도 전체 흐름을 결정하는 주체는 Application이다.
-
-반면 Retrieval 자체를 Tool로 만들 수도 있다.
+그래도 전체 흐름을 결정하는 주체는 Application이다. 반면 Retrieval 자체를 Tool로 만들 수도 있다.
 
 ```java
 @Tool(
@@ -1212,59 +892,30 @@ public List<Document> searchDocuments(
 
 차이는 단순히 Search Method에 `@Tool`을 붙였다는 데 있지 않다.
 
-```text
-Pipeline RAG
+**Pipeline RAG**
 
-Application이
-검색 시점과 흐름을 결정
+- Application이
+- 검색 시점과 흐름을 결정
 
+**Agentic RAG**
 
-Agentic RAG
+- Model이
+- 검색 여부와 다음 Retrieval을 결정
 
-Model이
-검색 여부와 다음 Retrieval을 결정
-```
+즉 Retrieval Pipeline의 일부 제어권이 Application의 고정된 흐름에서 모델의 판단으로 이동한다. 그만큼 장단점도 생긴다.
 
-즉 Retrieval Pipeline의 일부 제어권이 Application의 고정된 흐름에서 모델의 판단으로 이동한다.
+|  | 고정된 RAG Pipeline | Agentic RAG |
+| --- | --- | --- |
+| 장점 | 실행 경로가 예측 가능<br>테스트와 비용 관리가 쉬움 | 필요한 경우에만 검색 가능<br>검색 결과를 보고 재검색 가능<br>다른 Tool과 조합 가능 |
+| 단점 | 필요 없는 검색도 수행할 수 있음<br>상황에 따른 경로 변경이 어려움 | 실행 경로가 유동적<br>모델 호출 수와 비용 증가<br>종료와 실패 정책이 중요 |
 
-그만큼 장단점도 생긴다.
-
-```text
-고정된 RAG Pipeline
-
-장점
-→ 실행 경로가 예측 가능
-→ 테스트와 비용 관리가 쉬움
-
-단점
-→ 필요 없는 검색도 수행할 수 있음
-→ 상황에 따른 경로 변경이 어려움
-
-
-Agentic RAG
-
-장점
-→ 필요한 경우에만 검색 가능
-→ 검색 결과를 보고 재검색 가능
-→ 다른 Tool과 조합 가능
-
-단점
-→ 실행 경로가 유동적
-→ 모델 호출 수와 비용 증가
-→ 종료와 실패 정책이 중요
-```
-
-Agentic RAG는 단순히 더 고급인 RAG라기보다,
-
-**Retrieval 과정의 일부 판단을 Agent에게 맡기는 설계 선택**에 가깝다.
+Agentic RAG는 단순히 더 고급인 RAG라기보다, **Retrieval 과정의 일부 판단을 Agent에게 맡기는 설계 선택**에 가깝다.
 
 ---
 
 ## MCP
 
-Tool을 한 Application 내부에서만 사용한다면 `@Tool`로도 많은 기능을 만들 수 있다.
-
-그런데 같은 기능을 여러 AI Application에서 사용하기 시작하면 문제가 생긴다.
+Tool을 한 Application 내부에서만 사용한다면 `@Tool`로도 많은 기능을 만들 수 있다. 그런데 같은 기능을 여러 AI Application에서 사용하기 시작하면 문제가 생긴다.
 
 ```text
 사내 Chatbot
@@ -1282,11 +933,7 @@ IDE Agent
  └─ Ticket 연동
 ```
 
-각 Application마다 외부 시스템 연동을 다시 구현한다면 Tool을 재사용하기 어렵다.
-
-여기서 MCP가 등장한다.
-
-**MCP(Model Context Protocol)**는 AI Application과 외부 Tool이나 Resource가 통신하는 방식을 표준화한다.
+각 Application마다 외부 시스템 연동을 다시 구현한다면 Tool을 재사용하기 어렵다. 여기서 MCP가 등장한다. **MCP(Model Context Protocol)**는 AI Application과 외부 Tool이나 Resource가 통신하는 방식을 표준화한다.
 
 ```text
 AI Application
@@ -1300,27 +947,13 @@ MCP Server
 Tool / Resource
 ```
 
-MCP가 새로운 주문 조회나 파일 읽기 기능을 만드는 것은 아니다.
-
-이미 존재하는 기능을
-
-```text
-AI Application이 어떻게 발견하고
-
-어떤 형식으로 호출하고
-
-어떤 형식으로 결과를 받을 것인가
-```
-
-에 대한 연결 규칙을 맞추는 것이다.
+MCP가 새로운 주문 조회나 파일 읽기 기능을 만드는 것은 아니다. 이미 존재하는 기능을 AI Application이 어떻게 발견하고, 어떤 형식으로 호출하고, 어떤 형식으로 결과를 받을 것인가에 대한 연결 규칙을 맞추는 것이다.
 
 ---
 
 ### Consumer와 Provider
 
-MCP가 가져오는 중요한 변화는 Tool 구현과 AI Application을 분리할 수 있다는 점이다.
-
-기존 구조에서는 AI Application 안에서 각각의 외부 시스템을 직접 연결할 수 있다.
+MCP가 가져오는 중요한 변화는 Tool 구현과 AI Application을 분리할 수 있다는 점이다. 기존 구조에서는 AI Application 안에서 각각의 외부 시스템을 직접 연결할 수 있다.
 
 ```text
 Chatbot
@@ -1342,18 +975,9 @@ IDE Agent
 
 MCP를 사용하면 외부 기능을 별도의 Server가 제공할 수 있다.
 
-```text
-             Jira MCP Server
-            /
-Chatbot ─── MCP
-            \
-             DB MCP Server
+![Chatbot이 MCP로 Jira MCP Server와 DB MCP Server에 연결되고, IDE Agent도 MCP로 연결되는 구조](./images/tool-calling-agent-mcp-4.svg)
 
-
-IDE Agent ─ MCP
-```
-
-AI Application은 Tool의 내부 구현을 직접 가지고 있을 필요가 없다.
+AI Application은 Tool의 내부 구현을 직접 가지고 있을 필요가 없다. 다음과 같이 역할이 분리된다.
 
 ```text
 AI Application
@@ -1362,8 +986,6 @@ AI Application
 MCP Server
 → Tool Provider
 ```
-
-가 분리된다.
 
 Tool 구현을 특정 AI Application에 종속시키지 않고 여러 Client가 사용할 수 있는 외부 Capability로 만들 수 있는 것이다.
 
@@ -1392,9 +1014,7 @@ String searchDocument(...) {
 }
 ```
 
-Tool 구현은 MCP Server에 존재하기 때문이다.
-
-Application은 MCP Server와 연결한 뒤 해당 Server가 제공하는 Tool들을 받아온다.
+Tool 구현은 MCP Server에 존재하기 때문이다. Application은 MCP Server와 연결한 뒤 해당 Server가 제공하는 Tool들을 받아온다.
 
 ```text
 MCP Server 연결
@@ -1433,11 +1053,7 @@ Tool이 어디서 왔든 `ChatClient`가 사용할 수 있는 공통 형태로 �
 
 ### MCP Server
 
-반대 방향도 가능하다.
-
-우리 Application이 가지고 있는 Tool을 다른 AI Application에게 제공할 수 있다.
-
-예를 들어 다음 Tool들이 있다고 해보자.
+반대 방향도 가능하다. 우리 Application이 가지고 있는 Tool을 다른 AI Application에게 제공할 수 있다. 예를 들어 다음 Tool들이 있다고 해보자.
 
 ```text
 TicketTools
@@ -1480,9 +1096,7 @@ MCP Server
 외부 AI Application
 ```
 
-`ToolCallbackProvider`를 사용하는 이유는 단순히 Tool이 여러 개라서가 아니다.
-
-여러 Tool은 `.tools()`에도 직접 넘길 수 있다.
+`ToolCallbackProvider`를 사용하는 이유는 단순히 Tool이 여러 개라서가 아니다. 여러 Tool은 `.tools()`에도 직접 넘길 수 있다.
 
 ```java
 chatClient.prompt()
@@ -1498,20 +1112,11 @@ Provider의 역할은 **Tool 집합 자체를 하나의 공급 단위로 만드�
 .tools(...)
 → 현재 ChatClient 호출에 Tool들을 직접 제공
 
-
 ToolCallbackProvider
 → ToolCallback 집합 자체를 하나의 공급원으로 관리
 ```
 
-MCP Server에서는
-
-```text
-이 Server가 어떤 Tool들을 외부에 제공하는가?
-```
-
-라는 Tool 집합이 필요하므로 Provider 구조가 자연스럽게 연결된다.
-
-정리하면 다음과 같다.
+MCP Server에서는 **이 Server가 어떤 Tool들을 외부에 제공하는가?**라는 Tool 집합이 필요하므로 Provider 구조가 자연스럽게 연결된다. 정리하면 다음과 같다.
 
 ```text
 ToolCallback
@@ -1528,33 +1133,15 @@ MCP
 
 ## Advisor
 
-지금까지는 주로
+지금까지는 주로 **모델이 어떤 기능을 사용할 수 있는가?**를 살펴봤다. 그런데 실제 AI Application에서는 모델 호출 전후에도 반복되는 작업들이 많다. 예를 들면 다음과 같다.
 
-```text
-모델이 어떤 기능을 사용할 수 있는가?
-```
-
-를 살펴봤다.
-
-그런데 실제 AI Application에서는 모델 호출 전후에도 반복되는 작업들이 많다.
-
-예를 들면 다음과 같다.
-
-```text
-대화 Memory 조회
-
-RAG 검색
-
-입력 안전 검사
-
-Prompt 보강
-
-Logging
-
-Token 측정
-
-응답 후처리
-```
+- 대화 Memory 조회
+- RAG 검색
+- 입력 안전 검사
+- Prompt 보강
+- Logging
+- Token 측정
+- 응답 후처리
 
 이런 코드를 모든 Service Method에서 직접 처리한다면 AI 관련 공통 로직이 여기저기 흩어지게 된다.
 
@@ -1572,36 +1159,18 @@ saveMemory();
 recordUsage();
 ```
 
-Spring AI에서는 이런 공통 처리를 `Advisor`로 분리할 수 있다.
-
-Tool이
+Spring AI에서는 이런 공통 처리를 `Advisor`로 분리할 수 있다. Tool이 **모델이 무엇을 할 수 있는가**를 확장한다면, Advisor는 **모델 호출이 어떤 과정을 거치는가**를 구성하는 쪽에 가깝다.
 
 ```text
-모델이 무엇을 할 수 있는가
-```
-
-를 확장한다면,
-
-Advisor는
-
-```text
-모델 호출이 어떤 과정을 거치는가
-```
-
-를 구성하는 쪽에 가깝다.
-
-```text
-                 ChatClient
-                     │
-               Advisor Chain
-                     │
-                     ▼
-                    LLM
-                     │
-              Tool이 필요한가?
-                     │
-                     ▼
-                 Tool Call
+ChatClient
+  ▼
+Advisor Chain
+  ▼
+LLM
+  ▼
+Tool이 필요한가?
+  ▼
+Tool Call
 ```
 
 Tool과 Advisor는 서로 역할이 다르다.
@@ -1650,9 +1219,7 @@ Spring AI Advisor
 → AI 요청·응답 흐름 전후에 공통 관심사 적용
 ```
 
-두 기능의 구현 구조가 같다는 의미는 아니다.
-
-핵심 기능에서 Logging, Memory, Safety 같은 공통 관심사를 분리한다는 설계 관점이 비슷하다는 뜻이다.
+두 기능의 구현 구조가 같다는 의미는 아니다. 핵심 기능에서 Logging, Memory, Safety 같은 공통 관심사를 분리한다는 설계 관점이 비슷하다는 뜻이다.
 
 ---
 
@@ -1664,6 +1231,14 @@ Spring AI Advisor
 @Component
 public class TermGlossaryAdvisor
         implements BaseAdvisor {
+
+    private final GlossaryService glossaryService;
+
+    public TermGlossaryAdvisor(
+            GlossaryService glossaryService
+    ) {
+        this.glossaryService = glossaryService;
+    }
 
     @Override
     public ChatClientRequest before(
@@ -1683,10 +1258,13 @@ public class TermGlossaryAdvisor
         Prompt augmented =
             request.prompt()
                 .augmentSystemMessage(
-                    system ->
-                        system
-                        + "\n\n[사내 용어]\n"
-                        + glossary
+                    system -> system.mutate()
+                        .text(
+                            system.getText()
+                            + "\n\n[사내 용어]\n"
+                            + glossary
+                        )
+                        .build()
                 );
 
         return request.mutate()
@@ -1714,9 +1292,7 @@ public class TermGlossaryAdvisor
 }
 ```
 
-`before()`는 모델 호출 전에 실행된다.
-
-위 예제에서는 기존 System Message에 사내 용어 정보를 추가한다.
+`before()`는 모델 호출 전에 실행된다. 위 예제에서는 기존 System Message에 사내 용어 정보를 추가한다.
 
 ```text
 기존 Prompt
@@ -1730,41 +1306,20 @@ TermGlossaryAdvisor
 Model
 ```
 
-`after()`는 모델 응답 이후의 처리를 담당할 수 있다.
-
-즉 Framework가
-
-```text
-이 Advisor는 전처리인가?
-
-후처리인가?
-```
-
-를 추측하는 것이 아니다.
-
-Advisor가 요청과 응답의 처리 지점을 각각 정의한다.
+`after()`는 모델 응답 이후의 처리를 담당할 수 있다. 즉 Framework가 이 Advisor는 전처리인지 후처리인지를 추측하는 것이 아니다. Advisor가 요청과 응답의 처리 지점을 각각 정의한다.
 
 ---
 
 ### 실행 순서
 
-Advisor가 하나라면 순서가 크게 문제되지 않는다.
+Advisor가 하나라면 순서가 크게 문제되지 않는다. 하지만 실제 Application에서는 여러 Advisor가 함께 붙을 수 있다.
 
-하지만 실제 Application에서는 여러 Advisor가 함께 붙을 수 있다.
+- Safety
+- Chat Memory
+- RAG
+- Logging
 
-```text
-Safety
-
-Chat Memory
-
-RAG
-
-Logging
-```
-
-이때는 **어떤 Advisor가 먼저 실행되는가**가 실제 동작을 바꾼다.
-
-예를 들어 위험한 입력을 Memory에 저장하기 전에 차단하고 싶다고 해보자.
+이때는 **어떤 Advisor가 먼저 실행되는가**가 실제 동작을 바꾼다. 예를 들어 위험한 입력을 Memory에 저장하기 전에 차단하고 싶다고 해보자.
 
 ```text
 Safety
@@ -1772,19 +1327,7 @@ Safety
 Memory
 ```
 
-순서라면 위험한 요청을 먼저 걸러낼 수 있다.
-
-반대로
-
-```text
-Memory
-   ↓
-Safety
-```
-
-라면 이후 요청을 차단하더라도 이미 Memory에 기록된 뒤일 수 있다.
-
-Spring AI에서는 `order` 값으로 Advisor의 순서를 정할 수 있다.
+순서라면 위험한 요청을 먼저 걸러낼 수 있다. 반대로 Memory → Safety라면 이후 요청을 차단하더라도 이미 Memory에 기록된 뒤일 수 있다. Spring AI에서는 `order` 값으로 Advisor의 순서를 정할 수 있다.
 
 ```text
 Audit       order 0
@@ -1830,17 +1373,13 @@ Audit
 Response
 ```
 
-따라서 Advisor의 `order`는 단순한 실행 순번이 아니다.
-
-**AI 요청 Pipeline이 어떤 의미를 가지는지를 결정하는 정책**이다.
+따라서 Advisor의 `order`는 단순한 실행 순번이 아니다. **AI 요청 Pipeline이 어떤 의미를 가지는지를 결정하는 정책**이다.
 
 ---
 
 ### RAG와 Memory
 
-Advisor가 흥미로운 이유는 이전에 따로 배웠던 기능들도 이 Pipeline 안에서 다시 볼 수 있기 때문이다.
-
-예를 들어 RAG의 기본 흐름은 다음과 같다.
+Advisor가 흥미로운 이유는 이전에 따로 배웠던 기능들도 이 Pipeline 안에서 다시 볼 수 있기 때문이다. 예를 들어 RAG의 기본 흐름은 다음과 같다.
 
 ```text
 사용자 질문
@@ -1854,19 +1393,7 @@ Prompt에 Context 추가
 Model
 ```
 
-결국 모델 호출 전에
-
-```text
-검색하고
-
-검색 결과를 Prompt에 넣는다.
-```
-
-는 요청 처리가 추가되는 구조다.
-
-Spring AI에서는 이런 RAG 처리를 `QuestionAnswerAdvisor`나 `RetrievalAugmentationAdvisor` 같은 Advisor를 통해 `ChatClient`에 조립할 수 있다.
-
-Chat Memory 역시 비슷하다.
+결국 모델 호출 전에 검색하고 검색 결과를 Prompt에 넣는 요청 처리가 추가되는 구조다. Spring AI에서는 이런 RAG 처리를 `QuestionAnswerAdvisor`나 `RetrievalAugmentationAdvisor` 같은 Advisor를 통해 `ChatClient`에 조립할 수 있다. Chat Memory 역시 비슷하다.
 
 ```text
 현재 질문
@@ -1918,21 +1445,13 @@ RAG Advisor
 LLM
 ```
 
-여기서 순서를 바꾸면 모델에게 전달되는 Context를 구성하는 방식 역시 달라질 수 있다.
-
-결국 Advisor는 단순히 Logging을 붙이는 부가기능 정도가 아니다.
-
-> **ChatClient 요청이 모델에 도달하기 전 어떤 Context와 정책을 거칠 것인지를 조립하는 Pipeline**
-
-으로 볼 수 있다.
+여기서 순서를 바꾸면 모델에게 전달되는 Context를 구성하는 방식 역시 달라질 수 있다. 결국 Advisor는 단순히 Logging을 붙이는 부가기능 정도가 아니다. **ChatClient 요청이 모델에 도달하기 전 어떤 Context와 정책을 거칠 것인지를 조립하는 Pipeline**으로 볼 수 있다.
 
 ---
 
 ## 하나의 AI Application
 
-여기까지 오면 처음의 단순한 LLM 호출과는 구조가 상당히 달라진다.
-
-처음에는 이 정도였다.
+여기까지 오면 처음의 단순한 LLM 호출과는 구조가 상당히 달라진다. 처음에는 이 정도였다.
 
 ```text
 User
@@ -1990,11 +1509,7 @@ Tool
 Response
 ```
 
-MCP를 붙이면 Tool의 구현 위치도 Application 밖으로 확장된다.
-
-그리고 Advisor는 이 전체 모델 호출 Pipeline 앞뒤에 공통 정책을 적용한다.
-
-Spring Application의 구조로 한 번에 보면 다음과 같다.
+MCP를 붙이면 Tool의 구현 위치도 Application 밖으로 확장된다. 그리고 Advisor는 이 전체 모델 호출 Pipeline 앞뒤에 공통 정책을 적용한다. Spring Application의 구조로 한 번에 보면 다음과 같다.
 
 ![사용자 요청이 Controller, Service, ChatClient와 Advisor Chain을 거쳐 LLM에 가고, Tool이 필요하면 Local, Search, MCP Tool을 실행한 뒤 LLM이 다시 판단해 최종 응답을 만드는 전체 흐름](./images/tool-calling-agent-mcp-3.svg)
 
@@ -2020,23 +1535,7 @@ Advisor
 → AI 요청과 응답에 공통 Context와 정책을 적용한다.
 ```
 
-Spring AI의 역할은 이 모든 판단을 대신해주는 것이 아니다.
-
-대신 각각 따로 구현하면 복잡해질 AI Application의 요소들을
-
-```text
-ChatClient
-
-Advisor
-
-RAG
-
-Tool
-
-MCP
-```
-
-같은 추상화를 통해 Spring Application 안에서 조립할 수 있도록 해준다.
+Spring AI의 역할은 이 모든 판단을 대신해주는 것이 아니다. 대신 각각 따로 구현하면 복잡해질 AI Application의 요소들을 ChatClient, Advisor, RAG, Tool, MCP 같은 추상화를 통해 Spring Application 안에서 조립할 수 있도록 해준다.
 
 ---
 
@@ -2044,47 +1543,21 @@ MCP
 
 LLM Application을 처음 접하면 가장 중요한 것은 모델 자체처럼 보인다.
 
-```text
-어떤 모델을 사용할까?
+- 어떤 모델을 사용할까?
+- Prompt를 어떻게 작성할까?
 
-Prompt를 어떻게 작성할까?
-```
+물론 중요하다. 하지만 실제 서비스로 갈수록 다른 질문들이 함께 등장한다.
 
-물론 중요하다.
+- 모델에게 어떤 지식을 제공할 것인가?
+- 어떤 기능까지 사용할 수 있게 할 것인가?
+- 어떤 값은 모델에게 맡기지 않을 것인가?
+- 실제 행동의 허용 여부는 어디서 검증할 것인가?
+- 여러 행동이 필요하면 어떻게 반복할 것인가?
+- 그 반복은 언제 멈출 것인가?
+- 외부 Tool은 어떤 방식으로 연결할 것인가?
+- 모든 AI 요청에 적용되는 정책은 어디에 둘 것인가?
 
-하지만 실제 서비스로 갈수록 다른 질문들이 함께 등장한다.
-
-```text
-모델에게 어떤 지식을 제공할 것인가?
-
-어떤 기능까지 사용할 수 있게 할 것인가?
-
-어떤 값은 모델에게 맡기지 않을 것인가?
-
-실제 행동의 허용 여부는 어디서 검증할 것인가?
-
-여러 행동이 필요하면 어떻게 반복할 것인가?
-
-그 반복은 언제 멈출 것인가?
-
-외부 Tool은 어떤 방식으로 연결할 것인가?
-
-모든 AI 요청에 적용되는 정책은 어디에 둘 것인가?
-```
-
-이 질문들을 하나씩 해결하면서
-
-```text
-RAG
-Tool
-Agent
-MCP
-Advisor
-```
-
-같은 구조가 등장한다.
-
-이를 가장 크게 보면 다음처럼 정리할 수 있다.
+이 질문들을 하나씩 해결하면서 RAG, Tool, Agent, MCP, Advisor 같은 구조가 등장한다. 이를 가장 크게 보면 다음처럼 정리할 수 있다.
 
 ```text
 RAG

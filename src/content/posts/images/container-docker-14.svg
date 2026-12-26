@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 198" width="560" height="198" role="img" aria-label="Image A는 Layer A, B, C로, Image B는 Layer A, B, D로 되어 있고 Layer A와 B를 함께 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="20" y="40" width="200" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="340" y="40" width="200" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="92" width="520" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="20" y="144" width="520" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="120" y="24" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Image A</text>
+<text x="440" y="24" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Image B</text>
+<text x="120" y="66.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Layer C</text>
+<text x="440" y="66.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Layer D</text>
+<text x="280" y="118.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Layer B</text>
+<text x="280" y="170.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Layer A</text>
+</svg>

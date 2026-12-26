@@ -5,30 +5,23 @@ series: cicd
 description: "보안 그룹, Docker 설치, docker-compose와 application.yml 등 배포 전에 EC2에 준비한 것."
 ---
 
-GitHub Actions 파일만 작성한다고 자동 배포가 되는 것은 아니다. EC2에도 Docker 기반 배포를 위한 준비가 필요하다.
+GitHub Actions 파일만 작성한다고 자동 배포가 되는 것은 아니다. EC2에도 Docker 기반 배포를 위한 준비가 필요하다. EC2에서 수행한 작업은 크게 다음과 같다.
 
-EC2에서 수행한 작업은 크게 다음과 같다.
-
-```text
 1. 보안 그룹 설정
 2. Docker 설치
 3. Docker Compose 사용 가능 여부 확인
 4. ubuntu 사용자를 docker 그룹에 추가
 5. 배포 디렉토리 생성
-6. docker-compose.yml 작성
-7. application.yml 작성
+6. `docker-compose.yml` 작성
+7. `application.yml` 작성
 8. 필요한 환경 변수 또는 .env 파일 구성
 9. GHCR 이미지 pull 가능 여부 확인
-```
 
 ---
 
-
 ## 보안 그룹 설정
 
-보안 그룹에서는 필요한 포트만 열어야 한다.
-
-기본적으로 필요한 포트는 다음과 같다.
+보안 그룹에서는 필요한 포트만 열어야 한다. 기본적으로 필요한 포트는 다음과 같다.
 
 ```text
 22
@@ -57,9 +50,7 @@ ports:
   - "127.0.0.1:8080:8080"
 ```
 
-이 설정은 EC2 외부에서 직접 `8080` 포트로 접근하지 못하게 하고, EC2 내부에서만 접근 가능하게 만든다.
-
-이 구조는 보통 Nginx를 앞단에 둘 때 사용한다.
+이 설정은 EC2 외부에서 직접 `8080` 포트로 접근하지 못하게 하고, EC2 내부에서만 접근 가능하게 만든다. 이 구조는 보통 Nginx를 앞단에 둘 때 사용한다.
 
 ```text
 외부 사용자
@@ -79,9 +70,7 @@ Spring Boot app
 
 ## Docker 설치
 
-EC2에서 Docker를 설치했다.
-
-설치 후 다음 명령으로 정상 설치 여부를 확인할 수 있다.
+EC2에서 Docker를 설치했다. 설치 후 다음 명령으로 정상 설치 여부를 확인할 수 있다.
 
 ```bash
 docker --version
@@ -100,23 +89,15 @@ docker compose up -d
 
 ## Docker 권한 설정
 
-Ubuntu에서 Docker를 설치하면 기본적으로 Docker 명령 실행에 root 권한이 필요할 수 있다.
-
-GitHub Actions는 EC2에 `ubuntu` 사용자로 접속하기 때문에, `ubuntu` 사용자가 Docker 명령을 실행할 수 있어야 한다.
-
-이를 위해 다음 명령을 실행했다.
+Ubuntu에서 Docker를 설치하면 기본적으로 Docker 명령 실행에 root 권한이 필요할 수 있다. GitHub Actions는 EC2에 `ubuntu` 사용자로 접속하기 때문에, `ubuntu` 사용자가 Docker 명령을 실행할 수 있어야 한다. 이를 위해 다음 명령을 실행했다.
 
 ```bash
 sudo usermod -aG docker ubuntu
 ```
 
-이후 SSH 재접속을 해야 그룹 권한이 반영된다.
+이후 SSH 재접속을 해야 그룹 권한이 반영된다. 권한 설정이 되어 있지 않으면 다음과 같은 에러가 발생할 수 있다.
 
-권한 설정이 되어 있지 않으면 다음과 같은 에러가 발생할 수 있다.
-
-```text
-permission denied while trying to connect to the Docker daemon socket
-```
+> permission denied while trying to connect to the Docker daemon socket
 
 ---
 
@@ -148,9 +129,7 @@ cd ~/solvesync
 
 ## EC2 Docker Compose 구성
 
-EC2에는 `~/solvesync/docker-compose.yml` 파일을 작성했다.
-
-예시는 다음과 같다.
+EC2에는 `~/solvesync/docker-compose.yml` 파일을 작성했다. 예시는 다음과 같다.
 
 ```yaml
 services:
@@ -213,9 +192,7 @@ app:
   container_name: solvesync-app
 ```
 
-`app` 서비스는 Spring Boot 애플리케이션 컨테이너다.
-
-이미지는 GHCR에 업로드된 다음 이미지를 사용한다.
+`app` 서비스는 Spring Boot 애플리케이션 컨테이너다. 이미지는 GHCR에 업로드된 다음 이미지를 사용한다.
 
 ```text
 ghcr.io/solvesyncproject/solve_sync_spring_server:latest
@@ -241,18 +218,12 @@ EC2에 있는 `application.yml`을 컨테이너 내부 `/app/config/application.
 ```text
 EC2
 ~/solvesync/application.yml
-
-→ 컨테이너 내부
+  ▼
+컨테이너 내부
 /app/config/application.yml
 ```
 
-`ro`는 read-only를 의미한다.
-
-즉, 컨테이너 내부에서 이 파일을 수정할 수 없도록 읽기 전용으로 마운트한다.
-
-이렇게 구성한 이유는 애플리케이션 이미지와 운영 설정을 분리하기 위해서다.
-
-Docker 이미지에는 jar 파일만 포함하고, DB 주소, RabbitMQ 주소, OAuth Secret, JWT Secret 같은 운영 설정은 EC2의 설정 파일에서 관리한다.
+`ro`는 read-only를 의미한다. 즉, 컨테이너 내부에서 이 파일을 수정할 수 없도록 읽기 전용으로 마운트한다. 이렇게 구성한 이유는 애플리케이션 이미지와 운영 설정을 분리하기 위해서다. Docker 이미지에는 jar 파일만 포함하고, DB 주소, RabbitMQ 주소, OAuth Secret, JWT Secret 같은 운영 설정은 EC2의 설정 파일에서 관리한다.
 
 ---
 
@@ -263,11 +234,7 @@ ports:
   - "127.0.0.1:8080:8080"
 ```
 
-이 설정은 EC2 내부의 `127.0.0.1:8080`을 컨테이너 내부의 `8080` 포트와 연결한다.
-
-외부에서 직접 8080 포트로 접근할 수 없고, EC2 내부에서만 접근 가능하다.
-
-이 방식은 Nginx를 앞단에 둘 때 적절하다.
+이 설정은 EC2 내부의 `127.0.0.1:8080`을 컨테이너 내부의 `8080` 포트와 연결한다. 외부에서 직접 8080 포트로 접근할 수 없고, EC2 내부에서만 접근 가능하다. 이 방식은 Nginx를 앞단에 둘 때 적절하다.
 
 ```text
 Nginx
@@ -285,13 +252,7 @@ depends_on:
   - rabbitmq
 ```
 
-`app` 컨테이너가 `mysql`, `rabbitmq` 컨테이너보다 뒤에 실행되도록 설정한다.
-
-다만 주의할 점이 있다.
-
-`depends_on`은 컨테이너의 시작 순서를 보장하지만, MySQL이나 RabbitMQ가 완전히 준비된 상태인지까지 보장하지는 않는다.
-
-즉, 다음 차이를 이해해야 한다.
+`app` 컨테이너가 `mysql`, `rabbitmq` 컨테이너보다 뒤에 실행되도록 설정한다. 다만 주의할 점이 있다. `depends_on`은 컨테이너의 시작 순서를 보장하지만, MySQL이나 RabbitMQ가 완전히 준비된 상태인지까지 보장하지는 않는다. 즉, 다음 차이를 이해해야 한다.
 
 ```text
 depends_on이 보장하는 것
@@ -323,17 +284,13 @@ mysql:
   restart: always
 ```
 
-MySQL 컨테이너를 실행하는 설정이다.
-
-`MYSQL_ROOT_PASSWORD`는 직접 작성하지 않고 `.env` 파일에서 가져오도록 했다.
+MySQL 컨테이너를 실행하는 설정이다. `MYSQL_ROOT_PASSWORD`는 직접 작성하지 않고 `.env` 파일에서 가져오도록 했다.
 
 ```env
 MYSQL_ROOT_PASSWORD=실제비밀번호
 ```
 
-DB 데이터는 컨테이너 내부에만 저장하면 안 된다. 컨테이너가 삭제되면 데이터도 함께 사라질 수 있기 때문이다.
-
-그래서 Docker volume을 사용했다.
+DB 데이터는 컨테이너 내부에만 저장하면 안 된다. 컨테이너가 삭제되면 데이터도 함께 사라질 수 있기 때문이다. 그래서 Docker volume을 사용했다.
 
 ```yaml
 volumes:
@@ -357,11 +314,7 @@ rabbitmq:
   restart: always
 ```
 
-RabbitMQ 컨테이너를 실행하는 설정이다.
-
-`rabbitmq:3.13-management` 이미지를 사용하면 RabbitMQ 관리 UI도 함께 제공된다.
-
-RabbitMQ도 내부 상태를 유지해야 할 수 있으므로 volume을 연결했다.
+RabbitMQ 컨테이너를 실행하는 설정이다. `rabbitmq:3.13-management` 이미지를 사용하면 RabbitMQ 관리 UI도 함께 제공된다. RabbitMQ도 내부 상태를 유지해야 할 수 있으므로 volume을 연결했다.
 
 ```yaml
 volumes:
@@ -383,11 +336,7 @@ dozzle:
   restart: always
 ```
 
-Dozzle은 Docker 컨테이너 로그를 웹에서 확인할 수 있게 해주는 도구다.
-
-다만 Dozzle은 컨테이너 로그를 볼 수 있기 때문에 외부에 직접 공개하면 위험할 수 있다. 로그에는 DB 연결 정보, 에러 메시지, 토큰 관련 정보 등이 포함될 수 있기 때문이다.
-
-따라서 다음처럼 로컬 바인딩으로 제한했다.
+Dozzle은 Docker 컨테이너 로그를 웹에서 확인할 수 있게 해주는 도구다. 다만 Dozzle은 컨테이너 로그를 볼 수 있기 때문에 외부에 직접 공개하면 위험할 수 있다. 로그에는 DB 연결 정보, 에러 메시지, 토큰 관련 정보 등이 포함될 수 있기 때문이다. 따라서 다음처럼 로컬 바인딩으로 제한했다.
 
 ```yaml
 ports:
@@ -400,34 +349,26 @@ ports:
 
 ## application.yml 구성
 
-로컬 환경과 Docker Compose 배포 환경은 DB와 RabbitMQ 주소가 다르다.
-
-로컬에서 Spring Boot를 직접 실행하는 경우에는 보통 다음처럼 접근한다.
+로컬 환경과 Docker Compose 배포 환경은 DB와 RabbitMQ 주소가 다르다. 로컬에서 Spring Boot를 직접 실행하는 경우에는 보통 다음처럼 접근한다.
 
 ```yaml
 spring:
   datasource:
     url: jdbc:mysql://localhost:3307/solvesync
 
-rabbitmq:
-  host: localhost
+  rabbitmq:
+    host: localhost
 ```
 
-하지만 EC2 배포 환경에서는 Spring Boot 애플리케이션도 컨테이너 안에서 실행된다.
-
-컨테이너 안에서 `localhost`는 EC2 서버 자체가 아니라 해당 컨테이너 자신을 의미한다.
-
-즉, app 컨테이너 내부에서 `localhost:3306`으로 접근하면 MySQL 컨테이너가 아니라 app 컨테이너 자기 자신을 바라보게 된다.
-
-따라서 Docker Compose 환경에서는 서비스 이름으로 접근해야 한다.
+하지만 EC2 배포 환경에서는 Spring Boot 애플리케이션도 컨테이너 안에서 실행된다. 컨테이너 안에서 `localhost`는 EC2 서버 자체가 아니라 해당 컨테이너 자신을 의미한다. 즉, app 컨테이너 내부에서 `localhost:3306`으로 접근하면 MySQL 컨테이너가 아니라 app 컨테이너 자기 자신을 바라보게 된다. 따라서 Docker Compose 환경에서는 서비스 이름으로 접근해야 한다.
 
 ```yaml
 spring:
   datasource:
     url: jdbc:mysql://mysql:3306/solvesync
 
-rabbitmq:
-  host: rabbitmq
+  rabbitmq:
+    host: rabbitmq
 ```
 
 Docker Compose는 같은 Compose 네트워크 안에서 서비스 이름을 DNS처럼 사용할 수 있게 해준다.
@@ -457,9 +398,7 @@ spring:
       ddl-auto: create
 ```
 
-하지만 운영 환경에서 `create`를 사용하면 애플리케이션 재시작 시 테이블을 다시 생성하면서 데이터가 삭제될 수 있다.
-
-따라서 배포 환경에서는 최소한 다음처럼 설정했다.
+하지만 운영 환경에서 `create`를 사용하면 애플리케이션 재시작 시 테이블을 다시 생성하면서 데이터가 삭제될 수 있다. 따라서 배포 환경에서는 최소한 다음처럼 설정했다.
 
 ```yaml
 spring:
@@ -468,11 +407,7 @@ spring:
       ddl-auto: update
 ```
 
-다만 `update`도 완전한 운영용 스키마 관리 방식은 아니다.
-
-실제 운영 단계에서는 Flyway나 Liquibase 같은 DB 마이그레이션 도구를 사용하는 것이 더 안전하다.
-
-정리하면 다음과 같다.
+다만 `update`도 완전한 운영용 스키마 관리 방식은 아니다. 실제 운영 단계에서는 Flyway나 Liquibase 같은 DB 마이그레이션 도구를 사용하는 것이 더 안전하다. 정리하면 다음과 같다.
 
 ```text
 create

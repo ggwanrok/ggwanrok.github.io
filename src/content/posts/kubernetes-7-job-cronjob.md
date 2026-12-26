@@ -1,5 +1,5 @@
 ---
-title: "Kubernetes Resource 관리 7 - Job, Cronjob"
+title: "Kubernetes Resource 관리 7 - Job, CronJob"
 date: 2025-12-10T17:21:51.198+09:00
 series: cloud-native
 description: "일회성 작업을 실행하는 Job과 정해진 주기로 Job을 만드는 CronJob을 CLI와 YAML로 다루기."
@@ -175,7 +175,7 @@ spec:
     - 해당 숫자가 채워질 때까지 수행실패를 하게된다면, job수행 실패로 끝난다.
       - 성공을 보장하는게 아닌, 정해진 횟수까지 재시도한다는게 이런 뜻이다.
 
-## Cronjob
+## CronJob
 
 ![매시간 실행되는 CronJob이 01:00, 02:00, 03:00에 Job을 하나씩 만들고 각 Job이 Pod를 실행하는 구조](./images/kubernetes-7-job-cronjob-2.svg)
 
@@ -196,7 +196,7 @@ spec:
         spec:
           restartPolicy: Never
           containers:
-          - name: secloudi-container
+          - name: secloudit-container
             image: kubetm/init
             command: ["sh", "-c", "echo 'start';sleep 20; echo 'end'"]
           terminationGracePeriodSeconds: 0
@@ -332,7 +332,7 @@ spec:
         spec:
           restartPolicy: Never
           containers:
-          - name: secloudi-container
+          - name: secloudit-container
             image: kubetm/init
             command: ["sh", "-c", "echo 'start';sleep 20; echo 'end'"]
           terminationGracePeriodSeconds: 0

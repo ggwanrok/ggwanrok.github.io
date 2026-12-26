@@ -9,9 +9,7 @@ Java에서 `static`을 설명할 때 가장 많이 듣는 말은 아마 이것�
 
 > `static`은 객체를 생성하지 않아도 사용할 수 있고, 모든 객체가 공유한다.
 
-사용법을 설명하기에는 충분하다. 하지만 한 가지 의문이 남는다.
-
-객체가 만들어지지도 않았는데 `static`은 **언제 만들어진 걸까?**
+사용법을 설명하기에는 충분하다. 하지만 한 가지 의문이 남는다. 객체가 만들어지지도 않았는데 `static`은 **언제 만들어진 걸까?**
 
 ```java
 class Counter {
@@ -29,13 +27,11 @@ public class Main {
 }
 ```
 
-`c1`, `c2`가 만들어지기 전에도 `Counter.total`에는 접근할 수 있다.
-
-반면 `count`는 반드시 객체가 있어야 한다.
+`c1`, `c2`가 만들어지기 전에도 `Counter.total`에는 접근할 수 있다. 반면 `count`는 반드시 객체가 있어야 한다.
 
 ```java
-c1.count;
-c2.count;
+System.out.println(c1.count);
+System.out.println(c2.count);
 ```
 
 이 차이는 단순히 `static은 공유된다`는 특징에서 생기는 것이 아니다.
@@ -65,9 +61,7 @@ Counter c2 = new Counter();
 
 ![Heap에 있는 Counter 객체 A와 B가 각자 count = 10을 가진 모습](./images/java-static-1.svg)
 
-인스턴스 변수의 초기화는 인스턴스가 생성될 때마다 수행된다.
-
-`static`은 다르다.
+인스턴스 변수의 초기화는 인스턴스가 생성될 때마다 수행된다. `static`은 다르다.
 
 ```java
 class Counter {
@@ -75,11 +69,7 @@ class Counter {
 }
 ```
 
-`total`은 `Counter` 인스턴스에 속하지 않는다.
-
-**Counter라는 클래스 자체에 속하는 class variable**이다.
-
-그래서 객체를 열 개 만들더라도 `total`이 열 개 만들어지는 것이 아니다.
+`total`은 `Counter` 인스턴스에 속하지 않는다. **Counter라는 클래스 자체에 속하는 class variable**이다. 그래서 객체를 열 개 만들더라도 `total`이 열 개 만들어지는 것이 아니다.
 
 ![Object A와 Object B가 Counter Class의 static total 하나를 함께 쓰는 구조](./images/java-static-2.svg)
 
@@ -102,9 +92,7 @@ Linking
 Initialization
 ```
 
-`static`을 이해할 때 중요한 것은 **Preparation과 Initialization을 구분하는 것**이다.
-
-다음 코드가 있다고 하자.
+`static`을 이해할 때 중요한 것은 **Preparation과 Initialization을 구분하는 것**이다. 다음 코드가 있다고 하자.
 
 ```java
 class Counter {
@@ -190,20 +178,14 @@ public class Main {
 
 실행 흐름은 다음과 같다.
 
-```text
-start
+> start
+>
+> static 초기화
+>
+> instance 초기화
+> instance 초기화
 
-static 초기화
-
-instance 초기화
-instance 초기화
-```
-
-`static` 초기화는 클래스 초기화 과정에서 한 번 실행된다.
-
-반면 instance 초기화는 객체를 생성할 때마다 실행된다. 클래스의 static initializer와 static field initializer는 클래스 초기화 과정에서 수행되고, instance field initializer는 인스턴스 생성마다 수행된다.
-
-이 한 번의 차이가 `static`의 대부분의 특징을 만든다.
+`static` 초기화는 클래스 초기화 과정에서 한 번 실행된다. 반면 instance 초기화는 객체를 생성할 때마다 실행된다. 클래스의 static initializer와 static field initializer는 클래스 초기화 과정에서 수행되고, instance field initializer는 인스턴스 생성마다 수행된다. 이 한 번의 차이가 `static`의 대부분의 특징을 만든다.
 
 ```text
 Class
@@ -219,19 +201,7 @@ new
 
 ### 초기화 시점
 
-여기서 흔히 하는 오해가 하나 있다.
-
-```text
-프로그램 실행
-=
-모든 static 즉시 초기화
-```
-
-는 아니다.
-
-클래스 초기화는 해당 클래스가 처음 **적극적으로 사용(active use)** 될 때 발생한다.
-
-대표적으로 객체를 생성하거나, static 메서드를 호출하거나, non-constant static field를 읽거나 쓰는 경우가 이에 해당한다. JVM 수준에서는 `new`, `getstatic`, `putstatic`, `invokestatic` 등의 실행이 클래스 초기화를 유발할 수 있다. 
+여기서 흔히 하는 오해가 하나 있다. 프로그램을 실행하면 모든 static이 즉시 초기화된다는 생각이다. 하지만 그렇지 않다. 클래스 초기화는 해당 클래스가 처음 **적극적으로 사용(active use)** 될 때 발생한다. 대표적으로 객체를 생성하거나, static 메서드를 호출하거나, non-constant static field를 읽거나 쓰는 경우가 이에 해당한다. JVM 수준에서는 `new`, `getstatic`, `putstatic`, `invokestatic` 등의 실행이 클래스 초기화를 유발할 수 있다.
 
 ```java
 class A {
@@ -241,23 +211,7 @@ class A {
 }
 ```
 
-`A`가 프로그램에 존재한다고 해서 반드시 프로그램 시작 즉시 위 코드가 실행되는 것은 아니다.
-
-```java
-new A();
-```
-
-처럼 실제 사용이 발생하면 클래스 초기화가 필요해진다.
-
-그래서 `static`을
-
-> 프로그램 시작부터 끝까지 존재하는 변수
-
-라고 외우는 것보다는
-
-> **클래스의 생명주기에 귀속된 변수**
-
-라고 이해하는 편이 정확하다.
+`A`가 프로그램에 존재한다고 해서 반드시 프로그램 시작 즉시 위 코드가 실행되는 것은 아니다. `new A();`처럼 실제 사용이 발생하면 클래스 초기화가 필요해진다. 그래서 `static`을 **프로그램 시작부터 끝까지 존재하는 변수**라고 외우는 것보다는 **클래스의 생명주기에 귀속된 변수**라고 이해하는 편이 정확하다.
 
 ---
 
@@ -267,18 +221,8 @@ new A();
 
 ![Class가 로딩과 링킹, 준비, 초기화를 거치며 static 값이 정해지고 그 뒤 new로 만든 인스턴스가 각각 생기는 순서](./images/java-static-3.svg)
 
-`static`은 **클래스를 기준으로 한 번 준비되고 초기화된다.**
-
-일반 필드는 **객체를 기준으로 객체가 생성될 때마다 만들어지고 초기화된다.**
+`static`은 **클래스를 기준으로 한 번 준비되고 초기화된다.** 일반 필드는 **객체를 기준으로 객체가 생성될 때마다 만들어지고 초기화된다.**
 
 **처음부터 객체가 아니라 클래스에 귀속되어 있기 때문에 나타나는 결과다.**
 
-결국 Java에서 `static`을 판단하는 가장 좋은 기준은
-
-> 객체 없이 호출할 수 있는가?
-
-보다
-
-> **이 상태와 동작의 주인은 객체인가, 클래스인가?**
-
-에 가깝다.
+결국 Java에서 `static`을 판단하는 가장 좋은 기준은 **객체 없이 호출할 수 있는가?**보다 **이 상태와 동작의 주인은 객체인가, 클래스인가?**에 가깝다.

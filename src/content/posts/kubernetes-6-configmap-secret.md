@@ -75,7 +75,7 @@ $ kubectl logs secloudit-pod --namespace secloudit-namespace
 1. configmap 만들기.
 
 ```console
-ubuntu@mgr-cluster1:~$ kubectl create cm mgr-configmap --from-literal=SECLOUDIT="아주잘됨티비라고 할 수 있죠 이건"
+ubuntu@mgr-cluster1:~$ kubectl create cm mgr-configmap --from-literal=SECLOUDIT="hello from configmap"
 configmap/mgr-configmap created
 ```
 
@@ -111,16 +111,14 @@ spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          2
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl logs -f mgr-pod
-아주잘됨티비라고 할 수 있죠 이건
-아주잘됨티비라고 할 수 있죠 이건
-아주잘됨티비라고 할 수 있죠 이건
+hello from configmap
+hello from configmap
+hello from configmap
 ```
 
 ### configMapRef를 사용한 방식
 
-앞선 방식에서는 특정 key-value값만 가져오는 방식이다.
-
-지금 방식은 ConfigMap에 등록된 모든 key-value를 가져오게 된다.
+앞선 방식에서는 특정 key-value값만 가져오는 방식이다. 지금 방식은 ConfigMap에 등록된 모든 key-value를 가져오게 된다.
 
 ```bash
 # kubectl create configmap {CONFIG_MAP_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
@@ -207,7 +205,7 @@ $ kubectl create secret generic secloudit-secret --from-literal=SECLOUDIT="Platf
 - cli 방식으로도 secret 정보를 저장해둘 수 있는데, 이 때에는 value값을 인코딩하지 않고 넣어야 한다.
 
 ```console
-ubuntu@mgr-cluster1:~$ kubectl create secret generic mgr-secret --from-literal=SECLOUDIT="으아아아아아집갈래"
+ubuntu@mgr-cluster1:~$ kubectl create secret generic mgr-secret --from-literal=SECLOUDIT="sample-secret-value-for-pod"
 secret/mgr-secret created
 ubuntu@mgr-cluster1:~$ kubectl describe secret mgr-secret
 Name:         mgr-secret
@@ -235,7 +233,7 @@ Data
 ====
 SECLOUDIT:
 ----
-아주잘됨티비라고 할 수 있죠 이건
+hello from configmap
 
 
 BinaryData
@@ -293,10 +291,10 @@ $ kubectl get pod secloudit-pod --namespace=secloudit-namespace
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl logs -f mgr-scr-pod
-으아아아아아집갈래
-으아아아아아집갈래
-으아아아아아집갈래
-으아아아아아집갈래
+sample-secret-value-for-pod
+sample-secret-value-for-pod
+sample-secret-value-for-pod
+sample-secret-value-for-pod
 ```
 
 - 해당 시크릿 정보를 통해 배포된 파드의 로그를 통해서 secret 정보가 정상적으로 사용됨을 알 수 있다.
@@ -304,7 +302,7 @@ ubuntu@mgr-cluster1:~$ kubectl logs -f mgr-scr-pod
 ```console
 ubuntu@mgr-cluster1:~$ kubectl exec -it mgr-scr-pod -- sh
 / # env
-SECLOUDIT_ENV=으아아아아아집갈래
+SECLOUDIT_ENV=sample-secret-value-for-pod
 ```
 
 - 또한 해당 파드에 직접 접근하여 환경변수로 secret 정보가 디코딩 된 상태로 잘 불러와졌음을 알 수 있다.
@@ -418,13 +416,7 @@ SECLOUDIT_ENV=으아아아아아집갈래
 
 ### 응용
 
-직접 개발한 어플리케이션이라면 환경변수를 읽도록 만들면 되니 여기서 멈춰도 된다.
-
-하지만 Redis, Nginx, MySQL처럼 **이미 만들어진 소프트웨어**를 그대로 가져다 쓰는 경우가 많다.
-
-이런 소프트웨어는 대부분 환경변수가 아니라 **설정 파일**을 읽도록 만들어져 있다.
-
-이때 Secret이나 ConfigMap을 볼륨으로 마운트하면, 그 내용이 컨테이너 안에 **파일**로 나타난다.
+직접 개발한 어플리케이션이라면 환경변수를 읽도록 만들면 되니 여기서 멈춰도 된다. 하지만 Redis, Nginx, MySQL처럼 **이미 만들어진 소프트웨어**를 그대로 가져다 쓰는 경우가 많다. 이런 소프트웨어는 대부분 환경변수가 아니라 **설정 파일**을 읽도록 만들어져 있다. 이때 Secret이나 ConfigMap을 볼륨으로 마운트하면, 그 내용이 컨테이너 안에 **파일**로 나타난다.
 
 소프트웨어는 평소처럼 지정된 경로의 파일을 읽기만 하면 되므로, **사용하는 이미지를 수정하지 않고** 설정을 끼워넣을 수 있게 된다.
 

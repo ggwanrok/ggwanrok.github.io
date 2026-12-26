@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 270" width="620" height="270" role="img" aria-label="Container A, B, C가 각자 Application과 Runtime, Library를 가지고 Host의 Linux Kernel 하나를 함께 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="10" y="10" width="192" height="140" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="214" y="10" width="192" height="140" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="418" y="10" width="192" height="140" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="24" y="46" width="164" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="24" y="96" width="164" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="228" y="46" width="164" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="228" y="96" width="164" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="432" y="46" width="164" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="432" y="96" width="164" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="10" y="164" width="600" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="10" y="216" width="600" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="24" y="33" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Container A</text>
+<text x="106" y="71.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Application</text>
+<text x="106" y="121.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Runtime / Lib</text>
+<text x="228" y="33" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Container B</text>
+<text x="310" y="71.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Application</text>
+<text x="310" y="121.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Runtime / Lib</text>
+<text x="432" y="33" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Container C</text>
+<text x="514" y="71.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Application</text>
+<text x="514" y="121.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Runtime / Lib</text>
+<text x="310" y="190.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Linux Kernel</text>
+<text x="310" y="242.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Host</text>
+</svg>
