@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 388" width="580" height="388" role="img" aria-label="PaaS에서는 개발자가 응용 SW만 코딩하면 PaaS가 SW 플랫폼을 컨테이너로 자동 구성하고, 그 아래 가상머신은 IaaS가 자동으로 구성한다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 574 388" width="574" height="388" role="img" aria-label="PaaS에서는 개발자가 응용 SW만 코딩하면 PaaS가 SW 플랫폼을 컨테이너로 자동 구성하고, 그 아래 가상머신은 IaaS가 자동으로 구성한다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="224" y="8" width="113" height="180" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="230" y="40" width="101" height="140" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="341" y="8" width="113" height="180" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

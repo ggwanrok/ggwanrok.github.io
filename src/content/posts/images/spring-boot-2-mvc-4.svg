@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 310" width="500" height="310" role="img" aria-label="Tomcat, DispatcherServlet, HandlerMapping, HandlerAdapter까지는 Framework 영역이고 Controller, Service, Repository는 개발자 영역이라는 구분" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 490 310" width="490" height="310" role="img" aria-label="Tomcat, DispatcherServlet, HandlerMapping, HandlerAdapter까지는 Framework 영역이고 Controller, Service, Repository는 개발자 영역이라는 구분" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="12" y="12" width="214" height="286" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="274" y="12" width="214" height="286" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="32" y="46" width="174" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 260" width="660" height="260" role="img" aria-label="np-test-1 네임스페이스에서 나온 트래픽이 NetworkPolicy를 거쳐 np-test-2 네임스페이스로 들어가고, 각 네임스페이스 안에서는 Service가 envoy sidecar를 가진 Pod로 연결되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 0 648 260" width="648" height="260" role="img" aria-label="np-test-1 네임스페이스에서 나온 트래픽이 NetworkPolicy를 거쳐 np-test-2 네임스페이스로 들어가고, 각 네임스페이스 안에서는 Service가 envoy sidecar를 가진 Pod로 연결되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="14" y="12" width="210" height="236" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="30" y="144" width="178" height="88" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="436" y="12" width="210" height="236" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

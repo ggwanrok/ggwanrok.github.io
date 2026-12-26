@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 394" width="676" height="394" role="img" aria-label="관리자가 스토리지를 연결하고 PV를 만들면 사용자가 PVC를 만들어 PV에 묶고 파드에서 쓰는 흐름 가운데 사용자 쪽을 강조한 그림" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 0 668 394" width="668" height="394" role="img" aria-label="관리자가 스토리지를 연결하고 PV를 만들면 사용자가 PVC를 만들어 PV에 묶고 파드에서 쓰는 흐름 가운데 사용자 쪽을 강조한 그림" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="10" y="10" width="656" height="164" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="10" y="186" width="656" height="196" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
 <rect x="262" y="282" width="130" height="86" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

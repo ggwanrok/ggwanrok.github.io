@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 252" width="580" height="252" role="img" aria-label="서버 한 대에 운영체제와 애플리케이션 하나를 올리던 구조에서, 가상화 계층 위에 운영체제와 앱을 여러 벌 올리는 구조로 바뀐다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 0 578 252" width="578" height="252" role="img" aria-label="서버 한 대에 운영체제와 애플리케이션 하나를 올리던 구조에서, 가상화 계층 위에 운영체제와 앱을 여러 벌 올리는 구조로 바뀐다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="4" y="34" width="220" height="206" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="274" y="34" width="302" height="206" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="10" y="40" width="208" height="82" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

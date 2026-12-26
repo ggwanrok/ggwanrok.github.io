@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 152" width="330" height="152" role="img" aria-label="Dockerfile의 FROM, RUN, COPY가 각각 만든 Layer가 아래에서부터 쌓인 모습" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 320 152" width="320" height="152" role="img" aria-label="Dockerfile의 FROM, RUN, COPY가 각각 만든 Layer가 아래에서부터 쌓인 모습" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="12" y="12" width="220" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="12" y="56" width="220" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="12" y="100" width="220" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

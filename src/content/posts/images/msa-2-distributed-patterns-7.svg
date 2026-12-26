@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 326" width="360" height="326" role="img" aria-label="Database per Service에서 Local Transaction, Distributed Transaction을 거쳐 Saga의 Choreography와 Orchestration으로 이어지는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 0 342 326" width="342" height="326" role="img" aria-label="Database per Service에서 Local Transaction, Distributed Transaction을 거쳐 Saga의 Choreography와 Orchestration으로 이어지는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="75" y="12" width="210" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="75" y="76" width="210" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="75" y="140" width="210" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

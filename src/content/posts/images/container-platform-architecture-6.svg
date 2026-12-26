@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 588" width="676" height="588" role="img" aria-label="인터넷이 VPC 경계의 인터넷 게이트웨이와 라우터를 거쳐 프라이빗 서브넷 A에, 네트워크 ACL까지 거쳐 퍼블릭 서브넷 B에 연결되는 AWS 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 670 588" width="670" height="588" role="img" aria-label="인터넷이 VPC 경계의 인터넷 게이트웨이와 라우터를 거쳐 프라이빗 서브넷 A에, 네트워크 ACL까지 거쳐 퍼블릭 서브넷 B에 연결되는 AWS 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="8" y="76" width="660" height="500" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="24" y="134" width="628" height="426" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="40" y="276" width="262" height="268" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

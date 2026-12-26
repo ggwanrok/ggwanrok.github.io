@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 134" width="480" height="134" role="img" aria-label="Logging Aspect 하나가 UserService, OrderService, PaymentService에 적용되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="13 0 467 134" width="467" height="134" role="img" aria-label="Logging Aspect 하나가 UserService, OrderService, PaymentService에 적용되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="165" y="12" width="150" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
 <rect x="15" y="84" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="170" y="84" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

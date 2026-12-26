@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 850" width="676" height="850" role="img" aria-label="External User의 요청이 Floating IP와 Internet Gateway, VPC-Hub의 Network Firewall, VPC Peering을 거쳐 VPC-Spoke의 WEB, WAS, DB로 차례로 전달되는 NHN Cloud 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 670 850" width="670" height="850" role="img" aria-label="External User의 요청이 Floating IP와 Internet Gateway, VPC-Hub의 Network Firewall, VPC Peering을 거쳐 VPC-Spoke의 WEB, WAS, DB로 차례로 전달되는 NHN Cloud 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="8" y="76" width="660" height="762" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="16" y="106" width="644" height="724" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="24" y="176" width="628" height="646" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

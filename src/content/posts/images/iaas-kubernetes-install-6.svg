@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 318" width="540" height="318" role="img" aria-label="단일 Control Plane이 Node 세 개와 통신하고 각 Node가 Rook-Ceph에 쓰는 볼륨을 직접 갖는 구성" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 534 318" width="534" height="318" role="img" aria-label="단일 Control Plane이 Node 세 개와 통신하고 각 Node가 Rook-Ceph에 쓰는 볼륨을 직접 갖는 구성" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="8" y="10" width="524" height="296" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="155" y="44" width="230" height="84" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
 <rect x="22" y="200" width="154" height="84" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>

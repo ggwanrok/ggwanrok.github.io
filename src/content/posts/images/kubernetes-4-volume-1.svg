@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 352" width="676" height="352" role="img" aria-label="두 Pod가 PVC를 쓰고 PVC와 PV가 서로 묶이며, PV는 클러스터 밖 Storage와 StorageClass로 이어지고, StorageClass와 연결된 PV Controller가 PVC로 향하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 0 668 352" width="668" height="352" role="img" aria-label="두 Pod가 PVC를 쓰고 PVC와 PV가 서로 묶이며, PV는 클러스터 밖 Storage와 StorageClass로 이어지고, StorageClass와 연결된 PV Controller가 PVC로 향하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="10" y="10" width="552" height="330" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="24" y="46" width="146" height="280" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="36" y="82" width="122" height="232" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 118" width="560" height="118" role="img" aria-label="입력 데이터를 수치형과 범주형으로 나누어 처리한 뒤 모델에 합쳐 예측하는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 550 118" width="550" height="118" role="img" aria-label="입력 데이터를 수치형과 범주형으로 나누어 처리한 뒤 모델에 합쳐 예측하는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="12" y="40" width="110" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="170" y="12" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="170" y="68" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

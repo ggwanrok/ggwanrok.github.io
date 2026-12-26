@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="640" height="340" role="img" aria-label="쇼핑몰 웹이 REST API로 사용자 관리, 상품 관리, 주문 관리 서비스를 호출하고 각 서비스가 자기 데이터베이스를 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 0 628 340" width="628" height="340" role="img" aria-label="쇼핑몰 웹이 REST API로 사용자 관리, 상품 관리, 주문 관리 서비스를 호출하고 각 서비스가 자기 데이터베이스를 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="14" y="122" width="612" height="90" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="14" y="228" width="612" height="100" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="240" y="14" width="160" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>

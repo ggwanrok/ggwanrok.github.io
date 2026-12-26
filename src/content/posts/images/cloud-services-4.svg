@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 286" width="580" height="286" role="img" aria-label="Hypervisor는 OS까지 묶어 가상화하고, Container는 호스트 OS 하나 위에서 애플리케이션과 실행 환경만 묶는다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 574 286" width="574" height="286" role="img" aria-label="Hypervisor는 OS까지 묶어 가상화하고, Container는 호스트 OS 하나 위에서 애플리케이션과 실행 환경만 묶는다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="8" y="82" width="272" height="100" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="300" y="38" width="132" height="98" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="440" y="38" width="132" height="98" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>

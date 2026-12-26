@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 326" width="640" height="326" role="img" aria-label="사용자가 원하는 상태를 kube-apiserver에 전달하면 etcd가 저장하고 Scheduler가 배치를 정하고 Controller가 상태를 맞추며, Worker Node의 kubelet이 Container Runtime으로 Pod와 Container를 실행하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 630 326" width="630" height="326" role="img" aria-label="사용자가 원하는 상태를 kube-apiserver에 전달하면 etcd가 저장하고 Scheduler가 배치를 정하고 Controller가 상태를 맞추며, Worker Node의 kubelet이 Container Runtime으로 Pod와 Container를 실행하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="12" y="222" width="616" height="92" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="12" y="82" width="90" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="232" y="82" width="150" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>

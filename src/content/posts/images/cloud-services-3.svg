@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 386" width="580" height="386" role="img" aria-label="Hypervisor 방식은 앱마다 Guest OS를 따로 두고, Container 방식은 Guest OS 없이 Container Engine 위에 앱과 라이브러리만 올린다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 574 386" width="574" height="386" role="img" aria-label="Hypervisor 방식은 앱마다 Guest OS를 따로 두고, Container 방식은 Guest OS 없이 Container Engine 위에 앱과 라이브러리만 올린다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="8" y="38" width="86" height="196" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="300" y="144" width="86" height="90" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="101" y="38" width="86" height="196" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

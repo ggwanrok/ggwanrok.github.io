@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 316" width="520" height="316" role="img" aria-label="매시간 실행되는 CronJob이 01:00, 02:00, 03:00에 Job을 하나씩 만들고 각 Job이 Pod를 실행하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 0 502 316" width="502" height="316" role="img" aria-label="매시간 실행되는 CronJob이 01:00, 02:00, 03:00에 Job을 하나씩 만들고 각 Job이 Pod를 실행하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="150" y="12" width="220" height="66" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
 <rect x="20" y="164" width="140" height="46" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="20" y="258" width="140" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 76" width="640" height="76" role="img" aria-label="students와 enrollments가 1대 N, courses와 enrollments가 1대 N으로 이어진 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 630 76" width="630" height="76" role="img" aria-label="students와 enrollments가 1대 N, courses와 enrollments가 1대 N으로 이어진 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="12" y="16" width="160" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="240" y="16" width="160" height="48" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
 <rect x="468" y="16" width="160" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

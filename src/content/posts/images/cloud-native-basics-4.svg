@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 282" width="440" height="282" role="img" aria-label="H/W, Host OS, Container Runtime 위에서 App과 Bins/Lib를 묶은 컨테이너 세 개가 실행되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 0 428 282" width="428" height="282" role="img" aria-label="H/W, Host OS, Container Runtime 위에서 App과 Bins/Lib를 묶은 컨테이너 세 개가 실행되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="14" y="12" width="132" height="106" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="154" y="12" width="132" height="106" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="294" y="12" width="132" height="106" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 270" width="620" height="270" role="img" aria-label="Container A, B, C가 각자 Application과 Runtime, Library를 가지고 Host의 Linux Kernel 하나를 함께 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 0 612 270" width="612" height="270" role="img" aria-label="Container A, B, C가 각자 Application과 Runtime, Library를 가지고 Host의 Linux Kernel 하나를 함께 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="10" y="10" width="192" height="140" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="214" y="10" width="192" height="140" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="418" y="10" width="192" height="140" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

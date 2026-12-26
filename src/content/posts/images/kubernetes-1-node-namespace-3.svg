@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 480" width="676" height="480" role="img" aria-label="네임스페이스 안에서 ResourceQuota는 전체 requests와 limits를 제한하고, LimitRange는 값을 적지 않은 Container #2에 기본 requests와 limits를 넣어 주는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 0 672 480" width="672" height="480" role="img" aria-label="네임스페이스 안에서 ResourceQuota는 전체 requests와 limits를 제한하고, LimitRange는 값을 적지 않은 Container #2에 기본 requests와 limits를 넣어 주는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="6" y="8" width="664" height="460" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="22" y="42" width="632" height="112" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
 <rect x="76" y="72" width="550" height="36" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

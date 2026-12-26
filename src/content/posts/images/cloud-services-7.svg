@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 420" width="580" height="420" role="img" aria-label="레벨 1과 2는 고객마다 인스턴스를 따로 두는 싱글 테넌트이고, 레벨 3은 인스턴스 하나를, 레벨 4는 자동으로 늘어나는 인스턴스를 여러 고객이 함께 쓰는 멀티 테넌트다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 570 420" width="570" height="420" role="img" aria-label="레벨 1과 2는 고객마다 인스턴스를 따로 두는 싱글 테넌트이고, 레벨 3은 인스턴스 하나를, 레벨 4는 자동으로 늘어나는 인스턴스를 여러 고객이 함께 쓰는 멀티 테넌트다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="12" y="38" width="274" height="158" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="294" y="38" width="274" height="158" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="12" y="250" width="274" height="158" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

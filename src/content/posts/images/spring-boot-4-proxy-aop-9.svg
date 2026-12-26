@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 176" width="300" height="176" role="img" aria-label="Spring IoC Container 안에서 UserService Proxy가 UserService Target을 부르는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 290 176" width="290" height="176" role="img" aria-label="Spring IoC Container 안에서 UserService Proxy가 UserService Target을 부르는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="12" y="12" width="276" height="152" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="36" y="46" width="228" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
 <rect x="36" y="110" width="228" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

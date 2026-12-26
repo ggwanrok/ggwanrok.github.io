@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 422" width="640" height="422" role="img" aria-label="워커 노드 세 대에 걸친 StatefulSet의 Pod가 각각 PVC와 PV를 거쳐 자기 노드의 /mnt/common에 연결되는 정적 프로비저닝 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 0 626 422" width="626" height="422" role="img" aria-label="워커 노드 세 대에 걸친 StatefulSet의 Pod가 각각 PVC와 PV를 거쳐 자기 노드의 /mnt/common에 연결되는 정적 프로비저닝 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="16" y="12" width="188" height="398" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="226" y="12" width="188" height="398" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="436" y="12" width="188" height="398" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 72" width="600" height="72" role="img" aria-label="Dockerfile을 Build하면 Docker Image가 되고 Run하면 Docker Container가 되는 흐름 가운데 Docker Container 단계" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 590 72" width="590" height="72" role="img" aria-label="Dockerfile을 Build하면 Docker Image가 되고 Run하면 Docker Container가 되는 흐름 가운데 Docker Container 단계" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="12" y="12" width="134" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="220" y="12" width="134" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="428" y="12" width="160" height="48" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>

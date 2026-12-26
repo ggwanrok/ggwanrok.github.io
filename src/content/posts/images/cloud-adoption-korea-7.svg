@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 626" width="676" height="626" role="img" aria-label="인터넷은 IPS/IDS와 방화벽을 거쳐 DMZ ZONE으로, 공공기관은 IPsec VPN을 거쳐 DMZ ZONE으로 들어오고, 그 뒤 서비스 ZONE의 로드밸런서가 컨테이너와 VM, 스토리지로 이어지는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="2 0 674 626" width="674" height="626" role="img" aria-label="인터넷은 IPS/IDS와 방화벽을 거쳐 DMZ ZONE으로, 공공기관은 IPsec VPN을 거쳐 DMZ ZONE으로 들어오고, 그 뒤 서비스 ZONE의 로드밸런서가 컨테이너와 VM, 스토리지로 이어지는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="4" y="8" width="550" height="606" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="14" y="40" width="250" height="122" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="14" y="186" width="516" height="404" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 452" width="640" height="452" role="img" aria-label="이벤트 도출에서 커맨드 도출, 애그리게잇 식별, 바운디드 컨텍스트 식별, 마이크로서비스 도출로 이어지고 마지막 단계에서 애그리게잇 식별로 돌아가 반복하는 다섯 단계" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 0 626 452" width="626" height="452" role="img" aria-label="이벤트 도출에서 커맨드 도출, 애그리게잇 식별, 바운디드 컨텍스트 식별, 마이크로서비스 도출로 이어지고 마지막 단계에서 애그리게잇 식별로 돌아가 반복하는 다섯 단계" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="72" y="12" width="170" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="72" y="104" width="170" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="72" y="196" width="170" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

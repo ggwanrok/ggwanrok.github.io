@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 76" width="640" height="76" role="img" aria-label="Container A와 Container B의 Network Namespace가 각자 veth로 skala Bridge에 연결된 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 630 76" width="630" height="76" role="img" aria-label="Container A와 Container B의 Network Namespace가 각자 veth로 skala Bridge에 연결된 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="12" y="16" width="160" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="240" y="16" width="160" height="48" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
 <rect x="468" y="16" width="160" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>

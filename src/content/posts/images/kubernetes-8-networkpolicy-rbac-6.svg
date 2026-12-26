@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 326" width="660" height="326" role="img" aria-label="RoleBinding이 네임스페이스 안의 Role을 ServiceAccount, user1, Group과 연결하고, ClusterRole은 네임스페이스 리소스에 한해 연결하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 0 648 326" width="648" height="326" role="img" aria-label="RoleBinding이 네임스페이스 안의 Role을 ServiceAccount, user1, Group과 연결하고, ClusterRole은 네임스페이스 리소스에 한해 연결하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="430" y="12" width="216" height="104" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="14" y="190" width="632" height="124" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
 <rect x="50" y="48" width="140" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
