@@ -1,7 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { posts, formatDate } from '../../posts';
+import { posts, inSeries, formatDate } from '../../posts';
 import { series } from '../../series';
 
 export const getStaticPaths = () => posts.map((post) => ({ params: { id: post.id }, props: { post } }));
@@ -11,11 +11,8 @@ const { Content, headings } = await render(post);
 // 큰 제목이 거의 없는 글은 작은 제목까지 목차에 넣는다.
 const h2 = headings.filter((h) => h.depth === 2);
 const toc = h2.length > 2 ? h2 : headings.filter((h) => h.depth <= 3);
-const { name, order = [] }: { name: string; order?: string[] } = series[post.data.series];
-const siblings = posts
-  .filter((p) => p.data.series === post.data.series)
-  .reverse()
-  .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+const { name } = series[post.data.series];
+const siblings = inSeries(post.data.series);
 const at = siblings.findIndex((p) => p.id === post.id);
 const prev = siblings[at - 1];
 const next = siblings[at + 1];

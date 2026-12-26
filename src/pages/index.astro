@@ -1,10 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
-import { posts, formatDate } from '../posts';
+import { posts, inSeries, formatDate } from '../posts';
 import { series } from '../series';
 
 const count = (id: string) => posts.filter((p) => p.data.series === id).length;
 const list = Object.entries(series).map(([id, s]) => ({ id, ...s, count: count(id) })).filter((s) => s.count);
+// 시리즈를 고르면 읽는 순서대로 번호를 붙여 보여 준다. 한 편뿐인 시리즈에는 번호가 없다.
+const number = (p: (typeof posts)[number]) => {
+  const siblings = inSeries(p.data.series);
+  return siblings.length > 1 ? siblings.findIndex((s) => s.id === p.id) + 1 : undefined;
+};
 ---
 <Base description="백엔드와 클라우드를 공부하고, 서비스를 만들며 겪은 문제를 적습니다.">
   <div class="board">
@@ -28,10 +33,10 @@ const list = Object.entries(series).map(([id, s]) => ({ id, ...s, count: count(i
       </div>
       <ul class="rows">
         {posts.map((p) => (
-          <li data-series={p.data.series} data-title={p.data.title.toLowerCase()}>
+          <li data-series={p.data.series} data-title={p.data.title.toLowerCase()} data-no={number(p)}>
             <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
             <div>
-              <h2><a href={`/posts/${p.id}/`}>{p.data.title}</a></h2>
+              <h2>{number(p) && <span class="no">{number(p)}. </span>}<a href={`/posts/${p.id}/`}>{p.data.title}</a></h2>
               <p>{p.data.description}</p>
             </div>
           </li>
@@ -46,6 +51,7 @@ const list = Object.entries(series).map(([id, s]) => ({ id, ...s, count: count(i
 <script>
   const PAGE = 10;
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const list = document.querySelector('.rows')!;
   const rows = [...document.querySelectorAll<HTMLElement>('.rows li')];
   const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-series]')];
   const search = $<HTMLInputElement>('search');
@@ -55,6 +61,9 @@ const list = Object.entries(series).map(([id, s]) => ({ id, ...s, count: count(i
   function draw() {
     const word = search.value.trim().toLowerCase();
     const hits = rows.filter((r) => (!current || r.dataset.series === current) && r.dataset.title!.includes(word));
+    if (current) hits.sort((a, b) => +a.dataset.no! - +b.dataset.no!);
+    list.classList.toggle('in-series', !!current);
+    list.append(...hits);
     const shown = new Set(hits.slice(0, limit));
     rows.forEach((r) => (r.hidden = !shown.has(r)));
     $('empty').hidden = hits.length > 0;

@@ -125,6 +125,7 @@ Encoding 작업이 완료된다.
 그리고 Masked Self-Attention에 Causal Mask를 적용하여 각 위치가 자신보다 뒤에 있는 미래 토큰을 참고하지 못하게 한다.
 
 > **Causal Mask**
+
 ![미래 토큰의 점수를 음의 무한대로 가린 Causal Mask 표](./images/transformer-2.svg)
 
 

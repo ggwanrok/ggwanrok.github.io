@@ -51,6 +51,8 @@ h1 { font-size: 38px; line-height: 1.3; font-weight: 700; letter-spacing: -0.02e
 .rows li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 24px; padding: 22px 0; border-top: 1px solid var(--line); }
 .rows time { font-size: 14px; line-height: 28px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rows h2 { font-size: 18px; line-height: 28px; }
+.rows .no { color: var(--muted); font-variant-numeric: tabular-nums; }
+.rows:not(.in-series) .no { display: none; }
 .rows p { margin-top: 6px; font-size: 15px; color: var(--muted); }
 .empty { border-top: 1px solid var(--line); padding: 32px 0; font-size: 15px; color: var(--muted); }
 .more { width: 100%; min-height: 48px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: var(--fg); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
