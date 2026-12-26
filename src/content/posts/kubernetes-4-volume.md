@@ -7,26 +7,26 @@ description: "emptyDir, hostPath, PV와 PVC를 실습하고, NFS와 Helm으로 �
 
 ## Volume
 
-#### Type
+### Type
 
 | 종류 | Volume Type |
 |---|---|
 | 임시 디스크 | emptyDir |
 | 로컬 디스크 | hostPath |
-| 네트워크 디스크 | glusterfs, iscsi, gcePersistentDisk, awsElasticBlockStore, azureDisk, vsphereVolume 등 |
+| 네트워크 디스크 | nfs, glusterfs, iscsi, gcePersistentDisk, awsElasticBlockStore, azureDisk, vsphereVolume 등 |
 
 > 네트워크 디스크 가운데 glusterfs는 쿠버네티스 1.26에서 빠졌다. gcePersistentDisk, awsElasticBlockStore, azureDisk, vsphereVolume도 내장 드라이버는 빠졌고, 지금은 각각의 CSI 드라이버가 대신 처리한다.
 > gitRepo라는 타입도 있었는데, 빈 디렉터리에 Git 저장소를 내려받아 주는 방식이라 네트워크 디스크는 아니다. 지금은 쓰지 않고, 1.36부터는 드라이버도 빠졌다.
 
 - 임시 디스크 : Pod 종속적
-  - Volume으로 생겨난 pod에만 저장되는 방식으로 파드가 사라지면 저장된 정보도 휘발된다.
+  - 볼륨을 만든 파드에만 저장되는 방식으로, 파드가 사라지면 저장된 정보도 휘발된다.
 - 로컬 디스크 : 노드 종속적
-  - 해당 volume 파드가 생성된 노드에서도 정보가 저장되도록 구성된다.
+  - 볼륨을 쓰는 파드가 생성된 노드에도 정보가 저장되도록 구성된다.
   - 파드가 사라지더라도 노드에는 정보가 남아있어 지속성이 조금 올라간다.
 - 네트워크 디스크
   - 노드 종속 이슈도 해결된 개념이다.
 
-#### 속성
+### 속성
 
 | 속성 | 내용 |
 |---|---|
@@ -36,30 +36,7 @@ description: "emptyDir, hostPath, PV와 PVC를 실습하고, NFS와 Helm으로 �
 - `capacity`는 PV에 적는다. PVC에서는 `resources.requests.storage`로 필요한 용량을 요청한다.
 - `volumeMode`는 PV와 PVC에 모두 적을 수 있고, 생략하면 `Filesystem`이다.
 
-
-### StorageClass
-
-![두 Pod가 PVC를 쓰고 PVC와 PV가 서로 묶이며, PV는 클러스터 밖 Storage와 StorageClass로 이어지고, StorageClass와 연결된 PV Controller가 PVC로 향하는 구조](./images/kubernetes-4-volume-1.svg)
-
-- PV로 확보할 스토리지의 종류를 정의하는 리소스다.
-- 동적 프로비저닝을 통해 스토리지를 자동으로 생성할 때 쓴다.
-
-아래 StorageClass, PV, PVC의 YAML 템플릿은 필드를 설명하는 예시다. 실제로 만드는 것은 실습 3부터다.
-
-**YAML 템플릿**
-
-```yaml
-apiVersion: storage.k8s.io/v1                              # 쿠버네티스 API 버전
-kind: StorageClass                                         # 리소스의 종류
-metadata:                                                  # 리소스의 메타데이터
-  name: secloudit-storageclass                             # 리소스의 이름
-  annotations:                                             # StorageClass의 특정 동작이나 속성을 제어하는 데 쓰는 메타데이터
-    storageclass.kubernetes.io/is-default-class: 'true'    # 기본 StorageClass로 지정
-provisioner: kubernetes.io/no-provisioner                  # 스토리지를 동적으로 만들 프로비저너 (no-provisioner는 동적 생성을 하지 않는다는 뜻)
-reclaimPolicy: Delete                                      # 동적으로 만든 PV의 회수 정책 (Delete는 PVC가 삭제되면 PV도 자동으로 삭제)
-volumeBindingMode: Immediate                               # PVC와 PV의 바인딩, 동적 프로비저닝 시기 (Immediate는 PVC가 생성되는 즉시)
-```
-
+아래 PV, PVC, StorageClass의 YAML 템플릿은 필드를 설명하는 예시다. 실제로 만드는 것은 실습 3부터다.
 
 ### PV
 
@@ -95,7 +72,6 @@ spec:                                         # PV의 구체적인 속성을 정
           - secloudit-k8s-worker-1            # Node 이름
 ```
 
-
 ### PVC
 
 ![관리자가 스토리지를 연결하고 PV를 만들면 사용자가 PVC를 만들어 PV에 묶고 파드에서 쓰는 흐름 가운데 사용자 쪽을 강조한 그림](./images/kubernetes-4-volume-3.svg)
@@ -119,6 +95,28 @@ spec:                                         # PVC의 상세한 설정 필드
       storage: 1G                             # 요청할 스토리지 용량 (PV의 용량보다 크면 묶이지 않음)
 ```
 
+### StorageClass
+
+![두 Pod가 PVC를 쓰고 PVC와 PV가 서로 묶이며, PV는 클러스터 밖 Storage와 StorageClass로 이어지고, StorageClass와 연결된 PV Controller가 PVC로 향하는 구조](./images/kubernetes-4-volume-1.svg)
+
+- PV로 확보할 스토리지의 종류를 정의하는 리소스다.
+- 동적 프로비저닝을 통해 스토리지를 자동으로 생성할 때 쓴다.
+
+**YAML 템플릿**
+
+```yaml
+apiVersion: storage.k8s.io/v1                              # 쿠버네티스 API 버전
+kind: StorageClass                                         # 리소스의 종류
+metadata:                                                  # 리소스의 메타데이터
+  name: secloudit-storageclass                             # 리소스의 이름
+  annotations:                                             # StorageClass의 특정 동작이나 속성을 제어하는 데 쓰는 메타데이터
+    storageclass.kubernetes.io/is-default-class: 'true'    # 기본 StorageClass로 지정
+provisioner: kubernetes.io/no-provisioner                  # 스토리지를 동적으로 만들 프로비저너 (no-provisioner는 동적 생성을 하지 않는다는 뜻)
+reclaimPolicy: Delete                                      # 동적으로 만든 PV의 회수 정책 (Delete는 PVC가 삭제되면 PV도 자동으로 삭제)
+volumeBindingMode: Immediate                               # PVC와 PV의 바인딩, 동적 프로비저닝 시기 (Immediate는 PVC가 생성되는 즉시)
+```
+
+## 실습
 
 ### 실습 1 : 임시 디스크
 
@@ -310,8 +308,7 @@ spec:
       type: DirectoryOrCreate
 ```
 
-- hostPath 동작 구조상, 해당 파드를 띄운 노드의 디렉터리가 마운트 되어, 의도한 동작은 마운트된 노드에서 동작한다.
-  - 컨테이너의 /var/log/secloudit.log 파일은 마운트된 노드의 /var/log/secloudit-logs/secloudit.log에 생성된다.
+hostPath는 해당 파드를 띄운 노드의 디렉터리를 마운트하므로, 로그는 그 노드에 저장된다. 컨테이너의 /var/log/secloudit.log 파일은 마운트된 노드의 /var/log/secloudit-logs/secloudit.log에 생성된다.
 
 배포한 결과는 다음과 같다.
 
@@ -320,7 +317,7 @@ ubuntu@mgr-cluster1:/var/log$ kubectl get pods -o wide
 secloudit-pod2   1/1   Running   0   2m28s   10.233.75.15   mgr-cluster3   <none>   <none>
 ```
 
-위의 yaml 파일로 생성된 파드가 생성된 노드를 확인한 뒤,
+위의 yaml 파일로 생성된 파드가 생성된 노드를 확인한 뒤, 해당 노드로 접속하여 yaml 파일에 작성한 경로로 접근하면 의도한 대로 동작하고 있음을 확인할 수 있다.
 
 ```console
 ubuntu@mgr-cluster3:~$ cd /var/log/secloudit-logs/
@@ -363,9 +360,6 @@ Tue Dec  2 06:38:20 UTC 2025
 Tue Dec  2 06:38:30 UTC 2025
 ```
 
-해당 노드로 접속하여 yaml 파일에 작성한 경로로 접근하면
-의도한 대로 동작하고 있음을 확인할 수 있다.
-
 > 여기서 **마운트**라는 개념을 한번 짚고 넘어가면 좋을 것 같다.
 > 파드에 접속을 해서도 컨테이너가 동작하여 저장된 파일 정보를 확인할 수 있다.
 > 단, 이는 파드 안에 저장된 것이 아닌 **노드의 저장소를 마운트하여 가져온 정보**라는 것을 알아야 한다.
@@ -376,10 +370,9 @@ Tue Dec  2 06:38:30 UTC 2025
 
 ### 실습 3 : 정적 프로비저닝
 
-#### 알아둘 점.
+#### 알아둘 점
 
-정적 프로비저닝은 볼륨을 자동으로 만들지 않는다. 그래도 PV와 PVC는 `storageClassName`이 같아야 서로 묶이므로 **스토리지 클래스**를 만들어 그 이름을 양쪽에 적는다.
-단, provisioner 필드에 **no-provisioner**라고 등록한 뒤에 사용한다.
+정적 프로비저닝은 볼륨을 자동으로 만들지 않는다. 그래도 PV와 PVC는 `storageClassName`이 같아야 서로 묶이므로 **스토리지 클래스**를 만들어 그 이름을 양쪽에 적는다. 단, provisioner 필드에 **no-provisioner**라고 등록한 뒤에 사용한다.
 
 #### 전처리 작업
 
@@ -562,8 +555,7 @@ secloudit-pv2   2G   RWO   Delete   Available   secloudit-storageclass   <unset>
 secloudit-pv3   3G   RWO   Delete   Available   secloudit-storageclass   <unset>   6s
 ```
 
-정상적으로 PV가 배포된 것을 확인할 수 있다.
-단, 현재 PV만 만들어지고, PVC와 연계된 것이 아니기 때문에, **Available** 상태로 머물러 있다.
+정상적으로 PV가 배포된 것을 확인할 수 있다. 단, 현재 PV만 만들어지고, PVC와 연계된 것이 아니기 때문에, **Available** 상태로 머물러 있다.
 
 
 #### PVC 생성
@@ -724,9 +716,23 @@ spec:
 ```
 
 위와 같이 Pod를 띄워줄 수 있다.
+
 - 사용할 Volume에 대해서 volumes.name 과 컨테이너의 volumeMounts.name 정보가 잘 맞춰져 있어야 한다.
 - 컨테이너 속에서의 마운트 패스는 해당 파드에서 작업될 경로를 의미한다.
   - 실제 PV에서 선언되어 있는 경로와는 달라도 된다.
+
+**CLI를 이용한 생성**
+
+```bash
+# kubectl create --filename {FILE_NAME}
+$ kubectl create --filename pod3.yaml
+```
+
+**CLI를 이용한 조회**
+
+```bash
+$ kubectl get pod
+```
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl apply -f pod.yaml
@@ -805,23 +811,7 @@ ubuntu@mgr-cluster4:/data/volumes/pv3$ cat error.log
 2025/12/02 07:17:41 [notice] 1#1: start worker process 25
 ```
 
-이렇게 배포된 Pod는 필드로 선언한 PVC에 바인딩된 PV를 볼륨으로 잘 사용하고 있는 것을 확인할 수 있다.
-
-각 워커노드에 잘 기록된 것을 확인할 수 있고, 작업한 파드 자체에서도 확인할 수 있다!
-- 파드에서 작업할 일이 수행되는 경로와 노드에서 작업되는 일이 수행되는 경로는 달라도 된다.
-
-**CLI를 이용한 생성**
-
-```bash
-# kubectl create --filename {FILE_NAME}
-$ kubectl create --filename pod3.yaml
-```
-
-**CLI를 이용한 조회**
-
-```bash
-$ kubectl get pod
-```
+이렇게 배포된 Pod는 필드로 선언한 PVC에 바인딩된 PV를 볼륨으로 잘 사용하고 있는 것을 확인할 수 있다. 각 워커노드에 잘 기록된 것을 확인할 수 있고, 작업한 파드 자체에서도 확인할 수 있다.
 
 **Pod에 접속해 로그 파일 확인**
 
@@ -846,21 +836,7 @@ Platform as a service!
 
 ### 실습 4 : 정적 프로비저닝 (NFS)
 
-#### StorageClass 생성
-
-```yaml
-apiVersion: storage.k8s.io/v1
-kind: StorageClass
-metadata:
-  name: secloudit-storageclass
-  annotations:
-    storageclass.kubernetes.io/is-default-class: 'true'
-provisioner: kubernetes.io/no-provisioner
-reclaimPolicy: Delete
-volumeBindingMode: Immediate
-```
-
-- 앞서 배포해뒀다면, 다시 안해도 된다.
+실습 3에서 만든 `secloudit-storageclass`를 그대로 사용한다.
 
 #### PV
 
@@ -881,7 +857,7 @@ spec:
     server: 192.168.1.23
 ```
 
-- 사용할 NFS의 IP주소를 입력하여 PV를 NFS로 사용할 수 있다.
+사용할 NFS의 IP주소를 입력하여 PV를 NFS로 사용할 수 있다.
 
 #### PVC
 
@@ -946,7 +922,7 @@ spec:
 secloudit-pod-nfs   1/1   Running   0   19s
 ```
 
-만들어준 파드가 running이라면,
+만들어준 파드가 running이라면, 연결된 nfs에서도 외부스토리지로서의 동작이 정상적으로 수행되는 것을 확인할 수 있다.
 
 ```console
 ubuntu@mgr-cluster5:/home/share/nfs$ ls
@@ -961,8 +937,6 @@ ubuntu@mgr-cluster5:/home/share/nfs$ cat secloudit-nfs.log
 Platform as a service!
 ```
 
-연결된 nfs에서도 외부스토리지로서의 동작이 정상적으로 수행되는 것을 확인할 수 있다.
-
 **Pod에 접속해 로그 파일 확인**
 
 ```console
@@ -972,8 +946,6 @@ $ kubectl exec -it secloudit-pod -- /bin/sh
 Platform as a service!
 ```
 
-파드 안의 `/mnt` 디렉터리를 볼륨으로 설정했기 때문에, 파드에 접속하면 `/mnt`에서 로그 파일을 확인할 수 있다.
-
 **NFS 서버에서 로그 파일 확인**
 
 ```console
@@ -981,14 +953,17 @@ $ cat /home/share/nfs/secloudit-nfs.log
 Platform as a service!
 ```
 
-마찬가지로 Bound된 PV의 디렉터리가 있는 NFS 서버로 이동해도 같은 로그 파일을 확인할 수 있다.
-
-
 ### 실습 5 : 동적 프로비저닝
 
 동적 프로비저닝을 위해선 no-provisioner 가 적힌 스토리지클래스가 아닌, 진짜 스토리지클래스를 사용해야 한다. 본실습 때에는 **Helm Chart**에서 제공하는 스토리지클래스를 사용할 것이다.
 
 #### StorageClass
+
+Helm Chart로 Provisioner를 배포하기 위해 아래 내용을 `values.yaml` 파일로 작성한다. 차트의 기본값을 바꿔 넣는 설정값 파일이다.
+
+```bash
+$ vim values.yaml
+```
 
 ```yaml
 nfs:
@@ -1003,12 +978,6 @@ storageClass:
   allowVolumeExpansion: false                 # PVC 확장 기능 여부
   archiveOnDelete: false                      # PVC 삭제 시 NFS 디렉터리 아카이브 여부
 ```
-
-```bash
-$ vim values.yaml
-```
-
-Helm Chart로 Provisioner를 배포하기 위해 위 내용을 `values.yaml` 파일로 작성한다. 차트의 기본값을 바꿔 넣는 설정값 파일이다.
 
 - 위 yaml 파일을 자세히 보면 **apiVersion**이나, **kind**와 같은 기존 kubectl 배포파일과 형태가 다른 것을 확인할 수 있다.
 - Helm Chart의 스토리지클래스 사용을 위해 **Helm CLI**를 통한 배포를 진행해야 한다.
@@ -1034,15 +1003,13 @@ $ kubectl get all -l app=nfs-subdir-external-provisioner
 $ kubectl get storageclass
 ```
 
-`-f values.yaml`은 명령을 실행한 위치에서 파일을 찾는다. 다른 위치에서 배포한다면 파일 경로를 함께 적는다.
+`-f values.yaml`은 명령을 실행한 위치에서 파일을 찾는다. 다른 위치에서 배포한다면 파일 경로를 함께 적는다. values.yaml 은 관례로 쓰는 이름이라 다른 이름이어도 되고, 그때는 `-f` 옵션에 실제로 작성한 파일이름을 적어야 한다.
 
 ```console
 $ kubectl get storageclass
 NAME                               PROVISIONER                 RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
 secloudit-storageclass (default)   secloudit-nfs-provisioner   Retain          Immediate           false                  15d
 ```
-
-- helm cli 를 통한 배포를 진행할 때는 `-f` 옵션에 실제로 작성한 파일이름을 적어야 한다. values.yaml 은 관례로 쓰는 이름이라 다른 이름이어도 된다.
 
 > 만약, 반복 연습중이라면 storageclass, pvc 등을 삭제하고 진행한다고 하더라도
 > 기존 작업이 완전히 삭제되지 않아 추후 pvc 생성 과정에서 pending 될 수 있다.
@@ -1075,6 +1042,19 @@ spec:
       storage: 1Gi
 ```
 
+**CLI를 이용한 생성**
+
+```bash
+# kubectl create --filename {FILE_NAME}
+$ kubectl create --filename persistentvolumeclaim.yaml
+```
+
+**CLI를 이용한 조회**
+
+```bash
+$ kubectl get pvc
+```
+
 ```console
 ubuntu@mgr-cluster1:~/20251202/dynamic2$ kubectl get pvc
 NAME                    STATUS   VOLUME
@@ -1084,6 +1064,18 @@ secloudit-pvc-dynamic   Bound    pvc-0bbce389-3b23-46cc-a284-fa376fe8ba38
 
 - 배포된 pvc를 통해서 동적프로비저너에 의해서 바운드 된 pv를 확인할 수 있다.
   - `secloudit-pvc`는 실습 4에서 만들어 이미 `secloudit-pv`에 묶여 있는 PVC다. 그래서 이번에는 이름에 dynamic을 추가했다.
+
+아래는 PVC 이름이 `secloudit-pvc`일 때의 출력이다.
+
+```console
+$ kubectl get pvc
+NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS             VOLUMEATTRIBUTESCLASS   AGE
+secloudit-pvc   Bound    pvc-83b5f01d-5f60-497c-a35e-2de30e5baaa1   1Gi        RWO            secloudit-storageclass   <unset>                 18s
+```
+
+PVC를 배포하면 StorageClass에 지정된 프로비저너가 동적으로 볼륨을 생성하고, 그 볼륨이 PVC와 Bound된 것을 확인할 수 있다.
+
+#### Pod 배포
 
 실습 4의 `secloudit-pod`와 이름이 겹치므로 먼저 지우고 파드를 배포한다.
 
@@ -1112,7 +1104,7 @@ spec:
         claimName: secloudit-pvc-dynamic
 ```
 
-- pvc를 지정하여 pod를 배포해준다면,
+pvc를 지정하여 pod를 배포해주고, NFS 서버에서 조회된 pv의 디렉터리로 접근하면 volume으로의 동작이 정상적으로 수행되었음을 확인할 수 있다.
 
 ```console
 ubuntu@mgr-cluster5:~$ cd /home/share/nfs/
@@ -1132,31 +1124,6 @@ ubuntu@mgr-cluster5:/home/share/nfs/default-secloudit-pvc-dynamic-pvc-0bbce389-3
 Platform as a service!
 ```
 
-- 조회된 pv로 접근하여 volume으로의 동작을 정상적으로 수행되었음을 확인할 수 있다.
-
-**CLI를 이용한 생성**
-
-```bash
-# kubectl create --filename {FILE_NAME}
-$ kubectl create --filename persistentvolumeclaim.yaml
-```
-
-**CLI를 이용한 조회**
-
-```bash
-$ kubectl get pvc
-```
-
-아래는 PVC 이름이 `secloudit-pvc`일 때의 출력이다.
-
-```console
-$ kubectl get pvc
-NAME            STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS             VOLUMEATTRIBUTESCLASS   AGE
-secloudit-pvc   Bound    pvc-83b5f01d-5f60-497c-a35e-2de30e5baaa1   1Gi        RWO            secloudit-storageclass   <unset>                 18s
-```
-
-PVC를 배포하면 StorageClass에 지정된 프로비저너가 동적으로 볼륨을 생성하고, 그 볼륨이 PVC와 Bound된 것을 확인할 수 있다.
-
 **Pod에 접속해 로그 파일 확인**
 
 ```console
@@ -1165,8 +1132,6 @@ $ kubectl exec -it secloudit-pod -- /bin/sh
 / # cat /mnt/secloudit.log
 Platform as a service!
 ```
-
-파드 안의 `/mnt` 디렉터리를 볼륨으로 설정했기 때문에, 파드에 접속하면 `/mnt`에서 로그 파일을 확인할 수 있다.
 
 **NFS 서버에서 로그 파일 확인**
 
@@ -1180,8 +1145,6 @@ $ cd default-secloudit-pvc-pvc-83b5f01d-5f60-497c-a35e-2de30e5baaa1
 $ cat secloudit.log
 Platform as a service!
 ```
-
-마찬가지로 NFS 서버에 접속해 볼륨 저장소 디렉터리로 이동하면 로그 파일을 확인할 수 있다.
 
 실습이 끝나면 릴리스를 지운다. `secloudit-storageclass`도 함께 지워져 기본 StorageClass가 `cp-storageclass` 하나로 돌아간다.
 

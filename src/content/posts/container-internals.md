@@ -5,41 +5,15 @@ series: cloud-native
 description: "OverlayFS, Namespace, Cgroup, Network, PID 1, runc로 Container의 격리 원리 정리하기."
 ---
 
-앞선 글에서는 Container가 등장하게 된 배경부터 Dockerfile, Image, Layer, Volume, Container 실행까지 전반적인 구조를 살펴봤다. 그 과정에서 Docker의 흐름을 대략 다음과 같이 정리했다.
-
-```text
-Dockerfile
-    ↓
-Image
-    ↓
-Container
-    ↓
-Application
-```
-
-그리고 VM과 달리 Container는 Guest OS를 하나 새로 띄우는 것이 아니라, **Host의 Linux Kernel을 공유하며 Application을 실행한다**는 것도 알아봤다. 여기까지만 보면 꽤 단순하다. 그런데 여기서 한 가지 의문이 생긴다.
-
-**왜 Container는 Linux Kernel 위에서 동작해야 하는 걸까?**
-
-Container를 실제로 사용하다 보면 조금 이상한 점들이 보이기 시작한다.
+[Container와 Docker 이해하기](/posts/container-docker/)에서 Container는 Guest OS를 하나 새로 띄우는 것이 아니라 **Host의 Linux Kernel을 공유하며 Application을 실행한다**는 것을 알아봤다. 그런데 Container를 실제로 사용하다 보면 조금 이상한 점들이 보이기 시작한다.
 
 Image Layer는 Read-Only인데 Container에서는 파일을 자유롭게 만들고 수정할 수 있다. Host에서는 수천 번대 PID를 가진 Process가 Container 안에서는 PID 1이라고 나오고, 평범한 Linux Process라고 했는데 자기만의 `/`, IP, Network Interface까지 가진 것처럼 보인다. 심지어 CPU와 Memory도 Container마다 따로 제한할 수 있다.
 
-그런데 우리는 이런 환경을 직접 만든 적이 없다.
+그런데 우리는 이런 환경을 직접 만든 적이 없다. `docker run` 한 줄이면 끝이다. 어떻게 이런 일이 가능하고, **왜 Container는 Linux Kernel 위에서 동작해야 하는 걸까?**
 
-```bash
-docker run ...
-```
-
-이 한 줄이면 끝이다. 결국 Container를 이해하려면 Docker 명령어보다 더 아래로 내려가야 한다. **Linux Kernel이 제공하는 File System, Namespace, Cgroup, Network, Security 기능들이 어떻게 하나의 Container 실행 환경으로 조합되는지**를 볼 필요가 있다.
-
-앞선 글에서 Container를 하나의 실행 단위로 바라봤다면, 이번에는 그 상자를 열어 실제 내부 구조를 조금 더 깊게 살펴보자.
-
----
+이를 이해하려면 Docker 명령어보다 더 아래로 내려가야 한다. **Linux Kernel이 제공하는 File System, Namespace, Cgroup, Network, Security 기능들이 어떻게 하나의 Container 실행 환경으로 조합되는지**를 살펴보자.
 
 ## Container의 본질
-
-먼저 가장 중요한 전제부터 잡고 가자.
 
 **Container 안에서 실행되는 Application은 결국 Linux Process다.**
 
@@ -65,10 +39,6 @@ Linux Process
 +
 격리된 실행 환경
 ```
-
-이 관점이 잡히면 이후의 개념들이 하나씩 연결되기 시작한다.
-
----
 
 ## Container File System
 
@@ -136,8 +106,6 @@ Container RootFS
 
 Container마다 새로운 Disk가 하나 생기는 것이 아니다. **Image Layer와 Writable Layer를 조합한 File System View를 Process의 Root로 보여주는 것**이다.
 
----
-
 ## Container의 격리
 
 File System만 따로 보여준다고 Container가 완성되는 것은 아니다. Host의 Process 목록이 그대로 보이고, Hostname이나 Mount 구성이 모두 같다면 여전히 하나의 독립적인 실행 환경처럼 느껴지기 어렵다. 이때 사용하는 것이 **Linux Namespace**다.
@@ -201,8 +169,6 @@ Application이 root 권한을 필요로 하지 않는다면 일반 User로 실�
 
 **Namespace, Cgroup, Linux Security 기능이 함께 조합된 결과**다.
 
----
-
 ## Container Network
 
 일반적인 Linux Process는 자신이 속한 Network Namespace의 Network 환경을 사용한다. Docker는 Container를 독립된 실행 환경으로 만들기 위해 각 Container에 별도의 **Network Namespace**를 구성한다.
@@ -235,38 +201,15 @@ Container가 `eth0`를 통해 Packet을 보내면 veth pair의 반대편인 Host
 
 > **Network Namespace는 Container의 Network 공간을 분리하고, veth는 분리된 Container Network와 Host Network 사이를 연결한다.**
 
-### Host로 들어온 요청은 Container까지 어떻게 전달될까?
+### 외부 요청의 전달 경로
 
-예를 들어 Spring Application이 Container 내부의 `8080` Port에서 실행되고 있다고 하자.
-
-```text
-Container
-172.18.0.2:8080
-```
-
-외부 Client는 일반적으로 Container의 내부 IP를 직접 사용하는 대신 Host로 요청을 보낸다. 그래서 다음과 같이 Host의 `8888` Port와 Container의 `8080` Port를 연결한다.
+예를 들어 Spring Application이 Container 내부의 `172.18.0.2:8080`에서 실행되고 있다고 하자. 외부 Client는 일반적으로 Container의 내부 IP를 직접 사용하는 대신 Host로 요청을 보낸다. 그래서 다음과 같이 Host의 `8888` Port와 Container의 `8080` Port를 연결한다.
 
 ```bash
 docker run -p 8888:8080 my-app
 ```
 
-사용자는 다음 주소로 요청한다.
-
-```text
-HostIP:8888
-```
-
-Host에서는 Port Publishing에 따라 이 요청의 목적지를 Container의 IP와 Port로 전달할 수 있도록 Network 규칙이 구성된다. 개념적으로 보면 다음과 같다.
-
-```text
-HostIP:8888
-      ↓
-DNAT
-      ↓
-172.18.0.2:8080
-```
-
-그리고 Packet은 Host의 Network 구조를 따라 Container까지 전달된다.
+사용자가 `HostIP:8888`로 요청하면, Host에서는 Port Publishing에 따라 구성된 Network 규칙이 이 요청의 목적지를 Container의 IP와 Port로 바꾼다(DNAT). 그리고 Packet은 Host의 Network 구조를 따라 Container까지 전달된다.
 
 ```text
 Client
@@ -299,81 +242,27 @@ Container의 `172.18.0.2` 같은 IP를 관리하고 할당하는 것은 Docker N
 
 실제로 Host Port와 Container Port를 연결하는 것은 `-p 8888:8080`과 같은 Port Publishing이다.
 
-### Container끼리는 어떻게 통신할까?
+### Container 사이의 통신
 
-Container A와 Container B는 서로 다른 Network Namespace를 사용한다.
-
-| Container A NS | Container B NS |
-| --- | --- |
-| 172.18.0.2 | 172.18.0.3 |
-| eth0 | eth0 |
-
-따라서 두 Container가 Network Namespace 자체를 공유하는 것은 아니다. 대신 각 Container의 `eth0`와 연결된 veth pair의 반대쪽 끝이 Host Network Namespace에 존재한다. 그리고 Host 쪽 veth들을 **Linux Bridge**에 연결한다. Linux Bridge는 여러 Network Interface를 연결하는 가상의 Switch와 비슷하다.
+Container A와 Container B는 서로 다른 Network Namespace를 사용하고, Network Namespace 자체를 공유하지 않는다. 대신 각 Container의 `eth0`와 연결된 veth pair의 반대쪽 끝이 Host Network Namespace에 존재한다. 그리고 Host 쪽 veth들을 **Linux Bridge**에 연결한다. Linux Bridge는 여러 Network Interface를 연결하는 가상의 Switch와 비슷하다.
 
 ![Container A와 B의 eth0이 각각 veth pair로 Host의 vethA, vethB에 이어지고 둘이 Linux Bridge로 연결되는 구조](./images/container-internals-3.svg)
-
-Container A가 Container B로 Packet을 보내면 다음 경로를 거친다.
-
-```text
-Container A
-172.18.0.2
-eth0
-  │ veth pair
-  ▼
-Host vethA
-  ▼
-Linux Bridge
-  ▼
-Host vethB
-  │ veth pair
-  ▼
-Container B
-eth0
-172.18.0.3
-```
-
-즉 서로 다른 Network Namespace끼리 직접 연결되는 것이 아니다.
-
-> **각 Network Namespace를 veth를 통해 Host로 연결하고, Host 쪽 veth들을 같은 Linux Bridge에 묶어 Container끼리 통신할 수 있게 만드는 것**이다.
 
 Docker의 기본 `bridge` Network에서는 `docker0` Bridge를 통해 Container끼리 IP 기반으로 통신할 수 있다. 하지만 기본 `bridge` Network에서는 Container 이름을 이용한 자동 DNS Resolution이 기본적으로 제공되지 않는다. 여러 Container를 함께 구성할 때는 보통 User-defined Bridge Network를 만든다.
 
 ```bash
-docker network create skala
+docker network create app-net
 ```
 
-그리고 여러 Container를 `skala` Network에 연결하면 각자의 Network Namespace와 IP를 유지한 상태로 같은 Bridge Network를 통해 통신한다.
+그리고 여러 Container를 `app-net` Network에 연결하면 각자의 Network Namespace와 IP를 유지한 상태로 같은 Bridge Network를 통해 통신한다.
 
-![Container A와 Container B의 Network Namespace가 각자 veth로 skala Bridge에 연결된 구조](./images/container-internals-6.svg)
+User-defined Bridge Network에서는 Docker의 Embedded DNS도 사용할 수 있다. 예를 들어 Backend와 MariaDB Container가 같은 `app-net` Network에 있다면, `backend → mariadb:3306`처럼 Container 이름이나 Network Alias를 이용해 접근할 수 있다.
 
-User-defined Bridge Network에서는 Docker의 Embedded DNS도 사용할 수 있다. 예를 들어 Backend와 MariaDB Container가 같은 `skala` Network에 있다면, `backend → mariadb:3306`처럼 Container 이름이나 Network Alias를 이용해 접근할 수 있다.
-
-여기서도 두 Container가 같은 Network Namespace를 사용하는 것은 아니다. 각자의 Network Namespace와 IP는 그대로 유지하면서, **같은 Bridge Network에 연결되고 Docker DNS가 이름을 상대 Container의 IP로 변환해주는 것**이다. 결국 Container Network의 구조는 다음과 같이 정리할 수 있다.
-
-```text
-Network Namespace
-→ Container마다 독립적인 Network 공간을 만든다.
-
-veth pair
-→ Container Network와 Host Network를 연결한다.
-
-Linux Bridge
-→ 여러 Container의 Host 쪽 veth를 연결한다.
-
-Port Publishing
-→ Host로 들어온 요청을 특정 Container로 전달한다.
-
-Docker DNS
-→ 같은 User-defined Network의 Container를 이름으로 찾을 수 있게 한다.
-```
-
-즉 Docker는 Container의 Network를 먼저 **Namespace로 분리하고**, 필요한 통신 경로만 **veth와 Bridge를 통해 다시 연결하는 방식**으로 Container Network를 구성한다.
-
----
+Docker DNS가 이름을 상대 Container의 IP로 변환해주기 때문이다.
 
 ## Container Process
 
-지금까지 Process가 살아갈 환경을 만들었다. RootFS가 준비됐고, Namespace로 환경을 격리했으며, Cgroup으로 Resource를 제한했고 Network까지 연결했다. 이제 그 안에서 실제 Application Process를 실행하면 된다.
+RootFS가 준비됐고, Namespace로 환경을 격리했으며, Cgroup으로 Resource를 제한했고 Network까지 연결했다. 이제 그 안에서 실제 Application Process를 실행하면 된다.
 
 ### Main Process와 PID 1
 
@@ -444,8 +333,6 @@ Application이 SIGTERM을 정상적으로 처리하면 새로운 요청을 중�
 반대로 Shell이 PID 1이고 Application이 Child Process로 실행되고 있다면 Signal이 Application까지 기대한 방식으로 전달되지 않을 수 있다. 그래서 Container의 CMD는 단순히 어떤 명령을 실행할지를 넘어, **어떤 Process가 Container의 생명주기를 대표할 것인가**와 연결된다.
 
 `docker exec -it container /bin/bash` 역시 별도의 컴퓨터에 접속하는 것이 아니다. 기존 Container의 Namespace 안에서 새로운 Shell Process를 실행하고 현재 Terminal의 STDIN/STDOUT을 연결하는 동작이다.
-
----
 
 ## Container Runtime
 
@@ -522,8 +409,6 @@ runc
 → Linux Kernel 기능을 이용해 실제 Process 실행
 ```
 
----
-
 ### OCI
 
 Docker만 Container를 실행하는 것은 아니다. containerd, CRI-O, Podman 등 다양한 Container 도구가 같은 Image와 Runtime 생태계를 사용할 수 있는 이유는 **OCI(Open Container Initiative)**라는 표준이 있기 때문이다. OCI는 크게 세 가지 영역을 정의한다.
@@ -557,8 +442,6 @@ Container Process
 > **Docker가 곧 Container는 아니다.**
 
 Docker는 Container를 Build하고 실행하고 관리하기 쉽게 만들어주는 Platform이고, 더 아래에는 OCI Runtime과 Linux Kernel의 Container 기능이 존재한다.
-
----
 
 ## docker run의 전체 흐름
 
@@ -619,28 +502,12 @@ Network 관점에서는 runc가 독립된 Network Namespace를 먼저 만들고,
 
 결국 `docker run`은 단순히 **Image를 실행한다.**라고 보기보다, **Image를 Process가 사용할 File System으로 구성하고, Linux Kernel의 격리와 Resource 제어 기능을 적용하고, 필요한 Network를 연결한 뒤 그 환경에서 Application Process를 실행하는 과정**이라고 이해하는 편이 더 정확하다.
 
----
-
-## 마치며
-
-처음 Container를 보면 작은 Server가 여러 개 떠 있는 것처럼 보인다. 하지만 내부까지 내려가보면 Container마다 Kernel이 하나씩 존재하는 것이 아니다.
+## 정리
 
 ![하나의 Linux Kernel 위에서 세 Process가 저마다 RootFS, Namespace, Cgroup, Network로 격리되는 구조](./images/container-internals-4.svg)
 
-하나의 Linux Kernel이 각각의 Process에게 서로 다른 File System과 Process View, Network, Resource 경계를 제공한다. 그래서 Container를 한 문장으로 표현하면 다음과 같이 정리할 수 있다.
+**Container는 작은 컴퓨터라기보다, Linux Process에게 독립된 컴퓨터를 사용하는 것처럼 보이는 실행 환경을 만들어준 것이다.** Container가 Linux Kernel 위에서 동작해야 하는 이유는, 이 환경을 만드는 Namespace, Cgroup, Mount, Network, Capability, seccomp 등이 모두 **Linux Kernel이 제공하는 기능**이기 때문이다.
 
-> **Container는 작은 컴퓨터라기보다, Linux Process에게 독립된 컴퓨터를 사용하는 것처럼 보이는 실행 환경을 만들어준 것이다.**
+Kubernetes도 Runtime을 통해 Linux Process를 만들기 때문에 같은 원리를 쓴다. Pod의 Network 역시 Network Namespace와 veth 같은 Linux Network 개념 위에서 만들어지고, `securityContext` 역시 Linux User와 Capability 같은 기능으로 내려간다.
 
-앞선 글에서는 Dockerfile → Image → Container라는 Docker의 바깥 흐름을 살펴봤다. 이번에는 마지막에 있던 Container라는 상자를 열어봤다. 그리고 처음 던졌던 질문으로 돌아가면, Container가 Linux Kernel 위에서 동작하는 이유도 자연스럽게 보인다.
-
-Container를 구성하는 핵심 기능인 Namespace, Cgroup, Mount, Network, Capability, seccomp 등이 결국 **Linux Kernel이 제공하는 기능**이기 때문이다. Docker는 완전히 새로운 가상 컴퓨터를 만드는 것이 아니라, 이러한 Linux 기능들을 조합해 평범한 Process를 독립된 실행 환경 안에서 동작하도록 만든다.
-
-이 구조를 이해하면 이후 Kubernetes에서 등장하는 개념들도 조금 덜 낯설어진다. Pod의 Network 역시 Network Namespace와 veth 같은 Linux Network 개념 위에서 만들어지고, `securityContext` 역시 Linux User와 Capability 같은 기능으로 내려간다.
-
-Kubernetes가 Container를 실행할 때도 결국 Runtime을 통해 Linux Process를 만든다. Docker에서 배웠던 원리가 사라지고 완전히 새로운 기술이 등장하는 것이 아니다.
-
-**하나의 Host에서 이해했던 Container 구조가 더 많은 Container와 더 많은 Node를 다루도록 확장되는 것이다.**
-
-이제 Container 하나가 어떻게 만들어지고 실행되는지는 꽤 깊게 살펴봤다. 다음 문제는 현실의 Application이 Container 하나로 끝나지 않는다는 것이다.
-
-Frontend, Backend, Database처럼 여러 Container가 함께 움직이기 시작하면 관심사는 **Container 하나를 어떻게 실행할 것인가?**에서 **여러 Container를 어떻게 하나의 Application처럼 구성하고 운영할 것인가?**로 넘어간다. 그때부터 Docker Compose와 Container Orchestration 이야기가 시작된다.
+다음 글 [Container Orchestration과 Kubernetes 이해하기](/posts/kubernetes-basics/)에서는 여러 Container를 여러 Node에서 운영하는 Kubernetes를 다룬다.

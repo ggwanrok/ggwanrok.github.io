@@ -2,8 +2,10 @@
 title: "Self-RAG, Corrective RAG, Agentic RAG"
 date: 2026-09-19T15:34:27.761+09:00
 series: rag
-description: "검색 과정을 스스로 조절하는 Self-RAG, Corrective RAG, Adaptive RAG, Agentic RAG."
+description: "Self-RAG, Corrective RAG, Adaptive RAG, Agentic RAG의 차이와 단계별 책임, State, 종료 조건, GraphRAG."
 ---
+
+이 글에서는 RAG를 단계별 모듈로 나누고, 검색 결과를 확인한 뒤 다음 행동을 고르는 조건부 흐름으로 바꾸는 방법을 다룬다. Self-RAG, Corrective RAG, Adaptive RAG, Agentic RAG가 각각 무엇을 판단하는지 비교하고, 네 방식에 모두 필요한 종료 조건과 기록을 정리한다.
 
 기본 RAG의 검색 과정은 보통 개발자가 미리 정한 순서를 따라간다.
 
@@ -19,7 +21,18 @@ Context 구성
 
 구조는 단순하지만 모든 질문을 한 번의 검색으로 해결할 수 있는 것은 아니다. 검색 결과가 질문과 관계없을 수 있고, 내부 문서에 답이 없을 수도 있다. 질문이 최신 데이터나 외부 시스템을 확인해야 하는 경우도 있다. 이때 검색 결과를 확인한 뒤 다음 행동을 선택하는 구조가 필요하다.
 
-이번 글에서는 Self-RAG, Corrective RAG, Agentic RAG를 중심으로 RAG가 고정된 Pipeline에서 조건부 흐름으로 확장되는 과정을 살펴본다.
+## 네 방식의 차이
+
+네 가지 개념은 서로 같은 수준의 기능 이름이 아니다. 무엇을 판단하고 그 판단을 누가 하는지가 다르다.
+
+| 이름 | 무엇을 판단하나 | 누가 정하나 | 논문 |
+| --- | --- | --- | --- |
+| Self-RAG | 검색 필요성, 근거 충분성, 답변 근거성 | 논문에서는 학습된 모델, 이 글에서는 실행 흐름의 조건 | Asai 외, 2023 |
+| Corrective RAG | 검색 결과가 질문에 답하기에 충분한지 | 검색 결과를 평가하는 단계 | Yan 외, 2024 |
+| Adaptive RAG | 질문의 성격에 맞는 경로와 비용 | 질문을 분류하는 Router | Jeong 외, 2024 |
+| Agentic RAG | 다음 행동(다시 검색, 도구 호출, 종료) | 현재 State를 보는 모델 | - |
+
+Self-RAG와 Corrective RAG는 Agentic RAG 안에서도 구현할 수 있다. 반대로 검색 필요성 판단이 있다고 해서 곧바로 Agentic RAG가 되는 것은 아니다. 이 관계를 구분하지 않으면 이름만 달라지고 실제 책임은 같은 Pipeline이 반복된다.
 
 ## 한 번의 검색으로 충분하지 않다면
 
@@ -33,7 +46,32 @@ def answer(question):
 
 검색 결과가 비어도 답변을 생성한다. 검색 결과가 질문과 관련이 없어도 답변을 생성한다. 오래된 문서와 최신 문서가 섞여도 모델이 알아서 판단하기를 기대한다.
 
-분기가 적을 때는 다음처럼 처리할 수 있다.
+검색 결과가 부족해지면 기능이 하나씩 추가된다.
+
+- 질문을 다시 작성한다.
+- 여러 검색어로 검색한다.
+- Keyword Search와 Vector Search를 결합한다.
+- 검색 결과를 다시 정렬한다.
+- 중복 문서를 제거한다.
+- 문서가 없으면 다른 데이터 소스를 확인한다.
+- 답변 전에 근거를 검증한다.
+
+이 기능들을 하나의 함수 안에 계속 추가하면 다음과 같이 된다.
+
+```pseudo
+def answer(question):
+    question = rewrite(question)
+    documents = vector_search(question)
+    documents += keyword_search(question)
+    documents = remove_duplicates(documents)
+    documents = rerank(question, documents)
+    context = compress(documents)
+    return generate(question, context)
+```
+
+작동은 하지만 각 기능의 입력과 출력이 명확하지 않다. 검색 결과가 나빠졌을 때 Query Rewrite 때문인지, 검색 결과 결합 때문인지, Re-ranking 때문인지 찾기 어렵다.
+
+결과에 따른 분기도 적을 때는 다음처럼 처리할 수 있다.
 
 ```pseudo
 if documents is empty:
@@ -48,6 +86,24 @@ if answer_is_not_grounded(answer):
 
 하지만 분기가 늘어나면 실행 흐름을 파악하기 어려워진다. 어떤 조건에서 재검색했는지, 몇 번 반복했는지, 왜 답변을 보류했는지를 확인하려면 상태와 전이를 명시적으로 관리해야 한다.
 
+## RAG를 단계별 모듈로 나누기
+
+RAG를 하나의 고정된 검색 과정으로 보지 않고, 각각 조정할 수 있는 단계별 모듈로 나눈 구조를 Modular RAG라고 한다. 각 단계가 어떤 결정을 내리고 다음 단계에 어떤 값을 넘기는지를 분리한다.
+
+| 단계 | 다루는 질문 | 넘기는 것 |
+| --- | --- | --- |
+| Ingest | 어떤 형태의 문서를 검색 대상으로 만들 것인가 | 검색할 수 있는 문서 |
+| Pre-Retrieval | 사용자의 질문을 어떤 형태로 검색할 것인가 | 질문의 의미와 조건을 보존한 검색 표현 |
+| Retrieval | 어떤 방식으로 관련 문서를 찾을 것인가 | 넓게 찾은 후보 근거 |
+| Post-Retrieval | 검색된 후보 중 어떤 근거를 사용할 것인가 | 최종 Context에 사용할 근거 |
+| Generation | 선택된 근거를 이용해 어떻게 답변할 것인가 | 선택된 근거의 범위 안에서 만든 답변 |
+
+이 책임이 섞이면 검색 모듈이 답변 형식까지 결정하거나, Generation이 권한 필터를 임의로 판단하는 문제가 생긴다.
+
+이처럼 RAG를 여러 모듈로 분리하면 검색 품질이 낮을 때 전체 구조를 한꺼번에 변경할 필요가 없다. 문서 자체의 구조가 문제라면 Ingest를, 질문이 검색에 적합하지 않다면 Pre-Retrieval을 조정할 수 있다. 검색 방식의 한계라면 Retrieval을, 후보의 품질이 낮다면 Post-Retrieval을 개선할 수 있다. 각 단계에서 쓰는 기법과 고르는 기준은 [벡터 검색만으로 충분하지 않다면](/posts/rag-hybrid-search/)에 정리했다.
+
+특정 모델이나 저장소, 검색기를 바꾸더라도 Prompt와 답변 형식을 다시 작성하지 않아도 된다. Generation은 검색 결과가 문서 목록이라는 계약만 알면 되고, 어떤 검색기를 사용했는지는 알 필요가 없기 때문이다.
+
 ## State와 조건부 흐름
 
 조건부 RAG는 State와 Node와 Edge로 표현할 수 있다.
@@ -60,19 +116,39 @@ State는 실행 중 전달되는 값이다.
 RagState
 ├─ originalQuestion
 ├─ currentQuestion
+├─ queryVariants
 ├─ conversationHistory
+├─ selectedStrategy
 ├─ candidates
 ├─ finalDocuments
 ├─ answer
+├─ sources
 ├─ documentsRelevant
 ├─ answerGrounded
 ├─ rewriteCount
 ├─ searchCount
 ├─ verificationCount
-└─ terminationReason
+├─ terminationReason
+└─ trace
 ```
 
-원래 질문과 재작성된 질문을 분리해야 한다. 모델이 어떤 검색어를 만들었는지 확인할 수 있어야 하기 때문이다. 검색 후보(`candidates`)와 Context에 넣은 근거(`finalDocuments`)도 나누어 두어야 어떤 문서가 탈락했는지 알 수 있다.
+State에는 현재 값뿐 아니라 변경 이력도 필요하다. 그래서 질문과 문서를 각각 두 값으로 나누어 둔다.
+
+```text
+originalQuestion
+→ 사용자가 입력한 원문
+
+currentQuestion
+→ 검색에 사용한 표현
+
+candidates
+→ 각 검색기가 반환한 후보
+
+finalDocuments
+→ 최종 Context에 선택된 근거
+```
+
+원래 질문과 재작성된 질문을 분리해야 모델이 어떤 검색어를 만들었는지 확인하고 검색 품질을 비교할 수 있다. 문서도 `documents` 하나만 계속 덮어쓰면 어떤 문서가 검색에서 탈락했는지와 어떤 모듈이 최종 근거를 선택했는지를 알 수 없다. 어떤 모듈이 문서를 추가하고 제거했는지도 `trace`에 남겨야 최종 답변을 설명할 수 있다.
 
 ### Node
 
@@ -112,6 +188,8 @@ Self-RAG는 RAG 과정의 필요성과 결과를 스스로 확인하는 방식�
 - 검색 결과가 질문과 관련 있는가?
 - 생성한 답변이 검색된 근거에 연결되어 있는가?
 
+이 판단은 서로 다른 실패를 다룬다. 검색이 필요하지 않은 질문에 검색을 수행하는 것은 비용 문제이고, 검색 결과가 질문과 관계없는 것은 Retrieval 문제이며, 근거가 있는데 답변이 벗어나는 것은 Generation 문제다.
+
 전체 흐름은 다음과 같다.
 
 ```text
@@ -130,15 +208,7 @@ Self-RAG는 RAG 과정의 필요성과 결과를 스스로 확인하는 방식�
                          └─ 실패 → 수정 또는 보류
 ```
 
-### Self-RAG가 확인하는 것
-
-Self-RAG의 핵심은 답변을 생성한 뒤 한 번 더 생각한다는 의미가 아니다. RAG 실행 중에 다음 판단을 명시적으로 포함하는 데 있다.
-
-- 검색이 필요한가?
-- 검색 결과가 질문과 관련 있는가?
-- 답변의 주장이 근거에 연결되는가?
-
-이 판단은 서로 다른 실패를 다룬다. 검색이 필요하지 않은 질문에 검색을 수행하는 것은 비용 문제이고, 검색 결과가 질문과 관계없는 것은 Retrieval 문제이며, 근거가 있는데 답변이 벗어나는 것은 Generation 문제다.
+### 검색 필요성 판단
 
 모든 질문에 검색을 적용하면 비용과 지연 시간이 늘어난다. 반대로 내부 정책이나 최신 상태에 관한 질문인데 검색을 생략하면 위험하다. 검색 필요성은 질문의 길이보다 최신성, 권한, 사실 확인의 필요성으로 판단하는 편이 좋다.
 
@@ -254,7 +324,24 @@ def rewrite_query(state):
 
 Adaptive RAG는 모든 질문에 같은 비용을 쓰지 않는다는 점에서 의미가 있다. 다만 Router가 틀리면 처음부터 잘못된 경로로 들어간다. 어떤 질문이 어떤 경로로 분류되었는지와 그 결과를 함께 평가해야 한다.
 
-### Router는 정책의 일부다
+### 검색기를 고르는 Router
+
+질문의 특성에 따라 검색기를 고르는 부분만 코드로 쓰면 다음과 같다.
+
+```pseudo
+def select_retriever(query):
+    if is_identifier_only(query):
+        return keyword_retriever
+
+    if contains_exact_identifier(query) or asks_for_policy(query):
+        return hybrid_retriever
+
+    return vector_retriever
+```
+
+제품 코드만 입력한 질문은 Keyword Search로 보내고, `SKA-3928 배터리 교체 방법`처럼 코드와 설명이 섞인 질문은 Hybrid Search로 보낸다. 처음에는 규칙 기반 Router로 시작할 수 있다. 나중에 질문 분류 모델을 추가하더라도 어떤 경로가 선택되었는지를 기록해야 한다.
+
+### Router와 실행 정책
 
 Adaptive RAG에서 Router는 단순한 편의 기능이 아니다. 어떤 질문을 한 번 검색할지, 여러 번 검색할지, 외부 데이터 소스를 사용할지 결정하기 때문이다.
 
@@ -274,7 +361,71 @@ Router가 최신성 질문을 일반 문서 검색으로 보내면 오래된 문
 
 Agentic RAG는 모델이 현재 State를 보고 다시 검색할지, 도구를 호출할지, 끝낼지 같은 다음 행동을 고르는 RAG다. 분기 조건을 코드로 미리 정해 두고 State로 이은 흐름은 단계가 많아도 고정된 workflow에 가깝다.
 
-여기서 Agent라는 표현을 무제한 자율성으로 이해하면 안 된다. 운영 가능한 Agentic RAG에는 다음과 같은 제한이 필요하다.
+### 검색을 Tool로 제공하기
+
+일반적인 RAG에서는 질문이 들어오면 검색한다는 흐름을 Application이 미리 정해 둔다. 단계를 더 세분화한 Modular RAG도 전체 흐름을 결정하는 주체는 Application이다. 반면 Retrieval 자체를 Tool로 만들 수도 있다. 다음 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이며, Tool을 정의하는 방법은 [Tool Calling](/posts/tool-calling-agent-mcp/)에서 다룬다.
+
+```java
+@Tool(
+    description =
+        "사내 문서에서 질문과 관련된 근거를 검색한다."
+)
+public List<Document> searchDocuments(
+        String query
+) {
+
+    return vectorStore.similaritySearch(
+        SearchRequest.builder()
+            .query(query)
+            .topK(5)
+            .build()
+    );
+}
+```
+
+이제 검색 여부도 모델의 행동 선택에 포함된다.
+
+```text
+사용자 질문
+      ↓
+     LLM
+      ↓
+검색이 필요한가?
+ ├─ No → 바로 답변
+ │
+ └─ Yes
+      ↓
+ Search Tool
+      ↓
+ 검색 결과
+      ↓
+     LLM
+      ↓
+근거가 충분한가?
+ ├─ Yes → 답변
+ │
+ └─ No
+      ↓
+ Query 수정
+      ↓
+ 다시 검색
+```
+
+- Pipeline RAG: Application이 검색 시점과 흐름을 결정한다.
+- Agentic RAG: 모델이 검색 여부와 다음 Retrieval을 결정한다.
+
+Retrieval Pipeline의 일부 제어권이 Application의 고정된 흐름에서 모델의 판단으로 이동한다. 그만큼 장단점도 생긴다.
+
+|  | 고정된 RAG Pipeline | Agentic RAG |
+| --- | --- | --- |
+| 장점 | 실행 경로가 예측 가능<br>테스트와 비용 관리가 쉬움 | 필요한 경우에만 검색 가능<br>검색 결과를 보고 재검색 가능<br>다른 Tool과 조합 가능 |
+| 단점 | 필요 없는 검색도 수행할 수 있음<br>상황에 따른 경로 변경이 어려움 | 실행 경로가 유동적<br>모델 호출 수와 비용 증가<br>종료와 실패 정책이 중요 |
+
+Agentic RAG는 더 고급인 RAG라기보다, Retrieval 과정의 일부 판단을 Agent에게 맡기는 설계 선택에 가깝다.
+
+### Agentic RAG에 두는 제한
+
+Agent라는 표현을 무제한 자율성으로 이해하면 안 된다. 운영 가능한 Agentic RAG에는 다음과 같은 제한이 필요하다.
 
 - 사용할 수 있는 도구의 목록
 - 도구별 입력 검증
@@ -321,6 +472,10 @@ Agentic RAG에서 모델이 결정할 수 있는 것과 서버가 결정해야 �
 
 모델에게 권한과 종료 조건까지 맡기면 Agentic RAG가 검색 시스템을 넘어 권한 우회 경로가 될 수 있다.
 
+## 조건부 RAG를 안전하게 돌리는 조건
+
+다음 조건은 네 방식에 모두 해당한다.
+
 ### Web Search와 다른 데이터 소스
 
 내부 문서에 답이 없을 때 외부 검색으로 넘어갈 수 있다. 하지만 외부 검색을 항상 허용하면 안 된다.
@@ -357,26 +512,7 @@ Agentic RAG에서 모델이 결정할 수 있는 것과 서버가 결정해야 �
 
 ### 답변 검증
 
-검색 결과의 관련성이 높아도 생성된 답변이 근거를 벗어날 수 있다.
-
-```text
-답변 생성
-  ↓
-답변 검증
-  ├─ 근거 있음 → 응답
-  ├─ 수정 가능 → 재생성
-  └─ 근거 없음 → Fallback
-```
-
-검증할 내용은 다음과 같다.
-
-- 핵심 주장이 검색 문서에 있는가
-- 숫자와 날짜가 문서에 있는가
-- 문서에 없는 조건을 추가하지 않았는가
-- 출처가 실제 문서와 일치하는가
-- 권한 밖의 내용을 포함하지 않았는가
-
-재생성 횟수에는 제한을 둬야 한다.
+검색 결과의 관련성이 높아도 생성된 답변이 근거를 벗어날 수 있다. 검증할 항목과 실패했을 때의 처리는 [검색된 문서가 있어도 답변이 틀리는 이유](/posts/rag-grounded-generation/)의 답변 검증에서 다뤘다. 조건부 흐름에서는 여기에 더해 재생성 횟수에 제한을 둬야 한다.
 
 ```pseudo
 if state.verification_count >= 1:
@@ -387,7 +523,7 @@ if state.verification_count >= 1:
 
 ### 종료 조건
 
-Agentic RAG에서는 시작 조건보다 종료 조건이 더 중요하다.
+조건부 RAG에서는 시작 조건보다 종료 조건이 더 중요하다.
 
 ```text
 최대 반복 횟수
@@ -426,13 +562,26 @@ Agentic RAG에서는 시작 조건보다 종료 조건이 더 중요하다.
 
 ### 관찰 가능성
 
-조건부 RAG는 중간 상태를 기록하지 않으면 디버깅하기 어렵다.
+조건부 RAG는 중간 상태를 기록하지 않으면 디버깅하기 어렵다. 최종 답변만 평가하지 않고 각 단계의 결과를 함께 기록해야 한다.
+
+- 질문 처리 결과
+- 검색 전략
+- 검색된 후보 수
+- 최종 Context 문서 수
+- Re-ranking 사용 여부
+- 압축 사용 여부
+- 답변 상태
+- 실패 단계
+
+하나의 실행은 다음처럼 남길 수 있다.
 
 ```json
 {
   "traceId": "trace-123",
   "originalQuestion": "작년에 말한 휴가 기준이 지금도 같아?",
   "currentQuestion": "현재 휴가 승인 기준과 변경 이력",
+  "selectedStrategy": "hybrid",
+  "filters": ["tenant", "department", "status"],
   "selectedNodes": [
     "retrieve",
     "gradeDocuments",
@@ -442,38 +591,88 @@ Agentic RAG에서는 시작 조건보다 종료 조건이 더 중요하다.
     "generate",
     "verifyAnswer"
   ],
+  "candidateCount": 18,
+  "rerankerUsed": true,
+  "finalDocumentCount": 2,
+  "finalChunkIds": [
+    "company-a:leave-policy:2025-03:9f2c1e7a:section-2:chunk-3",
+    "company-a:leave-policy:2024-01:5b80d3f4:section-2:chunk-3"
+  ],
   "rewriteCount": 1,
   "searchCount": 2,
-  "terminationReason": "ANSWERED"
+  "verificationStatus": "GROUNDED",
+  "terminationReason": "ANSWERED",
+  "latencyMs": 1240,
+  "tokenUsage": 1650
 }
 ```
 
-문서 원문 전체를 로그로 남기기보다 문서 ID와 제목과 Score와 짧은 미리보기를 저장하는 편이 안전하다.
+문서 원문과 개인정보를 그대로 로그에 남기면 안 된다. 문서 ID와 제목과 Score와 짧은 미리보기만 저장하고, 민감한 값은 마스킹하는 정책이 필요하다.
 
-## 마무리
+기록이 있으면 Golden Set에서 어떤 모듈을 추가했을 때 어떤 질문이 좋아졌는지 확인할 수 있다. 검색 결과가 나빠졌다면 Pre-Retrieval인지 Retrieval인지 Post-Retrieval인지도 구분할 수 있어야 한다.
 
-Self-RAG는 검색 필요성과 근거 충분성과 답변 근거성을 확인한다. Corrective RAG는 검색 결과가 부족할 때 질문을 다시 쓰거나 다른 검색 경로를 선택한다. Adaptive RAG는 질문의 성격에 따라 필요한 검색 전략을 선택한다. Agentic RAG는 모델이 현재 State를 보고 다음 행동을 고르는 구조다.
+### 조건부 흐름을 추가하는 순서
 
-네 가지 개념은 서로 같은 수준의 기능 이름이 아니다.
+검색 품질이 좋지 않은 상태에서 Agentic 분기부터 추가하면 나쁜 검색 결과를 더 많은 단계로 처리하게 될 뿐이다. 먼저 앞 단계의 기준을 확인한 뒤, 실제 실패 지점에만 조건부 흐름을 추가하는 것이 좋다.
 
 ```text
-Self-RAG
-→ 검색 필요성과 답변 근거성을 스스로 점검하는 방식
-
-Corrective RAG
-→ 검색 결과가 부족할 때 검색 과정을 수정하는 방식
-
-Adaptive RAG
-→ 질문의 성격에 따라 경로와 비용을 선택하는 방식
-
-Agentic RAG
-→ 다음 행동(다시 검색, 도구 호출, 종료)을 모델이 고르는 구조
+기본 RAG
+    ↓
+문서 출처와 Metadata
+    ↓
+문서 버전과 멱등적인 적재
+    ↓
+권한 필터와 답변 상태
+    ↓
+Golden Set과 회귀 평가
+    ↓
+Hybrid Search와 Re-ranking
+    ↓
+Memory와 Tool
+    ↓
+필요한 곳에만 Agentic 분기
 ```
 
-Self-RAG와 Corrective RAG는 Agentic RAG 안에서도 구현할 수 있다. 반대로 검색 필요성 판단이 있다고 해서 곧바로 Agentic RAG가 되는 것은 아니다. 이 관계를 구분하지 않으면 이름만 달라지고 실제 책임은 같은 Pipeline이 반복된다.
+## 관계를 따라가는 GraphRAG
 
-중요한 것은 LLM에게 무제한의 권한을 주는 것이 아니다. 어떤 판단을 허용하고, 어떤 도구를 사용할 수 있고, 언제 반드시 멈춰야 하는지를 시스템 안에 명확하게 넣는 것이다.
+지금까지의 방식은 검색을 언제, 어떤 경로로 실행할지를 고른다. GraphRAG는 검색하는 구조 자체가 다르다. Vector RAG는 의미적으로 가까운 정보를 찾는 데 적합하다. 하지만 다음과 같은 질문은 성격이 다르다.
 
-검색 품질이 좋지 않은 상태에서 Agentic 분기부터 추가하면 나쁜 검색 결과를 더 많은 단계로 처리하게 될 뿐이다. 먼저 Chunking과 Metadata와 Retrieval과 Evaluation을 확인한 뒤, 실제 실패 지점에만 조건부 흐름을 추가하는 것이 좋다.
+> "A팀 담당자의 상급자는 누구인가?"
 
-다음 글에서는 지금까지의 RAG를 실제 서비스에서 운영하기 위해 필요한 아키텍처를 살펴보자.
+문서가 다음과 같이 흩어져 있다고 가정해보자.
+
+```text
+A팀 담당자 → 김철수
+
+김철수 소속 → 플랫폼개발부
+
+플랫폼개발부장 → 이영희
+```
+
+정답을 만들기 위해서는 하나의 문서를 찾는 것이 아니라 여러 관계를 따라가야 한다.
+
+GraphRAG는 문서에서 Entity와 Relationship을 추출하여 다음과 같은 구조로 표현한다.
+
+```text
+[A팀]
+  ↓ 담당자
+[김철수]
+  ↓ 소속
+[플랫폼개발부]
+  ↓ 부장
+[이영희]
+```
+
+따라서 여러 관계를 연결해야 하는 Multi-hop 질의에 적합하다.
+
+```text
+일반적인 사실 검색
+→ Vector RAG
+
+여러 Entity의 관계 추적
+→ GraphRAG
+```
+
+다만 Graph 구축과 관리 비용이 추가되므로 GraphRAG가 Vector RAG의 단순한 상위 버전인 것은 아니다. 질문의 성격이 관계 중심일 때 선택하는 별도의 Retrieval 전략에 가깝다.
+
+다음 글 [RAG 문서 버전 관리와 인덱스 교체](/posts/rag-production-architecture/)에서는 검색 대상이 되는 문서의 상태와 버전을 관리하는 방법을 살펴보자.

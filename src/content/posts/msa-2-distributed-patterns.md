@@ -5,17 +5,7 @@ series: cloud-native
 description: "나눠진 Service를 안정적으로 연결하기 위한 통신 방식, 장애 대응, Outbox와 Saga, API Gateway를 정리한다."
 ---
 
-앞에서는 Event Storming과 Bounded Context를 통해 비즈니스의 경계를 찾고, 이를 기반으로 Microservice 후보를 도출하는 과정을 살펴봤다.
-
-```text
-Domain 분석
-    ↓
-Event Storming
-    ↓
-Bounded Context
-    ↓
-Microservice 후보 도출
-```
+[MSA 설계 이해하기 1 - DDD와 Bounded Context](/posts/msa-1-ddd-bounded-context/)에서는 Event Storming과 Bounded Context를 통해 비즈니스의 경계를 찾고, 이를 기반으로 Microservice 후보를 도출하는 과정을 살펴봤다.
 
 하지만 Service의 경계를 나눴다고 해서 MSA 설계가 끝나는 것은 아니다. 오히려 Service를 분리한 순간부터 이전에는 크게 신경 쓰지 않아도 됐던 문제들이 나타난다. Monolithic Application에서는 하나의 Application 내부에서 끝났던 호출이 OrderService → InventoryService → PaymentService 정도였다면, Microservice로 분리한 이후에는 각각의 호출이 Network를 넘어가게 된다.
 
@@ -35,11 +25,7 @@ Order Service
 - Retry
 - Data Consistency
 
-또한 각 Service가 독립적인 Database를 가지게 된다면 하나의 Transaction으로 처리하던 작업도 더 이상 쉽게 묶을 수 없다. 결국 MSA 설계는 Service를 잘게 나누는 작업에서 끝나지 않는다.
-
-> **나눠진 Service들이 독립성을 유지하면서도 하나의 시스템으로 안정적으로 협력할 수 있도록 만드는 과정이다.**
-
----
+또한 각 Service가 독립적인 Database를 가지게 된다면 하나의 Transaction으로 처리하던 작업도 더 이상 쉽게 묶을 수 없다. 결국 MSA 설계는 **나눠진 Service들이 독립성을 유지하면서도 하나의 시스템으로 안정적으로 협력할 수 있도록 만드는 과정**까지 포함한다.
 
 ## Service Boundary 검증
 
@@ -52,16 +38,6 @@ Event Storming과 Bounded Context를 통해 Microservice 후보를 만들었다�
 ![레벨 1 기능영역 하나가 업무기능 넷으로, 그중 하나가 업무프로세스 셋으로, 다시 그중 하나가 단위프로세스 넷으로 나뉘는 업무 기능 분해 계층](./images/msa-2-distributed-patterns-1.svg)
 
 상위 수준에서 하나의 기능처럼 보였던 업무도 세부 기능으로 내려가면 실제로 어떤 책임을 가지고 있는지가 드러난다.
-
-```text
-대분류
-  ↓
-중분류
-  ↓
-세부 기능
-  ↓
-실제 Use Case
-```
 
 예를 들어 `주문`이라는 기능을 구체적으로 내려가 보면 다음과 같이 나눌 수 있다.
 
@@ -81,7 +57,9 @@ Event Storming과 Bounded Context를 통해 Microservice 후보를 만들었다�
     └─ 재고 복구
 ```
 
-상위 수준에서는 단순히 `주문` 하나로 보이던 기능이 실제 Use Case까지 내려가면 상품, 재고, 결제와 같은 다른 영역과 연결되어 있다는 것을 확인할 수 있다. 주문 영역을 업무 기능 분해의 레벨 1에서 레벨 3까지 나누면 다음과 같다.
+상위 수준에서는 단순히 `주문` 하나로 보이던 기능이 실제 Use Case까지 내려가면 상품, 재고, 결제와 같은 다른 영역과 연결되어 있다는 것을 확인할 수 있다.
+
+주문 영역을 업무 기능 분해의 레벨 1에서 레벨 3까지 나누면 다음과 같다.
 
 ```text
 주문                    ← 레벨 1
@@ -110,7 +88,7 @@ Event Storming과 Bounded Context를 통해 Microservice 후보를 만들었다�
     └─ 포인트적립
 ```
 
-이런 식으로 기능을 구체화하면 처음에 나눈 Bounded Context도 다시 검증할 수 있다. 하나의 Service가 서로 다른 변경 이유를 가진 기능을 지나치게 많이 가지고 있지는 않은지, 반대로 서로 다른 Service로 나눴지만 실제 업무에서는 대부분의 기능이 항상 함께 동작하고 있지는 않은지 확인할 수 있다. Depth 분석 자체를 정형화된 MSA 설계 기법이라고 보기보다는, **도출한 Service Boundary가 실제 업무 기능을 기준으로 봐도 적절한지 다시 검증하는 과정** 정도로 이해하는 것이 자연스럽다.
+이런 식으로 기능을 구체화하면 처음에 나눈 Bounded Context도 다시 검증할 수 있다. 하나의 Service가 서로 다른 변경 이유를 가진 기능을 지나치게 많이 가지고 있지는 않은지, 반대로 서로 다른 Service로 나눴지만 실제 업무에서는 대부분의 기능이 항상 함께 동작하고 있지는 않은지 확인할 수 있다. 업무 기능 분해 자체를 정형화된 MSA 설계 기법이라고 보기보다는, **도출한 Service Boundary가 실제 업무 기능을 기준으로 봐도 적절한지 다시 검증하는 과정** 정도로 이해하는 것이 자연스럽다.
 
 ### Service Dependency 확인
 
@@ -130,7 +108,9 @@ Microservice
 └─ External API
 ```
 
-예를 들어 위치 기반 기능이 필요하다면 외부 지도 API를 사용할 수 있고, 반복적으로 조회되는 데이터가 많다면 Redis와 같은 Cache를 사용할 수도 있다. 비동기 처리가 필요한 영역이라면 Message Broker가 등장할 수도 있다. 앞 그림의 Backend Service를 구분하면 다음과 같다.
+예를 들어 위치 기반 기능이 필요하다면 외부 지도 API를 사용할 수 있고, 반복적으로 조회되는 데이터가 많다면 Redis와 같은 Cache를 사용할 수도 있다. 비동기 처리가 필요한 영역이라면 Message Broker가 등장할 수도 있다.
+
+앞 그림의 Backend Service를 구분하면 다음과 같다.
 
 | 구분 | 설명 |
 | --- | --- |
@@ -140,7 +120,9 @@ Microservice
 | 외부 서비스 | 인증, 간편결제 등 Open API 형태의 외부 연계 Service |
 | 내부 서비스 | Cloud Platform에서 제공하는 Service |
 
-여기까지가 행정안전부의 MSA 패턴 설계 방법이다. 여기서 중요한 것은 단순히 어떤 기술을 사용할지 정하는 것이 아니다. Redis, Kafka, 외부 API를 사용한다는 결정보다 먼저 봐야 하는 것은 **하나의 Service를 중심으로 어떤 Dependency가 만들어지는가**이다. 특정 Service가 지나치게 많은 외부 시스템이나 다른 Microservice에 의존하고 있다면 해당 Service가 시스템 전체의 병목이나 장애 전파 지점이 될 수도 있다.
+여기까지가 행정안전부의 MSA 패턴 설계 방법이다.
+
+Redis, Kafka, 외부 API를 사용한다는 결정보다 먼저 봐야 하는 것은 **하나의 Service를 중심으로 어떤 Dependency가 만들어지는가**이다. 특정 Service가 지나치게 많은 외부 시스템이나 다른 Microservice에 의존하고 있다면 해당 Service가 시스템 전체의 병목이나 장애 전파 지점이 될 수도 있다.
 
 ### Service 요구 특성 확인
 
@@ -162,15 +144,15 @@ Service Boundary와 Dependency를 확인할 때는 각 기능의 운영 특성�
 
 성격이 다른 둘을 한 구조에 섞으면 성능 Tuning 방향이 충돌해 전체 품질이 떨어질 수 있다. Read Traffic이 많은 기능에서는 빠른 응답과 많은 요청을 처리할 수 있는 구조가 중요해질 수 있다. 이런 경우에는 Cache를 사용하거나 Instance를 Scale Out하고, 조회 목적에 맞는 Data 구조를 별도로 구성하는 방법을 고려할 수 있다.
 
-반면 Data를 변경하는 작업에서는 Validation, Business Rule, Transaction과 같은 요소가 중요해진다. 특히 하나의 Write가 다른 Microservice까지 연결되기 시작하면 복잡도는 더 높아진다. 이런 차이가 크다면 조회와 쓰기를 나누어 설계하는 방법도 있다. 나누는 이유는 두 가지로 볼 수 있다.
+반면 Data를 변경하는 작업에서는 Validation, Business Rule, Transaction과 같은 요소가 중요해진다. 특히 하나의 Write가 다른 Microservice까지 연결되기 시작하면 복잡도는 더 높아진다. 이런 차이가 크다면 조회와 쓰기를 나누어 설계하는 방법도 있다.
+
+나누는 이유는 두 가지로 볼 수 있다.
 
 * **Service 비대화 방지**: 모든 기능을 한 Service에 계속 붙이면 의도와 다르게 거대한 Service, 즉 작은 Monolith가 될 수 있다. Domain 경계가 흐려지고 Service 사이의 결합도가 높아지며 유지보수, 테스트, 확장이 모두 어려워진다. 역할을 나누면 맡은 일이 분명해져 팀 단위로 개발하기 쉽고 Code 품질도 안정된다.
 
 * **확장 방식의 차이**: 조회는 Scale Out에 잘 맞아 Server를 늘리면 처리량이 늘어난다. 쓰기는 Transaction과 일관성을 지켜야 해서 Scale Out 효과가 제한적이다. 둘을 섞으면 한쪽에 맞춘 확장 전략만 쓰게 되어 비효율적이고, 나누면 각자의 특성에 맞게 따로 확장할 수 있다.
 
 Service를 나누는 것과 별개로, 조회 Model과 쓰기 Model을 분리하는 방식을 **CQRS(Command Query Responsibility Segregation)** 라고 한다. 모든 Service에 필요한 것은 아니다. 구조가 복잡해지고, 저장소까지 나누면 조회 결과에 최신 변경이 늦게 반영될 수 있다. 다만 이를 단순하게 Read는 빠르면 되고 Write는 Transaction이 중요하다는 정도로 나눌 수는 없다. Read에서도 강한 Consistency가 필요할 수 있고, Write 역시 일부 후속 처리는 비동기로 분리할 수 있다. 결국 각 기능의 Traffic, Latency, Consistency, 장애 허용 수준을 함께 보고 적절한 구조를 선택해야 한다.
-
----
 
 ## Service 간 통신
 
@@ -233,7 +215,9 @@ Order Service
       └─ Analytics Service
 ```
 
-이렇게 현재 요청과 분리할 수 있는 작업은 Event 기반 비동기 처리로 분리할 수 있다. 동기와 비동기 통신은 각각 서로 다른 특성을 가지며 그에 따라 다뤄야 하는 문제도 달라진다.
+이렇게 현재 요청과 분리할 수 있는 작업은 Event 기반 비동기 처리로 분리할 수 있다.
+
+동기와 비동기 통신은 각각 서로 다른 특성을 가지며 그에 따라 다뤄야 하는 문제도 달라진다.
 
 ```text
 Synchronous
@@ -247,8 +231,6 @@ Asynchronous
 → 처리 순서
 → Eventual Consistency
 ```
-
----
 
 ## 동기 통신의 장애 대응
 
@@ -334,12 +316,16 @@ Service 부하 증가
 
 ### Circuit Breaker
 
-상대 Service가 이미 지속적인 장애 상태라면 Retry를 계속 수행하는 것 역시 의미가 없다. 이때 사용할 수 있는 대표적인 Pattern이 Circuit Breaker다. Circuit Breaker가 필요한 이유는 다음과 같다.
+상대 Service가 이미 지속적인 장애 상태라면 Retry를 계속 수행하는 것 역시 의미가 없다. 이때 사용할 수 있는 대표적인 Pattern이 Circuit Breaker다.
+
+Circuit Breaker가 필요한 이유는 다음과 같다.
 
 * **연쇄 지연 방지**: MSA는 Service가 서로 호출하는 구조라 하나가 느려지면 다른 Service도 연쇄적으로 느려진다. 장애가 난 Service로 호출이 계속 들어가면 요청 대기가 늘고 Thread와 Connection Pool이 고갈되어 전체 시스템 장애로 번질 수 있다.
 * **회복 시간 확보**: 장애가 난 Service가 과도한 Traffic까지 받으면 더 빨리 멈춘다. 호출을 차단하면 불필요한 부하가 사라져 안정적으로 회복할 시간이 생긴다.
 
-실패가 반복되면 호출을 차단해 전체 시스템을 보호하고 회복력을 높이는 구조다. Circuit Breaker는 전기 회로의 차단기처럼 일정 수준 이상 실패가 발생하면 실제 Service 호출 자체를 잠시 차단한다. 일반적으로 다음 세 상태를 가진다.
+실패가 반복되면 호출을 차단해 전체 시스템을 보호하고 회복력을 높이는 구조다. Circuit Breaker는 전기 회로의 차단기처럼 일정 수준 이상 실패가 발생하면 실제 Service 호출 자체를 잠시 차단한다. Circuit Breaker가 Service 장애 자체를 해결하는 것은 아니고, 핵심은 **장애가 다른 Service까지 연쇄적으로 퍼지는 것을 막는 것**이다.
+
+일반적으로 다음 세 상태를 가진다.
 
 ```text
 CLOSED
@@ -362,33 +348,11 @@ HALF_OPEN
 
 #### OPEN
 
-실패율이 기준 이상이면 Circuit을 Open한다. 이 상태에서는 대상 Service에 실제 요청을 보내지 않는다. 이미 장애가 발생한 Service에 계속 요청을 보내며 Resource를 낭비하는 것을 막는다.
+호출 실패를 기록하다가 실패율이 기준 이상이면 Circuit을 Open한다. 이 상태에서는 대상 Service에 실제 요청을 보내지 않는다. 이미 장애가 발생한 Service에 계속 요청을 보내며 Resource를 낭비하는 것을 막는다.
 
 #### HALF_OPEN
 
-일정 시간이 지나면 일부 요청을 실제 Service에 보내 복구 여부를 확인한다. 정상 응답이 돌아오면 CLOSED로 복귀하고, 다시 실패하면 OPEN 상태로 돌아간다. Circuit Breaker가 Service 장애 자체를 해결하는 것은 아니다.
-
-> **장애가 다른 Service까지 연쇄적으로 퍼지는 것을 막는 것**
-
-이 핵심이다.
-
-#### Circuit Breaker 동작 흐름
-
-정상 상태에서는 요청을 그대로 대상 Service에 전달한다. 이 상태가 `CLOSED`다. 대상 Service의 호출 실패가 반복되기 시작하면 Circuit Breaker는 실패 상태를 기록한다. 실패율이 설정한 기준 이상이 되면 Circuit을 `OPEN` 상태로 변경한다.
-
-이제 대상 Service에 실제 요청을 보내지 않는다. 호출하는 Service의 Resource 사용을 줄일 수 있고, 장애 상태인 Service에도 복구할 시간을 줄 수 있다. 일정 시간이 지나면 `HALF_OPEN` 상태가 된다. 일부 요청을 실제 Service로 보내 정상적으로 복구됐는지 확인한다. 정상 응답이 확인되면 다시 `CLOSED` 상태로 돌아간다. 전체 흐름을 단순하게 정리하면 다음과 같다.
-
-```text
-장애 발생
-    ↓
-호출 차단
-    ↓
-복구 시간 확보
-    ↓
-일부 요청으로 상태 확인
-    ↓
-정상화
-```
+일정 시간이 지나면 일부 요청을 실제 Service에 보내 복구 여부를 확인한다. 정상 응답이 돌아오면 CLOSED로 복귀하고, 다시 실패하면 OPEN 상태로 돌아간다.
 
 ### Fallback
 
@@ -435,15 +399,7 @@ Fallback
 
 ### Resilience4j
 
-전자정부 표준프레임워크의 MSA 템플릿은 다음 환경에서 실행되고, 전자정부 클라우드 플랫폼에서 실행이 확인되어 있다.
-
-| 구성 | 내용 |
-| --- | --- |
-| 표준프레임워크 4.0 | Spring Boot 2.4.5, OpenJDK 1.8+, Gradle 6.8 |
-| Spring Cloud 2020.0.3 | Hystrix → Resilience4j, Ribbon → Spring Cloud LoadBalancer, Zuul → Spring Cloud Gateway로 대체 |
-| Docker Engine 20.10.7 | 로컬, Kubernetes, Cloud Foundry 환경에 배포 |
-
-Hystrix, Ribbon, Zuul은 유지보수 모드(Maintenance Mode)를 거쳐 Spring Cloud 2020.0부터 제거됐다. Java / Spring 환경에서는 Resilience4j 같은 Library를 이용해 이러한 Resilience Pattern을 구현할 수 있다. 대표적으로 다음 기능을 제공한다.
+Java / Spring 환경에서는 Resilience4j 같은 Library를 이용해 이러한 Resilience Pattern을 구현할 수 있다. 대표적으로 다음 기능을 제공한다.
 
 - Circuit Breaker
 - Retry
@@ -453,7 +409,15 @@ Hystrix, Ribbon, Zuul은 유지보수 모드(Maintenance Mode)를 거쳐 Spring 
 
 Circuit Breaker에서는 Failure Rate, OPEN 상태 유지 시간, HALF_OPEN 상태에서 허용할 요청 수 등을 설정할 수 있다. 다만 Library의 사용 방법보다 중요한 것은 어떤 장애 상황에 어떤 Pattern이 필요한지를 먼저 구분하는 것이다.
 
----
+전자정부 표준프레임워크의 MSA 템플릿은 다음 환경에서 실행되고, 전자정부 클라우드 플랫폼에서 실행이 확인되어 있다.
+
+| 구성 | 내용 |
+| --- | --- |
+| 표준프레임워크 4.0 | Spring Boot 2.4.5, OpenJDK 1.8+, Gradle 6.8 |
+| Spring Cloud 2020.0.3 | Hystrix → Resilience4j, Ribbon → Spring Cloud LoadBalancer, Zuul → Spring Cloud Gateway로 대체 |
+| Docker Engine 20.10.7 | 로컬, Kubernetes, Cloud Foundry 환경에 배포 |
+
+Hystrix, Ribbon, Zuul은 유지보수 모드(Maintenance Mode)를 거쳐 Spring Cloud 2020.0부터 제거됐다.
 
 ## 비동기 Event 처리
 
@@ -486,7 +450,7 @@ Response
 ```text
 Order Service
       │
-      │ OrderCreated
+      │ OrderCompleted
       ▼
      Kafka
       │
@@ -497,32 +461,9 @@ Order Service
       └─ Recommendation Service
 ```
 
-Order Service는 자신에게 발생한 Event를 발행한다. 어떤 Service가 해당 Event를 소비하는지는 직접 알 필요가 없다. 새로운 Consumer가 추가되더라도 Producer를 수정하지 않고 확장할 수도 있다.
+Order Service는 자신에게 발생한 Event를 발행한다. 어떤 Service가 해당 Event를 소비하는지는 직접 알 필요가 없다. 새로운 Consumer가 추가되더라도 Producer를 수정하지 않고 확장할 수도 있다. 이런 방식으로 Service 사이의 직접적인 Dependency를 줄일 수 있다.
 
-```text
-기존
-
-Order
-  ↓
-Kafka
-  ↓
-Consumer
-  ├─ Notification
-  └─ Analytics
-
-추가
-
-Order
-  ↓
-Kafka
-  ↓
-Consumer
-  ├─ Notification
-  ├─ Analytics
-  └─ Recommendation
-```
-
-이런 방식으로 Service 사이의 직접적인 Dependency를 줄일 수 있다. 하지만 Message Broker를 사용한다고 해서 분산 시스템의 문제가 사라지는 것은 아니다. 동기 통신과는 다른 종류의 문제를 다뤄야 한다.
+하지만 Message Broker를 사용한다고 해서 분산 시스템의 문제가 사라지는 것은 아니다. 동기 통신과는 다른 종류의 문제를 다뤄야 한다.
 
 ### Event 발행과 Data 정합성
 
@@ -645,8 +586,6 @@ Inventory Service
 
 이를 **Eventual Consistency**라고 한다. 분산 시스템에서는 모든 Data를 항상 즉시 일치시키려고 하기보다 **어떤 Data는 즉시 일관성이 필요한가?**, **어떤 Data는 일정 시간이 지난 뒤 일치해도 되는가?**를 Business 요구사항에 따라 판단할 필요가 있다.
 
----
-
 ## 분산 Data와 Transaction
 
 Service가 자신의 Business 책임뿐 아니라 자신의 Data까지 독립적으로 관리하기 시작하면 또 다른 문제가 나타난다.
@@ -720,17 +659,7 @@ Order Service가 관리하는 Transaction으로 이미 Commit된 Inventory DB의
 
 ### Saga Pattern
 
-Saga Pattern은 하나의 큰 Business Transaction을 여러 Service의 Local Transaction으로 나누어 처리한다.
-
-```text
-주문 생성
-   ↓
-재고 차감
-   ↓
-결제
-```
-
-각 Service는 자신의 Database에 대해서만 Local Transaction을 수행한다.
+Saga Pattern은 하나의 큰 Business Transaction을 여러 Service의 Local Transaction으로 나누어 처리한다. 각 Service는 자신의 Database에 대해서만 Local Transaction을 수행한다.
 
 ```text
 Order Service
@@ -746,25 +675,9 @@ Payment Service
 Payment DB Commit
 ```
 
-모든 작업이 성공하면 그대로 완료된다. 하지만 Payment에서 실패했다고 해보자.
+모든 작업이 성공하면 그대로 완료된다. 하지만 주문 생성과 재고 차감이 성공한 뒤 Payment에서 실패했다고 해보자.
 
-```text
-주문 생성    성공
-재고 차감    성공
-결제         실패
-```
-
-Order와 Inventory의 Local Transaction은 이미 Commit된 상태다. 따라서 일반적인 Database Rollback으로 되돌릴 수 없다. 이때 앞에서 수행한 작업을 Business적으로 취소하는 **Compensating Transaction**을 수행한다.
-
-```text
-Payment 실패
-    ↓
-재고 복구
-    ↓
-주문 취소
-```
-
-결과적으로 다음과 같이 전체 Business 상태를 다시 일관된 상태로 만들어간다.
+Order와 Inventory의 Local Transaction은 이미 Commit된 상태다. 따라서 일반적인 Database Rollback으로 되돌릴 수 없다. 이때 앞에서 수행한 작업을 Business적으로 취소하는 **Compensating Transaction**을 수행해, 다음과 같이 전체 Business 상태를 다시 일관된 상태로 만들어간다.
 
 ```text
 주문 생성
@@ -817,9 +730,9 @@ Payment Service
 
 ![Orchestrator가 Order, Inventory, Payment Service를 각각 호출하는 구조](./images/msa-2-distributed-patterns-4.svg)
 
-Orchestrator가 각 Service에 작업을 지시하고 결과에 따라 다음 작업이나 보상 작업을 결정한다. 전체 Flow를 한곳에서 확인하기 쉽지만 Orchestrator가 Business Flow를 많이 알고 있기 때문에 그만큼 책임도 커진다. 어떤 방식이 무조건 좋은 것은 아니다. Service 수, Business Flow의 복잡도, 제어 수준 등을 고려해서 선택해야 한다.
+Orchestrator가 각 Service에 작업을 지시하고 결과에 따라 다음 작업이나 보상 작업을 결정한다. 전체 Flow를 한곳에서 확인하기 쉽지만 Orchestrator가 Business Flow를 많이 알고 있기 때문에 그만큼 책임도 커진다.
 
----
+어떤 방식이 무조건 좋은 것은 아니다. Service 수, Business Flow의 복잡도, 제어 수준 등을 고려해서 선택해야 한다.
 
 ## API Gateway
 
@@ -846,8 +759,6 @@ Client는 Gateway 하나만 바라본다.
 ```
 
 Gateway는 요청을 적절한 Service로 Routing한다. 필요에 따라 Authentication, Authorization, Rate Limiting, Logging, Routing 같이 여러 Service에 공통적으로 필요한 처리도 담당할 수 있다. API Gateway는 Service 간 장애나 Data Consistency를 직접 해결하는 Pattern이라기보다는 **외부 Client와 여러 Microservice 사이의 Interface를 정리하는 역할**로 보는 것이 적절하다.
-
----
 
 ## Observability
 
@@ -877,7 +788,9 @@ Notification Service
 - Kafka Consumer가 밀렸나?
 - Payment Service가 느린가?
 
-각 Service의 Log를 하나씩 확인하는 것만으로는 전체 요청의 흐름을 파악하기 어렵다. Service가 분산되면 Application뿐 아니라 **장애 원인과 요청의 흐름도 함께 분산된다.** 따라서 실제 운영 가능한 MSA를 만들기 위해서는 분산된 시스템의 상태를 다시 하나의 관점에서 바라볼 수 있어야 한다. 대표적으로 Logs, Metrics, Traces를 함께 활용한다.
+각 Service의 Log를 하나씩 확인하는 것만으로는 전체 요청의 흐름을 파악하기 어렵다. Service가 분산되면 Application뿐 아니라 **장애 원인과 요청의 흐름도 함께 분산된다.**
+
+따라서 실제 운영 가능한 MSA를 만들기 위해서는 분산된 시스템의 상태를 다시 하나의 관점에서 바라볼 수 있어야 한다. 대표적으로 Logs, Metrics, Traces를 함께 활용한다.
 
 ### Logs
 
@@ -905,31 +818,9 @@ Payment           50ms
 
 전체 요청이 느렸다는 사실에서 끝나는 것이 아니라 Inventory Service 구간에서 대부분의 시간이 소비됐다는 식으로 병목을 좁힐 수 있다.
 
-> **Service가 분산되면 이를 다시 하나의 시스템으로 바라보기 위한 관측 수단도 함께 필요해진다.**
+## 문제별 구조와 Pattern
 
----
-
-## MSA 설계 흐름 정리
-
-앞선 글에서 Domain을 분석해 Microservice 후보를 도출했다면 이번에는 그 후보를 실제 분산 시스템으로 구성하면서 필요한 문제들을 살펴봤다. 전체 흐름은 다음과 같이 볼 수 있다.
-
-```text
-Domain 분석
-      ↓
-Event Storming
-      ↓
-Bounded Context
-      ↓
-Microservice 후보
-      ↓
-Service Boundary 검증
-      ↓
-Service Dependency 분석
-      ↓
-Service 요구 특성 확인
-      ↓
-Service 간 통신 설계
-```
+Service를 분리하면 독립적인 변경과 배포, 확장이라는 장점을 얻을 수 있다. 대신 Network, 장애 처리, Event 처리, 분산 Transaction, Observability처럼 Monolith에서는 상대적으로 덜 드러났던 복잡성을 직접 다뤄야 한다. 그래서 **Service를 분리한 결과 어떤 문제가 발생하는지를 먼저 이해하고, 그 문제에 필요한 구조와 Pattern을 선택하는 것**이 중요하다.
 
 Service 사이의 통신을 설계하고 나면 사용하는 방식에 따라 서로 다른 문제가 나타난다.
 
@@ -939,44 +830,4 @@ Data 역시 Service별로 분리하면 별도의 설계 문제가 생긴다.
 
 ![Database per Service에서 Local Transaction, Distributed Transaction을 거쳐 Saga의 Choreography와 Orchestration으로 이어지는 흐름](./images/msa-2-distributed-patterns-7.svg)
 
-그리고 이 구조 전체를 실제 시스템으로 운영하려면 별도의 관점도 함께 필요하다.
-
-```text
-외부 Client 접근
-→ API Gateway
-
-분산된 시스템 상태 파악
-→ Logs / Metrics / Distributed Tracing
-```
-
-MSA를 처음 접하면 가장 먼저 **Service를 어떻게 나눌 것인가?**에 관심을 가지게 된다. 물론 Service Boundary를 잘 찾는 것은 중요하다. 하지만 실제 시스템을 구성하면 그 다음부터 더 많은 문제를 함께 설계해야 한다.
-
-> Service 사이의 Dependency는 어떻게 구성할 것인가
->
-> 상대 Service의 결과를 지금 기다려야 하는가
->
-> 상대 Service가 장애라면 어디까지 영향을 허용할 것인가
->
-> 현재 요청과 분리할 수 있는 작업은 무엇인가
->
-> Event 발행에 실패하면 어떻게 할 것인가
->
-> 같은 Event가 여러 번 전달되면 어떻게 할 것인가
->
-> 여러 Service의 Database에 걸친
-> Business Transaction은 어떻게 처리할 것인가
->
-> 외부 Client는 여러 Service에 어떻게 접근할 것인가
->
-> 장애가 발생했을 때
-> 어디에서 문제가 생겼는지 어떻게 찾을 것인가
-
-결국 MSA 설계는 하나의 Application을 여러 개의 작은 Application으로 잘게 나누는 작업이 아니다.
-
-**각 Service가 독립적으로 변경되고 배포될 수 있으면서도, 분산 환경에서 발생하는 Network 장애와 Data Consistency 문제를 감당하며 하나의 시스템으로 협력할 수 있도록 만드는 작업이다.**
-
-Service를 분리하면 독립적인 변경과 배포, 확장이라는 장점을 얻을 수 있다. 대신 Network, 장애 처리, Event 처리, 분산 Transaction, Observability처럼 Monolith에서는 상대적으로 덜 드러났던 복잡성을 직접 다뤄야 한다. 결국 중요한 것은 Pattern을 많이 사용하는 것이 아니다.
-
-> **Service를 분리한 결과 어떤 문제가 발생하는지를 먼저 이해하고, 그 문제에 필요한 구조와 Pattern을 선택하는 것.**
-
-그 과정까지 포함해야 비로소 Service를 단순히 나눈 구조가 아니라 실제로 운영 가능한 Microservice Architecture에 가까워진다.
+이 구조 전체를 실제 시스템으로 운영하려면 외부 Client 접근에는 API Gateway가, 분산된 시스템 상태 파악에는 Logs, Metrics, Distributed Tracing이 필요하다.

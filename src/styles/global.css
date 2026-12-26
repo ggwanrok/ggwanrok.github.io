@@ -118,6 +118,8 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 .prose p, .prose ul, .prose ol { margin: 20px 0 0; }
 .prose blockquote, .prose pre, .prose table { margin: 24px 0 0; }
 .prose pre + *, .prose blockquote + * { margin-top: 24px; }
+.prose details { margin: 24px 0 0; }
+.prose summary { width: fit-content; cursor: pointer; font-weight: 700; }
 .prose ul, .prose ol { padding-left: 24px; }
 .prose li + li { margin-top: 4px; }
 .prose li > p, .prose li > ul, .prose li > ol { margin-top: 6px; }

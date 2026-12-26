@@ -2,10 +2,8 @@
 title: "SQL 실전 코드"
 date: 2026-07-29T00:25:06.328+09:00
 series: database
-description: "집계 함수, JOIN 알고리즘, 서브쿼리, CTE와 VIEW, 윈도우 함수를 코드로 정리."
+description: "집계 함수, JOIN의 종류, 서브쿼리, CTE와 VIEW, 윈도우 함수를 코드로 정리."
 ---
-
-### 들어가며
 
 SQL을 처음 배우면 주로 `SELECT`, `INSERT`, `UPDATE`, `DELETE`처럼 데이터를 조회하고 변경하는 기본 문법부터 익히게 된다. 하지만 실제 데이터베이스에서는 단순히 행을 조회하는 것만으로 끝나지 않는다.
 
@@ -18,14 +16,12 @@ SQL을 처음 배우면 주로 `SELECT`, `INSERT`, `UPDATE`, `DELETE`처럼 데�
 이번 글에서는 이러한 문제를 해결하기 위해 사용하는 SQL 기능을 다음 다섯 가지 주제로 정리한다.
 
 1. SQL의 집계 함수
-2. JOIN 실행 알고리즘: NLJ, HJ, SMJ
+2. JOIN의 종류와 조건
 3. 서브쿼리와 집합 연산자
 4. CTE와 VIEW
 5. 윈도우 함수
 
-예시는 PostgreSQL의 `employees`, `departments` 테이블을 기준으로 작성한다.
-
----
+예시는 PostgreSQL의 `employees`, `departments` 테이블을 기준으로 작성한다. JOIN과 집합 연산자 예시에서는 설명용 테이블을 더 쓴다.
 
 ## SQL의 집계 함수
 
@@ -67,8 +63,6 @@ FROM employees;
 전체 직원 수, 급여 합계, 평균 급여
 ```
 
----
-
 #### COUNT(*)와 COUNT(column)의 차이
 
 `COUNT(*)`는 조건을 만족하는 모든 행의 개수를 센다.
@@ -94,8 +88,6 @@ FROM employees;
 
 `SUM`, `AVG`, `MAX`, `MIN` 역시 기본적으로 `NULL`을 집계 대상에서 제외한다.
 
----
-
 ### GROUP BY
 
 전체 데이터를 하나로 집계하는 것이 아니라 특정 기준별로 집계하려면 `GROUP BY`를 사용한다.
@@ -120,8 +112,6 @@ employees 전체 행
       ↓ 집계
 부서별 직원 수와 평균 급여
 ```
-
----
 
 #### GROUP BY를 사용할 때의 SELECT 규칙
 
@@ -150,8 +140,6 @@ SELECT
 FROM employees
 GROUP BY department_id;
 ```
-
----
 
 ### WHERE와 HAVING
 
@@ -190,8 +178,6 @@ HAVING COUNT(*) >= 5;
 ```
 
 직원이 5명 이상인 부서만 결과에 포함된다.
-
----
 
 #### WHERE와 HAVING 함께 사용하기
 
@@ -235,7 +221,36 @@ FROM
 
 아직 집계가 수행되지 않은 `WHERE`에서는 `COUNT(*)`, `AVG()` 같은 집계 결과를 조건으로 사용할 수 없다.
 
----
+### CASE WHEN, COALESCE, EXTRACT
+
+조회 결과를 가공하기 위한 표현식과 함수다. 조회한 데이터를 사용자에게 의미 있는 형태로 표현하는 데 쓰고, 뒤의 조건부 집계와 JOIN 결과에서도 사용한다.
+
+#### CASE WHEN
+
+조건에 따라 출력값을 변환한다. 다음은 학생의 학년을 바꿔 출력하는 예다.
+
+```sql
+CASE
+    WHEN grade = 1 THEN 'Freshman'
+    WHEN grade = 2 THEN 'Sophomore'
+END
+```
+
+#### COALESCE
+
+여러 값 중 첫 번째 NULL이 아닌 값을 반환한다. 다음은 학과가 없는 학생에게 대신 보여 줄 값을 정하는 예다.
+
+```sql
+COALESCE(majors.name, '학과 미배정')
+```
+
+#### EXTRACT
+
+날짜에서 연도나 월을 추출한다.
+
+```sql
+EXTRACT(YEAR FROM enrolled_at)
+```
 
 ### 조건부 집계
 
@@ -275,8 +290,6 @@ GROUP BY department_id;
 ```
 
 `WHERE`가 전체 집계 대상 행을 결정한다면, `FILTER`는 각각의 집계 함수에 별도의 조건을 적용한다.
-
----
 
 ### ROLLUP과 CUBE
 
@@ -336,271 +349,295 @@ CUBE
 → 여러 차원의 모든 소계가 필요할 때
 ```
 
----
+## JOIN
 
-## JOIN 알고리즘
+JOIN은 **둘 이상의 테이블을 공통된 컬럼이나 조건을 기준으로 연결해 하나의 조회 결과로 만드는 연산**이다. 이 절의 예시는 [실전압축 RDBMS 개념](/posts/rdbms-concepts/)에서 쓴 학생(`students`)과 학과(`majors`) 테이블을 사용한다. 필요한 컬럼만 적으면 다음과 같다.
 
-SQL에서 `INNER JOIN`, `LEFT JOIN`은 어떤 데이터를 결과에 포함할지를 결정한다.
+`students`
+
+| name | major_id |
+| --- | --- |
+| 김철수 | 1 |
+| 이영희 | 2 |
+| 서지훈 | NULL |
+
+`majors`
+
+| id | name |
+| --- | --- |
+| 1 | 컴퓨터공학과 |
+| 2 | 인공지능학과 |
+| 3 | 경영학과 |
+
+### 결과 범위에 따른 종류
+
+JOIN의 종류는 어떤 행을 결과에 남길 것인지에 따라 구분할 수 있다.
+
+#### INNER JOIN
+
+두 테이블에서 **JOIN 조건을 만족하는 행만 조회**한다. 실제 업무에서 가장 자주 사용하는 JOIN이다.
 
 ```sql
 SELECT
-    e.employee_id,
-    e.first_name,
-    d.department_name
-FROM employees e
-JOIN departments d
-    ON e.department_id = d.department_id;
+    students.name AS 학생,
+    majors.name AS 학과
+FROM students
+INNER JOIN majors
+    ON students.major_id = majors.id;
 ```
 
-하지만 DBMS 내부에서는 이 결과를 만들기 위해 별도의 실행 알고리즘을 선택한다. 대표적인 JOIN 알고리즘은 다음과 같다.
+학생에게 학과가 배정되어 있고, 해당 학과 정보도 실제로 존재하는 경우에만 결과에 포함된다.
 
-* Nested Loop Join
-* Hash Join
-* Sort Merge Join
+| 학생 | 학과 |
+| --- | --- |
+| 김철수 | 컴퓨터공학과 |
+| 이영희 | 인공지능학과 |
 
-여기서 반드시 구분해야 할 부분이 있다.
+`major_id`가 NULL인 서지훈은 연결할 학과가 없으므로 제외된다. 소속 학생이 없는 경영학과도 제외된다. `INNER`는 생략할 수 있어서 `JOIN majors`와 `INNER JOIN majors`는 같은 의미다.
+
+#### OUTER JOIN
+
+OUTER JOIN은 **JOIN 조건에 맞지 않는 행도 결과에 남긴다**. 어느 쪽 행을 남기는지에 따라 `LEFT`, `RIGHT`, `FULL`로 나뉜다.
+
+```text
+INNER JOIN
+→ 양쪽에서 일치하는 행만 유지
+
+OUTER JOIN
+→ 일치하지 않는 행도 특정 방향에 따라 유지
+```
+
+`OUTER`는 생략할 수 있다. `LEFT JOIN`과 `LEFT OUTER JOIN`은 같은 의미다.
+
+#### LEFT OUTER JOIN
+
+왼쪽 테이블의 행은 **모두 유지**하고, 오른쪽 테이블에서는 조건이 일치하는 데이터만 연결한다.
+
+```sql
+SELECT
+    students.name AS 학생,
+    majors.name AS 학과
+FROM students
+LEFT JOIN majors
+    ON students.major_id = majors.id;
+```
+
+| 학생 | 학과 |
+| --- | --- |
+| 김철수 | 컴퓨터공학과 |
+| 이영희 | 인공지능학과 |
+| 서지훈 | NULL |
+
+서지훈은 연결되는 학과가 없지만, 왼쪽 테이블인 `students`의 행은 유지된다. 오른쪽 테이블인 `majors`의 컬럼만 NULL로 표시된다. 미배정, 미등록, 주문하지 않은 고객처럼 관계가 없는 데이터까지 조회할 때 사용한다.
+
+#### RIGHT OUTER JOIN
+
+LEFT JOIN과 방향만 반대다. 오른쪽 테이블의 행은 **모두 유지**하고, 왼쪽 테이블에서는 조건이 일치하는 데이터만 연결한다.
+
+```sql
+SELECT
+    students.name AS 학생,
+    majors.name AS 학과
+FROM students
+RIGHT JOIN majors
+    ON students.major_id = majors.id;
+```
+
+경영학과에 소속된 학생이 한 명도 없더라도 경영학과 자체는 결과에 포함되고, 왼쪽 컬럼이 NULL이 된다.
+
+| 학생 | 학과 |
+| --- | --- |
+| 김철수 | 컴퓨터공학과 |
+| 이영희 | 인공지능학과 |
+| NULL | 경영학과 |
+
+실무에서는 테이블 순서를 바꾸고 LEFT JOIN으로 표현하는 경우가 많다. 쿼리를 왼쪽에서 오른쪽으로 읽기 쉽기 때문이다.
+
+```sql
+FROM majors
+LEFT JOIN students
+    ON students.major_id = majors.id;
+```
+
+#### FULL OUTER JOIN
+
+왼쪽과 오른쪽 테이블의 행을 **모두 유지**한다.
+
+```sql
+SELECT
+    students.name AS 학생,
+    majors.name AS 학과
+FROM students
+FULL OUTER JOIN majors
+    ON students.major_id = majors.id;
+```
+
+JOIN 조건이 일치하는 행은 연결하고, 일치하지 않는 행도 각각 결과에 포함한다.
+
+| 학생 | 학과 |
+| --- | --- |
+| 김철수 | 컴퓨터공학과 |
+| 이영희 | 인공지능학과 |
+| 서지훈 | NULL |
+| NULL | 경영학과 |
+
+학과가 없는 학생인 서지훈과 소속 학생이 없는 학과인 경영학과가 모두 결과에 남는다. 한쪽에만 존재하는 데이터도 확인할 수 있어 두 데이터 집합의 차이나 누락 데이터를 비교할 때 유용하다.
+
+#### CROSS JOIN
+
+두 테이블의 모든 행을 가능한 모든 조합으로 연결한다. JOIN 조건을 사용하지 않고 두 테이블의 데카르트 곱을 만든다.
+
+```sql
+SELECT
+    students.name AS 학생,
+    courses.name AS 과목
+FROM students
+CROSS JOIN courses;
+```
+
+학생이 10명이고 과목이 6개라면 결과는 다음과 같다.
+
+```text
+10 × 6 = 60행
+```
+
+| 학생 | 과목 |
+| --- | --- |
+| 김철수 | Java 프로그래밍 |
+| 김철수 | Python 프로그래밍 |
+| 김철수 | 데이터베이스 |
+| ... | ... |
+| 이영희 | Java 프로그래밍 |
+| 이영희 | Python 프로그래밍 |
+| ... | ... |
+
+주로 다음 상황에서 사용한다.
+
+* 모든 가능한 조합 생성
+* 날짜와 상품의 전체 조합 생성
+* 테스트 데이터 생성
+* 기준값 조합 생성
+
+행 수가 매우 빠르게 증가할 수 있다. 의도하지 않게 JOIN 조건을 빠뜨려도 CROSS JOIN과 비슷하게 행 수가 폭증할 수 있으므로 주의해야 한다.
+
+### ON, USING, NATURAL JOIN
+
+JOIN 조건을 작성하는 방법은 세 가지다.
+
+#### ON
+
+```sql
+JOIN majors
+    ON students.major_id = majors.id
+```
+
+* 연결 조건을 가장 명확하게 표현한다.
+* 서로 다른 이름의 컬럼도 연결할 수 있다.
+* 실무에서 가장 일반적이다.
+
+#### USING
+
+```sql
+-- majors의 기본키 이름이 major_id일 때
+JOIN majors
+    USING (major_id)
+```
+
+* 같은 이름의 특정 컬럼을 명시적으로 사용한다.
+* 공통 컬럼은 결과에 한 번만 출력된다.
+* 두 테이블에 같은 이름으로 있는 컬럼만 쓸 수 있다. 이 글의 `majors`는 기본키가 `id`라서 `ON`을 써야 한다.
+
+#### NATURAL JOIN
+
+```sql
+NATURAL JOIN majors
+```
+
+* 같은 이름의 모든 컬럼을 자동으로 사용한다.
+* 코드가 짧지만 조건이 암묵적이다.
+* 테이블 변경에 따라 동작이 달라질 위험이 있다.
+* 이 글의 두 테이블에 쓰면 `major_id`가 아니라 이름이 같은 `id`와 `name`으로 연결되어 원하는 결과가 나오지 않는다.
+
+### SELF JOIN
+
+하나의 테이블을 **자기 자신과 JOIN**하는 방식이다. SELF JOIN은 별도의 SQL 키워드가 아니라, 같은 테이블에 서로 다른 별칭을 붙여 JOIN하는 패턴이다. 예를 들어 직원 테이블에 직원과 상사의 관계가 있다고 하자.
+
+```text
+employees
+├─ id
+├─ name
+└─ manager_id
+```
+
+`manager_id`는 같은 테이블의 `id`를 참조한다.
+
+```sql
+SELECT
+    employee.name AS 직원명,
+    manager.name AS 상사명
+FROM employees employee
+LEFT JOIN employees manager
+    ON employee.manager_id = manager.id;
+```
+
+같은 `employees` 테이블을 두 역할로 사용한다.
+
+```text
+employee
+→ 직원 역할
+
+manager
+→ 상사 역할
+```
+
+직원과 상사, 카테고리와 상위 카테고리, 댓글과 부모 댓글 같은 계층 구조를 표현할 때 사용한다. 같은 테이블을 구분하기 위해 별칭이 중요하다.
+
+### 조건에 따른 JOIN 분류
+
+JOIN은 결과를 유지하는 방식뿐 아니라 **어떤 조건으로 행을 연결하는지**에 따라서도 나눌 수 있다.
+
+#### EQUI JOIN
+
+두 컬럼의 값이 같은지를 기준으로 연결한다.
+
+```sql
+ON students.major_id = majors.id
+```
+
+`=` 연산자를 사용하는 일반적인 JOIN이다. 대부분의 기본키와 외래키 JOIN이 EQUI JOIN에 해당한다.
+
+#### NON-EQUI JOIN
+
+같음이 아니라 범위나 부등호 조건으로 연결한다.
+
+```sql
+SELECT
+    employees.name,
+    salary_grade.grade
+FROM employees
+JOIN salary_grade
+    ON employees.salary
+       BETWEEN salary_grade.min_salary
+           AND salary_grade.max_salary;
+```
+
+직원의 급여가 어느 등급 구간에 포함되는지 조회하는 경우다.
+
+`<`, `>`, `BETWEEN` 등을 사용할 수 있고, 가격 구간, 점수 등급, 날짜 범위 등을 연결할 때 사용한다.
+
+### JOIN 종류와 실행 알고리즘
+
+`INNER JOIN`, `LEFT JOIN`은 어떤 데이터를 결과에 포함할지를 결정한다. DBMS 내부에서는 이 결과를 만들기 위해 별도의 실행 알고리즘을 선택한다.
 
 ```text
 INNER JOIN, LEFT JOIN
 → 어떤 행을 결과에 포함할 것인가
 
-NLJ, HJ, SMJ
+Nested Loop Join, Hash Join, Merge Join
 → 두 테이블을 내부적으로 어떻게 비교할 것인가
 ```
 
-동일한 `INNER JOIN` SQL도 데이터 크기, 인덱스, 통계 정보 등에 따라 서로 다른 알고리즘으로 실행될 수 있다.
-
-> 어떤 알고리즘을 쓸지는 DBMS의 옵티마이저가 정한다.
-
----
-
-### Nested Loop Join
-
-NLJ는 Nested Loop Join의 약자다. 한쪽 테이블의 각 행을 기준으로 다른 테이블에서 조건에 맞는 행을 찾는다. 개념적으로는 중첩 반복문과 비슷하다.
-
-```text
-for 외부 테이블의 각 행:
-    for 내부 테이블의 각 행:
-        JOIN 조건 비교
-```
-
-예를 들어 부서 테이블의 각 행을 읽으면서 해당 부서에 속한 직원을 찾는 방식이다.
-
-```text
-10번 부서 선택
-→ employees에서 10번 부서 직원 검색
-
-20번 부서 선택
-→ employees에서 20번 부서 직원 검색
-
-30번 부서 선택
-→ employees에서 30번 부서 직원 검색
-```
-
----
-
-#### NLJ의 장점
-
-NLJ는 다음과 같은 상황에서 유리하다.
-
-* 한쪽 테이블의 조회 결과가 적을 때
-* 내부 테이블의 JOIN 컬럼에 인덱스가 있을 때
-* 최종적으로 반환할 행이 많지 않을 때
-* 첫 번째 결과를 빠르게 반환해야 할 때
-
-다음과 같은 인덱스가 있다고 가정하자.
-
-```sql
-CREATE INDEX idx_employees_department_id
-ON employees(department_id);
-```
-
-부서 한 행을 읽을 때마다 전체 직원 테이블을 처음부터 찾는 것이 아니라 인덱스를 이용해 해당 부서의 직원만 찾을 수 있다. 이를 Index Nested Loop Join이라고 볼 수 있다.
-
----
-
-#### NLJ의 단점
-
-외부 테이블의 행이 많고 내부 테이블에서 인덱스를 사용할 수 없다면 반복적인 탐색 비용이 커진다.
-
-```text
-외부 테이블 10,000행
-×
-내부 테이블 100,000행
-```
-
-최악의 경우 매우 많은 비교가 발생할 수 있다. 따라서 NLJ는 일반적으로 **작은 외부 결과와 효율적인 내부 탐색 수단이 있을 때** 강점을 가진다.
-
----
-
-### Hash Join
-
-HJ는 Hash Join의 약자다. 한쪽 테이블의 JOIN 키를 이용해 해시 테이블을 만들고, 다른 테이블의 값을 해시 테이블에서 탐색한다. Hash Join은 크게 두 단계로 진행된다.
-
-1. Build 단계
-2. Probe 단계
-
-#### Build 단계
-
-일반적으로 비교적 작은 입력으로 해시 테이블을 만든다.
-
-```text
-departments
-
-10 → Sales
-20 → Marketing
-30 → IT
-```
-
-#### Probe 단계
-
-다른 테이블을 순회하며 JOIN 키를 해시 테이블에서 찾는다.
-
-```text
-employees.department_id = 20
-→ Hash Table에서 20 검색
-→ Marketing과 결합
-```
-
----
-
-#### Hash Join의 장점
-
-Hash Join은 다음과 같은 상황에 적합하다.
-
-* 두 테이블의 데이터가 비교적 많을 때
-* 동등 조건으로 JOIN할 때
-* 적절한 인덱스가 없을 때
-* 한쪽 입력으로 해시 테이블을 만들 수 있을 때
-
-```sql
-ON e.department_id = d.department_id
-```
-
-Hash Join은 이와 같은 동등 비교가 있어야 사용할 수 있다.
-
----
-
-#### Hash Join의 단점
-
-Hash Join은 해시 테이블을 메모리에 생성해야 한다. 해시 테이블이 메모리보다 커지면 디스크를 활용하면서 추가 비용이 발생할 수 있다. 또한 해시값이 같은지로 찾기 때문에 다음과 같은 범위 조건만으로는 Hash Join을 사용할 수 없다.
-
-```sql
-ON e.salary > g.minimum_salary
-```
-
-```text
-동등 조건이 있음
-→ Hash Join 사용 가능
-
-범위 조건만 있음
-→ Nested Loop Join 등 다른 방식 사용
-```
-
----
-
-### Sort Merge Join
-
-SMJ는 Sort Merge Join의 약자다. 두 입력을 JOIN 키 기준으로 정렬한 뒤, 정렬된 결과를 앞에서부터 비교하며 결합한다. 예를 들어 두 테이블의 JOIN 키가 다음과 같다고 하자.
-
-| 테이블 | JOIN 키 |
-| --- | --- |
-| employees | 10, 10, 20, 30, 30, 40 |
-| departments | 10, 20, 30, 50 |
-
-양쪽 데이터가 정렬되어 있으므로 현재 값을 비교하면서 위치를 이동한다. 다음에서 앞의 값은 `employees`, 뒤의 값은 `departments`다.
-
-```text
-10과 10 비교 → 일치, employees 이동
-10과 10 비교 → 일치, employees 이동
-20과 10 비교 → departments 이동
-20과 20 비교 → 일치, employees 이동
-30과 20 비교 → departments 이동
-30과 30 비교 → 일치, employees 이동
-30과 30 비교 → 일치, employees 이동
-40과 30 비교 → departments 이동
-40과 50 비교 → employees 이동, 남은 행이 없어 종료
-```
-
-이미 지나간 값을 다시 처음부터 검색할 필요가 없다.
-
----
-
-#### SMJ의 장점
-
-SMJ는 다음과 같은 상황에서 유리하다.
-
-* 두 입력이 이미 JOIN 키 기준으로 정렬되어 있을 때
-* 인덱스를 통해 정렬된 순서로 읽을 수 있을 때
-* 대용량 데이터를 순차적으로 처리할 때
-* 정렬 결과를 다른 연산에서도 활용할 수 있을 때
-
----
-
-#### SMJ의 단점
-
-입력 데이터가 정렬되어 있지 않다면 먼저 정렬 작업을 수행해야 한다.
-
-```text
-테이블 A 정렬
-+
-테이블 B 정렬
-+
-Merge 수행
-```
-
-따라서 정렬 비용이 JOIN 비용보다 더 크게 발생할 수도 있다.
-
----
-
-### JOIN 알고리즘 비교
-
-| 구분     | NLJ           | HJ             | SMJ            |
-| ------ | ------------- | -------------- | -------------- |
-| 기본 원리  | 행마다 상대 테이블 탐색 | 해시 테이블 생성 후 탐색 | 양쪽을 정렬한 뒤 병합   |
-| 유리한 상황 | 작은 결과와 인덱스    | 대용량 동등 JOIN    | 정렬된 대용량 데이터    |
-| 인덱스 활용 | 매우 중요할 수 있음   | 없어도 동작 가능      | 정렬 인덱스 활용 가능   |
-| 주요 조건  | 다양한 조건        | 동등 조건          | 동등 조건 (PostgreSQL) |
-| 주요 비용  | 반복 탐색         | 해시 테이블 메모리     | 정렬 비용          |
-
----
-
-### 실행 계획 확인하기
-
-작성자가 JOIN 알고리즘을 SQL 문법으로 직접 지정하는 것이 아니라, 일반적으로 옵티마이저가 실행 계획을 선택한다. PostgreSQL에서는 `EXPLAIN`을 사용해 선택된 실행 계획을 확인할 수 있다.
-
-```sql
-EXPLAIN
-SELECT
-    e.employee_id,
-    d.department_name
-FROM employees e
-JOIN departments d
-    ON e.department_id = d.department_id;
-```
-
-실제 실행 시간과 행 수까지 확인하려면 다음과 같이 작성한다.
-
-```sql
-EXPLAIN ANALYZE
-SELECT
-    e.employee_id,
-    d.department_name
-FROM employees e
-JOIN departments d
-    ON e.department_id = d.department_id;
-```
-
-JOIN 성능을 이해하려면 SQL 문법만 보는 것이 아니라 다음 요소를 함께 살펴봐야 한다.
-
-- 테이블 크기
-- 인덱스 존재 여부
-- 필터링 이후의 행 수
-- JOIN 조건
-- 컬럼 값의 분포
-- DBMS가 보유한 통계 정보
-
----
+동일한 `INNER JOIN` SQL도 데이터 크기, 인덱스, 통계 정보 등에 따라 서로 다른 알고리즘으로 실행될 수 있고, 어떤 알고리즘을 쓸지는 DBMS의 옵티마이저가 정한다. 알고리즘별 동작과 실행계획에서 확인하는 방법은 [실행계획의 스캔과 조인 노드](/posts/query-plan-scan-join/)에서 다룬다.
 
 ## 서브쿼리와 집합 연산자
 
@@ -613,8 +650,6 @@ JOIN 성능을 이해하려면 SQL 문법만 보는 것이 아니라 다음 요�
 집합 연산자
 → 여러 SELECT 결과를 하나의 결과 집합으로 결합
 ```
-
----
 
 ### 서브쿼리
 
@@ -642,8 +677,6 @@ WHERE salary > (
 → 평균보다 높은 직원 조회
 ```
 
----
-
 #### 스칼라 서브쿼리
 
 스칼라 서브쿼리는 하나의 행과 하나의 컬럼, 즉 하나의 값을 반환한다.
@@ -661,8 +694,6 @@ FROM employees;
 ```
 
 각 직원 행 옆에 전체 평균 급여가 표시된다. 스칼라 서브쿼리가 여러 행을 반환하면 단일 값으로 사용할 수 없기 때문에 오류가 발생한다.
-
----
 
 #### 다중 행 서브쿼리
 
@@ -682,8 +713,6 @@ WHERE department_id IN (
 ```
 
 특정 지역에 존재하는 부서의 직원들을 조회한다.
-
----
 
 #### 인라인 뷰
 
@@ -708,8 +737,6 @@ WHERE employee_count >= 5;
 1. 서브쿼리에서 부서별 직원 수 집계
 2. 집계 결과를 임시 테이블처럼 사용
 3. 직원이 5명 이상인 부서만 조회
-
----
 
 #### 상관 서브쿼리
 
@@ -736,8 +763,6 @@ WHERE e.salary > (
 → 해당 부서의 평균 급여 계산
 → 현재 직원의 급여와 비교
 ```
-
----
 
 #### EXISTS
 
@@ -769,8 +794,6 @@ WHERE NOT EXISTS (
 );
 ```
 
----
-
 #### NOT IN과 NULL 주의점
 
 다음처럼 `NOT IN`을 이용해 직원이 없는 부서를 찾을 수도 있어 보인다.
@@ -786,9 +809,22 @@ WHERE department_id NOT IN (
 );
 ```
 
-하지만 서브쿼리 결과에 `NULL`이 하나라도 있으면 `NOT IN`은 어떤 부서에 대해서도 참이 되지 않는다. 같은 값이 있으면 거짓이고, 같은 값이 없어도 `NULL`과 비교한 결과가 UNKNOWN이라 전체가 UNKNOWN이 되기 때문이다. 앞의 예처럼 `employees`에 `department_id`가 `NULL`인 직원이 있으면, 직원이 없는 부서가 있어도 이 쿼리의 결과는 0행이다. 존재하지 않는 데이터를 찾는 경우에는 `NOT EXISTS`를 사용한다.
+하지만 서브쿼리 결과에 `NULL`이 하나라도 있으면 `NOT IN`은 어떤 부서에 대해서도 참이 되지 않는다. 같은 값이 있으면 거짓이고, 같은 값이 없어도 `NULL`과 비교한 결과가 UNKNOWN이라 전체가 UNKNOWN이 되기 때문이다.
 
----
+```text
+3 NOT IN (1, 2, NULL)
+
+=
+3 <> 1 AND 3 <> 2 AND 3 <> NULL
+
+=
+TRUE AND TRUE AND UNKNOWN
+
+=
+UNKNOWN
+```
+
+`WHERE` 절은 TRUE인 행만 반환한다. 앞의 예처럼 `employees`에 `department_id`가 `NULL`인 직원이 있으면, 직원이 없는 부서가 있어도 이 쿼리의 결과는 0행이다. 존재하지 않는 데이터를 찾는 경우에는 의미가 더 안전하고 명확한 `NOT EXISTS`를 사용한다.
 
 ### 집합 연산자
 
@@ -807,8 +843,6 @@ WHERE department_id NOT IN (
 * 같은 위치의 컬럼 자료형이 서로 호환되어야 한다.
 * 최종 컬럼명은 첫 번째 `SELECT`의 컬럼명을 따른다.
 
----
-
 #### UNION
 
 `UNION`은 두 결과를 합친 뒤 중복 행을 제거한다.
@@ -824,8 +858,6 @@ FROM employees;
 ```
 
 고객과 직원의 이메일을 합치되 동일한 이메일은 한 번만 반환한다. 중복 제거를 위해 추가 비교나 정렬 작업이 필요할 수 있다.
-
----
 
 #### UNION ALL
 
@@ -843,16 +875,6 @@ FROM employees;
 
 중복 제거가 필요하지 않다면 `UNION ALL`이 불필요한 중복 제거 작업을 수행하지 않기 때문에 더 적합할 수 있다.
 
-```text
-UNION
-→ 합친 뒤 중복 제거
-
-UNION ALL
-→ 그대로 합침
-```
-
----
-
 #### INTERSECT
 
 `INTERSECT`는 두 결과에 모두 존재하는 행만 반환한다.
@@ -868,8 +890,6 @@ FROM employees;
 ```
 
 직원이면서 고객으로도 등록된 이메일을 찾는 것과 같은 의미다.
-
----
 
 #### EXCEPT
 
@@ -887,8 +907,6 @@ WHERE department_id IS NOT NULL;
 ```
 
 직원이 배정되지 않은 부서 번호를 찾을 수 있다.
-
----
 
 ### JOIN과 집합 연산자의 차이
 
@@ -926,8 +944,6 @@ SELECT employee_id, first_name
 FROM retired_employees;
 ```
 
----
-
 ## CTE와 VIEW
 
 CTE와 VIEW는 모두 쿼리 결과에 이름을 붙여 테이블처럼 사용할 수 있게 한다. 하지만 사용 범위와 목적이 다르다.
@@ -939,8 +955,6 @@ CTE
 VIEW
 → 데이터베이스에 저장해 여러 SQL에서 재사용하는 객체
 ```
-
----
 
 ### CTE
 
@@ -964,8 +978,6 @@ WHERE employee_count >= 5;
 ```
 
 `department_summary`는 실제 테이블이 아니라 이 SQL 문이 실행되는 동안만 사용할 수 있는 이름이다.
-
----
 
 #### CTE를 사용하는 이유
 
@@ -1016,8 +1028,6 @@ WHERE employee_count >= 5;
 
 CTE의 가장 큰 장점은 단순히 쿼리를 짧게 만드는 것이 아니라 **복잡한 처리 흐름을 단계별로 읽을 수 있게 만드는 것**이다.
 
----
-
 #### 여러 CTE 연결하기
 
 하나의 `WITH` 절에서 여러 CTE를 정의할 수 있다.
@@ -1045,8 +1055,6 @@ ORDER BY hire_year;
 ```
 
 뒤쪽 CTE에서 앞쪽 CTE의 결과를 사용할 수 있다.
-
----
 
 #### 재귀 CTE
 
@@ -1096,8 +1104,6 @@ ORDER BY depth, employee_id;
 * 폴더 구조
 * 상위·하위 항목 탐색
 
----
-
 ### VIEW
 
 VIEW는 `SELECT` 쿼리에 이름을 붙여 데이터베이스 객체로 저장한 것이다.
@@ -1122,8 +1128,6 @@ FROM employee_department_view;
 ```
 
 일반 VIEW는 조회 결과 자체를 별도로 저장하는 것이 아니라, 조회에 사용할 SQL 정의를 저장한다. 따라서 기반 테이블의 데이터가 변경되면 VIEW 조회 결과에도 반영된다.
-
----
 
 #### VIEW를 사용하는 이유
 
@@ -1156,8 +1160,6 @@ FROM employees;
 
 원본 테이블에 급여나 개인 정보가 있더라도 VIEW에서는 필요한 컬럼만 노출할 수 있다.
 
----
-
 #### 일반 VIEW와 Materialized View
 
 일반 VIEW는 쿼리 정의를 저장하고 조회할 때마다 기반 테이블을 이용해 결과를 계산한다. Materialized View는 조회 결과를 실제로 저장한다.
@@ -1187,8 +1189,6 @@ REFRESH MATERIALIZED VIEW department_salary_summary;
 | 조회 속도   | 원본 쿼리 비용 발생    | 미리 계산된 결과 조회      |
 | 주요 용도   | 쿼리 재사용과 추상화    | 복잡한 집계 결과 캐싱      |
 
----
-
 ### CTE와 VIEW 비교
 
 | 구분    | CTE         | VIEW           |
@@ -1200,8 +1200,6 @@ REFRESH MATERIALIZED VIEW department_salary_summary;
 | 재사용성  | 해당 SQL 안에서만 | 여러 SQL과 사용자 가능 |
 
 복잡한 쿼리 하나를 이해하기 쉽게 나누려면 CTE가 적합하다. 여러 곳에서 동일한 조회 로직을 반복 사용한다면 VIEW가 적합하다.
-
----
 
 ## 윈도우 함수
 
@@ -1243,8 +1241,6 @@ employee_id | department_id | salary | department_average_salary
 104         | 20            | 5000   | 5500
 ```
 
----
-
 ### GROUP BY와 윈도우 함수의 차이
 
 ```text
@@ -1256,8 +1252,6 @@ Window Function
 ```
 
 이 차이가 윈도우 함수를 이해하는 가장 중요한 기준이다.
-
----
 
 ### 윈도우 함수의 기본 구조
 
@@ -1306,8 +1300,6 @@ ROWS BETWEEN UNBOUNDED PRECEDING
 ```
 
 파티션의 첫 번째 행부터 현재 행까지를 계산 범위로 사용한다.
-
----
 
 ### 순위 함수
 
@@ -1378,8 +1370,6 @@ salary | DENSE_RANK
 7000   | 3
 ```
 
----
-
 ### 순위 함수 비교
 
 | 함수             | 동점 처리    | 다음 순위 |
@@ -1387,8 +1377,6 @@ salary | DENSE_RANK
 | `ROW_NUMBER()` | 서로 다른 번호 | 연속    |
 | `RANK()`       | 같은 순위    | 건너뜀   |
 | `DENSE_RANK()` | 같은 순위    | 연속    |
-
----
 
 #### [예시] 부서별 급여 상위 3명 조회
 
@@ -1417,8 +1405,6 @@ WHERE salary_rank <= 3;
 ```
 
 이 쿼리는 부서별 급여 상위 3명을 조회한다.
-
----
 
 ### LAG와 LEAD
 
@@ -1469,8 +1455,6 @@ FROM employees;
 * 다음 일정까지 남은 시간
 * 이전 순위와 현재 순위 비교
 
----
-
 ### 누적 합계
 
 집계 함수도 `OVER`와 함께 사용하면 윈도우 함수가 된다.
@@ -1509,8 +1493,6 @@ SUM(salary) OVER (
 
 다만 이것은 위 쿼리를 줄여 쓴 것이 아니다. `ORDER BY`만 쓰면 기본 Window Frame이 `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`가 되어, `hire_date`가 같은 행이 한꺼번에 더해진다. 한 행씩 누적하려면 `ROWS`로 Window Frame을 직접 작성해야 한다.
 
----
-
 ### 이동 평균
 
 현재 행과 주변 행을 범위로 지정하면 이동 평균을 계산할 수 있다.
@@ -1530,8 +1512,6 @@ FROM employees;
 
 현재 행과 이전 두 행, 총 세 행의 평균을 계산한다. 이동 평균은 데이터의 단기적인 변화보다 전체적인 흐름을 확인할 때 유용하다.
 
----
-
 ### FIRST_VALUE와 LAST_VALUE
 
 `FIRST_VALUE()`는 윈도우 범위의 첫 번째 값을 가져온다.
@@ -1549,8 +1529,6 @@ FROM employees;
 ```
 
 부서별 최고 급여를 각 직원 행에 표시한다.
-
----
 
 #### LAST_VALUE의 Window Frame 주의점
 
@@ -1576,47 +1554,18 @@ LAST_VALUE(salary) OVER (
 
 윈도우 함수를 사용할 때는 함수 이름뿐 아니라 계산 범위가 어디까지인지도 함께 확인해야 한다.
 
----
-
 ## 요약
 
-이번에 학습한 기능들은 모두 데이터를 조회하고 가공하기 위해 사용하지만 해결하는 문제가 다르다.
+이 글에서 다룬 기능은 모두 데이터를 조회하고 가공하기 위해 사용하지만 해결하는 문제가 다르다.
 
 | 기능         | 주요 역할                  |
 | ---------- | ---------------------- |
 | 집계 함수      | 여러 행을 하나의 통계값으로 요약     |
 | `GROUP BY` | 같은 값을 가진 행을 그룹화        |
 | `HAVING`   | 집계가 완료된 그룹을 필터링        |
-| NLJ        | 각 행마다 상대 테이블 탐색        |
-| HJ         | 해시 테이블을 생성해 동등 JOIN 수행 |
-| SMJ        | 정렬된 두 입력을 순차적으로 병합     |
+| JOIN       | 여러 테이블의 컬럼을 옆으로 결합     |
 | 서브쿼리       | 한 쿼리의 결과를 다른 쿼리에서 사용   |
 | 집합 연산자     | 여러 SELECT 결과를 행 단위로 결합 |
 | CTE        | 하나의 쿼리를 단계별로 구조화       |
 | VIEW       | 반복되는 조회 로직을 DB 객체로 저장  |
 | 윈도우 함수     | 행을 유지하며 순위·누적·비교 수행    |
-
----
-
-```text
-여러 행을 통계값으로 줄여야 하는가?
-→ 집계 함수와 GROUP BY
-
-JOIN이 실제로 어떻게 처리되는지 확인해야 하는가?
-→ 실행 계획과 NLJ, HJ, SMJ
-
-다른 쿼리의 결과가 필요한가?
-→ 서브쿼리
-
-여러 조회 결과를 위아래로 합쳐야 하는가?
-→ 집합 연산자
-
-복잡한 쿼리를 단계별로 표현해야 하는가?
-→ CTE
-
-반복되는 조회 구조를 재사용해야 하는가?
-→ VIEW
-
-기존 행을 유지하면서 순위나 누적값을 계산해야 하는가?
-→ 윈도우 함수
-```

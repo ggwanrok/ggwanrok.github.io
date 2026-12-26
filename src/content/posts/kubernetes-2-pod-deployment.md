@@ -7,16 +7,9 @@ description: "kubectl로 Pod, ReplicaSet, Deployment를 만들고 조회하며, 
 
 기본적인 개념은 이미 많이 다뤘기에, 이번 시간에는 kubectl을 통한 여러가지 방식을 사용해보는 시간을 가져볼 것이다.
 
-또한! 클러스터 단위에서의 실습을 진행할 때,
-워커 노드에 플로팅 IP를 달아서 작업해줘야할 상황이 올 수 있다.
-
-플로팅 IP는 인스턴스에 1:1로 연결하는 공인 IP다.
-워커 노드에 달아두면 외부에서 그 노드에 바로 접속할 수 있어 실습하기가 편해진다. 대신 외부에 열리는 지점도 그만큼 늘어나므로 필요한 노드에만 연결한다.
-
-
 ## Pod
 
-### 기본
+### Pod 만들기
 
 ![Pod 하나 안에 Container 두 개가 들어 있는 구조](./images/kubernetes-2-pod-deployment-1.svg)
 
@@ -119,9 +112,9 @@ spec:
 ```
 
 
-## Replicaset
+## ReplicaSet
 
-### 기본
+### ReplicaSet 만들기
 
 ![replicas가 2인 ReplicaSet이 Pod 두 개만 유지하고 남는 Pod 하나를 종료하는 구조](./images/kubernetes-2-pod-deployment-2.svg)
 
@@ -168,10 +161,7 @@ $ kubectl create --filename replicaset.yaml
 $ kubectl get replicaset --namespace secloudit-namespace
 ```
 
-지금까지의 실습에서는 배포 단위를 deployment 단위로 작업했었다.
-
-이번 실습에서는 레플리카셋 단위로 작업을 해볼 것인데,
-이런 관리에서는 파드만 관리할 수 있고, 레플리카셋이 죽으면 관리해줄 디플로이먼트가 없다는 것을 알아두자.
+지금까지의 실습에서는 배포 단위를 deployment 단위로 작업했었다. 이번 실습에서는 레플리카셋 단위로 작업을 해볼 것인데, 이런 관리에서는 파드만 관리할 수 있고, 레플리카셋이 죽으면 관리해줄 디플로이먼트가 없다는 것을 알아두자.
 
 | 기능 | ReplicaSet | Deployment |
 |---|---|---|
@@ -182,9 +172,7 @@ $ kubectl get replicaset --namespace secloudit-namespace
 | 자동화 수준 | 낮음 | 높음 |
 
 
-### 응용
-
-#### Scale 관리
+### Scale 관리
 
 scale 명령어 자체는 여러 방면에서 사용되지만, 레플리카셋을 대표로 학습해볼 것이다.
 
@@ -193,7 +181,7 @@ scale 명령어 자체는 여러 방면에서 사용되지만, 레플리카셋�
 $ kubectl scale replicaset secloudit-replicaset --replicas 5 --namespace secloudit-namespace
 ```
 
-##### 실습
+#### 실습
 
 ```yaml
 apiVersion: apps/v1
@@ -254,11 +242,9 @@ $ kubectl delete replicaset secloudit-replicaset --namespace secloudit-namespace
 $ kubectl delete replicaset mgr-replicaset
 ```
 
-
-
 ## Deployment
 
-### 기본
+### Deployment 만들기
 
 ![Deployment가 ReplicaSet 두 개를 관리하고 각 ReplicaSet이 Pod 세 개를 관리하며 Pod마다 Container 두 개와 Volume이 있는 구조](./images/kubernetes-2-pod-deployment-3.svg)
 
@@ -314,14 +300,11 @@ $ kubectl get deployment --namespace secloudit-namespace
 $ kubectl describe deployment secloudit-deployment --namespace secloudit-namespace
 ```
 
-
-### 응용
+### 업데이트와 되돌리기
 
 앞선 replicaset 과의 차이점을 직접적으로 체감할 수 있는 기능인 **롤링 업데이트**가 어떻게 동작하는지 알아보자.
 
 #### RollingUpdate
-
-##### 방식
 
 1. Deployment를 배포해준다. 앞에서 만든 `secloudit-deployment`는 이름이 같으므로 먼저 지운다.
 
@@ -377,13 +360,13 @@ REVISION  CHANGE-CAUSE
 3         kubectl set image deploy mgr-deployment nginx=nginx:1.16 --record=true
 ```
 
-- 이미지 업데이트시 **--record** 옵션을 통해서 이력을 남겼기 때문에 롤링 업데이트 명령어가 기록된 것을 확인할 수 있다.
+이미지 업데이트시 **--record** 옵션을 통해서 이력을 남겼기 때문에 롤링 업데이트 명령어가 기록된 것을 확인할 수 있다.
 
 > 출력에 나오듯 `--record`는 없어질 예정인 옵션이다. 지금은 `kubernetes.io/change-cause` 애노테이션으로 변경 이유를 남기는 방법을 쓴다.
 
 #### RollBack
 
-- 기록되어 있는 이전 버전으로 돌아가도록 해줄 수 있다.
+기록되어 있는 이전 버전으로 돌아가도록 해줄 수 있다.
 
 방법 1. 직전 버전으로 돌아가기.
 
@@ -437,10 +420,9 @@ REVISION  CHANGE-CAUSE
 6         kubectl set image deploy mgr-deployment nginx=nginx:1.15 --record=true
 ```
 
-- 이처럼 현재상태의 revision 직전의 revision으로 돌아가며 새로운 현재상태의 revision을 기록할 수도 있고,
-- 명시된 revision으로 돌아가며 새로운 현재상태의 revision을 기록할 수도 있다.
+두 방법 모두 되돌린 상태가 새로운 revision으로 기록된다. 방법 1은 현재 revision 직전의 revision으로, 방법 2는 명시한 revision으로 돌아간다.
 
-뒤의 편에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
+[Kubernetes Resource 관리 3 - Service와 Ingress](/posts/kubernetes-3-service-ingress/)에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
 
 ```bash
 $ kubectl delete pod/secloudit-pod deployment/secloudit-deployment --namespace secloudit-namespace

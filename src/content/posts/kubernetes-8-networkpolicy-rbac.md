@@ -9,8 +9,7 @@ description: "NetworkPolicy로 네임스페이스 간 통신을 제한하고, Ro
 
 ![np-test-1 네임스페이스에서 나온 트래픽이 NetworkPolicy를 거쳐 np-test-2 네임스페이스로 들어가고, 각 네임스페이스 안에서는 Service가 envoy sidecar를 가진 Pod로 연결되는 구조](./images/kubernetes-8-networkpolicy-rbac-1.svg)
 
-서비스 네트워킹을 할 때,
-파드간의 네트워크 트래픽을 제어하는 리소스는 네임스페이스 단위로 만든다.
+서비스 네트워킹을 할 때, 파드간의 네트워크 트래픽을 제어하는 리소스는 네임스페이스 단위로 만든다.
 
 클러스터 내에서 트래픽을 제어할 수 있는 방화벽 역할을 수행하는 개념을 **네트워크 폴리시**라고 한다. 네트워크 폴리시는 파드에 적용되며, 라벨, IP 주소, 포트 등을 기준으로 허용할 통신을 정한다. 정책이 적용된 파드는 정책에 적힌 방향(Ingress, Egress)에서 허용한 통신만 주고받고 나머지는 차단한다.
 
@@ -36,13 +35,9 @@ spec:
       port: 80
 ```
 
-이 yaml 파일은 다음과 같은 의미를 가진다.
+이 yaml 파일에 따르면 **app: web** label의 **파드들에 접근**을 하기 위해선 접근하는 쪽의 **namespace**에 **purpose: production** label이 부여되어 있어야 하고, 그때 tcp 연결을 통해서 80 포트로 접근할 수 있다.
 
-- app: web 이라는 **key-value 를 가지는 label**의 **파드들에 접근**을 하기 위해선,
-  - **namespace**에 **purpose: production 의 label**이 부여되어 있는 상태일 때,
-  - tcp 연결을 통해서 80 포트로 접근할 수 있다.
-
-먼저 접근을 받을 파드를 `app=web` 라벨로 만들고 IP를 확인해 둔다. 앞의 편에서 만든 `secloudit-pod`가 남아 있다면 이름이 겹치므로 지우고 시작한다.
+먼저 접근을 받을 파드를 `app=web` 라벨로 만들고 IP를 확인해 둔다. [Kubernetes Resource 관리 4 - Volume](/posts/kubernetes-4-volume/)에서 만든 `secloudit-pod`가 남아 있다면 이름이 겹치므로 지우고 시작한다.
 
 ```bash
 $ kubectl delete pod secloudit-pod --ignore-not-found --namespace default
@@ -105,21 +100,18 @@ Commercial support is available at
 [root@secloudit-pod-test-web /]#
 ```
 
-각 네임스페이스에 해당되는 파드들을 생성해준 뒤, 각 파드들에서 app: web 이 label로 설정되어 있는 파드에 접근을 시도한다면,
+각 네임스페이스에 파드를 생성해준 뒤 app: web label이 설정되어 있는 파드에 접근을 시도하면, 키-밸류 값이 모두 일치한 경우에만 정상적으로 응답을 받고 그렇지 않다면 응답을 받지 못해 요청을 취소하고 종료해야 한다는 것을 확인할 수 있다.
 
-키-밸류 값이 모두 일치한 경우에만 정상적으로 응답을 받고,
-그렇지 않다면 응답을 받지 못해 요청을 취소하고 종료해야 한다는 것을 확인할 수 있다.
+### label 검색 방법
 
-> **label 검색 방법**
-
-- 라벨을 붙일 네임스페이스 두 개를 만든다.
+라벨을 붙일 네임스페이스 두 개를 만든다.
 
 ```bash
 $ kubectl create namespace secloudit-namespace-a
 $ kubectl create namespace secloudit-namespace-b
 ```
 
-- namespace에 label을 부여해줬다면,
+namespace에 label을 부여해준다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl label namespace secloudit-namespace-a partition=secloudita
@@ -128,7 +120,7 @@ ubuntu@mgr-cluster1:~/20251202$ kubectl label namespace secloudit-namespace-b pa
 namespace/secloudit-namespace-b labeled
 ```
 
-- **-L {label.key}** 를 추가하여 등록된 라벨정보를 확인할 수 있다.
+**-L {label.key}** 를 추가하여 등록된 라벨정보를 확인할 수 있다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl get ns -L partition
@@ -168,7 +160,7 @@ trainee00               Active   42d
 |---|---|---|
 | 사용 대상 | 사용자 | Pod |
 | 인증 방법 | 인증서, 토큰 등 (이 글의 실습은 인증서 기반) | 토큰 기반 |
-| 권한 관리 | RBAC(Role-Based Access Control) 사용 | RBAC(Role, ClusterRole, Binding) 사용 |
+| 권한 관리 | RBAC(Role, ClusterRole과 바인딩) 사용 | RBAC(Role, ClusterRole과 바인딩) 사용 |
 | 라이프 사이클 | 클러스터 외부에서 관리 | 클러스터 내부에서 쿠버네티스 API로 관리 |
 
 ### Service Account
@@ -178,7 +170,7 @@ trainee00               Active   42d
 - ServiceAccount는 Pod가 API 서버와 통신할 때 사용하는 신원이다. 권한은 이 ServiceAccount에 Role이나 ClusterRole을 바인딩해서 부여한다.
 - Pod에 ServiceAccount를 지정하지 않으면 그 네임스페이스의 `default` ServiceAccount가 할당되므로, API 서버를 통해 만든 Pod는 모두 ServiceAccount를 가진다.
 
-이 절의 YAML 템플릿은 필드를 설명하는 예시다. 아래 실습에서는 같은 이름의 리소스를 명령으로 만들므로 템플릿은 적용하지 않는다.
+이 글의 YAML 템플릿은 필드를 설명하는 예시다. 아래 실습에서는 같은 이름의 리소스를 명령으로 만들므로 템플릿은 적용하지 않는다.
 
 **YAML 템플릿**
 
@@ -192,102 +184,7 @@ metadata:                                            # 리소스의 메타데이
   namespace: secloudit-namespace                     # 리소스가 배포될 Namespace
 ```
 
-**주의**
-
-쿠버네티스 v1.24부터는 서비스 어카운트를 만들어도 토큰이 담긴 시크릿이 자동으로 생성되지 않는다. 파드에는 만료 시간이 있는 토큰이 기본으로 마운트되므로 보통은 따로 준비할 것이 없다. 만료되지 않는 토큰이 필요하거나 토큰의 경로, 만료 시간, 사용 대상(audience)을 직접 정하고 싶을 때는 아래 방법으로 토큰을 별도로 준비한다.
-
-##### 해결방법 1
-
-- 시크릿 리소스 사용
-
-먼저 서비스어카운트를 만든다. 위 YAML 템플릿처럼 `enforce-mountable-secrets` 어노테이션을 켜 둔 서비스어카운트라면, 마운트할 시크릿을 서비스어카운트의 `secrets`에 등록해야 한다. 등록하지 않으면 파드 생성이 거부된다.
-
-```yaml
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  annotations:
-    kubernetes.io/enforce-mountable-secrets: "true"
-  name: secloudit-serviceaccount
-  namespace: secloudit-namespace
-secrets:
-- name: secloudit-secret # 파드가 마운트할 시크릿
-```
-
-서비스어카운트의 토큰을 담을 시크릿을 만들어 두면 컨트롤 플레인이 토큰을 발급해 그 시크릿에 채워 넣는다. 가리키는 서비스어카운트가 없으면 이 시크릿은 지워지므로 서비스어카운트를 만든 뒤에 적용한다.
-
-```yaml
-apiVersion: v1
-kind: Secret
-type: kubernetes.io/service-account-token
-metadata:
-  name: secloudit-secret
-  namespace: secloudit-namespace # 서비스어카운트, 파드와 같은 네임스페이스
-  annotations:
-    kubernetes.io/service-account.name: "secloudit-serviceaccount"
-```
-
-```yaml
-apiVersion: v1
-kind: Pod
-metadata:
-  name: secloudit-pod
-  namespace: secloudit-namespace
-spec:
-  serviceAccountName: secloudit-serviceaccount
-  containers:
-  - name: secloudit-container
-    image: busybox
-    command: ["sleep", "3600"] # 명령이 없으면 바로 종료되어 재시작을 반복한다
-    volumeMounts:
-      - name: secloudit-token
-        mountPath: "/var/run/secrets/kubernetes.io/serviceaccount"
-        readOnly: true
-  volumes:
-    - name: secloudit-token
-      secret:  
-        secretName: secloudit-secret # 사용할 시크릿 객체의 이름 지정
-```
-
-이 토큰은 만료되지 않으며, 파드는 해당 시크릿을 마운트해 같은 토큰을 계속 사용한다.
-
-##### 해결방법 2
-
-- projected 볼륨 사용
-
-해결방법 1의 파드와 이름이 같으므로 먼저 지운다.
-
-```bash
-$ kubectl delete pod secloudit-pod --namespace secloudit-namespace
-```
-
-```yaml
-apiVersion: v1
-kind: Pod
-metadata:
-  name: secloudit-pod
-  namespace: secloudit-namespace
-spec:
-  serviceAccountName: secloudit-serviceaccount
-  containers:
-  - name: secloudit-container
-    image: busybox
-    command: ["sleep", "3600"] # 명령이 없으면 바로 종료되어 재시작을 반복한다
-    volumeMounts:
-      - name: secloudit-token
-        mountPath: "/var/run/secrets/kubernetes.io/serviceaccount"
-        readOnly: true
-  volumes:
-    - name: secloudit-token
-      projected:
-        sources:
-          - serviceAccountToken:
-              path: token
-              expirationSeconds: 3600
-              audience: "https://kubernetes.default.svc" # 토큰을 받을 대상, 생략하면 API 서버가 기본값
-```
-
-projected 사용 방식은 **TokenRequest API** 기술을 사용하여 물리적인 시크릿파일 없이 토큰을 발급하여 사용할 수 있도록 한다. 위 예시는 기본 경로에 토큰만 마운트하므로, 기본으로 함께 들어오던 `ca.crt`와 `namespace` 파일은 들어가지 않는다.
+### ClusterRole과 ClusterRoleBinding
 
 #### ClusterRole
 
@@ -329,6 +226,8 @@ rules:                                    # 역할에 포함될 권한 규칙들
 
 ![ClusterRoleBinding이 ClusterRole을 user1, Group, 네임스페이스 안의 ServiceAccount와 연결하고 Role과는 연결할 수 없는 구조](./images/kubernetes-8-networkpolicy-rbac-4.svg)
 
+클러스터롤만 만들어서는 권한이 생기지 않으므로 클러스터롤바인딩이 필요하다. 클러스터롤바인딩에서 클러스터롤과 유저, 그룹, 서비스어카운트를 바인딩해주는 일이 수행된다.
+
 **YAML 템플릿**
 
 ```yaml
@@ -346,114 +245,7 @@ roleRef:                                  # ClusterRoleBinding의 주체에게 �
   apiGroup: rbac.authorization.k8s.io     # 역할 기반 접근 제어(RBAC) 시스템을 위한 API 그룹
 ```
 
-이를 위해선 클러스터롤바인딩이 필요하다. 클러스터롤바인딩에서 클러스터롤과 유저, 그룹, 서비스어카운트를 바인딩해주는 일이 수행된다.
-
-#### 실습
-
-##### 클러스터롤 생성
-
-```bash
-# kubectl create clusterrole {CLUSTER_ROLE_NAME} --verb={RULE} --resource={RESOURCE_NAME}
-$ kubectl create clusterrole secloudit-clusterrole --verb=create --resource=pod,deployment,statefulset,daemonset
-```
-
-```bash
-# 목록 조회
-$ kubectl get clusterrole
-
-# 상세 조회
-# kubectl describe clusterrole {CLUSTER_ROLE_NAME}
-$ kubectl describe clusterrole secloudit-clusterrole
-```
-
-```console
-ubuntu@mgr-cluster1:~$ kubectl create clusterrole secloudit-clusterrole --verb=create --resource=pod,deployment,statefulset,daemonset
-clusterrole.rbac.authorization.k8s.io/secloudit-clusterrole created
-```
-
-```console
-ubuntu@mgr-cluster1:~$ kubectl describe clusterrole secloudit-clusterrole
-Name:         secloudit-clusterrole
-Labels:       <none>
-Annotations:  <none>
-PolicyRule:
-  Resources          Non-Resource URLs  Resource Names  Verbs
-  ---------          -----------------  --------------  -----
-  pods               []                 []              [create]
-  daemonsets.apps    []                 []              [create]
-  deployments.apps   []                 []              [create]
-  statefulsets.apps  []                 []              [create]
-```
-
-##### 서비스어카운트 생성
-
-앞의 해결방법에서 YAML로 이미 만들었다면 이름이 같아 거부되므로 건너뛴다.
-
-```bash
-# kubectl create serviceaccount {SERVICE_ACCOUNT_NAME} --namespace {NAMESPACE_NAME}
-$ kubectl create serviceaccount secloudit-serviceaccount --namespace secloudit-namespace
-```
-
-```console
-ubuntu@mgr-cluster1:~$ kubectl create serviceaccount secloudit-serviceaccount --namespace secloudit-namespace
-serviceaccount/secloudit-serviceaccount created
-```
-
-##### 클러스터롤바인딩 생성
-
-```bash
-# kubectl create clusterrolebinding {CLUSTER_ROLE_BINDING_NAME} --clusterrole={CLUSTER_ROLE_NAME} --serviceaccount={NAMESPACE_NAME}:{SERVICE_ACCOUNT_NAME}
-$ kubectl create clusterrolebinding secloudit-clusterrolebinding --clusterrole=secloudit-clusterrole --serviceaccount=secloudit-namespace:secloudit-serviceaccount
-```
-
-```bash
-# 목록 조회
-$ kubectl get clusterrolebinding
-
-# 상세 조회
-# kubectl describe clusterrolebinding {CLUSTER_ROLE_BINDING_NAME}
-$ kubectl describe clusterrolebinding secloudit-clusterrolebinding
-```
-
-```console
-ubuntu@mgr-cluster1:~$ kubectl create clusterrolebinding secloudit-clusterrolebinding --clusterrole=secludit-clusterrole --serviceaccount=secloudit-namespace:secloudit-serviceaccount
-clusterrolebinding.rbac.authorization.k8s.io/secloudit-clusterrolebinding created
-```
-
-```console
-ubuntu@mgr-cluster1:~$ kubectl describe clusterrolebinding secloudit-clusterrolebinding
-Name:         secloudit-clusterrolebinding
-Labels:       <none>
-Annotations:  <none>
-Role:
-  Kind:  ClusterRole
-  Name:  secludit-clusterrole
-Subjects:
-  Kind            Name                      Namespace
-  ----            ----                      ---------
-  ServiceAccount  secloudit-serviceaccount  secloudit-namespace
-```
-
-> 위 출력에서는 `--clusterrole` 값에 `secludit-clusterrole`이 들어가, 앞에서 만든 `secloudit-clusterrole`과 철자가 다르다. 이렇게 해도 바인딩은 만들어지지만 앞에서 만든 클러스터롤의 권한은 부여되지 않는다. 바인딩이 가리키는 역할은 나중에 바꿀 수 없으므로, 바인딩을 지우고 올바른 이름으로 다시 만들어야 한다.
-
-##### 사용 방법
-
-클러스터롤, 서비스어카운트를 만들어준 뒤, 클러스터롤바인딩을 통해서 위 둘을 서로 바인딩해준다.
-
-```yaml
-apiVersion: v1
-kind: Pod
-metadata:
-  name: powerful-pod
-  namespace: secloudit-namespace
-spec:
-  serviceAccountName: secloudit-serviceaccount  # <--- 여기가 핵심!
-  containers:
-  - name: nginx
-    image: nginx
-```
-
-위와 같이 파드를 배포해줄 때, **serviceAccountName Field**를 통해서 해당 파드에서 클러스터 전역에 부여받은 클러스터롤을 행사할 수 있게 된다.
+### Role과 RoleBinding
 
 #### Role
 
@@ -501,9 +293,114 @@ roleRef:                                  # RoleBinding의 주체에게 부여�
   apiGroup: rbac.authorization.k8s.io     # 역할 기반 접근 제어(RBAC) 시스템을 위한 API 그룹
 ```
 
-#### 실습
+### 실습 1 : 서비스어카운트에 클러스터 권한 부여
 
-##### 롤 생성
+#### 클러스터롤 생성
+
+```bash
+# kubectl create clusterrole {CLUSTER_ROLE_NAME} --verb={RULE} --resource={RESOURCE_NAME}
+$ kubectl create clusterrole secloudit-clusterrole --verb=create --resource=pod,deployment,statefulset,daemonset
+```
+
+```bash
+# 목록 조회
+$ kubectl get clusterrole
+
+# 상세 조회
+# kubectl describe clusterrole {CLUSTER_ROLE_NAME}
+$ kubectl describe clusterrole secloudit-clusterrole
+```
+
+```console
+ubuntu@mgr-cluster1:~$ kubectl create clusterrole secloudit-clusterrole --verb=create --resource=pod,deployment,statefulset,daemonset
+clusterrole.rbac.authorization.k8s.io/secloudit-clusterrole created
+```
+
+```console
+ubuntu@mgr-cluster1:~$ kubectl describe clusterrole secloudit-clusterrole
+Name:         secloudit-clusterrole
+Labels:       <none>
+Annotations:  <none>
+PolicyRule:
+  Resources          Non-Resource URLs  Resource Names  Verbs
+  ---------          -----------------  --------------  -----
+  pods               []                 []              [create]
+  daemonsets.apps    []                 []              [create]
+  deployments.apps   []                 []              [create]
+  statefulsets.apps  []                 []              [create]
+```
+
+#### 서비스어카운트 생성
+
+```bash
+# kubectl create serviceaccount {SERVICE_ACCOUNT_NAME} --namespace {NAMESPACE_NAME}
+$ kubectl create serviceaccount secloudit-serviceaccount --namespace secloudit-namespace
+```
+
+```console
+ubuntu@mgr-cluster1:~$ kubectl create serviceaccount secloudit-serviceaccount --namespace secloudit-namespace
+serviceaccount/secloudit-serviceaccount created
+```
+
+#### 클러스터롤바인딩 생성
+
+```bash
+# kubectl create clusterrolebinding {CLUSTER_ROLE_BINDING_NAME} --clusterrole={CLUSTER_ROLE_NAME} --serviceaccount={NAMESPACE_NAME}:{SERVICE_ACCOUNT_NAME}
+$ kubectl create clusterrolebinding secloudit-clusterrolebinding --clusterrole=secloudit-clusterrole --serviceaccount=secloudit-namespace:secloudit-serviceaccount
+```
+
+```bash
+# 목록 조회
+$ kubectl get clusterrolebinding
+
+# 상세 조회
+# kubectl describe clusterrolebinding {CLUSTER_ROLE_BINDING_NAME}
+$ kubectl describe clusterrolebinding secloudit-clusterrolebinding
+```
+
+```console
+ubuntu@mgr-cluster1:~$ kubectl create clusterrolebinding secloudit-clusterrolebinding --clusterrole=secludit-clusterrole --serviceaccount=secloudit-namespace:secloudit-serviceaccount
+clusterrolebinding.rbac.authorization.k8s.io/secloudit-clusterrolebinding created
+```
+
+```console
+ubuntu@mgr-cluster1:~$ kubectl describe clusterrolebinding secloudit-clusterrolebinding
+Name:         secloudit-clusterrolebinding
+Labels:       <none>
+Annotations:  <none>
+Role:
+  Kind:  ClusterRole
+  Name:  secludit-clusterrole
+Subjects:
+  Kind            Name                      Namespace
+  ----            ----                      ---------
+  ServiceAccount  secloudit-serviceaccount  secloudit-namespace
+```
+
+> 위 출력에서는 `--clusterrole` 값에 `secludit-clusterrole`이 들어가, 앞에서 만든 `secloudit-clusterrole`과 철자가 다르다. 이렇게 해도 바인딩은 만들어지지만 앞에서 만든 클러스터롤의 권한은 부여되지 않는다. 바인딩이 가리키는 역할은 나중에 바꿀 수 없으므로, 바인딩을 지우고 올바른 이름으로 다시 만들어야 한다.
+
+#### 사용 방법
+
+클러스터롤, 서비스어카운트를 만들어준 뒤, 클러스터롤바인딩을 통해서 위 둘을 서로 바인딩해준다.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: powerful-pod
+  namespace: secloudit-namespace
+spec:
+  serviceAccountName: secloudit-serviceaccount  # 이 파드가 쓸 서비스어카운트
+  containers:
+  - name: nginx
+    image: nginx
+```
+
+위와 같이 파드를 배포해줄 때, **serviceAccountName Field**를 통해서 해당 파드에서 클러스터 전역에 부여받은 클러스터롤을 행사할 수 있게 된다.
+
+### 실습 2 : 서비스어카운트에 네임스페이스 권한 부여
+
+#### 롤 생성
 
 ```bash
 # kubectl create role {ROLE_NAME} --verb={RULE} --resource={RESOURCE_NAME} --namespace={NAMESPACE_NAME}
@@ -536,9 +433,9 @@ PolicyRule:
   pods       []                 []              [get list watch]
 ```
 
-##### 롤바인딩 생성
+#### 롤바인딩 생성
 
-서비스어카운트는 앞에서 만든 `secloudit-serviceaccount`를 그대로 쓴다.
+서비스어카운트는 실습 1에서 만든 `secloudit-serviceaccount`를 그대로 쓴다.
 
 ```bash
 # kubectl create rolebinding {ROLE_BINDING_NAME} --role={ROLE_NAME} --serviceaccount={NAMESPACE_NAME}:{SERVICE_ACCOUNT_NAME} --namespace={NAMESPACE_NAME}
@@ -579,16 +476,15 @@ Subjects:
 
 - 특이한 점으로는 클러스터롤과는 다르게, **롤과 롤바인딩을 생성할 때에는 Namespace를 지정해줘야 한다.**
 
-##### 주의점
+#### 주의점
 
 - Role - RoleBinding 은 서로 같은 namespace 에 속해야 한다.
 
 - 그리고 본질적으로 해당 서비스어카운트를 부여받은 대상이 **Role**의 권한을 행사할 수 있는 범위는 **RoleBinding의 Namespace**이다.
 
-### User
+### 실습 3 : User 생성과 권한 부여
 
-진짜 유저를 생성해본 뒤,
-해당 유저에게 역할을 부여해보자.
+진짜 유저를 생성해본 뒤, 해당 유저에게 역할을 부여해보자.
 
 #### 유저 생성
 
@@ -617,12 +513,12 @@ ubuntu@mgr-cluster1:~/20251209$ ls
 secloudit.crt  secloudit.csr  secloudit.key
 ```
 
+만들어진 사용자가 kubeconfig에 하나의 유저로 등록되기 위해서 `kubectl config set-credentials` 작업(크레덴셜 작업)이 수행되어야 한다.
+
 ```console
 ubuntu@mgr-cluster1:~/20251209$ kubectl config set-credentials secloudit --client-certificate=secloudit.crt --client-key=secloudit.key --embed-certs=true
 User "secloudit" set.
 ```
-
-- 만들어진 사용자가 kubeconfig에 하나의 유저로 등록되기 위해서 `kubectl config set-credentials` 작업(크레덴셜 작업)이 수행되어야 한다.
 
 #### 롤 & 롤바인딩 생성
 
@@ -681,6 +577,8 @@ rolebinding.rbac.authorization.k8s.io/secloudit-rolebinding configured
 
 #### 유저 접속
 
+유저가 접근할 컨텍스트를 만들어주고 해당 컨텍스트로 전환한다.
+
 ```console
 ubuntu@mgr-cluster1:~/20251209$ kubectl config set-context secloudit@cluster.local --cluster=cluster.local --user=secloudit --namespace=secloudit-namespace
 Context "secloudit@cluster.local" created.
@@ -698,7 +596,7 @@ CURRENT   NAME                             CLUSTER         AUTHINFO           NA
 *         secloudit@cluster.local          cluster.local   secloudit          secloudit-namespace
 ```
 
-유저가 접근할 컨텍스트를 만들어주고 해당 컨텍스트로 접근해보면,
+전환한 컨텍스트로 파드를 조회한다.
 
 ```bash
 # 컨텍스트에 지정한 네임스페이스의 Pod 조회
@@ -715,3 +613,102 @@ Error from server (Forbidden): pods is forbidden: User "secloudit" cannot list r
 ```
 
 새로운 유저를 등록한 컨텍스트로 전환한 뒤 default 네임스페이스의 파드를 조회하면, 권한이 없기 때문에 에러가 나는 것을 확인할 수 있다. 부여받은 권한과 범위에 대해서만 이용이 가능해진다.
+
+확인이 끝나면 관리자 컨텍스트로 되돌린다.
+
+```bash
+$ kubectl config use-context kubernetes-admin@cluster.local
+```
+
+### 토큰을 직접 준비하는 방법
+
+쿠버네티스 v1.24부터는 서비스 어카운트를 만들어도 토큰이 담긴 시크릿이 자동으로 생성되지 않는다. 파드에는 만료 시간이 있는 토큰이 기본으로 마운트되므로 보통은 따로 준비할 것이 없다. 만료되지 않는 토큰이 필요하거나 토큰의 경로, 만료 시간, 사용 대상(audience)을 직접 정하고 싶을 때는 아래 방법으로 토큰을 별도로 준비한다.
+
+#### 시크릿 리소스 사용
+
+먼저 서비스어카운트를 준비한다. 실습 1에서 명령으로 만든 것이 있다면 아래 YAML을 `kubectl apply`로 적용해 고친다. 앞의 Service Account 절 YAML처럼 `enforce-mountable-secrets` 어노테이션을 켜 둔 서비스어카운트라면, 마운트할 시크릿을 서비스어카운트의 `secrets`에 등록해야 한다. 등록하지 않으면 파드 생성이 거부된다.
+
+```yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    kubernetes.io/enforce-mountable-secrets: "true"
+  name: secloudit-serviceaccount
+  namespace: secloudit-namespace
+secrets:
+- name: secloudit-secret # 파드가 마운트할 시크릿
+```
+
+서비스어카운트의 토큰을 담을 시크릿을 만들어 두면 컨트롤 플레인이 토큰을 발급해 그 시크릿에 채워 넣는다. 가리키는 서비스어카운트가 없으면 이 시크릿은 지워지므로 서비스어카운트를 만든 뒤에 적용한다.
+
+```yaml
+apiVersion: v1
+kind: Secret
+type: kubernetes.io/service-account-token
+metadata:
+  name: secloudit-secret
+  namespace: secloudit-namespace # 서비스어카운트, 파드와 같은 네임스페이스
+  annotations:
+    kubernetes.io/service-account.name: "secloudit-serviceaccount"
+```
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: secloudit-pod
+  namespace: secloudit-namespace
+spec:
+  serviceAccountName: secloudit-serviceaccount
+  containers:
+  - name: secloudit-container
+    image: busybox
+    command: ["sleep", "3600"] # 명령이 없으면 바로 종료되어 재시작을 반복한다
+    volumeMounts:
+      - name: secloudit-token
+        mountPath: "/var/run/secrets/kubernetes.io/serviceaccount"
+        readOnly: true
+  volumes:
+    - name: secloudit-token
+      secret:  
+        secretName: secloudit-secret # 사용할 시크릿 객체의 이름 지정
+```
+
+이 토큰은 만료되지 않으며, 파드는 해당 시크릿을 마운트해 같은 토큰을 계속 사용한다.
+
+#### projected 볼륨 사용
+
+앞에서 만든 파드와 이름이 같으므로 먼저 지운다.
+
+```bash
+$ kubectl delete pod secloudit-pod --namespace secloudit-namespace
+```
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: secloudit-pod
+  namespace: secloudit-namespace
+spec:
+  serviceAccountName: secloudit-serviceaccount
+  containers:
+  - name: secloudit-container
+    image: busybox
+    command: ["sleep", "3600"] # 명령이 없으면 바로 종료되어 재시작을 반복한다
+    volumeMounts:
+      - name: secloudit-token
+        mountPath: "/var/run/secrets/kubernetes.io/serviceaccount"
+        readOnly: true
+  volumes:
+    - name: secloudit-token
+      projected:
+        sources:
+          - serviceAccountToken:
+              path: token
+              expirationSeconds: 3600
+              audience: "https://kubernetes.default.svc" # 토큰을 받을 대상, 생략하면 API 서버가 기본값
+```
+
+projected 사용 방식은 **TokenRequest API** 기술을 사용하여 물리적인 시크릿파일 없이 토큰을 발급하여 사용할 수 있도록 한다. 위 예시는 기본 경로에 토큰만 마운트하므로, 기본으로 함께 들어오던 `ca.crt`와 `namespace` 파일은 들어가지 않는다.

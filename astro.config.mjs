@@ -21,6 +21,17 @@ const inlineSvg = () => (tree, file) => {
 export default defineConfig({
   site: 'https://ggwanrok.github.io',
   devToolbar: { enabled: false },
+  // 다른 글로 합친 글의 옛 주소
+  redirects: {
+    '/posts/cicd-1-environment': '/posts/cicd-3-github-actions/',
+    '/posts/cicd-2-dockerfile': '/posts/cicd-4-ec2/',
+    '/posts/cicd-5-github': '/posts/cicd-3-github-actions/',
+    '/posts/cicd-6-deploy-flow': '/posts/cicd-3-github-actions/',
+    '/posts/cicd-7-summary': '/posts/cicd-3-github-actions/',
+    '/posts/rag-basics': '/posts/rag-pipeline/',
+    '/posts/modular-rag': '/posts/self-corrective-agentic-rag/',
+    '/posts/container-platform-msa-deploy': '/posts/container-platform-hands-on/',
+  },
   markdown: {
     processor: unified({ remarkPlugins: [inlineSvg, textFigures, remarkBreaks, remarkCjkFriendly] }),
     shikiConfig: { theme: 'github-light', langAlias: { pseudo: 'text', env: 'dotenv' } },

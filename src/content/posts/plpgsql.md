@@ -5,21 +5,12 @@ series: database
 description: "Function, Procedure, Trigger의 차이와 성능, 보안, 객체를 고르는 기준."
 ---
 
-### 간단 미리보기
-
-```text
-PL/pgSQL
-├─ 함수(Function)
-├─ 프로시저(Procedure)
-└─ 트리거(Trigger)
-```
+여러 SQL을 한 번에 실행해야 하거나, 테이블이 바뀔 때마다 같은 일을 해야 할 때 데이터베이스 안에 로직을 둘 수 있다. PostgreSQL에서는 이 로직을 PL/pgSQL로 작성한다.
 
 * **PL/pgSQL**: 함수·프로시저·트리거 함수의 내부 로직을 작성하는 언어
 * **Function**: 값을 계산하거나 조회 결과를 반환
 * **Procedure**: 여러 SQL을 하나의 업무 절차로 묶어 실행
 * **Trigger**: 테이블 이벤트가 발생했을 때 자동 실행
-
----
 
 ## PL/pgSQL
 
@@ -56,8 +47,6 @@ END;
 
 매개변수는 `CREATE FUNCTION`이나 `CREATE PROCEDURE`에서 선언하고, 내부에서만 사용할 변수는 `DECLARE`에 선언한다.
 
----
-
 ### 조회 결과를 변수에 저장
 
 ```sql
@@ -82,9 +71,7 @@ WHERE order_id = p_order_id;
 * 결과가 2행 이상이면 `TOO_MANY_ROWS`
 * 정확히 1행이어야 정상 처리
 
----
-
-###  `%TYPE`과 `%ROWTYPE`
+### `%TYPE`과 `%ROWTYPE`
 
 ```sql
 v_price products.unit_price%TYPE;
@@ -95,8 +82,6 @@ v_order orders%ROWTYPE;
 * `%ROWTYPE`: 테이블 한 행 전체와 같은 구조
 
 테이블 컬럼 타입이 변경돼도 변수 타입을 일일이 수정할 필요가 줄어든다.
-
----
 
 ### `FOUND`와 `PERFORM`
 
@@ -123,8 +108,6 @@ END IF;
 PERFORM fn_reserve_stock(p_product_id, p_quantity);
 ```
 
----
-
 ### 조건문과 반복문
 
 ```sql
@@ -147,8 +130,6 @@ WHERE unit_price >= 70000;
 
 반복문은 행마다 서로 다른 판단이나 순차 의존성이 있을 때 사용한다.
 
----
-
 ### 반환 방식
 
 #### `RETURN 값`
@@ -170,7 +151,7 @@ FROM products AS p
 WHERE p.stock_qty < p_threshold;
 ```
 
-`RETURN QUERY` 이후에도 다음 문장이 실행될 수 있다.
+`RETURN QUERY` 이후에도 다음 문장이 계속 실행된다.
 
 #### `RETURN NEXT`
 
@@ -184,7 +165,7 @@ discounted_price := 80000;
 RETURN NEXT;
 ```
 
-정리하면:
+세 가지를 비교하면 다음과 같다.
 
 ```text
 RETURN 값
@@ -196,8 +177,6 @@ RETURN QUERY
 RETURN NEXT
 → 현재 행 하나 추가 + 함수 계속 실행
 ```
-
----
 
 ### `RAISE`와 `EXCEPTION`
 
@@ -246,8 +225,6 @@ EXCEPTION
 
 마지막의 인수 없는 `RAISE;`는 현재 잡은 원래 오류를 다시 외부로 전달한다.
 
----
-
 ## Function
 
 함수는 주로 **값을 계산하거나 데이터를 조회해 결과를 반환**한다.
@@ -264,8 +241,6 @@ SELECT
     fn_grade_discount_rate(customer_grade)
 FROM customers;
 ```
-
----
 
 ### 함수의 반환 형태
 
@@ -310,8 +285,6 @@ SELECT *
 FROM fn_products_below_stock(70);
 ```
 
----
-
 ### `LANGUAGE SQL`과 `LANGUAGE plpgsql`
 
 #### `LANGUAGE SQL`
@@ -342,8 +315,6 @@ $$;
 
 가장 복잡한 언어를 쓰는 것이 아니라 **가장 단순하게 표현 가능한 언어를 선택**하는 것이 원칙이다.
 
----
-
 ### 함수 변동성
 
 변동성은 옵티마이저에게 함수의 동작 특성을 알려주는 약속이다.
@@ -362,8 +333,6 @@ INSERT·UPDATE·DELETE → VOLATILE
 
 기본값은 `VOLATILE`이며, 확실할 때만 더 강한 속성을 지정한다.
 
----
-
 ### `STRICT`
 
 ```sql
@@ -372,9 +341,9 @@ STRICT
 
 인자 중 하나라도 `NULL`이면 함수 본문을 실행하지 않고 바로 `NULL`을 반환한다. 따라서 `NULL` 자체를 특별한 의미로 사용해야 하는 함수에는 `STRICT`를 붙이면 안 된다. 예를 들어 `fn_orders_by_status(NULL)`에서 `NULL`을 “전체 상태 조회”로 사용한다면 `STRICT`를 붙이지 않아야 한다.
 
----
+## PL/pgSQL에서 자주 쓰는 SQL
 
-### 함수도 DML 가능
+### 함수 안의 DML
 
 PostgreSQL 함수도 권한이 있다면 데이터를 변경할 수 있다.
 
@@ -389,7 +358,26 @@ INTO v_remaining;
 
 다만 `SELECT fn_reserve_stock(...)`이 실제 데이터를 변경한다는 부작용이 있으므로 이름과 문서에서 명확히 드러내야 한다.
 
----
+### UPSERT와 멱등성
+
+```sql
+INSERT INTO customers(...)
+VALUES (...)
+ON CONFLICT (email_normalized)
+DO UPDATE
+SET customer_name = EXCLUDED.customer_name
+RETURNING customer_id;
+```
+
+`UPSERT`를 사용하면 같은 요청이 반복돼도 중복 고객을 생성하지 않을 수 있다. 배치 작업에서는 배치 실행마다 정하는 고유한 값(`batch_key`)을 별도 테이블에 먼저 기록해 같은 배치가 다시 실행되는 것을 막을 수 있다. 같은 키로 다시 요청이 왔을 때는 다음처럼 처리한다.
+
+```text
+같은 키 + 같은 조건
+→ 재실행하지 않고 기존 결과 반환
+
+같은 키 + 다른 조건
+→ 오류 처리
+```
 
 ## Procedure
 
@@ -412,8 +400,6 @@ CALL pr_name(...);
 → 주문 번호 반환
 ```
 
----
-
 ### 매개변수
 
 | 종류      | 의미             |
@@ -433,11 +419,9 @@ CREATE PROCEDURE pr_create_order(
 
 `p_order_id`는 호출할 때 입력되지만, 프로시저 내부에서 생성된 주문 번호로 변경되어 반환된다.
 
----
-
 ### 동시성 제어
 
-재고 차감만 한다면 앞에서 본 조건부 `UPDATE` 한 문장으로 충분하다. `UPDATE`가 행을 잠그고, 기본 격리수준인 Read Committed에서는 다른 트랜잭션을 기다린 뒤 `WHERE` 조건을 다시 검사하기 때문이다. 가격이나 판매 상태까지 먼저 조회해 판단한 뒤 변경한다면 조회할 때 행을 잠가야 한다.
+재고 차감만 한다면 앞에서 본 조건부 `UPDATE` 한 문장으로 충분하다. `UPDATE`가 행을 잠그고, 기본 격리수준인 Read Committed에서는 다른 트랜잭션을 기다린 뒤 `WHERE` 조건을 다시 검사하기 때문이다. 같은 방식을 [이상 현상과 격리수준](/posts/isolation-and-concurrency/)의 원자적 갱신에서도 다룬다. 가격이나 판매 상태까지 먼저 조회해 판단한 뒤 변경한다면 조회할 때 행을 잠가야 한다.
 
 ```sql
 SELECT *
@@ -458,8 +442,6 @@ FOR UPDATE;
 
 잠금 없이 조회한 뒤 나중에 수정하면 여러 트랜잭션이 같은 재고를 동시에 사용했다고 판단할 수 있다.
 
----
-
 ### 트랜잭션 경계
 
 기본적으로 프로시저 내부에 `COMMIT`을 넣지 않고 호출자가 전체 트랜잭션을 관리한다.
@@ -478,31 +460,6 @@ COMMIT;
 
 프로시저 내부 `COMMIT`과 `ROLLBACK`은 최상위 `CALL` 등 여러 조건을 만족할 때만 가능하므로 일반적인 업무 프로시저에서는 신중하게 사용한다.
 
----
-
-### UPSERT와 멱등성
-
-```sql
-INSERT INTO customers(...)
-VALUES (...)
-ON CONFLICT (email_normalized)
-DO UPDATE
-SET customer_name = EXCLUDED.customer_name
-RETURNING customer_id;
-```
-
-`UPSERT`를 사용하면 같은 요청이 반복돼도 중복 고객을 생성하지 않을 수 있다. 배치 작업에서는 `batch_key`를 별도 테이블에 먼저 기록해 같은 배치가 다시 실행되는 것을 막을 수 있다.
-
-```text
-같은 키 + 같은 조건
-→ 재실행하지 않고 기존 결과 반환
-
-같은 키 + 다른 조건
-→ 오류 처리
-```
-
----
-
 ## Trigger
 
 트리거는 테이블에서 특정 이벤트가 발생했을 때 **트리거 함수를 자동 실행**한다.
@@ -517,8 +474,6 @@ INSERT, UPDATE, DELETE, TRUNCATE
 
 1. RETURNS trigger인 함수 작성
 2. CREATE TRIGGER로 이벤트와 함수 연결
-
----
 
 ### 트리거 함수
 
@@ -555,8 +510,6 @@ EXECUTE FUNCTION fn_audit_orders();
 | `TG_TABLE_NAME`   | 이벤트가 발생한 테이블                 |
 | `TG_TABLE_SCHEMA` | 테이블의 스키마                     |
 
----
-
 ### 실행 시점
 
 #### `BEFORE`
@@ -578,8 +531,6 @@ EXECUTE FUNCTION fn_audit_orders();
 #### `INSTEAD OF`
 
 원래 작업 대신 트리거 로직을 실행한다. 테이블에는 쓸 수 없고 뷰에만 만들 수 있다.
-
----
 
 ### 실행 단위
 
@@ -604,8 +555,6 @@ FOR EACH STATEMENT
 대량 작업에서 행마다 다른 판단이 필요 없다면 Statement 트리거나 집합 기반 처리를 검토한다. 문장 단위 트리거에서는 `OLD`와 `NEW`가 모두 NULL이다. 바뀐 행이 필요하면 `AFTER` 트리거에 `REFERENCING OLD TABLE AS ... NEW TABLE AS ...`를 지정해 바뀐 행 전체를 테이블처럼 조회한다. `INSERT`에는 `NEW TABLE`만, `DELETE`에는 `OLD TABLE`만 지정할 수 있다.
 
 `TRUNCATE`에는 문장 단위 트리거만 만들 수 있다. 따라서 행 단위 감사 트리거에는 `TRUNCATE`로 비운 내역이 남지 않는다.
-
----
 
 ### `OLD`와 `NEW`
 
@@ -642,8 +591,6 @@ END;
 $$;
 ```
 
----
-
 ### 대표 사용 사례
 
 #### 주문 감사 로그
@@ -664,8 +611,6 @@ order_items INSERT·UPDATE·DELETE
 
 `UPDATE`로 주문 상세의 `order_id`가 바뀌었다면 이전 주문과 새 주문의 총액을 모두 다시 계산해야 한다.
 
----
-
 ## 성능과 보안
 
 ### 성능
@@ -677,8 +622,6 @@ order_items INSERT·UPDATE·DELETE
 - 동적 SQL 최소화
 - 핵심 SQL을 밖으로 꺼내 EXPLAIN ANALYZE 확인
 - 변동성 속성 정확히 지정
-
----
 
 ### 보안
 
@@ -695,14 +638,12 @@ SECURITY DEFINER
 `SECURITY DEFINER`를 사용할 때는 `search_path`도 고정해야 한다.
 
 ```sql
-SET search_path = pg_catalog, proc_lab, pg_temp;
+SET search_path = pg_catalog, app, pg_temp;
 ```
 
-> 이걸 통해 코드 수행 여부를 따질 스키마를 한정지어 위험으로부터 보호하고자 한다.
+`search_path`를 고정하면 함수가 객체를 찾는 스키마가 한정된다. 고정하지 않으면 다른 사용자가 만든 같은 이름의 테이블이나 함수가 먼저 잡혀, 함수 소유자의 권한으로 실행될 수 있다.
 
 그리고 불필요한 PUBLIC 실행 권한을 제거하고 필요한 사용자에게만 `GRANT EXECUTE`를 제공한다.
-
----
 
 ## 객체 선택 기준
 
@@ -714,26 +655,3 @@ SET search_path = pg_catalog, proc_lab, pg_temp;
 | 단순 조회를 재사용하는가?       | View 검토                  |
 | 한 문장 SQL로 충분한가?      | 별도 루틴 불필요                |
 | 단순 무결성 규칙인가?         | CHECK·UNIQUE·NOT NULL 우선 |
-
----
-
-## 정리
-
-```text
-PL/pgSQL
-→ 변수·조건·반복·예외를 작성하는 언어
-
-Function
-→ 값을 계산하거나 조회해 반환
-→ SELECT와 SQL 식 안에서 사용 가능
-
-Procedure
-→ 여러 SQL을 하나의 업무 절차로 묶음
-→ CALL로 실행하며 트랜잭션과 잠금이 중요
-
-Trigger
-→ 테이블 이벤트에 자동 반응
-→ OLD·NEW·TG_OP를 사용해 감사와 동기화 처리
-```
-
-> **함수는 값을 얻기 위한 도구, 프로시저는 업무 흐름을 실행하는 도구, 트리거는 데이터 변경에 자동으로 반응하는 도구다.**

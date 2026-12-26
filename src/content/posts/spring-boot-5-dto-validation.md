@@ -5,54 +5,11 @@ series: spring-boot
 description: "외부 데이터를 DTO로 받는 이유와 @Valid, @Validated의 차이."
 ---
 
-지난 글에서는 Spring의 **Proxy와 AOP**를 살펴봤다. Spring은 우리가 만든 Bean을 그대로 사용하는 것에서 끝나지 않는다. 필요하다면 Bean 앞에 Proxy를 두고 Method 호출을 먼저 가로챌 수 있다.
-
-```text
-Caller
-  │
-  ▼
-Proxy
-  │
-  ├─ 부가 기능
-  ▼
-Target
-```
-
-그래서 핵심 비즈니스 로직을 직접 수정하지 않고도 Transaction이나 Logging 같은 부가 기능을 적용할 수 있었다. 그리고 마지막에는 중요한 원칙 하나를 확인했다.
-
-> **Proxy 기반 기능은 실제 호출이 Proxy를 통과해야 적용된다.**
-
-이번에는 Spring이 처리해주는 또 다른 중요한 기능인 **입력값 검증, Validation**을 살펴본다. 그런데 Validation부터 바로 시작하기 전에 먼저 한 가지 질문을 해보자. Client가 다음 데이터를 보냈다고 하자.
-
-```json
-{
-  "name": "Alice",
-  "email": "alice@example.com",
-  "age": 25
-}
-```
-
-Spring Application에서는 이 데이터를 **어떤 객체에 담아야 할까?** 그리고 더 중요한 질문이 있다.
-
-> **Client가 보내준 값을 그대로 믿어도 될까?**
-
-이번 글은 이 두 질문에서 시작한다.
-
----
+Spring Application에서는 Client가 보낸 데이터를 **어떤 객체에 담아야 할까?** 그리고 **Client가 보내준 값을 그대로 믿어도 될까?** 이번 글은 이 두 질문에서 시작해 DTO와 입력값 검증, 즉 **Validation**을 살펴본다.
 
 ## 믿을 수 없는 외부 데이터
 
-정상적인 요청만 들어온다면 큰 문제가 없다.
-
-```json
-{
-  "name": "Alice",
-  "email": "alice@example.com",
-  "age": 25
-}
-```
-
-하지만 Client는 다음과 같은 값도 얼마든지 보낼 수 있다.
+정상적인 요청만 들어온다면 큰 문제가 없다. 하지만 Client는 다음과 같은 값도 얼마든지 보낼 수 있다.
 
 ```json
 {
@@ -71,35 +28,14 @@ Spring Application에서는 이 데이터를 **어떤 객체에 담아야 할까
 }
 ```
 
-이런 값이 아무런 검사 없이 Application 안쪽까지 흘러간다면
-
-```text
-Client
-  │
-  │ 잘못된 입력
-  ▼
-Controller
-  │
-  ▼
-Service
-  │
-  ▼
-Repository
-  │
-  ▼
-DB
-```
-
-잘못된 데이터를 기준으로 비즈니스 로직이 실행되거나 DB에 저장될 수도 있다. 따라서 Application의 경계에서는 최소한 다음과 같은 조건을 검사해야 한다.
+이런 값이 아무런 검사 없이 Controller, Service, Repository를 지나 DB까지 흘러간다면, 잘못된 데이터를 기준으로 비즈니스 로직이 실행되거나 DB에 저장될 수도 있다. 따라서 Application의 경계에서는 최소한 다음과 같은 조건을 검사해야 한다.
 
 - 이름이 비어 있지는 않은가?
 - Email 형식이 올바른가?
 - 나이가 허용된 범위인가?
 - 반드시 있어야 하는 값이 누락되지는 않았는가?
 
-이것이 **Validation**, 유효성 검증이다. 그런데 Validation의 대상이 되려면 먼저 Client의 데이터를 받아줄 객체가 필요하다. 여기서 **DTO**가 등장한다.
-
----
+이것이 **Validation**, 유효성 검증이다. Client의 데이터를 받아 Validation의 대상이 되는 객체가 **DTO**다.
 
 ## DTO
 
@@ -147,8 +83,6 @@ DTO
 Service / Domain
 → 비즈니스 로직
 ```
-
----
 
 ### DTO를 쓰는 이유
 
@@ -202,8 +136,6 @@ Request DTO
 Application
 ```
 
----
-
 ### DTO와 Entity
 
 이 시점에서 DTO와 함께 자주 등장하는 개념이 **Entity**다. JPA를 사용하는 Application이라면 Entity는 보통 **Application 내부에서 영속화되는 데이터를 표현하는 객체**라고 생각할 수 있다. 예를 들어 다음과 같은 User Entity가 있다고 하자.
@@ -253,8 +185,6 @@ Entity
 → 안에서 데이터를 관리하기 위한 객체
 ```
 
----
-
 #### Entity를 DTO처럼 사용할 때
 
 예를 들어 User Entity가 다음 정보를 가지고 있다고 하자.
@@ -283,20 +213,9 @@ Client
 
 Application 내부 구조와 외부 API 구조가 분리되는 것이다.
 
----
-
 ## Request DTO와 Response DTO
 
-DTO도 하나를 모든 상황에서 재사용하기보다 목적에 따라 나누는 것이 좋다. 사용자 생성 요청을 생각해보자. Client가 보내야 하는 정보는 name, email, age이다. 따라서 Request DTO는 다음과 같이 구성할 수 있다.
-
-```java
-public record UserCreateRequest(
-        String name,
-        String email,
-        Integer age
-) {
-}
-```
+DTO도 하나를 모든 상황에서 재사용하기보다 목적에 따라 나누는 것이 좋다. 사용자 생성 요청을 생각해보자. Client가 보내야 하는 정보는 name, email, age이다. 따라서 Request DTO는 앞의 `UserCreateRequest`로 충분하다.
 
 그런데 사용자 생성이 완료된 뒤 Client에게 반환할 정보는 다를 수 있다.
 
@@ -311,18 +230,6 @@ public record UserResponse(
 
 `id`는 DB에 저장되는 과정에서 만들어질 수 있기 때문에 Request에는 필요하지 않았지만 Response에는 필요하다.
 
-**UserCreateRequest**
-
-- name
-- email
-- age
-
-**UserResponse**
-
-- id
-- name
-- email
-
 따라서 다음과 같이 역할을 분리할 수 있다.
 
 ```text
@@ -335,24 +242,9 @@ Response DTO
 
 `UserDto`라는 하나의 객체를 모든 곳에서 사용하는 것보다 UserCreateRequest, UserUpdateRequest, UserResponse처럼 목적을 이름에 드러내면 그 객체가 왜 존재하는지도 코드에서 바로 알 수 있다.
 
----
-
 ## Validation
 
-이제 다시 처음의 문제로 돌아가 보자. Client가 보내는 데이터를 Request DTO로 받기로 했다.
-
-```text
-Client
-  │
-  │ JSON
-  ▼
-UserCreateRequest
-  │
-  ▼
-Controller
-```
-
-그렇다면 **Client가 반드시 지켜야 하는 입력 조건도 Request DTO에 표현할 수 있지 않을까?** 예를 들어 사용자 생성 조건이 다음과 같다고 하자.
+Client가 보내는 데이터를 Request DTO로 받기로 했다. 그렇다면 **Client가 반드시 지켜야 하는 입력 조건도 Request DTO에 표현할 수 있지 않을까?** 예를 들어 사용자 생성 조건이 다음과 같다고 하자.
 
 ```text
 name
@@ -387,24 +279,7 @@ public record UserCreateRequest(
 }
 ```
 
-DTO만 봐도 이 API가 요구하는 입력 조건을 알 수 있다.
-
-```text
-name
-→ @NotBlank
-
-email
-→ @NotBlank
-→ @Email
-
-age
-→ @NotNull
-→ @Min(18)
-```
-
-이런 Annotation을 **Constraint**라고 한다.
-
----
+DTO만 봐도 이 API가 요구하는 입력 조건을 알 수 있다. `@NotBlank`, `@Email` 같은 Annotation을 **Constraint**라고 한다.
 
 ### Bean Validation
 
@@ -471,9 +346,7 @@ public record ProductCreateRequest(
 }
 ```
 
-`@Positive`와 `@PositiveOrZero`는 값이 `null`이면 통과시킨다. 그래서 반드시 필요한 값에는 `@NotNull`을 함께 붙인다.
-
----
+`@Min`, `@Positive`, `@PositiveOrZero`는 값이 `null`이면 통과시킨다. 그래서 반드시 필요한 값에는 `@NotNull`을 함께 붙인다.
 
 #### NotNull, NotEmpty, NotBlank
 
@@ -493,8 +366,6 @@ null     → X
 "Alice"  → O
 ```
 
----
-
 `@NotEmpty`는 값이 비어 있는 것도 허용하지 않는다.
 
 ```java
@@ -510,8 +381,6 @@ null     → X
 ```
 
 공백 문자열은 길이가 존재하기 때문에 통과할 수 있다.
-
----
 
 `@NotBlank`는 문자열의 공백까지 확인한다.
 
@@ -529,28 +398,9 @@ null     → X
 
 그래서 이름이나 제목처럼 **실제 문자가 반드시 들어와야 하는 문자열**에는 `@NotBlank`가 자주 사용된다.
 
----
+### Constraint 선언과 검증 실행
 
-### 활용법
-
-여기서 중요한 부분이 있다. DTO에 다음과 같이 Constraint를 붙였다고 하자.
-
-```java
-public record UserCreateRequest(
-
-        @NotBlank
-        String name,
-
-        @NotBlank
-        @Email
-        String email
-) {
-}
-```
-
-이 Annotation은 **어떤 조건을 만족해야 하는가?**를 정의한다. 하지만 아직 **지금 이 객체를 검증해라.**라는 요청은 하지 않았다. 실제로 Validation을 실행시킬 진입점이 필요하다. Controller에서는 보통 **`@Valid`**가 그 역할을 한다.
-
----
+여기서 중요한 부분이 있다. 앞의 `UserCreateRequest`처럼 DTO에 Constraint를 붙였다고 하자. 이 Annotation은 **어떤 조건을 만족해야 하는가?**를 정의한다. 하지만 아직 **지금 이 객체를 검증해라.**라는 요청은 하지 않았다. 실제로 Validation을 실행시킬 진입점이 필요하다. Controller에서는 보통 **`@Valid`**가 그 역할을 한다.
 
 ### @Valid
 
@@ -577,50 +427,9 @@ public UserResponse createUser(
 → 만들어진 객체의 Constraint를 검증
 ```
 
-즉 요청이 다음과 같다고 하자.
+#### @Valid의 동작 위치
 
-```json
-{
-  "name": "Alice",
-  "email": "alice@example.com",
-  "age": 25
-}
-```
-
-이 요청은 다음 순서로 처리된다.
-
-```text
-HTTP Request Body
-       │
-       ▼
-JSON
-       │
-       ▼
-UserCreateRequest
-       │
-       ▼
-Validation
-       │
-       ▼
-Controller
-```
-
----
-
-#### @Valid 동작위치
-
-이 부분은 앞에서 Spring MVC를 공부했던 내용과 연결하면 이해하기 쉽다. Controller Method가 실행되기 전에 Spring MVC는 Method Parameter를 준비한다.
-
-```java
-@PostMapping("/users")
-public UserResponse createUser(
-        @Valid
-        @RequestBody UserCreateRequest request
-) {
-}
-```
-
-Spring은 `request` Parameter를 그냥 만들어주는 것이 아니다. 개념적으로는 다음과 같은 흐름을 거친다.
+이 부분은 [Spring MVC와 요청 처리 흐름](/posts/spring-boot-2-mvc/)에서 본 내용과 연결하면 이해하기 쉽다. Controller Method가 실행되기 전에 Spring MVC는 Method Parameter를 준비한다. 앞의 `request` Parameter도 개념적으로는 다음과 같은 흐름을 거친다.
 
 ```text
 HTTP Request
@@ -644,8 +453,6 @@ Controller
 
 즉 `DTO + @Valid` 검증은 **IoC Container가 Bean을 생성하는 과정이 아니라 Spring MVC가 Controller Argument를 준비하는 과정**에 속한다. 이 구분이 중요하다.
 
----
-
 #### 검증에 실패하면?
 
 다음 Request를 보내보자.
@@ -658,22 +465,7 @@ Controller
 }
 ```
 
-DTO는 다음 조건을 요구한다.
-
-```java
-@NotBlank
-String name;
-
-@NotBlank
-@Email
-String email;
-
-@NotNull
-@Min(18)
-Integer age;
-```
-
-그러면 name, email, age 검증이 모두 실패한다. 전체 흐름은 다음과 같다.
+앞의 `UserCreateRequest`에 붙인 조건을 지키지 않았으므로 name, email, age 검증이 모두 실패한다. 전체 흐름은 다음과 같다.
 
 ```text
 HTTP Request
@@ -689,8 +481,6 @@ Controller
 ```
 
 검증을 통과하지 못했기 때문에 Controller의 비즈니스 처리까지 진행하지 않는다. 일반적인 DTO 검증 실패에서는 `MethodArgumentNotValidException`과 같은 Validation 관련 예외가 발생할 수 있고, 결과적으로 Client에게 잘못된 요청임을 알릴 수 있다. 즉 잘못된 데이터가 Controller → Service → Repository 안쪽으로 흘러가기 전에 막는 것이다.
-
----
 
 #### @Valid가 검증 규칙을 만드는 것은 아니다
 
@@ -720,58 +510,11 @@ Constraint 확인
 
 `@Valid`가 데이터의 옳고 그름을 스스로 추측하는 것이 아니다.
 
----
+### Service Method의 Parameter 검증
 
-### Service 에서의 사용법
+여기까지는 Spring MVC가 요청을 Binding하면서 실행하는 Controller의 Validation이었다. 그런데 Service Method는 상황이 다르다. Controller가 `userService.createUser(request);`를 호출하는 것은 HTTP Request Binding 과정이 아니다. 그냥 Java의 Method 호출이다. 따라서 Spring MVC의 Argument Resolver가 중간에 나타나서 Service Parameter를 검증해주지 않는다.
 
-여기까지는 Controller의 Validation이었다.
-
-```text
-HTTP Request
-      │
-      ▼
-Spring MVC
-      │
-      ├─ Binding
-      └─ Validation
-      │
-      ▼
-Controller
-```
-
-그런데 Service Method는 상황이 다르다.
-
-```java
-userService.createUser(request);
-```
-
-이건 HTTP Request Binding 과정이 아니다. 그냥 Java의 Method 호출이다.
-
-```text
-Controller
-     │
-     │ Java Method Call
-     ▼
-UserService
-```
-
-따라서 Spring MVC의 Argument Resolver가 중간에 나타나서 Service Parameter를 검증해주지 않는다. 예를 들어 다음과 같이 작성했다고 해보자.
-
-```java
-@Service
-public class UserService {
-
-    public void deleteUser(
-            @Min(1) Long id
-    ) {
-        ...
-    }
-}
-```
-
-우리는 `id`가 1 이상인지 확인하고 싶다. 하지만 이 Method 호출은 HTTP Request → Argument Resolver 과정을 거치는 호출이 아니다. 그렇다면 Spring은 Service Method의 Parameter를 어떻게 검증할까? 여기서 **`@Validated`**가 등장한다.
-
----
+예를 들어 Service의 `deleteUser(@Min(1) Long id)`에서 `id`가 1 이상인지 확인하고 싶다고 하자. 이 Method 호출도 HTTP Request → Argument Resolver 과정을 거치는 호출이 아니다. 그래서 Spring은 Service Method의 Parameter를 **`@Validated`**로 검증한다.
 
 ### @Validated
 
@@ -800,39 +543,9 @@ deleteUser(0L)
 → 검증 실패
 ```
 
-그런데 이 검증은 Controller의 `@Valid`와 동작하는 위치가 다르다. 그리고 여기서 바로 지난 글의 **Proxy**가 다시 등장한다.
-
----
-
 #### @Validated와 Proxy
 
-지난 글에서 Spring은 Bean 앞에 Proxy를 둘 수 있다고 했다.
-
-```text
-Caller
-  │
-  ▼
-Proxy
-  │
-  ▼
-Target
-```
-
-`@Validated`가 적용된 Service의 Method Validation도 같은 방식으로 이해할 수 있다.
-
-```text
-Controller
-     │
-     ▼
-UserService Proxy
-     │
-     ├─ Parameter Validation
-     │
-     ▼
-UserService Target
-```
-
-Controller가 `userService.deleteUser(0L);`을 호출하면 바로 Target Method가 실행되는 것이 아니라 Proxy가 먼저 호출을 받는다.
+이 검증은 Controller의 `@Valid`와 동작하는 위치가 다르다. [Proxy와 AOP](/posts/spring-boot-4-proxy-aop/)에서 본 것처럼 Spring은 Bean 앞에 Proxy를 둘 수 있고, `@Validated`가 적용된 Service의 Method Validation도 같은 방식으로 이해할 수 있다. Controller가 `userService.deleteUser(0L);`을 호출하면 바로 Target Method가 실행되는 것이 아니라 Proxy가 먼저 호출을 받는다.
 
 ```text
 deleteUser(0L)
@@ -845,20 +558,7 @@ Validation Proxy
 Target
 ```
 
-반대로 검증에 성공하면
-
-```text
-deleteUser(10L)
-      │
-      ▼
-Validation Proxy
-      │
-      ├─ 검증 성공
-      ▼
-Target.deleteUser()
-```
-
-실제 Service Method가 실행된다. 즉 다음과 같은 차이가 있다.
+반대로 `deleteUser(10L)`처럼 검증에 성공하면 Proxy가 Target의 `deleteUser()`를 호출해 실제 Service Method가 실행된다. 즉 다음과 같은 차이가 있다.
 
 ```text
 Controller의 @Valid
@@ -868,10 +568,6 @@ Service의 @Validated
 → Bean Method 호출
 → AOP Proxy
 ```
-
-이 둘을 구분해서 이해하는 것이 중요하다.
-
----
 
 #### Service에서 DTO 검증 방법
 
@@ -922,81 +618,19 @@ UserService Proxy
 UserService Target
 ```
 
----
-
 ## @Valid와 @Validated 구분
 
 둘이 이름도 비슷하고 Validation에 함께 등장하다 보니 `@Valid`는 Controller, `@Validated`는 Service라고 외우기 쉽다. 처음 방향을 잡을 때는 크게 틀린 접근은 아니지만, 조금 더 정확하게 구분할 필요가 있다. `@Valid`는 **Jakarta Validation**에서 제공한다. 주요 역할은 객체의 Validation을 수행하고, 필요하다면 내부 객체까지 Validation을 이어가는 것이다.
 
-반면 `@Validated`는 **Spring에서 제공하는 Annotation**이다. Spring의 Method Validation과 연결하거나 Validation Group 같은 추가 기능을 사용할 때 활용된다. 따라서 이번 글의 흐름에서는 다음처럼 기억하면 충분하다.
+반면 `@Validated`는 **Spring에서 제공하는 Annotation**이다. Spring의 Method Validation과 연결하거나 Validation Group 같은 추가 기능을 사용할 때 활용된다.
 
-```text
-Controller
+DTO 자체를 Service Method에서도 검증하고 싶다면 `@Validated`와 `@Valid DTO`를 함께 사용할 수 있다.
 
-@Valid + Request DTO
-       │
-       ▼
-Spring MVC Validation
-```
+### 내부 호출과 Method Validation
 
-```text
-Service
+Service의 Method Validation도 Proxy로 동작하므로 지난 글의 내부 호출 문제가 똑같이 나타난다. 같은 클래스의 `outer()`에서 `deleteUser(0L)`을 직접 부르면 Proxy를 거치지 않아 `@Min(1)`이 검증되지 않는다. 외부 Bean이 `deleteUser(0L)`을 호출할 때만 Proxy가 검증한다.
 
-@Validated
-    │
-    ▼
-Method Validation Proxy
-```
-
-그리고 DTO 자체를 Service Method에서도 검증하고 싶다면 `@Validated`와 `@Valid DTO`를 함께 사용할 수 있다.
-
----
-
-### Self Invocation 조심
-
-지난 글에서 이런 코드를 봤다.
-
-```java
-@Service
-public class UserService {
-
-    public void outer() {
-        inner();
-    }
-
-    @Transactional
-    public void inner() {
-        ...
-    }
-}
-```
-
-`outer()`에서 `inner()`를 호출하면 `Target.outer()`에서 `Target.inner()`로 직접 호출되어 Proxy를 다시 통과하지 않았다. Method Validation도 Proxy 기반이라면 같은 원리를 생각할 수 있다.
-
-```java
-@Service
-@Validated
-public class UserService {
-
-    public void outer() {
-
-        deleteUser(0L);
-    }
-
-    public void deleteUser(
-            @Min(1) Long id
-    ) {
-
-        ...
-    }
-}
-```
-
-외부 Bean에서 `deleteUser()`를 호출하면 Caller → Validation Proxy → Target.deleteUser()를 거친다. 하지만 같은 객체 내부에서 호출하면 `UserService.outer()`에서 `UserService.deleteUser()`로 바로 이어진다. Proxy가 다시 호출을 가로채지 못한다. 결국 지난 글에서 정리했던 질문이 그대로 돌아온다. **Annotation이 붙어 있는가?** 뿐만 아니라 **이 호출이 실제로 어떤 처리 경로를 통과하는가?**를 봐야 한다.
-
----
-
-## Validation 오남용 금지
+## 입력 형식 검증과 비즈니스 규칙
 
 여기까지 보면 모든 검증을 `@NotBlank`, `@Email`, `@Min`으로 해결하면 될 것처럼 보인다. 하지만 Validation에도 종류가 있다. 예를 들어 다음 조건을 생각해보자.
 
@@ -1056,201 +690,17 @@ public UserResponse createUser(
 
 즉 Bean Validation은 **Service의 비즈니스 검증을 없애주는 기술이 아니다.** 서로 다른 종류의 검증을 서로 다른 책임에 배치하는 것이다.
 
----
+### 생성과 수정 DTO 나누기
 
-### 방지 대책
+앞에서 본 사용자 생성 조건은 `User`라는 Entity 자체의 모든 상황에서 지켜야 할 규칙이라기보다 **사용자 생성 API가 Client에게 요구하는 입력 계약**에 가깝다. 따라서 Entity가 아니라 Request DTO인 `UserCreateRequest`에 두는 것이 자연스럽다.
 
-사용자 생성 API의 조건이 다음과 같다고 하자.
-
-```text
-name
-→ 필수
-
-email
-→ 필수
-→ Email 형식
-
-age
-→ 필수
-→ 18 이상
-```
-
-이건 `User`라는 Entity 자체의 모든 상황에서 지켜야 할 규칙이라기보다 **사용자 생성 API가 Client에게 요구하는 입력 계약**에 가깝다. 따라서 다음과 같이 Request DTO에 두는 것이 자연스럽다.
-
-```java
-public record UserCreateRequest(
-
-        @NotBlank
-        String name,
-
-        @NotBlank
-        @Email
-        String email,
-
-        @NotNull
-        @Min(18)
-        Integer age
-) {
-}
-```
-
-`@Min`은 값이 `null`이면 통과시키므로, 반드시 필요한 값에는 `@NotNull`을 함께 붙인다. 특히 생성과 수정 API를 생각하면 더 명확해진다. 사용자 생성은 name과 email이 모두 필수일 수 있다. 하지만 수정에서는 name과 email이 모두 선택일 수도 있다. 그러면 `UserCreateRequest`와 `UserUpdateRequest`가 서로 다른 Validation 규칙을 가지게 된다.
-
-```text
-Create API 규칙
-       │
-       ▼
-UserCreateRequest
-```
-
-```text
-Update API 규칙
-       │
-       ▼
-UserUpdateRequest
-```
+생성과 수정 API를 생각하면 더 명확해진다. 사용자 생성은 name과 email이 모두 필수일 수 있다. 하지만 수정에서는 name과 email이 모두 선택일 수도 있다. 그러면 `UserCreateRequest`와 `UserUpdateRequest`가 서로 다른 Validation 규칙을 가지게 된다.
 
 Entity 하나에 모든 외부 API Validation 규칙을 몰아넣으면 Create 요구사항, Update 요구사항, Entity 내부 규칙이 하나의 객체 안에 섞일 수 있다. DTO를 나누는 이유가 여기서 다시 드러난다.
 
----
+## 실행 흐름으로 이해하기
 
-### 실행 흐름으로 이해하기
-
-지금까지의 내용을 하나의 사용자 생성 요청으로 연결해보자. Client가 다음 Request를 보낸다.
-
-```json
-{
-  "name": "Alice",
-  "email": "alice@example.com",
-  "age": 25
-}
-```
-
-Controller는 다음과 같다.
-
-```java
-@PostMapping("/users")
-public UserResponse createUser(
-        @Valid
-        @RequestBody UserCreateRequest request
-) {
-
-    return userService.createUser(request);
-}
-```
-
-먼저 Spring MVC가 Request Body를 읽는다.
-
-```text
-HTTP Request
-     │
-     ▼
-JSON
-```
-
-그리고 DTO로 변환한다.
-
-```text
-JSON
- │
- ▼
-UserCreateRequest
-```
-
-DTO의 Constraint를 검사한다.
-
-```text
-UserCreateRequest
-
-name
-└─ @NotBlank
-
-email
-├─ @NotBlank
-└─ @Email
-
-age
-├─ @NotNull
-└─ @Min(18)
-```
-
-검증에 실패하면 Controller까지 들어오지 않는다.
-
-```text
-Request DTO
-    │
-    ▼
-Validation
-    │
-    X
-Controller
-```
-
-검증에 성공하면 Controller가 Service를 호출한다.
-
-```text
-Request DTO
-    │
-    ▼
-Controller
-    │
-    ▼
-Service
-```
-
-Service에서는 API 입력 형식이 아니라 실제 비즈니스 규칙을 처리한다.
-
-```text
-"Email 형식인가?"
-→ 이미 DTO에서 검사
-
-"이미 가입된 Email인가?"
-→ Service에서 확인
-```
-
-그리고 필요하다면 DTO의 데이터를 이용해 Entity를 만든다.
-
-```text
-UserCreateRequest
-        │
-        ▼
-      Service
-        │
-        ▼
-    User Entity
-```
-
-Entity는 Repository를 통해 저장된다.
-
-```text
-Entity
-  │
-  ▼
-Repository
-  │
-  ▼
-DB
-```
-
-응답할 때는 Entity를 그대로 반환하지 않고 Client에게 필요한 데이터만 Response DTO로 만든다.
-
-```text
-DB
- │
- ▼
-Entity
- │
- ▼
-UserResponse
- │
- ▼
-Controller
- │
- ▼
-Client
-```
-
-결국 전체 구조는 다음과 같다.
+지금까지의 내용을 하나의 사용자 생성 요청으로 연결하면 다음과 같다.
 
 ```text
 Client
@@ -1277,7 +727,9 @@ Repository
 DB
 ```
 
-응답은 다음 순서로 돌아간다.
+DTO의 Constraint 검증에 실패하면 Controller까지 들어오지 않는다. Email 형식은 이미 DTO에서 검사했으므로 Service는 이미 가입된 Email인지처럼 실제 비즈니스 규칙을 확인하고, DTO의 데이터를 이용해 Entity를 만들어 Repository로 저장한다.
+
+응답할 때는 Entity를 그대로 반환하지 않고 Client에게 필요한 데이터만 Response DTO로 만든다.
 
 ```text
 DB
@@ -1295,206 +747,13 @@ Controller
 Client
 ```
 
----
-
-## 앞서 배운 Spring 구조와 함께 이해하기
-
-처음에는 각각 별개의 개념처럼 보였다.
-
-- Spring MVC
-- DTO
-- Validation
-- IoC / DI
-- Proxy
-- AOP
-
-하지만 지금까지 공부한 내용을 연결하면 그렇지 않다. HTTP Request가 들어오면 Spring MVC가 요청을 처리한다.
-
-```text
-HTTP Request
-     │
-     ▼
-DispatcherServlet
-     │
-     ▼
-HandlerAdapter
-     │
-     ▼
-Argument Resolver
-     │
-     ├─ DTO Binding
-     └─ @Valid Validation
-     │
-     ▼
-Controller
-```
-
-Controller가 Service를 호출한다.
-
-```text
-Controller
-    │
-    ▼
-Service Bean
-```
-
-Service에 Method Validation이 필요하다면 Proxy가 개입할 수 있다.
-
-```text
-Controller
-    │
-    ▼
-Service Proxy
-    │
-    ├─ Method Validation
-    ▼
-Service Target
-```
-
-그리고 Service는 내부 데이터를 Entity로 다룬다.
-
-```text
-Service
-  │
-  ▼
-Entity
-  │
-  ▼
-Repository
-```
-
-결국 하나의 요청 안에서 지금까지 살펴본 개념들이 모두 다시 만난다.
-
-```text
-HTTP Request
-      │
-      ▼
-Spring MVC
-      │
-      ├─ Request Mapping
-      ├─ Argument Binding
-      └─ @Valid
-      │
-      ▼
-Controller Bean
-      │
-      ▼
-Service Proxy
-      │
-      └─ @Validated Method Validation
-      │
-      ▼
-Service Target
-      │
-      ▼
-Entity
-      │
-      ▼
-Repository
-```
-
-Spring을 공부할수록 Annotation 이름 자체보다 **이 Annotation이 어느 처리 과정에 참여하는가?**를 보는 것이 중요해진다.
-
----
-
 ## 정리
 
-이번 글에서는 DTO와 Validation을 살펴봤다. DTO는 단순히 **Java Object 하나 더 만드는 것**이 아니다. 외부 API와 Application 내부 사이에 경계를 만드는 객체다.
+DTO는 외부 API와 Application 내부 사이에 경계를 만드는 객체다. Request DTO에는 Client가 지켜야 할 입력 조건을 Constraint로 표현한다. **Controller의 `@Valid`는 Spring MVC의 요청 바인딩 과정에서 동작하고**, Service의 `@Validated`는 Bean Method 호출을 가로채는 Proxy에서 동작한다.
 
-```text
-Client
-  │
-  ▼
-DTO
-  │
-  ▼
-Application
-```
-
-Entity는 Application 내부에서 데이터를 표현하고 영속화하기 위한 모델이고, DTO는 Client 또는 계층 사이에서 필요한 데이터만 전달하기 위한 모델이다.
-
-```text
-DTO
-→ 전달을 위한 모델
-
-Entity
-→ 내부 데이터 모델
-```
-
-그래서 Request와 Response 역시 목적에 따라 분리할 수 있다.
-
-```text
-UserCreateRequest
-→ Client 입력
-
-UserResponse
-→ Client 출력
-```
-
-그리고 Request DTO에는 Client가 지켜야 할 입력 조건을 표현할 수 있다.
-
-```java
-@NotBlank
-@Email
-@Min
-@Size
-```
-
-이 Constraint들을 실제로 Controller Request에 적용할 때는 `@Valid`를 사용한다.
-
-```text
-HTTP Request
-      │
-      ▼
-DTO Binding
-      │
-      ▼
-@Valid
-      │
-      ▼
-Bean Validation
-      │
-      ▼
-Controller
-```
-
-여기서 중요한 것은 **Controller의 `@Valid`는 Spring MVC의 요청 바인딩 과정에서 동작한다.**는 점이다. 반면 Service의 Method Parameter를 검증하려면 Spring MVC가 아닌 다른 과정이 필요하다.
-
-```text
-Caller
-  │
-  ▼
-Validation Proxy
-  │
-  ▼
-Service Target
-```
-
-그래서 Service에서는 `@Validated` 기반 Method Validation이 등장하고, 이 구조는 지난 글에서 살펴본 **AOP Proxy**와 다시 연결된다.
-
-```text
-@Valid
-→ Spring MVC의 Request Validation
-
-@Validated
-→ Service Bean의 Method Validation
-→ Proxy와 연결
-```
-
-그리고 Validation 자체도 두 종류로 나눠서 생각해야 한다.
+Validation은 두 종류로 나눠서 생각해야 한다.
 
 | 구분 | 대상 | 담당 |
 | --- | --- | --- |
 | 입력 형식 검증 | `@NotBlank`, `@Email`, `@Min` 등 | DTO / Bean Validation |
 | 비즈니스 규칙 검증 | Email 중복, 재고 부족, 주문 상태, 권한 | Service / Domain |
-
-결국 이번 글의 핵심은 Annotation을 많이 외우는 것이 아니다.
-
-- 어떤 데이터가 외부에서 들어오는가?
-- 그 데이터를 어떤 객체가 받아야 하는가?
-- 어디까지가 API의 입력 규칙인가?
-- 어느 시점에서 검증해야 하는가?
-- 그 검증은 Spring MVC가 수행하는가?
-- 아니면 Proxy가 Bean Method 호출을 가로채는가?
-
-이 흐름을 이해하는 것이다. Spring의 Validation 역시 독립적으로 존재하는 기능이 아니라, 지금까지 살펴본 Spring MVC, IoC / DI, Proxy, AOP 위에서 자연스럽게 동작하고 있다.

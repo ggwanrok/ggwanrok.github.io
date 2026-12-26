@@ -1,11 +1,13 @@
 ---
-title: "RAG Pipeline 직접 구현하기"
+title: "RAG의 기본 구조와 Spring AI 구현"
 date: 2026-09-19T15:34:25.960+09:00
 series: rag
-description: "Ingest, Retrieval, Generation으로 나누어 살펴보는 RAG의 기본 구조와 한계."
+description: "Ingest, Retrieval, Generation으로 나눈 RAG의 기본 구조와 단계 사이의 계약, Spring AI 구현, 기본형의 한계."
 ---
 
-LLM은 학습된 지식을 바탕으로 답변을 생성하지만 모든 정보를 알고 있는 것은 아니다. 학습 이후 생성된 정보, 기업 내부 문서, 개인이 보유한 데이터와 같이 모델의 학습 범위 밖에 있는 정보에는 직접 접근할 수 없다. 이러한 한계를 보완하기 위한 대표적인 방법이 RAG(Retrieval-Augmented Generation)다.
+이 글에서는 RAG(Retrieval-Augmented Generation)를 문서를 준비하는 Ingest와 질문을 처리하는 Retrieval, Generation으로 나누어 살펴본다. 각 단계가 주고받는 값을 정한 뒤 같은 구조를 Spring AI로 구현하고, 기본형 RAG가 실패하는 지점을 정리한다.
+
+LLM은 학습된 지식을 바탕으로 답변을 생성하지만 모든 정보를 알고 있는 것은 아니다. 학습 이후 생성된 정보, 기업 내부 문서, 개인이 보유한 데이터와 같이 모델의 학습 범위 밖에 있는 정보에는 직접 접근할 수 없다. 이러한 한계를 보완하기 위한 대표적인 방법이 RAG다.
 
 RAG는 모델 자체를 다시 학습시키는 대신, 사용자의 질문과 관련된 외부 정보를 검색한 뒤 이를 질문과 함께 LLM에 전달한다.
 
@@ -21,11 +23,11 @@ LLM
 근거 기반 답변
 ```
 
-즉 RAG의 핵심은 모델에게 새로운 지식을 기억시키는 것이 아니라, 답변 시점에 필요한 지식을 찾아 Context로 제공하는 것이다.
+즉 RAG의 핵심은 모델에게 새로운 지식을 기억시키는 것이 아니라, 답변 시점에 필요한 지식을 찾아 Context로 제공하는 것이다. 질문에 필요한 근거를 찾아 필요한 만큼만 전달하는 것이 이 과정의 목표다.
 
 ## RAG의 기본 구조
 
-RAG는 크게 문서를 준비하는 Ingest 과정과 실제 질문을 처리하는 Retrieval·Generation 과정으로 나눌 수 있다.
+RAG는 크게 문서를 준비하는 Ingest 과정과 실제 질문을 처리하는 Retrieval, Generation 과정으로 나눌 수 있다.
 
 ```text
                  [Ingest]
@@ -65,7 +67,7 @@ LLM
 
 문서를 저장하는 과정과 질문을 처리하는 과정은 실행 시점이 다르다. 문서는 새로운 파일이 추가되거나 내용이 변경될 때 처리하면 된다. 반면 질문은 사용자가 요청할 때마다 검색하고 답변해야 한다. 이 둘을 분리하면 매 질문마다 모든 문서를 다시 처리하지 않아도 된다.
 
-### Ingest와 Query는 서로 다른 문제다
+### Ingest 실패와 Query 실패
 
 Ingest의 목표는 원본 문서를 검색 가능한 형태로 안정적으로 저장하는 것이다. Query의 목표는 현재 질문에 필요한 근거를 제한된 시간 안에 찾아 답변으로 연결하는 것이다. 두 과정은 같은 문서를 사용하지만 실패하는 이유가 다르다.
 
@@ -108,28 +110,9 @@ Document
 }
 ```
 
-### 원본 문서와 검색 레코드의 계약
+### Chunk로 나누고 Vector로 바꾸기
 
-Vector Store에 저장되는 값은 Vector 하나가 아니다. 검색 결과가 답변의 근거로 사용되려면 원본 문서의 위치와 버전과 권한까지 다시 추적할 수 있어야 한다.
-
-```json
-{
-  "id": "company-a:leave-policy:2025-03:9f2c1e7a:section-2:chunk-3",
-  "documentId": "leave-policy",
-  "content": "연차 휴가는 팀 리더의 승인을 받아야 한다.",
-  "embedding": [0.12, -0.31, 0.88],
-  "metadata": {
-    "version": "2025-03",
-    "sectionPath": ["휴가 정책", "승인 기준"],
-    "status": "ACTIVE",
-    "tenantId": "company-a"
-  }
-}
-```
-
-`id`는 테넌트, 문서, 버전, 내용의 Hash, 절, Chunk 순서를 이어 만든 값이다. 이렇게 만드는 이유는 다음 글의 멱등적인 적재에서 설명한다. `content`는 모델이 읽을 근거이고, `metadata`는 그 근거를 해석하고 통제하기 위한 값이다. Embedding을 다시 계산할 수는 있지만, 어떤 원문에서 만들어졌는지 알 수 없는 Vector는 답변의 출처로 사용하기 어렵다. 검색 레코드에는 원문과 Metadata를 함께 보존해야 한다.
-
-이후 긴 문서를 검색에 적합한 크기의 Chunk로 나눈다. 문서 전체를 하나의 Vector로 만들면 문서 안에 포함된 여러 주제가 하나의 의미로 섞일 수 있다. 반대로 너무 작게 나누면 질문에 필요한 문맥이 사라진다. 따라서 Chunking은 단순히 글자 수를 자르는 작업이 아니라, 검색 단위를 설계하는 과정으로 보는 것이 좋다.
+읽은 문서는 검색에 적합한 크기의 Chunk로 나눈다. 문서 전체를 하나의 Vector로 만들면 문서 안에 포함된 여러 주제가 하나의 의미로 섞일 수 있다. 반대로 너무 작게 나누면 질문에 필요한 문맥이 사라진다. 따라서 Chunking은 단순히 글자 수를 자르는 작업이 아니라, 검색 단위를 설계하는 과정으로 보는 것이 좋다.
 
 각 Chunk는 Embedding Model을 통해 Vector로 변환된다.
 
@@ -154,6 +137,27 @@ Vector + Content + Metadata
   ↓
 Vector Store
 ```
+
+### Vector Store에 저장하는 레코드
+
+Vector Store에 저장되는 값은 Vector 하나가 아니다. 검색 결과가 답변의 근거로 사용되려면 원본 문서의 위치와 버전과 권한까지 다시 추적할 수 있어야 한다.
+
+```json
+{
+  "id": "company-a:leave-policy:2025-03:9f2c1e7a:section-2:chunk-3",
+  "documentId": "leave-policy",
+  "content": "연차 휴가는 팀 리더의 승인을 받아야 한다.",
+  "embedding": [0.12, -0.31, 0.88],
+  "metadata": {
+    "version": "2025-03",
+    "sectionPath": ["휴가 정책", "승인 기준"],
+    "status": "ACTIVE",
+    "tenantId": "company-a"
+  }
+}
+```
+
+`id`는 테넌트, 문서, 버전, 내용의 Hash, 절, Chunk 순서를 이어 만든 값이다. 이렇게 만드는 이유는 [RAG 문서 버전 관리와 인덱스 교체](/posts/rag-production-architecture/)의 멱등적인 적재에서 설명한다. `content`는 모델이 읽을 근거이고, `metadata`는 그 근거를 해석하고 통제하기 위한 값이다. Embedding을 다시 계산할 수는 있지만, 어떤 원문에서 만들어졌는지 알 수 없는 Vector는 답변의 출처로 사용하기 어렵다. 검색 레코드에는 원문과 Metadata를 함께 보존해야 한다.
 
 ## 질문을 처리하는 Retrieval 과정
 
@@ -194,7 +198,7 @@ Vector Search
 
 여기서 score는 답변의 정답 점수가 아니다. 질문 Vector와 문서 Vector가 얼마나 가까운지를 나타내는 값이다. 따라서 score가 높다고 해서 해당 문서가 반드시 질문에 답할 수 있는 것은 아니다.
 
-### Score는 근거의 충분성을 의미하지 않는다
+### Score와 근거의 충분성
 
 다음 두 문서는 질문과 높은 의미적 유사도를 가질 수 있다.
 
@@ -217,6 +221,8 @@ Score
 ```
 
 이 세 값을 하나로 취급하면 Score가 높은 문서를 답변에 무조건 포함하게 된다.
+
+### Top-K와 Metadata Filter
 
 검색 결과는 보통 Top-K 방식으로 가져온다.
 
@@ -267,7 +273,15 @@ Vector Search
 - 관련 문서를 찾지 못했습니다.
 - 제공된 문서에서는 답변을 확인할 수 없습니다.
 
-문서가 없는데도 LLM을 호출하면 모델의 일반 지식이나 추측이 답변에 섞일 수 있다. 따라서 RAG의 답변 결과에는 답변 내용뿐 아니라 상태와 출처도 함께 포함하는 것이 좋다.
+문서가 없는데도 LLM을 호출하면 모델의 일반 지식이나 추측이 답변에 섞일 수 있다.
+
+### 답변과 함께 반환할 상태와 출처
+
+RAG의 답변 결과에는 답변 내용뿐 아니라 상태와 출처도 함께 포함하는 것이 좋다. 답변 문자열만 반환하면 다음 질문에 답하기 어렵다.
+
+- 답변에 사용한 문서는 무엇인가?
+- 근거가 부족해서 답변을 보류한 것인가?
+- 검색 장애 때문에 답변하지 못한 것인가?
 
 ```json
 {
@@ -284,33 +298,19 @@ Vector Search
 
 출처는 LLM이 생성한 문장을 그대로 사용하는 것이 아니라, 실제 검색 결과의 Metadata에서 만드는 것이 안전하다.
 
-### Generation의 입력과 출력 계약
+## 단계 사이의 계약
 
-Generation은 질문과 검색된 문서를 받아 답변을 만든다. 이때 검색된 문서가 있다는 사실만 전달하면 부족하다. 답변에 사용할 수 있는 문서의 범위와 답변할 수 없는 경우와 출처를 반환하는 규칙도 함께 정의해야 한다.
+RAG를 직접 구성할 때는 각 단계가 어떤 값을 받고 어떤 값을 반환하는지 정하는 것이 먼저다. 특히 Generation은 검색된 문서가 있다는 사실만 전달받아서는 부족하다. 답변에 사용할 수 있는 문서의 범위와 답변할 수 없는 경우와 출처를 반환하는 규칙도 함께 정의해야 한다.
 
-```text
-Generation 입력
-├─ originalQuestion
-├─ filteredDocuments
-├─ documentMetadata
-└─ answerPolicy
+| 단계 | 받는 값 | 돌려주는 값 |
+| --- | --- | --- |
+| Ingest | 원본 문서 | Chunk, Embedding, Metadata |
+| Retrieval | 질문, 사용자 권한 필터 | Evidence 후보, Score, Metadata |
+| Generation | `originalQuestion`, `filteredDocuments`, `documentMetadata`, `answerPolicy` | `answer`, `status`, `sources`, `unsupportedClaims` 또는 `verificationResult` |
 
-Generation 출력
-├─ answer
-├─ status
-├─ sources
-└─ unsupportedClaims 또는 verificationResult
-```
+이 계약이 있으면 Vector Store를 바꾸거나 검색 전략을 추가해도 Generation의 책임은 달라지지 않는다. 반대로 계약이 없으면 검색 결과와 답변 생성이 하나의 코드에 섞이고, 어느 단계에서 실패했는지 확인하기 어려워진다.
 
-답변 문자열만 반환하면 다음 질문에 답하기 어렵다.
-
-- 답변에 사용한 문서는 무엇인가?
-- 근거가 부족해서 답변을 보류한 것인가?
-- 검색 장애 때문에 답변하지 못한 것인가?
-
-RAG의 출력은 문장 하나가 아니라 답변과 상태와 근거를 함께 가진 결과로 보는 편이 안전하다.
-
-## RAG를 직접 구성해 보면
+## 의사 코드로 보는 전체 흐름
 
 ### Ingest
 
@@ -355,7 +355,8 @@ def answer(question, user_context):
     context = build_context(documents)
     answer = generator.generate(
         question = question,
-        context = context
+        context = context,
+        instruction = grounded_instruction
     )
 
     return {
@@ -365,55 +366,162 @@ def answer(question, user_context):
     }
 ```
 
-이 코드에는 답변 검증이 없으므로 `verificationResult`는 넣지 않았다. 검증 결과는 답변을 검증하는 단계에서 붙인다.
+`grounded_instruction`은 Context 밖의 내용을 추측하지 말라는 앞의 지시다. 이 코드에는 답변 검증이 없으므로 `verificationResult`는 넣지 않았다. 검증 결과는 답변을 검증하는 단계에서 붙인다.
 
-### 단계 사이의 계약
+## Spring AI로 구현하는 기본 RAG
 
-RAG를 직접 구성한다는 것은 모든 기능을 하나의 함수에 넣는다는 뜻이 아니다. 각 단계가 어떤 값을 받고 어떤 값을 반환하는지 정하는 것이 먼저다.
-
-```text
-Ingest
-→ Chunk + Embedding + Metadata
-
-Retrieval
-→ Evidence 후보 + Score + Metadata
-
-Generation
-→ Answer + Status + Sources
-```
-
-이 계약이 있으면 Vector Store를 바꾸거나 검색 전략을 추가해도 Generation의 책임은 달라지지 않는다. 반대로 계약이 없으면 검색 결과와 답변 생성이 하나의 코드에 섞이고, 어느 단계에서 실패했는지 확인하기 어려워진다.
-
-이 흐름을 보면 RAG는 결국 다음 두 기능의 결합이라고 볼 수 있다.
+Spring AI는 RAG를 구성하는 요소들을 Spring 애플리케이션에서 사용할 수 있도록 추상화한다. 이 절의 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이다.
 
 ```text
-Retrieval
-→ 답변에 필요한 근거를 찾는다.
-
-Generation
-→ 찾은 근거를 바탕으로 답변한다.
+문서 읽기 → DocumentReader
+문서 분할 → TextSplitter
+임베딩 → EmbeddingModel
+벡터 저장과 검색 → VectorStore
+RAG 처리 → Advisor
+LLM 호출 → ChatClient
 ```
+
+덕분에 개발자는 각 모델이나 Vector DB의 세부 API를 직접 연결하기보다 RAG Pipeline의 구성 자체에 집중할 수 있다.
+
+### 문서를 VectorStore에 저장하기
+
+가장 기본적인 Ingest 코드는 다음과 같이 구성할 수 있다.
+
+```java
+@Service
+@RequiredArgsConstructor
+public class IngestService {
+
+    private final VectorStore vectorStore;
+
+    public void ingest(Resource file) {
+
+        // Read
+        List<Document> documents =
+                new TikaDocumentReader(file).get();
+
+        // Split
+        var splitter = TokenTextSplitter.builder()
+                .withChunkSize(800)
+                .build();
+
+        List<Document> chunks =
+                splitter.apply(documents);
+
+        // Embed + Store
+        vectorStore.add(chunks);
+    }
+}
+```
+
+코드는 간단하지만 실제 흐름은 다음과 같다.
+
+```text
+DocumentReader
+      ↓
+Document
+      ↓
+TextSplitter
+      ↓
+Chunk
+      ↓
+EmbeddingModel
+      ↓
+VectorStore
+```
+
+`vectorStore.add()`를 호출하면 연결되어 있는 Embedding Model을 통해 Document를 Vector로 변환하고 저장하는 과정이 수행된다. 필요하다면 이 과정에서 Metadata를 함께 저장할 수 있다.
+
+```java
+metadata.put("source", file.getFilename());
+metadata.put("documentId", documentId);
+metadata.put("department", department);
+metadata.put("version", version);
+metadata.put("chunkIndex", chunkIndex);
+```
+
+Metadata는 나중에 특정 문서나 부서, 버전 등으로 검색 범위를 제한하거나 출처를 표시하는 데 활용할 수 있다.
+
+### 질문을 RAG로 처리하기
+
+Spring AI에서는 `QuestionAnswerAdvisor`를 이용해 기본적인 Retrieval과 Context 주입 과정을 추상화할 수 있다.
+
+```java
+@Configuration
+public class AiConfig {
+
+    @Bean
+    public ChatClient chatClient(
+            ChatClient.Builder builder,
+            VectorStore vectorStore) {
+
+        return builder
+                .defaultSystem("""
+                    제공된 문서를 근거로 답변하세요.
+                    근거가 없다면 모른다고 답하세요.
+                    """)
+                .defaultAdvisors(
+                        QuestionAnswerAdvisor.builder(vectorStore)
+                                .build()
+                )
+                .build();
+    }
+}
+```
+
+이후 Service에서는 일반적인 `ChatClient` 호출만 수행한다.
+
+```java
+@Service
+@RequiredArgsConstructor
+public class RagService {
+
+    private final ChatClient chatClient;
+
+    public String ask(String question) {
+
+        return chatClient.prompt()
+                .user(question)
+                .call()
+                .content();
+    }
+}
+```
+
+애플리케이션 코드에서는 단순한 모델 호출처럼 보이지만 내부에서는 다음 흐름이 수행된다.
+
+```text
+사용자 질문
+      ↓
+ChatClient
+      ↓
+QuestionAnswerAdvisor
+      ↓
+VectorStore 검색
+      ↓
+관련 Chunk
+      ↓
+질문 + Context
+      ↓
+ChatModel
+      ↓
+답변
+```
+
+이 코드는 답변 문자열만 돌려준다. 앞에서 정한 상태와 출처, 권한 필터는 들어 있지 않다.
 
 ## 기본형 RAG가 가지는 한계
 
-기본 RAG의 구조 자체는 단순하다.
+기본 RAG의 구조는 단순하지만 실제 서비스에서는 이 과정 곳곳에서 검색 실패가 발생할 수 있다.
 
-```text
-문서를 검색 가능한 형태로 저장한다.
-    ↓
-질문과 관련된 문서를 찾는다.
-    ↓
-검색된 근거와 질문을 LLM에 전달한다.
-    ↓
-답변을 생성한다.
-```
+- 문서가 검색하기 좋은 형태가 아닐 수 있다.
+- 질문이 검색하기 좋은 형태가 아닐 수 있다.
+- Vector Search가 정확한 코드나 숫자를 놓칠 수 있다.
+- 검색 결과가 같은 문서를 반복해서 반환할 수 있다.
+- 정답 문서를 찾았지만 오래된 버전일 수 있다.
+- 검색된 문서가 있어도 LLM이 문서에 없는 내용을 추가할 수 있다.
+- 단순한 유사도 검색만으로 해결하기 어려운 질문이 있다.
 
-하지만 실제 서비스에서는 이 과정 곳곳에서 검색 실패가 발생할 수 있다. 문서가 검색하기 좋은 형태가 아닐 수 있다. 질문이 검색하기 좋은 형태가 아닐 수 있다. Vector Search가 정확한 코드나 숫자를 놓칠 수 있다. 검색 결과가 같은 문서를 반복해서 반환할 수 있다. 정답 문서를 찾았지만 오래된 버전일 수 있다. 검색된 문서가 있어도 LLM이 문서에 없는 내용을 추가할 수 있다.
+RAG 고도화는 이러한 문제를 한꺼번에 해결하는 과정이 아니다. 어떤 단계에서 실패했는지 확인하고, 해당 단계만 개선하는 과정에 가깝다. 실패마다 먼저 볼 기법은 [벡터 검색만으로 충분하지 않다면](/posts/rag-hybrid-search/)의 선택 기준에 모았다.
 
-RAG 고도화는 이러한 문제를 한꺼번에 해결하는 과정이 아니다. 어떤 단계에서 실패했는지 확인하고, 해당 단계만 개선하는 과정에 가깝다.
-
-## 마무리
-
-RAG는 단순한 Vector Search나 LLM 호출이 아니다. 문서를 읽고, 검색 가능한 단위로 나누고, 의미를 Vector로 표현하고, 질문과 가까운 근거를 찾은 뒤, 그 근거를 바탕으로 답변을 생성하는 전체 Pipeline이다. 좋은 RAG는 많은 정보를 LLM에게 전달하는 시스템이 아니다. 사용자의 질문에 필요한 정보를 정확하게 찾아 필요한 만큼 전달하는 시스템이다.
-
-다음 글에서는 이 과정에서 가장 먼저 품질을 좌우하는 Chunking과 Metadata를 살펴보자.
+다음 글 [문서를 어떻게 나눌 것인가](/posts/rag-chunking/)에서는 이 과정에서 가장 먼저 품질을 좌우하는 Chunking과 Metadata를 살펴보자.

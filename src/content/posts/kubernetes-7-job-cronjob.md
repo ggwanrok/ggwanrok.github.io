@@ -12,8 +12,7 @@ description: "일회성 작업을 실행하는 Job과 정해진 주기로 Job을
 - Pod로 일회성 작업을 실행하고, 작업이 성공적으로 완료되면 Pod가 종료된다.
 - 단일잡, 다중잡, 병렬잡 종류가 있다.
 
-deployment 리소스에서는 replicaset이 관리할 파드의 갯수를 지정했던 것처럼,
-job에서는 **수행하는 일이나, 횟수, 방식 등**을 설정할 수 있다.
+deployment 리소스에서는 replicaset이 관리할 파드의 갯수를 지정했던 것처럼, job에서는 **수행하는 일이나, 횟수, 방식 등**을 설정할 수 있다.
 
 ### 생성
 
@@ -83,6 +82,25 @@ Mon Oct 27 01:58:21 UTC 2025
 
 ### YAML 파일 배포를 통한 여러 기능 수행
 
+예제에서 쓰는 필드는 다음과 같다.
+
+- restartPolicy
+  - 해당 필드값을 통해서 파드가 실패했을 때의 정책을 설정할 수 있다.
+    - Never : 한번 실패한 파드를 다시 살리지 않고, 새로운 파드를 만들어 실행한다.
+    - OnFailure : 실패하면 해당 파드에서 재시작을 시도한다.
+
+- completions
+  - 해당 job이 완료되기 위해 성공해야 하는 파드의 총 갯수 설정
+    - value 값에 따라서, 작업이 수행되는 총 횟수가 결정됨. (실패한 횟수는 세지 않는다)
+
+- parallelism
+  - 해당 job을 실행할 때, 동시에 실행될 파드의 총 갯수 설정
+
+- backoffLimit
+  - 해당 job이 실패하더라도 해당 value 만큼 재시도한다.
+    - default : 6
+    - 해당 숫자가 채워질 때까지 수행에 실패하면 job수행 실패로 끝난다. 정해진 횟수까지만 재시도하며 성공을 보장하지는 않는다.
+
 여기서도 Job 이름이 모두 같다. Job의 파드 템플릿은 만든 뒤 바꿀 수 없어 그대로 적용하면 거부되므로, 예제마다 앞의 Job을 지우고 배포한다.
 
 ```bash
@@ -90,7 +108,7 @@ $ kubectl delete job secloudit-job --namespace secloudit-namespace
 ```
 
 ```yaml
-# 실습4) Job(단일잡)
+# 실습1) Job(단일잡)
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -107,7 +125,7 @@ spec:
 ```
 
 ```yaml
-# 실습5) Job(단일잡)
+# 실습2) Job(단일잡)
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -125,7 +143,7 @@ spec:
 ```
 
 ```yaml
-# 실습6) Job(다중잡)
+# 실습3) Job(다중잡)
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -146,7 +164,7 @@ spec:
 ```
 
 ```yaml
-#실습7) Job(병렬잡)
+# 실습4) Job(병렬잡)
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -166,24 +184,6 @@ spec:
         image: quay.io/prometheus/busybox
         command: ["sleep", "20"]
 ```
-
-- restartPolicy
-  - 해당 필드값을 통해서 파드가 실패했을 때의 정책을 설정할 수 있다.
-    - Never : 한번 실패한 파드를 다시 살리지 마라. 새로운 파드를 파서 실행하도록 함.
-    - OnFailure : 실패했다는 상황에는 해당 파드에서 재시작을 시도해라.
-
-- completions
-  - 해당 job이 완료되기 위해 성공해야 하는 파드의 총 갯수 설정
-    - value 값에 따라서, 작업이 수행되는 총 횟수가 결정됨. (실패한 횟수는 세지 않는다)
-
-- parallelism
-  - 해당 job을 실행할 때, 동시에 실행될 파드의 총 갯수 설정
-
-- backoffLimit
-  - 해당 job이 실패하더라도 해당 value 만큼의 재시도를 해라.
-    - default : 6
-    - 해당 숫자가 채워질 때까지 수행실패를 하게된다면, job수행 실패로 끝난다.
-      - 성공을 보장하는게 아닌, 정해진 횟수까지 재시도한다는게 이런 뜻이다.
 
 ## CronJob
 
@@ -227,35 +227,11 @@ spec:
   - successfulJobsHistoryLimit, failedJobsHistoryLimit
     - 성공/실패한 각각 완료한 job리소스에 대해서 얼마나 기록해둘지 설정하는 필드
 
-### 조회
-
-```bash
-# 목록 조회
-# kubectl get cronjob --namespace {NAMESPACE_NAME}
-$ kubectl get cronjob --namespace secloudit-namespace
-
-# 상세 조회
-# kubectl describe cronjob {CRON_JOB_NAME} --namespace {NAMESPACE_NAME}
-$ kubectl describe cronjob secloudit-cronjob --namespace secloudit-namespace
-```
-
-배포한 뒤 상세 조회를 하면 Job History Limit 값을 볼 수 있다. 아래는 값을 따로 정하지 않고 배포한 CronJob의 결과다.
-
-```console
-$ kubectl describe cronjob secloudit-cronjob --namespace secloudit-namespace
-...
-Successful Job History Limit: 3
-Failed Job History Limit: 1
-...
-```
-
-Job History Limit의 기본값은 성공한 Job이 3개, 실패한 Job이 1개다. 성공한 Job이 3개를 넘으면 제일 먼저 생성되었던 Job부터 자동으로 삭제되고, 그 Job이 만든 Pod도 함께 정리된다.
-
 ### 생성
 
-#### 상황 1. date 는 무엇인가?
+#### 상황 1. 1분마다 시각 출력
 
-아래 예제들은 CronJob 이름이 모두 `secloudit-cronjob`이므로, 앞에서 만든 CronJob을 지우고 실행한다. CronJob을 지우면 그 CronJob이 만든 Job과 Pod도 함께 지워진다.
+아래 예제들은 CronJob 이름이 모두 `secloudit-cronjob`이므로, 앞에서 만든 CronJob이 있다면 지우고 실행한다. CronJob을 지우면 그 CronJob이 만든 Job과 Pod도 함께 지워진다.
 
 ```bash
 $ kubectl delete cronjob secloudit-cronjob --namespace secloudit-namespace
@@ -334,31 +310,7 @@ Platform as a service!
 
 #### 상황 4. yaml 을 통한 배포
 
-```yaml
-apiVersion: batch/v1
-kind: CronJob
-metadata:
-  name: secloudit-cronjob
-  namespace: secloudit-namespace
-spec:
-  schedule: "*/1 * * * *"
-  jobTemplate:
-    spec:
-      template:
-        spec:
-          restartPolicy: Never
-          containers:
-          - name: secloudit-container
-            image: kubetm/init
-            command: ["sh", "-c", "echo 'start';sleep 20; echo 'end'"]
-          terminationGracePeriodSeconds: 0
-  successfulJobsHistoryLimit: 2
-  failedJobsHistoryLimit: 1
-```
-
-- echo 사용방법 인지하기
-
-앞의 CronJob을 지운 뒤 `kubectl apply -f {cronjob.yaml파일 명}` 을 입력하여 배포
+CronJob 절 맨 앞의 YAML을 `cronjob.yaml`로 저장해 사용한다. `sh -c`로 `echo`와 `sleep`을 이어서 실행하는 CronJob이다. 앞의 CronJob을 지운 뒤 `kubectl apply -f {cronjob.yaml파일 명}` 을 입력하여 배포한다.
 
 ```bash
 $ kubectl delete cronjob secloudit-cronjob --namespace secloudit-namespace
@@ -383,3 +335,33 @@ end
 ```
 
 종료된 각 Pod의 로그를 조회하면 `echo`로 입력한 `start`와 `end`가 출력된 것을 확인할 수 있다.
+
+### 조회
+
+```bash
+# 목록 조회
+# kubectl get cronjob --namespace {NAMESPACE_NAME}
+$ kubectl get cronjob --namespace secloudit-namespace
+
+# 상세 조회
+# kubectl describe cronjob {CRON_JOB_NAME} --namespace {NAMESPACE_NAME}
+$ kubectl describe cronjob secloudit-cronjob --namespace secloudit-namespace
+```
+
+배포한 뒤 상세 조회를 하면 Job History Limit 값을 볼 수 있다. 아래는 값을 따로 정하지 않고 배포한 CronJob의 결과다.
+
+```console
+$ kubectl describe cronjob secloudit-cronjob --namespace secloudit-namespace
+...
+Successful Job History Limit: 3
+Failed Job History Limit: 1
+...
+```
+
+Job History Limit의 기본값은 성공한 Job이 3개, 실패한 Job이 1개다. 성공한 Job이 3개를 넘으면 제일 먼저 생성되었던 Job부터 자동으로 삭제되고, 그 Job이 만든 Pod도 함께 정리된다.
+
+이 글의 CronJob은 1분마다 계속 실행되므로, 실습이 끝나면 Job과 함께 지운다.
+
+```bash
+$ kubectl delete cronjob/secloudit-cronjob job/secloudit-job --ignore-not-found --namespace secloudit-namespace
+```

@@ -5,8 +5,6 @@ series: cloud-native
 description: "cordon, drain, taint와 toleration으로 Node를 관리하고 Namespace와 context 다루기."
 ---
 
-### 들어가며
-
 지금까지 배웠던 쿠버네티스 환경에서의 리소스들을 kubectl 환경에서 사용해보며 복습해보는 시간을 가져보자.
 
 ## Node
@@ -44,14 +42,14 @@ Lease:
   HolderIdentity:  mgr-cluster1
 ```
 
-실습에서 사용하던 클러스터의 마스터 노드의 상세정보를 확인해보면,
+실습에서 사용하던 클러스터의 마스터 노드의 상세정보에서 Taint만 뽑아 보면 다음과 같다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl describe node mgr-cluster1 | grep Taint
 Taints:             node-role.kubernetes.io/control-plane:NoSchedule
 ```
 
-- Taint라는 필드를 통해서 별도의 파드 배포가 이뤄지지 않도록 설정되어 있는 것을 확인할 수 있다.
+Taint라는 필드를 통해서 별도의 파드 배포가 이뤄지지 않도록 설정되어 있는 것을 확인할 수 있다.
 
 #### Cordon
 
@@ -78,6 +76,7 @@ mgr-cluster3   Ready                      <none>          42d   v1.32.5
 mgr-cluster4   Ready                      <none>          42d   v1.32.5
 ```
 
+cordon한 노드를 피해 배치되는지 보려고 파드를 다섯 개 배포한다.
 
 ```yaml
 apiVersion: apps/v1
@@ -102,8 +101,6 @@ spec:
         - containerPort: 80
           protocol: TCP
 ```
-
-이후 위와 같은 yaml 파일을 배포해준다면
 
 ```console
 ubuntu@mgr-cluster1:~/node$ vim node-deployment.yaml
@@ -142,10 +139,7 @@ mgr-cluster3   Ready    <none>          42d   v1.32.5
 mgr-cluster4   Ready    <none>          42d   v1.32.5
 ```
 
-uncordon 작업을 해준 뒤에는
-당연하게도 2번 노드에도 스케줄링이 될 것이다.
-
-여기서 새로운 명령어 하나를 알아보자.
+uncordon 작업을 해준 뒤에는 당연하게도 2번 노드에도 스케줄링이 될 것이다.
 
 #### Drain
 
@@ -153,9 +147,7 @@ uncordon 작업을 해준 뒤에는
 - Drain 실행 시 해당 노드는 자동으로 Cordon 되어 새로운 파드가 스케줄 되지 않음
 - DaemonSet으로 배포된 파드는 모든 노드에서 실행을 보장해야 하는 파드이므로 Drain시 DaemonSet 파드는 삭제가 되지 않기 때문에 무시해야 한다.
 
-앞선 배포가 'mgr-cluster3'에서 많이 진행되었기에,
-해당 노드를 drain 삼아 해당 노드에 스케줄링 되었던 파드들이
-만들어질 수 있는 노드 (mgr-cluster2 노드 포함)에서 새로 생기는 것을 확인해보자.
+앞선 배포가 'mgr-cluster3'에서 많이 진행되었기에, 해당 노드를 drain해서 거기에 스케줄링 되었던 파드들이 다른 노드(mgr-cluster2 노드 포함)에서 새로 생기는 것을 확인해보자.
 
 ```console
 ubuntu@mgr-cluster1:~/node$ kubectl drain mgr-cluster3 --ignore-daemonsets --delete-emptydir-data
@@ -171,8 +163,7 @@ secloudit-deployment-7f975757f5-mkxwl   1/1   Running            0   24m    10.2
 secloudit-deployment-7f975757f5-pxn97   1/1   Running            0   24m    10.233.92.119   mgr-cluster4   <none>   <none>
 ```
 
-mgr-cluster3에 있던 파드 세 개가 mgr-cluster2와 mgr-cluster4에 새로 만들어진 것을 확인할 수 있다.
-mgr-cluster2에 생긴 두 개는 이미지를 받지 못해 아직 `ImagePullBackOff` 상태다.
+mgr-cluster3에 있던 파드 세 개가 mgr-cluster2와 mgr-cluster4에 새로 만들어진 것을 확인할 수 있다. mgr-cluster2에 생긴 두 개는 이미지를 받지 못해 아직 `ImagePullBackOff` 상태다.
 
 drain한 노드는 cordon 상태로 남는다. 확인이 끝나면 다시 스케줄 되도록 되돌린다.
 
@@ -193,12 +184,7 @@ Taint는 key, value, effect로 이뤄지고, 이 중 effect가 맞는 Toleration
 | `PreferNoSchedule` | 맞는 Toleration이 없는 Pod는 되도록 배치되지 않는다. 보장되는 것은 아니라서, 클러스터 리소스가 부족하면 배치될 수 있다. |
 | `NoExecute` | 맞는 Toleration이 없는 Pod는 배치되지 않고, 이미 동작 중이던 Pod도 종료된다. |
 
-cordon/uncordon은 노드단위로 지정하는 성격이라고 할 수 있다.
-
-여기서 toleration의 차이를 알 수 있는데,
-toleration은 **파드**단위로 설정한다.
-
-toleration에서 taint의 필드값을 지정하여 파드를 만들어주고자 한다면 해당 속성의 Taint가 걸린 노드에도 파드를 배치하는 것이 가능해진다.
+cordon/uncordon은 **노드**단위로 지정하고, toleration은 **파드**단위로 설정한다. 파드의 toleration에 taint의 필드값을 지정하면 해당 속성의 Taint가 걸린 노드에도 파드를 배치하는 것이 가능해진다.
 
 ```yaml
 apiVersion: apps/v1                                    # 쿠버네티스 API 버전
@@ -228,12 +214,9 @@ spec:                                                  # Deployment의 상세 �
         effect: "NoSchedule"                           # Taint의 효과를 지정
 ```
 
+#### 리소스 삭제
 
-#### 정리
-
-cordon, uncordon, drain, taint, toleration 을 통해서 Node를 관리할 수 있다.
-
-뒤의 편에서 `secloudit-deployment`라는 이름을 다시 쓰므로, 실습이 끝나면 만든 Deployment를 지운다.
+[Kubernetes Resource 관리 2 - Pod, ReplicaSet, Deployment](/posts/kubernetes-2-pod-deployment/)에서 `secloudit-deployment`라는 이름을 다시 쓰므로, 실습이 끝나면 만든 Deployment를 지운다.
 
 ```bash
 $ kubectl delete deployment secloudit-deployment nginx-toleration --namespace default
@@ -354,7 +337,7 @@ spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          2
 접근 권한이 막힌 것은 아니라서, `--namespace`로 네임스페이스를 지정하면 그대로 조회된다.
 
 
-### 번외
+### 네임스페이스의 리소스 제한
 
 #### ResourceQuota
 
@@ -496,7 +479,7 @@ spec:
         cpu: "2"
 ```
 
-`secloudit-namespace`는 뒤의 편에서도 쓰므로, 실습이 끝나면 파드와 제한을 지운다.
+`secloudit-namespace`는 다음 편에서도 쓰므로, 실습이 끝나면 파드와 제한을 지운다.
 
 ```bash
 $ kubectl delete pod/secloudit-limitrange-pod resourcequota/secloudit-resourcequota limitrange/secloudit-limitrange --namespace secloudit-namespace

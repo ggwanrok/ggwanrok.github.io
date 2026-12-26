@@ -2,34 +2,10 @@
 title: "Spring Boot 백엔드 이해하기 3 - IoC와 DI"
 date: 2026-08-15T11:33:12.252+09:00
 series: spring-boot
-description: "의존성과 의존성 주입, 제어의 역전, Spring Container가 객체를 만들고 연결하는 방법."
+description: "의존성과 의존성 주입, 제어의 역전, Component Scan, Spring Container가 객체를 만들고 연결하는 방법."
 ---
 
-지난 글에서는 Spring MVC에서 HTTP Request가 어떻게 우리가 작성한 Controller까지 도달하는지 살펴봤다.
-
-```text
-Client
-   │
-   ▼
-Tomcat
-   │
-   ▼
-DispatcherServlet
-   │
-   ├─ HandlerMapping
-   └─ HandlerAdapter
-   │
-   ▼
-Controller
-   │
-   ▼
-Service
-   │
-   ▼
-Repository
-```
-
-그리고 한 가지 질문이 남았다.
+지난 글 [Spring MVC와 요청 처리 흐름](/posts/spring-boot-2-mvc/)에서는 HTTP Request가 어떻게 우리가 작성한 Controller까지 도달하는지 살펴봤다. 그리고 한 가지 질문이 남았다.
 
 ```java
 @RestController
@@ -52,18 +28,9 @@ UserController controller = new UserController(userService);
 
 그런데 Spring Boot를 실행하면 `UserController`도 존재하고 `UserService`도 존재한다. 심지어 `UserController` 안에는 필요한 `UserService`까지 이미 들어가 있다.
 
-```text
-UserController
-      │
-      ▼
-UserService
-```
-
 **이 객체들은 누가 만들고, 누가 서로 연결해주는 걸까?**
 
 이 질문에서 Spring의 핵심 개념인 **DI와 IoC**가 시작된다.
-
----
 
 ## Dependency
 
@@ -107,8 +74,6 @@ Repository
 Controller는 Service가 필요하고, Service는 Repository가 필요하다. 여기까지는 자연스럽다. 문제는 다른 곳에 있다.
 
 > **그 필요한 객체를 누가 만들 것인가?**
-
----
 
 ### 직접 객체 생성
 
@@ -176,8 +141,6 @@ Coffee
 
 Coffee는 자신의 기능을 수행하기 위해 **Americano를 사용한다.** 뿐만 아니라 어떤 Americano가 존재하는지, 어떤 구현체를 사용할지, 그 객체를 어떻게 생성할지까지 알아야 한다.
 
----
-
 #### 직접 생성의 문제점
 
 새로운 구현체가 추가됐다고 하자.
@@ -227,8 +190,6 @@ Americano 생성
 ```
 
 그렇다면 이 둘을 분리해볼 수 있다.
-
----
 
 ## Dependency Injection
 
@@ -288,8 +249,6 @@ Coffee
 
 이렇게 **객체가 필요한 의존 객체를 직접 생성하지 않고 외부에서 전달받는 것**을 **Dependency Injection, DI**라고 한다. 이것이 **의존성 주입**이다.
 
----
-
 ### 생성과 사용의 분리
 
 DI를 단순히 "`new`를 사용하지 않는 방식"이라고 이해하면 조금 부족하다. 핵심은 **객체를 생성하는 책임과 사용하는 책임을 분리하는 것**이다. Coffee는 Americano를 사용한다.
@@ -308,29 +267,11 @@ Coffee
 
 따라서 구현체가 바뀌더라도 Coffee 자체를 수정하지 않고 외부의 객체 연결만 바꿀 수 있다.
 
-```text
-HotAmericano
-      │
-      ▼
-    Coffee
-```
-
-또는 다음과 같은 구조가 된다.
-
-```text
-IceAmericano
-      │
-      ▼
-    Coffee
-```
-
 객체가 자신의 역할에 조금 더 집중할 수 있게 되는 것이다.
 
----
+### 객체 연결까지 Spring에 맡기기
 
-### Spring 더하기
-
-여기서 중요한 점이 있다. 다음 코드도 분명 DI다.
+다음 코드도 분명 DI다.
 
 ```java
 Coffee coffee =
@@ -349,11 +290,9 @@ Coffee가 IceAmericano를 직접 만들지 않고 외부에서 전달받았기 �
 
 Spring에서는 이 역할까지 Framework가 가져간다. 여기서 **IoC**가 등장한다.
 
----
-
 ## IoC - 제어의 역전
 
-일반적인 Java 프로그램에서는 개발자가 객체의 생성과 연결을 직접 제어한다.
+일반적인 Java 프로그램에서는 개발자가 객체의 생성과 연결을 직접 제어한다. 여기서 `UserRepository`는 Interface이고 `UserRepositoryImpl`은 그 구현 클래스다.
 
 ```java
 UserRepository repository =
@@ -404,8 +343,6 @@ Spring Framework
 
 즉 객체 생성과 관리에 대한 제어권이 개발자에서 Spring Framework로 넘어간다. 이것이 **Inversion of Control**, 즉 **제어의 역전**이다.
 
----
-
 ## IoC와 DI의 차이
 
 IoC와 DI는 항상 같이 등장하기 때문에 같은 말처럼 느껴지기 쉽다. 하지만 둘은 **같은 상황을 서로 다른 관점에서 바라본 개념**이다. 다음 코드를 다시 보자.
@@ -416,15 +353,13 @@ public UserController(UserService userService) {
 }
 ```
 
-#### UserController의 입장에서 보면
+`UserController`의 입장에서 보면 **"UserService가 필요한데 내가 만들지 않았다. 밖에서 들어왔다."**고 할 수 있다. 즉 **의존성을 주입받았다.** 이 관점이 **DI**다.
 
-> "UserService가 필요한데
->
-> 내가 만들지 않았다.
->
-> 밖에서 들어왔다."
+반대로 Spring Framework의 입장에서 보면 **"UserService를 내가 만들고, UserController도 내가 만들고, 둘을 내가 연결했다."**고 할 수 있다. 객체에 대한 제어권을 Framework가 가지고 있다. 이 관점이 **IoC**다.
 
-즉 **의존성을 주입받았다.** 이 관점이 **DI**다. 반대로 Spring Framework의 입장에서 보면 **"UserService를 내가 만들고, UserController도 내가 만들고, 둘을 내가 연결했다."**고 할 수 있다. 객체에 대한 제어권을 Framework가 가지고 있다. 이 관점이 **IoC**다. 정리하면 다음과 같다.
+![Spring IoC Container가 UserService Bean을 UserController Bean에 주입하는 구조](./images/spring-boot-2-mvc-1.svg)
+
+정리하면 다음과 같다.
 
 ```text
 IoC
@@ -435,8 +370,6 @@ DI
 ```
 
 즉 Spring에서는 **IoC라는 큰 원칙을 구현하기 위한 핵심 방법으로 DI를 사용한다.**라고 이해할 수 있다.
-
----
 
 ## Spring IoC Container
 
@@ -462,21 +395,22 @@ Bean 보관 및 제공
 생명주기 관리
 ```
 
-즉 다음과 같이 구분할 수 있다.
-
-```text
-IoC
-→ 객체 제어권을 Framework에 맡기는 원칙
-
-IoC Container
-→ 그 원칙을 실제로 수행하는 Spring의 Container
-```
-
----
-
 ### Bean
 
-앞선 글에서 Bean을 **Spring Container가 관리하는 객체**라고 설명했다. 이제 왜 Spring이 Bean을 관리하는지가 조금 더 명확해진다. 예를 들어 다음 클래스가 있다고 하자.
+Spring Container가 생성하고 관리하는 객체를 **Bean**이라고 한다. Bean이라는 특별한 종류의 Java 객체가 따로 존재하는 것은 아니다. 결국 일반 Java Object지만, **Spring Container의 관리 대상이 되면 Bean이라고 부르는 것**이다.
+
+### Component Scan
+
+Spring은 우리가 작성한 수많은 클래스 중에서 무엇을 Bean으로 만들어야 하는지 **Component Scan**으로 알아낸다. Component Scan은 Spring이 지정된 Package를 탐색하면서 **Bean으로 관리해야 할 클래스들을 자동으로 찾는 기능**이다. 대표적으로 다음 Annotation들이 대상이 된다.
+
+- `@Component`
+- `@Controller`
+- `@RestController`
+- `@Service`
+- `@Repository`
+- `@Configuration`
+
+예를 들어 다음 클래스가 있다고 하자.
 
 ```java
 @Service
@@ -484,49 +418,74 @@ public class UserService {
 }
 ```
 
-Component Scan을 통해 Spring이 이 클래스를 관리 대상으로 발견한다.
+Spring은 애플리케이션을 시작하면서 Package를 탐색하다가 `@Service`가 붙은 클래스를 발견한다.
 
 ```text
-@Service
-    │
-    ▼
-Component Scan
-    │
-    ▼
-Bean 대상 발견
-    │
-    ▼
-객체 생성
-    │
-    ▼
-IoC Container에 등록
+Package 탐색
+      │
+      ▼
+@Service 발견
+      │
+      ▼
+UserService를 Bean 대상으로 인식
+      │
+      ▼
+Spring IoC Container에서 관리
 ```
 
-즉 우리가 지금까지 본 내용이 하나로 연결된다.
+### @SpringBootApplication
+
+Spring Boot 프로젝트의 시작 클래스에는 보통 다음 Annotation이 붙어 있다.
+
+```java
+@SpringBootApplication
+public class MyappApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(MyappApplication.class, args);
+    }
+}
+```
+
+`@SpringBootApplication`은 Spring Boot 실행에 필요한 여러 기능을 묶은 Meta Annotation이다. 큰 틀에서 보면 다음 역할들이 포함되어 있다.
+
+- `@Configuration`: Spring 설정 정보를 정의하는 클래스임을 나타낸다. Java 코드 기반으로 Bean을 구성할 수 있다.
+- `@EnableAutoConfiguration`: 프로젝트에 포함된 Library와 환경을 기반으로 필요한 Spring 설정을 자동으로 구성한다. 예를 들어 Spring Web 관련 Dependency가 있다면 Web Application을 실행하기 위한 여러 설정을 Spring Boot가 자동으로 준비한다.
+- `@ComponentScan`: 개발자가 작성한 Spring Component를 탐색하고 Bean 대상으로 등록한다.
+
+### Component Scan의 범위
+
+Component Scan은 기본적으로 `@SpringBootApplication`이 선언된 클래스의 Package를 기준으로 **하위 Package 전체**를 탐색한다. 다음과 같은 구조를 생각해보자.
 
 ```text
-- @Component
-- @Service
-- @Controller
-- @Repository
-      │
-      ▼
-Component Scan
-      │
-      ▼
-Bean 대상 발견
-      │
-      ▼
-IoC Container
-      │
-      ├─ 객체 생성
-      ├─ DI
-      └─ Bean 관리
+com.example.myapp
+│
+├─ MyappApplication.java
+│
+├─ controller
+│   └─ UserController.java
+│
+├─ service
+│   └─ UserService.java
+│
+└─ repository
+    └─ UserRepository.java
 ```
 
-Bean이라는 특별한 종류의 Java 객체가 따로 존재하는 것은 아니다. 결국 일반 Java Object지만, **Spring Container의 관리 대상이 되면 Bean이라고 부르는 것**이다.
+`MyappApplication`이 `com.example.myapp`에 있으므로 controller, service, repository도 모두 탐색 범위에 포함된다. 따라서 각각의 `@RestController`, `@Service`, `@Repository` 등을 Spring이 찾아낼 수 있다. 반대로 Component Scan 범위 밖에 클래스를 만들어버리면 Annotation을 붙여도 자동 등록되지 않을 수 있다. 필요한 경우 범위를 직접 지정할 수도 있다.
 
----
+```java
+@SpringBootApplication(
+    scanBasePackages = {
+        "com.example.stock",
+        "com.example.common"
+    }
+)
+public class StockApiApplication {
+}
+```
+
+Spring Boot 프로젝트에서 Application 클래스를 보통 상위 Package에 두는 이유 중 하나가 바로 Component Scan 때문이다.
 
 ## DI 방식
 
@@ -546,8 +505,6 @@ Spring에서는 대표적으로 세 가지 방식으로 의존성을 주입할 �
 ```
 
 하지만 의존성을 표현하는 방법이 다르다.
-
----
 
 ### 생성자 주입
 
@@ -577,8 +534,6 @@ StockRepository Bean
 StockService Bean
 ```
 
----
-
 #### 생성자 주입과 final
 
 생성자 주입에서는 다음처럼 `final`을 자주 사용한다.
@@ -600,8 +555,6 @@ StockRepository 주입
 ```
 
 의존성이 반드시 존재해야 하고 객체가 살아 있는 동안 유지되어야 한다는 의도를 코드로 명확하게 표현할 수 있다.
-
----
 
 #### 의존성 가독성
 
@@ -627,8 +580,6 @@ OrderService
 ```
 
 클래스의 의존 관계가 명확하게 드러나는 것이다.
-
----
 
 #### 테스트 편리성
 
@@ -657,8 +608,6 @@ Fake Repository
 
 객체가 자신의 의존성을 직접 생성하지 않기 때문에 가능한 구조다.
 
----
-
 ### Field Injection
 
 Field에 직접 Bean을 주입할 수도 있다.
@@ -673,8 +622,6 @@ public class StockService {
 ```
 
 코드는 굉장히 간단하다. 하지만 의존성이 생성자에 드러나지 않는다. `new StockService();`라는 코드만 보면 아무런 의존성이 없는 객체처럼 보이지만, 실제로는 `StockRepository` 없이는 정상적으로 동작하지 않는다. 또한 Field를 `final`로 둘 수 없고, Spring Container 없이 순수 Java 객체로 테스트하기도 상대적으로 불편하다. 그래서 일반적인 Application 코드에서는 **생성자 주입을 더 권장**한다.
-
----
 
 ### Setter Injection
 
@@ -717,8 +664,6 @@ StockRepository 주입
 → Setter 주입
 ```
 
----
-
 ### 세 가지 주입 방식
 
 정리하면 다음과 같다.
@@ -731,33 +676,11 @@ StockRepository 주입
 
 일반적인 Spring Application에서는 **필수 의존성은 생성자 주입을 기본으로 사용한다.**라고 생각하면 된다.
 
----
-
 ### @Autowired
 
-그렇다면 `@Autowired`는 무엇일까? 간단하게 말하면 Spring에게 **여기에 필요한 Bean을 주입해야 한다.**고 알려주는 Annotation이다. Field Injection에서는 다음과 같이 사용한다.
+`@Autowired`는 간단하게 말하면 Spring에게 **여기에 필요한 Bean을 주입해야 한다.**고 알려주는 Annotation이다. 앞의 코드처럼 Field Injection에서는 Field에, Setter Injection에서는 Setter Method에 붙인다. 일반 Java Method는 Spring이 임의로 호출하지 않기 때문에, Setter Injection에서는 이 Method가 의존성 주입을 위한 Method라는 것을 알려줘야 한다.
 
-```java
-@Autowired
-private StockRepository stockRepository;
-```
-
-Setter Injection에서는 다음과 같이 사용할 수 있다.
-
-```java
-@Autowired
-public void setStockRepository(
-        StockRepository stockRepository
-) {
-    this.stockRepository = stockRepository;
-}
-```
-
-일반 Java Method는 Spring이 임의로 호출하지 않기 때문에, Setter Injection에서는 이 Method가 의존성 주입을 위한 Method라는 것을 알려줘야 한다.
-
----
-
-#### 생성자에는 왜 @Autowired가 없을까?
+#### 생성자의 @Autowired 생략
 
 Spring 코드에서는 다음 형태를 자주 볼 수 있다.
 
@@ -775,33 +698,17 @@ public class UserService {
 }
 ```
 
-`@Autowired`가 없다. 클래스에 생성자가 하나만 존재하는 경우 Spring은 해당 생성자를 사용해 의존성을 주입할 수 있기 때문에 `@Autowired`를 생략할 수 있다. 그래서 요즘 흔히 보게 되는 구조는 다음과 같다.
-
-```java
-private final UserRepository userRepository;
-
-public UserService(
-        UserRepository userRepository
-) {
-    this.userRepository = userRepository;
-}
-```
+`@Autowired`가 없다. 클래스에 생성자가 하나만 존재하는 경우 Spring은 해당 생성자를 사용해 의존성을 주입할 수 있기 때문에 `@Autowired`를 생략할 수 있다.
 
 중요한 것은 `@Autowired`라는 Annotation 자체가 아니다. 핵심은 `UserService`가 `UserRepository`를 필요로 하는 의존 관계가 존재하고, Spring Container가 그 관계를 찾아 실제 Bean을 연결한다는 것이다.
-
----
 
 ## Spring Container의 실제 모습
 
 지금까지 계속 **Spring Container**라고 불렀다. Spring에서는 Container 기능의 중심에 `BeanFactory`와 `ApplicationContext`가 있다.
 
----
-
 ### BeanFactory
 
 `BeanFactory`는 Spring Container의 가장 기본적인 Bean 관리 기능을 제공한다. 이름 그대로 Bean 생성, Bean 조회, Bean 관리와 같은 기본적인 역할을 담당한다.
-
----
 
 ### ApplicationContext
 
@@ -809,20 +716,9 @@ public UserService(
 
 따라서 Spring Boot를 사용하면서 우리가 흔히 말하는 Spring Container, IoC Container는 실제 Application에서는 **ApplicationContext를 중심으로 이해하면 된다.**
 
----
-
 ## Spring Boot가 시작될 때
 
-이제 이전 글에서 봤던 Component Scan과 IoC를 하나로 연결할 수 있다. Spring Boot Application을 실행하면
-
-```java
-SpringApplication.run(
-        MyappApplication.class,
-        args
-);
-```
-
-Spring이 Application을 실행하기 위한 Container를 준비한다. 큰 흐름만 보면 다음과 같다.
+`SpringApplication.run(MyappApplication.class, args)`로 Spring Boot Application을 실행하면 Spring이 Application을 실행하기 위한 Container를 준비한다. 앞에서 본 Component Scan과 Bean 생성이 이때 이어진다. 큰 흐름만 보면 다음과 같다.
 
 ```text
 Spring Boot 실행
@@ -868,18 +764,6 @@ UserController Bean 생성
 
 그 이후 HTTP Request가 들어오면 이미 만들어진 Bean들이 사용된다.
 
-```text
-HTTP Request
-      │
-      ▼
-UserController Bean
-      │
-      ▼
-UserService Bean
-```
-
----
-
 ### Singleton Bean
 
 Spring Container는 기본적으로 Bean을 **Singleton 방식으로 관리**한다. 예를 들어 `UserService`가 여러 곳에서 필요하다고 해보자.
@@ -892,19 +776,9 @@ Spring Container는 기본적으로 Bean을 **Singleton 방식으로 관리**한
 
 ![UserController, Admin, Order가 UserService Bean 하나를 함께 쓰는 구조](./images/spring-boot-3-ioc-di-2.svg)
 
-즉 Container가 이미 만들어 놓은 Bean을 필요한 객체에 전달한다.
+즉 Container가 이미 만들어 놓은 Bean을 필요한 객체에 전달한다. 이 구조 덕분에 객체를 반복해서 생성하지 않고 재사용할 수 있다.
 
-> Bean을 요청할 때마다 새로 생성
-> X
->
-> Container가 관리하는 기존 Bean 제공
-> O
-
-이 구조 덕분에 객체를 반복해서 생성하지 않고 재사용할 수 있다.
-
----
-
-#### 유의할 점
+#### Singleton Bean에 요청별 상태를 두지 않기
 
 하나의 Bean을 여러 곳에서 공유한다는 것은 주의할 점도 만든다. 다음과 같은 Service가 있다고 하자.
 
@@ -933,20 +807,9 @@ public User getUser(Long id) {
 
 Spring Bean이 기본적으로 Singleton이라는 사실은 이후 동시성을 이해할 때도 중요한 부분이다.
 
----
-
 ## [참고] 순환 참조
 
-Container가 의존 관계를 자동으로 연결해준다고 해서 어떤 관계든 정상적으로 만들 수 있는 것은 아니다. 다음 구조를 생각해보자.
-
-```text
-AService
-   │
-   ▼
-BService
-```
-
-그런데 BService 역시 AService를 필요로 한다.
+Container가 의존 관계를 자동으로 연결해준다고 해서 어떤 관계든 정상적으로 만들 수 있는 것은 아니다. `AService`가 `BService`를 필요로 하고, `BService`도 `AService`를 필요로 하는 구조를 생각해보자.
 
 ```text
 AService
@@ -984,43 +847,9 @@ public class BService {
 }
 ```
 
-Spring이 `AService`를 만들려고 한다.
+Spring이 `AService`를 만들려면 `BService`가 필요하다. 그래서 `BService`를 만들려고 하면 다시 `AService`가 필요하다. 그런데 `AService`는 아직 만들어지지 않았으므로 객체를 정상적으로 조립할 수 없다. 이것을 **Circular Dependency, 순환 참조**라고 한다.
 
-```text
-AService 생성
-   │
-   ▼
-BService 필요
-```
-
-그래서 BService를 만들려고 한다.
-
-```text
-BService 생성
-   │
-   ▼
-AService 필요
-```
-
-그런데 AService는 아직 만들어지지 않았다.
-
-```text
-AService
-  ↓
-BService
-  ↓
-AService
-  ↓
-BService
-  ↓
-...
-```
-
-객체를 정상적으로 조립할 수 없다. 이것을 **Circular Dependency, 순환 참조**라고 한다.
-
----
-
-### 순환 참조는 단순한 Spring 설정 문제가 아니다
+### 순환 참조와 객체 설계
 
 순환 참조가 발생하면 **`@Autowired`를 다른 곳에 붙여볼까?**, **Setter로 바꿀까?**부터 생각하기 쉽다. 하지만 더 중요한 질문이 있다.
 
@@ -1028,51 +857,15 @@ BService
 
 순환 참조는 객체의 책임과 의존 관계가 지나치게 얽혀 있다는 신호일 수 있다. A와 B가 서로 의존한다면 다음 방법을 고려할 수 있다.
 
-- 공통 책임을 다른 객체로 분리하거나
-- 의존 관계의 방향을 다시 잡거나
-- Interface나 Event 구조로 역할을 분리하는 것
+- 공통 책임을 다른 객체로 분리한다.
+- 의존 관계의 방향을 다시 잡는다.
+- Interface나 Event 구조로 역할을 분리한다.
 
 즉 순환 참조는 단순히 Framework가 귀찮게 발생시키는 오류가 아니라, **객체 설계를 다시 확인해보라는 신호**로 보는 것이 좋다.
 
----
+## Spring이 객체의 정보를 알아내는 방법
 
-## Spring의 관계 파악 방법
-
-여기까지 보면 Spring Container가 해야 하는 일이 상당히 많다. 예를 들어 다음 코드를 보자.
-
-```java
-@Service
-public class UserService {
-
-    private final UserRepository userRepository;
-
-    public UserService(
-            UserRepository userRepository
-    ) {
-        this.userRepository = userRepository;
-    }
-}
-```
-
-Spring은 실행 중에 다음과 같은 정보를 알아야 한다.
-
-- 어떤 생성자가 존재하는가?
-- 생성자의 Parameter는 무엇인가?
-- UserRepository Bean이 존재하는가?
-
-Java에서는 이를 가능하게 하는 기능 중 하나로 **Reflection**이 있다.
-
----
-
-## Spring은 객체의 정보를 어떻게 알 수 있을까?
-
-지금까지 Spring Container가 다음과 같은 일을 한다고 했다.
-
-- Bean 대상을 찾고
-- 필요한 의존성을 확인하고
-- 다른 Bean을 주입하면서 객체를 생성한다.
-
-그런데 생각해보면 이것도 신기하다. 다음 코드가 있다고 하자.
+지금까지 Spring Container가 Bean 대상을 찾고, 필요한 의존성을 확인하고, 다른 Bean을 주입하면서 객체를 생성한다고 했다. 그런데 생각해보면 이것도 신기하다. 다음 코드가 있다고 하자.
 
 ```java
 @Service
@@ -1090,18 +883,12 @@ public class UserService {
 
 Spring은 이 코드를 보고 다음 사실들을 알아내야 한다.
 
-> 이 Class에는 `@Service`가 붙어 있다.
->
-> UserService에는 생성자가 있다.
->
-> 생성자에는 UserRepository가 필요하다.
->
-> 따라서 UserService를 만들기 전에
-> UserRepository가 필요하다.
+- 이 Class에는 `@Service`가 붙어 있다.
+- `UserService`에는 생성자가 있다.
+- 생성자에는 `UserRepository`가 필요하다.
+- 따라서 `UserService`를 만들기 전에 `UserRepository`가 필요하다.
 
 개발자가 Spring에게 하나씩 알려준 것은 아니다. `@Service`가 붙어 있다는 사실은 Component Scan이 `.class` 파일을 읽어 알아낸다. 그렇다면 생성자처럼 **Class의 구조는 실행 중에 어떻게 확인할 수 있을까?** 여기서 Java의 **Reflection**이 등장한다.
-
----
 
 ### Reflection
 
@@ -1113,11 +900,7 @@ UserService userService = new UserService(userRepository);
 userService.getUser(10L);
 ```
 
-컴파일할 때부터 다음 내용이 코드에 직접 작성되어 있다.
-
-- UserService라는 Class를 사용할 것이고
-- 어떤 Constructor를 호출할 것이고
-- getUser라는 Method를 호출할 것이다.
+컴파일할 때부터 `UserService`라는 Class를 사용하고, 어떤 Constructor를 호출하고, `getUser`라는 Method를 호출한다는 내용이 코드에 직접 작성되어 있다.
 
 하지만, 이를 실행하고자 하는 프레임워크는 이 맥락을 파악하기 위한 수단이 필요하다. 그 방법이 Reflection이다. 실행 중에 Class 자체를 하나의 정보로 가져와서 다음을 확인할 수 있다.
 
@@ -1127,27 +910,9 @@ userService.getUser(10L);
 - 어떤 Method가 있는가?
 - 어떤 Annotation이 붙어 있는가?
 
----
-
 #### Class 다루기
 
-예를 들어 다음 Class가 있다고 하자.
-
-```java
-@Service
-public class UserService {
-
-    private final UserRepository userRepository;
-
-    public UserService(
-            UserRepository userRepository
-    ) {
-        this.userRepository = userRepository;
-    }
-}
-```
-
-Java에서는 다음과 같이 해당 Class의 정보를 가져올 수 있다.
+Java에서는 다음과 같이 앞의 `UserService` Class의 정보를 가져올 수 있다.
 
 ```java
 Class<?> clazz = UserService.class;
@@ -1171,8 +936,6 @@ com.example.service.UserService
 
 이제 이 `Class` 객체를 통해 UserService의 구조를 하나씩 들여다볼 수 있다.
 
----
-
 #### Annotation 확인하기
 
 먼저 Spring 입장에서 생각해보자. 모든 Class를 Bean으로 만들 필요는 없으므로 Spring은 관리해야 할 대상을 구분해야 한다. Component Scan은 `MetadataReader`로 `.class` 파일의 Annotation 정보를 읽어 후보를 고른다. 후보를 고르려고 Class를 모두 로딩하지는 않는다. Reflection은 그 뒤에 Constructor를 확인하고 객체를 만드는 단계에서 쓰인다. 예를 들어 다음 Class는 `@Service`가 붙어 있으므로 후보가 된다.
@@ -1194,9 +957,7 @@ boolean isService =
 
 결과가 `true`라면 `UserService`에 `@Service`가 존재한다는 뜻이다. 즉 우리가 코드에 작성한 `@Service`는 단순히 사람에게 보여주는 주석이 아니다. Framework가 Runtime에 읽을 수 있는 **Metadata**로 사용할 수 있다.
 
----
-
-#### Annotation 유효시점
+#### Annotation 유효 시점
 
 모든 Annotation을 실행 중에 읽을 수 있는 것은 아니다. Annotation에는 **Retention 정책**이 있다. 예를 들어 직접 Annotation을 만든다면 다음처럼 작성할 수 있다.
 
@@ -1229,26 +990,9 @@ Reflection으로 조회
 
 이런 Metadata 활용이 Spring의 여러 Annotation 기반 기능을 이해하는 데 중요하다.
 
----
-
 #### Constructor 다루기
 
-Bean 대상이라는 사실을 알았다고 끝이 아니다. 이제 실제 객체를 만들어야 한다. Spring이 다음 `UserService`를 만들려고 한다고 하자.
-
-```java
-public class UserService {
-
-    private final UserRepository userRepository;
-
-    public UserService(
-            UserRepository userRepository
-    ) {
-        this.userRepository = userRepository;
-    }
-}
-```
-
-그런데 그냥 `new UserService();` 할 수 없다. 생성자에 `UserRepository`가 필요하기 때문이다. Reflection을 사용하면 Class에 어떤 Constructor가 있는지 확인할 수 있다.
+Bean 대상이라는 사실을 알았다고 끝이 아니다. 이제 실제 객체를 만들어야 한다. Spring이 앞의 `UserService`를 만들려고 한다고 하자. 그런데 그냥 `new UserService();` 할 수 없다. 생성자에 `UserRepository`가 필요하기 때문이다. Reflection을 사용하면 Class에 어떤 Constructor가 있는지 확인할 수 있다.
 
 ```java
 Constructor<?>[] constructors =
@@ -1281,42 +1025,6 @@ UserRepository
 ```
 
 이제 Container 입장에서는 **"UserService를 만들려면 UserRepository가 필요하구나."**라는 사실을 알 수 있다.
-
----
-
-### DI와 Reflection이 연결되는 지점
-
-여기서 앞에서 배운 DI와 연결된다. Spring Container 안에 `UserRepository` Bean이 이미 있다고 해보자. 그리고 Reflection으로 `UserService` 생성자를 확인했더니 `UserRepository`가 필요하다는 사실을 알아냈다. 그러면 Container가 관리하고 있는 Bean 중에서 해당 타입을 찾을 수 있다. 개념적으로는 다음과 같은 과정이다.
-
-```text
-UserService 생성 필요
-        │
-        ▼
-Constructor 확인
-        │
-        ▼
-UserRepository Parameter 발견
-        │
-        ▼
-Container에서 UserRepository Bean 탐색
-        │
-        ▼
-발견
-```
-
-그리고 찾아낸 객체를 Constructor에 넣어준다.
-
-```text
-UserRepository Bean
-        │
-        │ DI
-        ▼
-UserService
-```
-
-앞에서 이야기했던 **Spring이 생성자를 보고 필요한 Bean을 넣어준다.**라는 말이 조금 더 구체적으로 보이기 시작한다.
-
----
 
 #### Method 다루기
 
@@ -1357,38 +1065,13 @@ Method 객체 획득
 동적 호출
 ```
 
-Java Reflection API는 Class뿐 아니라 Field, Method, Constructor 등을 조사하고 다룰 수 있도록 제공된다. 앞에서 Spring MVC를 살펴볼 때도 다음과 같은 구조가 있었다.
-
-```text
-HTTP Request
-      │
-      ▼
-Controller Method 탐색
-      │
-      ▼
-Method 실행
-```
+Java Reflection API는 Class뿐 아니라 Field, Method, Constructor 등을 조사하고 다룰 수 있도록 제공된다. 지난 글에서 본 Spring MVC도 HTTP Request를 처리할 Controller Method를 찾은 뒤 이런 방식으로 실행한다.
 
 Framework가 **Runtime에 어떤 객체와 Method를 사용할지 결정해야 하는 곳**에서 Reflection이라는 기술이 중요한 기반 중 하나가 되는 이유다.
 
----
-
 #### Reflection이 없었다면?
 
-만약 Runtime에 Class 정보를 확인할 방법이 없다고 생각해보자. 그러면 Framework가 다음 코드를 자동으로 처리하기 어렵다.
-
-```java
-@Service
-public class UserService {
-
-    public UserService(
-            UserRepository userRepository
-    ) {
-    }
-}
-```
-
-Framework가 생성자가 몇 개인지, 어떤 Parameter가 필요한지, 어떤 Method가 있는지를 알아낼 수 없기 때문이다. 개발자가 모든 관계를 직접 작성해야 할 것이다.
+만약 Runtime에 Class 정보를 확인할 방법이 없다고 생각해보자. 그러면 Framework가 앞의 `UserService`를 자동으로 처리하기 어렵다. Framework가 생성자가 몇 개인지, 어떤 Parameter가 필요한지, 어떤 Method가 있는지를 알아낼 수 없기 때문이다. 개발자가 모든 관계를 직접 작성해야 할 것이다.
 
 ```java
 UserRepository repository =
@@ -1410,86 +1093,49 @@ container.put(
 
 Reflection을 활용하면 Framework가 Class의 Metadata를 기반으로 이러한 반복 작업을 자동화할 수 있다.
 
-물론 실제 Spring Container의 Bean 생성 과정은 훨씬 복잡하고, 단순히 Reflection 몇 줄만으로 구성되는 것은 아니다. Spring은 `ApplicationContext`를 통해 Bean의 생성·구성·조립을 관리하고 다양한 Bean lifecycle 및 확장 지점을 함께 제공한다. 여기서 중요한 것은 Spring 내부 구현을 전부 외우는 것이 아니다. **Reflection 덕분에 Framework가 개발자가 작성한 Class를 Runtime에 분석하고, 그 정보를 바탕으로 동적인 동작을 수행할 수 있다.** 정도로 이해하면 충분하다.
+### DI와 Reflection이 연결되는 지점
 
----
+Constructor에서 읽은 정보는 앞에서 배운 DI와 연결된다. Spring Container 안에 `UserRepository` Bean이 이미 있다고 해보자. 그리고 Reflection으로 `UserService` 생성자를 확인했더니 `UserRepository`가 필요하다는 사실을 알아냈다. 그러면 Container가 관리하고 있는 Bean 중에서 해당 타입을 찾을 수 있다. 개념적으로는 다음과 같은 과정이다.
+
+```text
+UserService 생성 필요
+        │
+        ▼
+Constructor 확인
+        │
+        ▼
+UserRepository Parameter 발견
+        │
+        ▼
+Container에서 UserRepository Bean 탐색
+        │
+        ▼
+발견
+```
+
+그리고 찾아낸 객체를 Constructor에 넣어준다.
+
+```text
+UserRepository Bean
+        │
+        │ DI
+        ▼
+UserService
+```
+
+앞에서 이야기했던 **Spring이 생성자를 보고 필요한 Bean을 넣어준다.**라는 말이 조금 더 구체적으로 보이기 시작한다.
+
+물론 실제 Spring Container의 Bean 생성 과정은 훨씬 복잡하고, 단순히 Reflection 몇 줄만으로 구성되는 것은 아니다. Spring은 `ApplicationContext`를 통해 Bean의 생성·구성·조립을 관리하고 다양한 Bean lifecycle 및 확장 지점을 함께 제공한다. 여기서 중요한 것은 Spring 내부 구현을 전부 외우는 것이 아니다. **Reflection 덕분에 Framework가 개발자가 작성한 Class를 Runtime에 분석하고, 그 정보를 바탕으로 동적인 동작을 수행할 수 있다.** 정도로 이해하면 충분하다.
 
 ## 정리
 
-이번 글에서 본 개념들은 따로 떨어져 있는 것이 아니다. 하나의 흐름으로 이어진다.
-
-```text
-Dependency
-
-객체가 다른 객체를 필요로 한다.
-      │
-      ▼
-DI
-
-필요한 객체를 직접 만들지 않고
-외부에서 전달받는다.
-      │
-      ▼
-IoC
-
-객체 생성과 관리의 제어권까지
-Framework에게 넘긴다.
-      │
-      ▼
-IoC Container
-
-의존 관계를 확인하고
-필요한 Bean을 주입하면서
-Bean을 생성하고
-관리한다.
-```
-
-가장 중요한 차이를 다시 정리하면 다음과 같다.
+DI와 IoC의 차이를 정리하면 다음과 같다.
 
 | 구분 | 관점 | 내용 |
 | --- | --- | --- |
 | DI | 객체 입장 | 필요한 객체를 외부에서 받는다. |
 | IoC | 제어권의 관점 | 객체 생성과 관리의 주체가 개발자에서 Framework로 바뀐다. |
 
-그리고 실제 Spring에서는 다음 역할을 하는 ApplicationContext를 중심으로 Spring Container가 구성된다.
+Spring의 IoC와 DI는 **객체의 생성과 조립에 대한 책임을 Framework로 넘기고, 개발자가 각 객체의 역할과 비즈니스 로직에 집중할 수 있게 만드는 Spring의 핵심 구조다.**
 
-```text
-ApplicationContext
-        │
-        ├─ Bean 관리
-        ├─ 의존 관계 연결
-        ├─ DI
-        └─ 생명주기 관리
-```
-
-결국 우리가 다음과 같이 작성하면
-
-```java
-@Service
-public class UserService {
-
-    private final UserRepository userRepository;
-
-    public UserService(
-            UserRepository userRepository
-    ) {
-        this.userRepository = userRepository;
-    }
-}
-```
-
-개발자는 **“UserService는 UserRepository가 필요하다.”**라는 관계에 집중한다. Spring이 UserRepository를 찾고, Bean을 준비하고, UserService를 만들고, 둘을 연결하고, 만들어진 Bean을 관리하는 것을 담당한다. 따라서 Spring의 IoC와 DI는 **객체의 생성과 조립에 대한 책임을 Framework로 넘기고, 개발자가 각 객체의 역할과 비즈니스 로직에 집중할 수 있게 만드는 Spring의 핵심 구조다.**
-
-그리고 Spring은 Container에서 Bean을 단순히 생성하고 보관하는 데서 끝나지 않는다. 필요하다면 우리가 만든 객체 앞에 **다른 객체를 하나 세워서 호출을 대신 받도록 만들 수도 있다.**
-
-```text
-호출자
-  │
-  ▼
-Proxy
-  │
-  ▼
-실제 Bean
-```
-
-Spring의 `@Transactional`, `@Async`, `@Validated`, AOP 같은 여러 기능을 이해하려면 이 구조가 중요하다. 다음에는 **Proxy Pattern**을 살펴볼 것이다.
+Spring은 필요하다면 우리가 만든 객체 앞에 **다른 객체를 하나 세워서 호출을 대신 받도록 만들 수도 있다.** `@Transactional`, `@Async`, `@Validated`, AOP 같은 여러 기능이 이 구조를 쓴다. 다음 글 [Proxy와 AOP](/posts/spring-boot-4-proxy-aop/)에서 살펴본다.

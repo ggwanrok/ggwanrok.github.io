@@ -2,16 +2,28 @@
 title: "IaaS 환경 구성과 Kubernetes Cluster 설치"
 date: 2025-11-03T04:08:18.873+09:00
 series: cloud-native
-description: "NHN Cloud에 인스턴스 5대를 만들고 K-PaaS 컨테이너 플랫폼으로 쿠버네티스 클러스터와 포털을 설치한 과정"
+description: "NHN Cloud에 인스턴스 5대를 만들고 K-PaaS 컨테이너 플랫폼으로 쿠버네티스 클러스터를 설치한 과정"
 ---
 
-지금까지 클라우드 네이티브 어플리케이션에 대해서 개념적으로 알아보았다. 이제 NHN 클라우드를 더 자세히 알아보고 실습을 진행해보자.
+NHN Cloud에 인스턴스 다섯 대를 만들어 컨트롤 플레인 1대, 워커 3대, NFS 서버 1대로 쓰고, 그 위에 K-PaaS 컨테이너 플랫폼으로 쿠버네티스 클러스터를 설치한다. 포털 설치와 애플리케이션 배포는 [Container Platform 설치와 애플리케이션 배포](/posts/container-platform-hands-on/)에서 이어진다.
+
+## NHN Cloud 구조
+
+NHN Cloud Architecture의 예시는 다음과 같다.
+
+![External User의 요청이 Floating IP와 Internet Gateway, VPC-Hub의 Network Firewall, VPC Peering을 거쳐 VPC-Spoke의 WEB, WAS, DB로 차례로 전달되는 NHN Cloud 구조](./images/container-platform-architecture-5.svg)
+
+외부 요청은 VPC-Hub의 Network Firewall을 먼저 지나고, VPC Peering으로 연결된 VPC-Spoke에서 WEB, WAS, DB Subnet 순서로 들어간다. WEB, WAS, DB는 각각 두 가용 영역(AZ-A, AZ-B)에 나뉘어 있다. 이 글의 실습은 이보다 단순하게, 디폴트 VPC 안에 만든 서브넷 하나에 인스턴스 다섯 대를 둔다.
+
+Infrastructure 관점에서는 VPC, Subnet, Compute Instance, Load Balancer, Storage, Network 등의 Resource를 구성하고, 그 위에 Kubernetes Cluster 및 Container Platform을 올리는 흐름으로 이어진다.
 
 ## 환경 설정
 
 본격적인 쿠버네티스 실습 진행을 위한 **IaaS 설정**을 진행하자.
 
 ![대시보드 접속, 네트워크 설정, 인스턴스 생성 및 설정, 네트워크 인터페이스 설정, 인스턴스 접속 순서로 이어지는 환경 설정 과정](./images/iaas-kubernetes-install-1.svg)
+
+네트워크 인터페이스 설정은 컨트롤 플레인으로 쓸 인스턴스에 ingress-nginx의 IP를 등록하는 작업이라, 클러스터를 설치한 뒤에 진행한다.
 
 ### 대시보드
 
@@ -52,14 +64,13 @@ description: "NHN Cloud에 인스턴스 5대를 만들고 K-PaaS 컨테이너 �
 2. 연결할 라우팅 테이블을 고른다(예: `vpc-5bc5ca0c-b696`). 같은 VPC 안에 있는 라우팅 테이블에만 연결할 수 있다.
 3. **확인**을 누른다.
 
-#### 인스턴스 설정
+### 인스턴스 설정
 
-본 실습은 5개의 인스턴스를 만들어 단일 마스터플레인 구조로,
-마스터노드(1개), 워커노드(3개), NFS(1개) 로 작업/진행한다.
+본 실습은 5개의 인스턴스를 만들어 컨트롤 플레인(1개), 워커노드(3개), NFS(1개) 로 작업/진행한다.
 
 Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 
-##### 이미지 선택
+#### 이미지 선택
 
 - 인스턴스 템플릿은 **사용 안 함**으로 둔다.
 - 공용 이미지에서 `ubuntu`를 검색하면 빨리 찾을 수 있다. **Ubuntu Server 22.04 LTS**를 고른다.
@@ -68,7 +79,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 | --- | --- | --- | --- |
 | Ubuntu Server 22.04 LTS | Ubuntu Server 22.04.3 LTS (2024.02.20) | 20 GB | 64 Bit |
 
-##### 인스턴스 정보 입력
+#### 인스턴스 정보 입력
 
 | 항목 | 입력값 | 참고 |
 | --- | --- | --- |
@@ -84,7 +95,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
   - 위와 같이 진행해도 무방하나, 본 실습은 미리 생성된 키페어를 등록하여 사용했다.
     - **키페어**는 인스턴스 접속할 때, 반드시 필요하니 분실하지 말자.
 
-##### 네트워크 설정
+#### 인스턴스 네트워크 선택
 
 1. 네트워크 설정에서 **네트워크 인터페이스 생성**을 고른다.
 2. **설정 변경**을 누른다.
@@ -95,7 +106,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 - 인스턴스 하나에 여러 VPC의 서브넷을 연결할 수도 있다. 여러 네트워크를 연결하면 eth0이 기본 게이트웨이가 된다.
 - Windows 이미지(MS-SQL 포함)는 정품 인증을 받아야 하므로 인터넷 게이트웨이가 연결된 서브넷을 eth0으로 둔다.
 
-##### 플로팅 IP 설정
+#### 플로팅 IP 설정
 
 1. 인스턴스 목록에서 컨트롤 플레인으로 쓸 cluster1을 고르고 **플로팅 IP 관리**를 누른다.
 2. 쓸 수 있는 플로팅 IP가 없으면 **+ 생성**으로 만든다.
@@ -108,11 +119,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 - 플로팅 IP는 연결하지 않아도 만들어 두면 요금이 나온다. 쓰지 않는 것은 지우는 편이 좋다.
 - 다른 리전의 VPC와 통신하면 요금이 나온다. 리전 피어링을 쓰지 않으면 인터넷 트래픽으로, 쓰면 다른 리전 VPC 피어링 트래픽으로 계산되며 리전 피어링을 쓰는 쪽이 비용을 줄일 수 있다.
 
-#### 네트워크 인터페이스 설정
-
-추가적으로 마스터 노드에 사용할 인스턴스에 **새로운 네트워크 변수**를 추가할 것인데, 이는 다음 장에서 ingress-nginx-ip를 등록하여 사용할 것이기에 지금은 넘어가자.
-
-#### 인스턴스 접속
+### 인스턴스 접속
 
 접속 프로그램에는 아래 값을 넣는다.
 
@@ -127,7 +134,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 
 앞서 저장해둔 **키페어 정보**와 **플로팅 IP**정보를 통해서 인스턴스에 접속할 수 있다.
 
-##### SSH 생성 및 배포
+#### SSH 생성 및 배포
 
 플로팅 IP가 별도로 존재하지 않는 인스턴스는 별도의 과정을 통해서 접속할 수 있다. 일련의 과정에 대해서 알아보자.
 
@@ -161,7 +168,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 
 4. 해당 값을 워커노드의 각 authorized_keys 파일에 추가하기
 
-5. 이를 통한 성공적인 (마스터->워커)로의 접속 확인하기
+5. 이를 통한 성공적인 (컨트롤 플레인->워커)로의 접속 확인하기
 
    ```console
    ubuntu@mgr-cluster1:~$ sudo ssh ubuntu@<인스턴스 IP> -i .ssh/id_rsa
@@ -205,17 +212,15 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 
 > 물론 워커노드에 플로팅 IP가 존재하지 않는다면, 최초 접근은 다른 방식으로 해야한다.
 **sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}**
-마스터 노드에서 위와 같은 입력을 통해서 워커노드에 접근할 수 있고,
-authorized_keys 파일 수정을 통해서 rsa 공개키를 통해서 접속할 수 있게 된다.
+컨트롤 플레인 노드에서 위와 같은 입력을 통해서 워커노드에 접근할 수 있고, authorized_keys 파일 수정을 통해서 rsa 공개키를 통해서 접속할 수 있게 된다.
 
-#### NFS 서버 설치
+### NFS 서버 설치
 
-워커노드로 사용하지 않을 것이기 때문에, authorized_keys파일을 건들지 않고,
-**sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}** 을 입력하여 인스턴스에 접속한다.
+워커노드로 사용하지 않을 것이기 때문에, authorized_keys파일을 건들지 않고, **sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}** 을 입력하여 인스턴스에 접속한다.
 > 이때, 에러가 뜰 수 있는데
 pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파일 권한모드를 변경해주자.
 
-##### 설치 가이드
+#### 설치 가이드
 
 1. k-paas container platform 레포지토리 v1.6.1 접속
 
@@ -268,8 +273,7 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
                    <world>(rw,async,wdelay,no_root_squash,no_subtree_check,sec=sys,rw,secure,no_root_squash,no_all_squash)
    ```
 
-위 동작까지 수행했다면,
-클라우드 플랫폼 사용을 위한 **IaaS 환경 구축**은 완수했다고 할 수 있다.
+위 동작까지 수행했다면, 클라우드 플랫폼 사용을 위한 **IaaS 환경 구축**은 완수했다고 할 수 있다.
 
 ## 컨테이너 플랫폼 구축
 
@@ -277,8 +281,7 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
 
 ![K-PaaS Container Platform을 인스턴스 환경 구성, 클러스터 설치, 포털 설치, 필요한 서비스 설치 순서로 구축하는 과정](./images/iaas-kubernetes-install-3.svg)
 
-- 앞서 인스턴스 환경을 구성해보았다.
-이제는 클러스터를 설치해보자.
+앞서 인스턴스 환경을 구성해보았다. 이제는 클러스터를 설치해보자.
 
 ### 클러스터 설치 준비
 
@@ -317,15 +320,16 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
 
 - 실습은 NFS 스토리지 구성의 단일 Control Plane 으로 진행한다.
 
-> **설치 조건**
-> 노드 수는 위 표와 같고, 머신마다 아래 조건을 갖춰야 한다.
+#### 설치 조건
+
+노드 수는 위 표와 같고, 머신마다 아래 조건을 갖춰야 한다.
 
 - deb나 rpm 패키지를 쓰는 Linux OS. 지원 OS는 Ubuntu 22.04이므로 설치 전에 꼭 확인한다.
 - RAM 16 GB 이상 (최소 8 GB)
 - CPU 4개 이상 (최소 2개)
 - 클러스터의 모든 시스템이 서로 네트워크로 연결되고, 인터넷 연결도 원활해야 한다.
 
-**Python 패키지 버전** (참고)
+##### Python 패키지 버전 (참고)
 
 | 이름 | 버전 |
 | --- | --- |
@@ -339,7 +343,7 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
 | ruamel.yaml | 0.17.31 |
 | ruamel.yaml.clib | 0.2.7 |
 
-**주요 소프트웨어 버전** (참고)
+##### 주요 소프트웨어 버전 (참고)
 
 | 이름 | 버전 |
 | --- | --- |
@@ -359,7 +363,7 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
 
 두 표는 OpenTofu를 빼면 K-PaaS v1.5.0 가이드의 버전과 같다. 그 가이드에는 OpenTofu 자리에 Terraform 1.3.4가 있다. v1.6.1 가이드에는 Kubespray 2.27.0, Kubernetes 1.31.4로 적혀 있다.
 
-**방화벽: Control Plane 노드** (필수 설정)
+##### 방화벽: Control Plane 노드 (필수 설정)
 
 | 프로토콜 | 포트 | 용도 |
 | --- | --- | --- |
@@ -373,7 +377,7 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
 | TCP | 10259 | kube-scheduler |
 | UDP | 4789 | Calico networking VXLAN |
 
-**방화벽: Worker 노드** (필수 설정)
+##### 방화벽: Worker 노드 (필수 설정)
 
 | 프로토콜 | 포트 | 용도 |
 | --- | --- | --- |
@@ -386,28 +390,27 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
 
 10255는 K-PaaS 가이드의 표에 있지만, 가이드의 설치 스크립트는 인증 없이 읽을 수 있는 이 포트를 꺼 둔다(`kube_read_only_port: 0`).
 
-**쿠버네티스 서비스의 External IP** (필수 설정)
+##### 쿠버네티스 서비스의 External IP (필수 설정)
 
 - 포털 서비스를 Ingress로 외부에 노출하려면 Ingress Nginx Controller가 쓸 네트워크 인터페이스를 1개 만들고 Public IP를 할당해야 한다.
 - 가이드에는 NHN Cloud와 KT Cloud의 설정 예시가 있다.
 
-**로드밸런서** (HA Control Plane으로 구성할 때 필수)
+##### 로드밸런서 (HA Control Plane으로 구성할 때 필수)
 
 - Public 클라우드에서는 각 CSP의 로드밸런서 서비스를 쓴다.
 - Private 환경에서는 Keepalived와 HAProxy로 로드밸런서 인스턴스를 구성한다.
 - HA Control Plane이 아니면 이 과정은 건너뛴다.
 - 가이드에는 Public과 Private 각각의 설정 예시가 있다.
 
-#### 클러스터 설치 과정
+### 클러스터 설치
 
 ![환경 구성, NFS 서버 설치, SSH key 생성 및 배포, Deployment 다운로드, 환경변수 입력, 쉘 스크립트 배포, 설치 확인으로 이어지는 일곱 단계](./images/iaas-kubernetes-install-7.svg)
 
-- 앞서 환경 구성, NFS 서버 설치, SSH key 생성 및 배포를 완료한 상태.
-- deployment 다운로드부터 진행한다.
+앞서 환경 구성, NFS 서버 설치, SSH key 생성 및 배포를 완료했으므로 Deployment 다운로드부터 진행한다.
 
-##### Deployment 다운로드
+#### Deployment 다운로드
 
-여기부터의 작업은 v1.6.1 tag가 아닌, master branch에서 진행됩니다.
+여기부터의 작업은 v1.6.1 tag가 아닌, master branch에서 진행한다.
 
 ```bash
 git clone https://github.com/K-PaaS/cp-deployment.git
@@ -415,7 +418,7 @@ git clone https://github.com/K-PaaS/cp-deployment.git
 
 git clone을 통해서 설치한다. 받은 저장소에는 `applications`, `edge`, `multi`, `single`, `standalone` 폴더가 있다. 이를 통해서 클러스터 설치에 필요한 Deployment를 다운로드했다.
 
-##### 환경변수 정의
+#### 환경변수 정의
 
 클러스터 설치에 필요한 환경변수를 사전 정의 후 쉘 스크립트를 통해 설치를 진행할 것이다.
 
@@ -481,7 +484,7 @@ export METALLB_IP_RANGE=
 export INGRESS_NGINX_PRIVATE_IP=
 ```
 
-- **설명**
+각 변수에 넣을 값은 다음과 같다.
 
 | 변수 | 입력값 | 뜻 |
 | --- | --- | --- |
@@ -512,7 +515,7 @@ v1.6.0부터는 위 표의 마지막 변수 이름이 `INGRESS_NGINX_IP`다. v1.
 | --- | --- | --- |
 | `INSTALL_KYVERNO` | `Y` | Kyverno를 설치해 Pod 보안 표준(PSS)과 네임스페이스 사이의 네트워크 격리 정책을 적용할지 정한다 |
 
-##### 쉘 스크립트 배포
+#### 쉘 스크립트 배포
 
 **$ source deploy-cp-cluster.sh** 명령을 입력하여 진행한다.
 
@@ -520,11 +523,11 @@ v1.6.0부터는 위 표의 마지막 변수 이름이 `INGRESS_NGINX_IP`다. v1.
 > 이때, skipping 로그를 확인할 수 있는데,
 실행 조건에 맞지 않아 건너뛴 작업이라, 무시해도 된다.
 
-여기까지 진행하면 클러스터 설치 완료~ 가 아니라 한가지 빠진 설명이 존재한다.
+여기까지 하면 클러스터 설치는 끝난다. 외부에서 Ingress로 들어오려면 네트워크 인터페이스를 하나 더 붙여야 한다.
 
-##### 네트워크 인터페이스 설정
+#### 네트워크 인터페이스 추가
 
-앞서 추후에 다룬다고 언급했던 **새로운 네트워크 변수 추가**에 대한 작업을 진행해야 한다. 우선, 설치한 클러스터에서 **$ kubectl get svc -n ingress-nginx**를 입력하여 입력한 ip주소가 잘 붙어있는지 확인하자.
+우선, 설치한 클러스터에서 **$ kubectl get svc -n ingress-nginx**를 입력하여 입력한 ip주소가 잘 붙어있는지 확인하자.
 
 ```console
 ubuntu@mgr-cluster1:~/cp-deployment/single$ kubectl get svc -n ingress-nginx
@@ -559,17 +562,19 @@ ingress-nginx-controller-admission   ClusterIP      <CLUSTER-IP>   <none>       
 | 수신 | 임의 | - | IPv4 | default |
 | 수신 | TCP | 1-65535 | IPv4 | 0.0.0.0/0 (CIDR) |
 
-마지막 규칙은 TCP 포트 전체를 모든 주소에 연 것이다. 실제 서비스에서는 필요한 포트만 열어야 한다. 네트워크 인터페이스를 사용할 서브넷까지 지정해준 뒤, 마스터 노드의 네트워크 인터페이스에 추가적인 연결을 진행해준다.
+마지막 규칙은 TCP 포트 전체를 모든 주소에 연 것이다. 실제 서비스에서는 필요한 포트만 열어야 한다.
+
+네트워크 인터페이스를 사용할 서브넷까지 지정해준 뒤, 컨트롤 플레인 노드의 네트워크 인터페이스에 추가적인 연결을 진행해준다.
 
 ![플로팅 IP 하나는 mgr-cluster1의 기본 인터페이스에, 다른 하나는 ingress-nginx-controller의 EXTERNAL-IP를 가진 인터페이스에 연결한 플로팅 IP 관리 화면](./images/iaas-kubernetes-install-8.png)
 
 플로팅 IP 까지 추가해주면 된다. 여기까지 진행하여 클러스터 설치에 대한 작업이 완료되었다.
 
-##### 클러스터 설치 확인
+#### 클러스터 설치 확인
 
 설치된 클러스터는 아래와 같이 확인해볼 수 있다.
 
-Kubernetes Node 확인
+##### 노드 확인
 
 ```console
 ubuntu@edu1-cluster1:~$ kubectl get nodes
@@ -580,7 +585,7 @@ edu1-cluster3   Ready    <none>          92m   v1.28.6
 edu1-cluster4   Ready    <none>          92m   v1.28.6
 ```
 
-kube-system 네임스페이스의 Pod 확인
+##### kube-system 네임스페이스의 Pod 확인
 
 ```console
 ubuntu@edu1-cluster1:~$ kubectl get pods -n kube-system
@@ -610,8 +615,9 @@ nodelocaldns-txd6z                        1/1     Running   0              163m
 nodelocaldns-xhvzx                        1/1     Running   0              163m
 ```
 
-> **주의 사항**
-> 리소스를 직접 만들 때 아래 이름은 접두어(prefix)로 쓰지 않는다.
+#### 리소스 이름의 주의 사항
+
+리소스를 직접 만들 때 아래 이름은 접두어(prefix)로 쓰지 않는다.
 
 | 리소스 | 쓰지 말아야 할 접두어 |
 | --- | --- |
@@ -622,251 +628,26 @@ nodelocaldns-xhvzx                        1/1     Running   0              163m
 | LimitRanges | `cp-low-limitrange`, `cp-medium-limitrange`, `cp-high-limitrange` |
 | Pod | `nodes`, `resources` |
 
-**생성된 파드 삭제법**
+#### 리소스 삭제
+
 ```bash
 kubectl delete -f deployment.yaml -f service.yaml 
 ```
-위 명령을 실행하여
-- deployment.yaml
-  - deployment 객체가 지워진다.
-- service.yaml
-  - service 객체가 지워진다.
-  
-파드를 삭제할 때에는
-**kubectl delete pod {pod name}** 명령을 입력하자.
 
-### 컨테이너 플랫폼 포털 구축
+위 명령을 실행하면 `deployment.yaml`의 Deployment 객체와 `service.yaml`의 Service 객체가 지워진다. 파드를 삭제할 때에는 **kubectl delete pod {pod name}** 명령을 입력하자.
 
-#### 시스템 구성도
+## 참고: AWS의 퍼블릭 서브넷과 프라이빗 서브넷
 
-![master와 여러 node로 된 Kubernetes Cluster에 Portal, Pipeline, Source Control, Harbor, Keycloak, Kubeflow, Vault가 올라가고 NFS나 Ceph를 쓰는 Storage Class가 연결된 구성](./images/iaas-kubernetes-install-9.svg)
+Cloud Provider는 달라도 기본적인 Infrastructure 구성 관점은 유사하다. 다음은 AWS의 구조다.
 
-각 서비스는 다음 요소로 이루어진다.
+![인터넷이 VPC 경계의 인터넷 게이트웨이와 라우터를 거쳐 프라이빗 서브넷 A에, 네트워크 ACL까지 거쳐 퍼블릭 서브넷 B에 연결되는 AWS 구조](./images/container-platform-architecture-6.svg)
 
-| 서비스 | 구성 요소 |
-| --- | --- |
-| Portal | Portal-API, Common-API, Web-UI, Terraman, Metrics-API, Portal-Broker |
-| Pipeline | Pipeline-API, Common-API, Web-Pipeline, Inspection-API, Pipeline-Broker, Inspection-Svr, CI-Server, Config-Server, PostgreSQL |
-| Source Control | SC-API, Web-SC, SC-Broker, SCM-Server |
-| Harbor | Chartmuseum, Core, Portal, JobService, Nginx, Database, Redis 등 |
-| Keycloak | Keycloak |
-| Kubeflow | Ml-pipeline 등 |
-| Vault | vault |
+두 서브넷의 라우팅 테이블은 다음과 같다. 인터넷 게이트웨이로 나가는 경로가 있는 쪽이 퍼블릭 서브넷이다.
 
-- portal, pipeline, source control 을 설치할 것이다.
-
-> 방화벽 정보 설정
-> 마스터 노드와 워커 노드에 열어 둘 포트는 앞의 설치 조건에 적은 방화벽 표와 같다.
-
-#### 설치 진행방식
-
-가이드의 Single Cloud 배포 항목에는 다음 문서와 파일이 있다.
-
-| 구분 | 문서와 파일 |
-| --- | --- |
-| 클러스터 설치 | 클러스터 설치 가이드 |
-| 포털 설치 | 포털 설치 가이드, 설치 및 배포 파일, 릴리즈 파일 |
-| 서비스 설치 | 파이프라인 설치 가이드, 소스 컨트롤 설치 가이드 |
-| Kubeflow 튜토리얼 | Kubeflow 파이프라인 튜토리얼 가이드 |
-
-클러스터 설치와 같은 방식으로, **k-paas cloud platform - git** 에 접속하여 설치를 진행할 것이다.
-
-> **알아두면 좋은 정보**
-> 포털을 설치할 때 넣는 변수는 다음과 같다.
-
-| 변수 | 넣을 값 | 참고 |
+| 라우팅 테이블 | 범위 | 타겟 |
 | --- | --- | --- |
-| `K8S_MASTER_NODE_IP` | 마스터 노드의 Public IP | 마스터 노드에 접근하기 어려우면 워커 노드의 Public IP |
-| `K8S_CLUSTER_API_SERVER` | Kubernetes API Server URL | 기본은 `https://${K8S_MASTER_NODE_IP}:6443`. 6443 포트로 받는 형식이 아니면 고친다 |
-| `K8S_STORAGECLASS` | StorageClass 이름 | 기본은 `cp-storageclass`. 다른 StorageClass를 쓰면 그 이름 |
-| `HOST_CLUSTER_IAAS_TYPE` | IaaS 번호 | `1` AWS, `2` OPENSTACK, `3` NAVER, `4` NHN, `5` KT |
-| `HOST_DOMAIN` | 호스트 도메인 | `{ingress-nginx-controller 서비스의 EXTERNAL-IP}.nip.io`. EXTERNAL-IP에 외부에서 접속할 수 없으면 그 IP에 연결한 플로팅 IP를 넣는다 |
-| `PROVIDER_TYPE` | 포털 제공 타입 | 단독 배포형이라 `standalone`. v1.6.0 가이드부터는 이 변수가 없다 |
+| 서브넷 A | `172.31.0.0/16` | Local |
+| 서브넷 B | `172.31.0.0/16` | Local |
+| 서브넷 B | `0.0.0.0/0` | 인터넷 게이트웨이 A |
 
-#### 포털 설치
-
-포털파트에 제공된 방식을 순차적으로 따라가면 된다. 패키지 압축파일 다운로드, 압축해제 및 확인을 진행한다.
-
-> 봐둘만한 세부 과정
-
-- 올바른 경로에 Deployment 파일이 다운로드 되도록 만든다.
-
-  ```bash
-  # Deployment 파일 다운로드 경로 생성
-  mkdir -p ~/workspace/container-platform
-  cd ~/workspace/container-platform
-  ```
-
-- deployment 파일 압축 해제를 해준다.
-
-  ```bash
-  # Deployment 파일 압축 해제
-  tar -xvf cp-portal-deployment-v1.5.1.tar.gz
-  ```
-
-  파일 이름의 버전은 받은 릴리즈에 맞춘다. v1.6.1 가이드에서는 `cp-portal-deployment-v1.6.1.tar.gz`이다.
-
-- deployment 파일 디렉토리는 이렇게 구성된다.
-
-  ```text
-  cp-portal-deployment
-  ├── script          # 싱글 클러스터 컨테이너 플랫폼 포털 배포 관련 변수 및 스크립트 파일 위치
-  ├── script_mc       # 멀티 클러스터 컨테이너 플랫폼 포털 배포 관련 변수 및 스크립트 파일 위치
-  ├── images          # 컨테이너 플랫폼 포털 이미지 파일 위치
-  ├── charts          # 컨테이너 플랫폼 포털 Helm Charts 파일 위치
-  ├── values_orig     # 컨테이너 플랫폼 포털 Helm Charts values 파일 위치
-  ├── vault_orig      # 컨테이너 플랫폼 포털 인증 데이터 관리를 위한 Vault 배포 파일 위치
-  ├── keycloak_orig   # 컨테이너 플랫폼 포털 사용자 인증 관리를 위한 Keycloak 배포 파일 위치
-  └── istio_mc        # 서비스 메시 관련 파일 위치
-  ```
-
-##### sh 파일 수정사항 반영
-
-```bash
-# COMMON VARIABLE (Please change the value of the variables below.)
-K8S_MASTER_NODE_IP="<공인 IP>"                               # Kubernetes Master Node Public IP
-K8S_CLUSTER_API_SERVER="https://${K8S_MASTER_NODE_IP}:6443"  # kubernetes API Server (e.g. https://${K8S_MASTER_NODE_IP}:6443)
-K8S_STORAGECLASS="cp-storageclass"                           # Kubernetes StorageClass Name (e.g. cp-storageclass)
-HOST_CLUSTER_IAAS_TYPE="4"                                   # Kubernetes Cluster IaaS Type ([1] AWS, [2] OPENSTACK, [3] NAVER, [4] NHN, [5] KT)
-HOST_DOMAIN="<공인 IP>.nip.io"                               # Host Domain (e.g. xx.xxx.xxx.xx.nip.io)
-```
-
-K8S_MASTER_NODE_IP : 기존 플로팅 IP
-IAAS_TYPE : 4 #(nhn cloud에 할당된 번호)
-HOST_DOMAIN : 새로붙인 네트워크 인터페이스의 플로팅 IP
-
-이때, host_domain 에서 ip 주소 뒤에 **.nip.io**를 붙이게 되면 "DNS 설정 없이도" 바로 도메인처럼 쓸 수 있게된다.
-
-**$ kubectl get pods -n {네임스페이스명}**을 통해서 설치된 리소스가 정상적으로 동작하는지를 확인하자. ingress를 조회하면 .nip.io가 붙은 주소를 볼 수 있다.
-
-```console
-$ kubectl get pods -n keycloak
-NAME                          READY   STATUS    RESTARTS   AGE
-cp-keycloak-c6486d687-2xsdk   1/1     Running   0          4m40s
-cp-keycloak-c6486d687-tl927   1/1     Running   0          4m40s
-```
-
-컨테이너 플랫폼 포털 **사용자 인증**을 관리하는 **Keycloak** 리소스까지 조회를 진행해보자.
-
-> 이외에도 확인할 정보들
-
-- 인증 데이터를 관리하는 **Vault**
-- 메타 데이터(다른 데이터를 기술하기 위해 사용하는 데이터)를 관리하는 **MariaDB**
-- 포털 리소스 삭제
-  - 포털이 운영되는 상태에서 해당 스크립트 실행 시, 운영에 필요한 리소스가 모두 삭제되므로 유의.
-
-  ```console
-  $ cd ~/workspace/container-platform/cp-portal-deployment/script
-  $ chmod +x uninstall-cp-portal.sh
-  $ ./uninstall-cp-portal.sh
-  Are you sure you want to delete the container platform portal? <y/n> y
-  ```
-
-이 과정을 진행하여, 설치된 포털 플랫폼은 **cp-portal-ingress의 hosts 정보**를 주소창에 입력하여 접속할 수 있게된다.
-
-```console
-ubuntu@mgr-cluster1:~$ kubectl get ingress -A
-NAMESPACE     NAME                CLASS   HOSTS                          ADDRESS        PORTS     AGE
-chartmuseum   chartmuseum         nginx   chartmuseum.<공인 IP>.nip.io   192.168.1.90   80, 443   28m
-cp-portal     cp-portal-ingress   nginx   portal.<공인 IP>.nip.io        192.168.1.90   80, 443   28m
-harbor        harbor-ingress      nginx   harbor.<공인 IP>.nip.io        192.168.1.90   80, 443   30m
-keycloak      keycloak            nginx   keycloak.<공인 IP>.nip.io      192.168.1.90   80, 443   28m
-openbao       openbao             nginx   openbao.<공인 IP>.nip.io       192.168.1.90   80, 443   31m
-```
-
-K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 OpenBao를 쓴다. 그래서 조회 결과에도 `openbao`로 나온다.
-
-- 해당 포털에 접속하여 **CRUD를 대시보드 상에서 처리**할 수 있다.
-
-#### 파이프라인 설치, 소스컨트롤 설치
-
-포털 설치와 같은 방식으로 각자에 맞게 진행해준다.
-> host_domain 정보 잊지말고 변경해야 한다.
-
-- pipeline deployment 파일 디렉토리는 이렇게 구성된다.
-
-  ```text
-  cp-pipeline-deployment
-  ├── script        # 컨테이너 플랫폼 파이프라인 배포 관련 변수 및 스크립트 파일 위치
-  ├── images        # 컨테이너 플랫폼 파이프라인 이미지 파일 위치
-  ├── charts        # 컨테이너 플랫폼 파이프라인 Helm Charts 파일 위치
-  └── values_orig   # 컨테이너 플랫폼 파이프라인 Helm Charts values 파일 위치
-  ```
-
-- source control deployment 파일 디렉토리는 이렇게 구성된다.
-
-  ```text
-  cp-source-control-deployment
-  ├── script        # 컨테이너 플랫폼 소스 컨트롤 배포 관련 변수 및 스크립트 파일 위치
-  ├── images        # 컨테이너 플랫폼 소스 컨트롤 이미지 파일 위치
-  ├── charts        # 컨테이너 플랫폼 소스 컨트롤 Helm Charts 파일 위치
-  └── values_orig   # 컨테이너 플랫폼 소스 컨트롤 Helm Charts values.yaml 파일 위치
-  ```
-
-파이프라인을 통해서는 **ci/cd 구성에 관여**할 수 있고,
-소스컨트롤을 통해서는 **형상관리**를 할 수 있다. (GitHub과 비슷한 역할)
-
-##### 각 요소 리소스 삭제
-
-- 파이프라인
-
-  ```console
-  $ cd ~/workspace/container-platform/cp-pipeline-deployment/script
-  $ chmod +x uninstall-cp-pipeline.sh
-  $ ./uninstall-cp-pipeline.sh
-  Are you sure you want to delete the container platform pipeline? <y/n> # y 입력
-  ```
-
-- 소스컨트롤
-
-  ```console
-  $ cd ~/workspace/container-platform/cp-source-control-deployment/script
-  $ chmod +x uninstall-cp-source-control.sh
-  $ ./uninstall-cp-source-control.sh
-  Are you sure you want to delete the container platform source control? <y/n> # y 입력
-  ```
-
-두 서비스의 개념을 간단히 정리한다.
-
-### 파이프라인 서비스
-
-#### 정의
-
-배포에서 말하는 파이프라인은 소스를 빌드해서 운영환경에 올리기까지의 단계다.
-
-![소스 컴파일 및 바이너리 제작, 자동화가 불가능한 테스트 실행, 운영환경에 배포로 이어지는 배포 파이프라인](./images/iaas-kubernetes-install-11.svg)
-
-- 배포 파이프라인은 지속적 제공(Continuous Delivery)의 중심이 되는 요소다.
-- 자동화된 빌드와 테스트 환경을 만들 때 피드백을 빨리 받으려고 빌드를 여러 단계로 나눈다.
-- 단계를 나누면 시간은 늘어나지만 단계마다 검증하므로 신뢰도가 높아진다.
-- 각 단계는 설정에 따라 자동이나 수동으로 실행할 수 있다.
-- 빌드 시간을 줄이려고 여러 서버에서 동시에 수행할 수 있다.
-
-#### 이름이 같은 다른 파이프라인
-
-파이프라인은 여러 공정을 이어 놓고 동시에 진행한다는 뜻으로 다른 곳에서도 쓰인다.
-
-- 셸에서는 명령들 사이를 수직선(`|`)으로 이어, 왼쪽 명령의 출력을 오른쪽 명령의 입력으로 연결하는 것을 말한다.
-- 하드웨어에서는 명령어를 겹쳐서 처리하는 방식을 말한다.
-
-![파이프라인화가 안 된 프로세스는 명령어를 하나씩 차례로 처리하고 파이프라인화된 프로세스는 페치, 디코드, 실행, 주소변환 단계를 한 칸씩 어긋나게 겹쳐 처리하는 비교](./images/iaas-kubernetes-install-10.svg)
-
-- 파이프라인화가 안 되면 한 번에 명령어 하나만 처리한다. 한 단계를 처리하는 동안 다른 부분은 쉰다.
-- 파이프라인화하면 앞 명령어를 실행하는 중에 다음 명령어를 시작한다. 한 명령어의 한 단계를 처리하는 동안 다른 부분에서 다른 명령어의 다른 단계를 처리하므로 속도가 빨라진다.
-
-### 소스컨트롤 서비스
-
-#### 정의
-
-- 시스템 형상 요소의 기능적 특성이나 물리적 특성을 문서화하고 그러한 특성의 변경을 관리하며, 변경의 과정이나 실현 상황을 기록 및 보고하여 지정된 요건이 충족되었다는 사실을 검증하는 것, 또는 그 과정
-
-> 형상관리는 프로젝트를 개발하는 동안 생산성과 안정성을 높여 **좋은 품질의 소프트웨어를 생산**하고 **유지보수도 용이**하게 하는데 목적이 있다.
-
-#### 기능 및 역할
-
-SCM(Software Configuration Management)이 하는 일은 다음과 같다.
-
-- 언제든 특정 시점의 가장 안정적인 버전을 유지할 수 있도록 변경 상태를 보이게 한다.
-- 누가, 무엇을, 언제, 왜 바꿨는지 알려 준다.
-- 변경을 관리해 무절제한 변경을 막고 변경에 따른 부작용을 줄인다.
-- 프로젝트를 체계적이고 효율적으로 통제한다. 가시성과 추적성을 보장해 생산성과 품질을 높인다.
+프라이빗 서브넷의 Instance가 NAT 게이트웨이를 통해 외부로 나가려면 서브넷 A의 라우팅 테이블에 `0.0.0.0/0`을 NAT 게이트웨이로 보내는 경로가 더 필요하다. 그림에는 네트워크 ACL이 서브넷 B 앞에만 있지만, 실제로는 모든 서브넷이 네트워크 ACL과 연결된다.

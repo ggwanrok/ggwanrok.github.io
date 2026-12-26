@@ -9,10 +9,7 @@ description: "StatefulSet과 Headless Service, 파드별 저장소 연결, 전�
 
 ![StatefulSet이 Pod 세 개를 관리하고 Pod마다 자기 Volume을 따로 가지는 구조](./images/kubernetes-5-statefulset-daemonset-1.svg)
 
-상태가 있는 애플리케이션을 배포하고 관리하기 위한 리소스다.
-
-파드가 고유한 네트워크 ID와 스토리지를 가지고 순차적으로 생성되고 순차적으로 삭제되는 구조로,
-msa 에서 활용되기 좋은 구조를 가진다.
+상태가 있는 애플리케이션을 배포하고 관리하기 위한 리소스다. 파드가 고유한 네트워크 ID와 스토리지를 가지고 순차적으로 생성되고 순차적으로 삭제되는 구조로, msa 에서 활용되기 좋은 구조를 가진다.
 
 MSA라고 해서 모든 서비스가 상태가 없는(Stateless) 것은 아니다. 각 마이크로서비스는 보통 자신만의 데이터 저장소(DB, Redis, Kafka 등)를 가지는데, 이 저장소를 쿠버네티스에 올릴 때 StatefulSet을 주로 사용한다. Deployment와 비교하면 이유를 알 수 있다.
 
@@ -28,7 +25,7 @@ MSA라고 해서 모든 서비스가 상태가 없는(Stateless) 것은 아니�
   - StatefulSet: 기본 설정에서는 0번이 준비(Ready)될 때까지 기다렸다가 1번을 띄우고, 1번이 준비되면 2번을 띄운다. 파드 수를 줄일 때는 반대로 번호가 큰 파드부터 종료한다.
   - MSA 활용: 클러스터를 구축할 때 마스터 노드를 먼저 띄우고 워커 노드를 붙이는 것처럼 순서가 중요한 시스템에 적합하다.
 
-각 스테이트풀 파드는 고유의 식별자를 부여받아 수행되기 때문에, deployment-pod의 구조의 로드밸런싱과는 다르다. 이는 **Headless Service**를 통해서 사용된다. Headless Service는 대표 IP(ClusterIP)가 없는 서비스다. 대표 IP를 거치는 로드밸런싱이 없고, 클라이언트가 원하는 파드에 직접 연결한다.
+각 스테이트풀 파드는 고유의 식별자를 부여받아 수행되므로, Deployment의 파드처럼 로드밸런싱하지 않고 **Headless Service**를 통해서 파드를 지목하여 호출하는 구조가 적합하다. Headless Service는 대표 IP(ClusterIP)가 없는 서비스다. 대표 IP를 거치는 로드밸런싱이 없고, 클라이언트가 원하는 파드에 직접 연결한다.
 
 | 구분 | 일반 Service (ClusterIP) | Headless Service |
 |---|---|---|
@@ -39,8 +36,6 @@ MSA라고 해서 모든 서비스가 상태가 없는(Stateless) 것은 아니�
 | 비유 | 상담원 누구든 연결되는 고객센터 대표번호 | 담당자 자리로 바로 연결되는 회사 내선번호 |
 
 StatefulSet과 함께 사용하면 DNS에 `파드이름.서비스이름` 형식의 주소가 파드마다 등록된다. 예를 들면 `mysql-0.secloudit-service`, `mysql-1.secloudit-service`다. 이 짧은 주소는 같은 네임스페이스 안에서 쓰고, 전체 주소는 `파드이름.서비스이름.네임스페이스.svc.cluster.local` 형식이다.
-
-- 각각의 파드가 고유의 식별자를 부여받고 수행되는 스테이트풀셋은 결국 지목하여 호출되는 구조인 헤드리스 구조가 적합한 구조라고 할 수 있다.
 
 ```yaml
 apiVersion: apps/v1
@@ -69,7 +64,7 @@ spec:
         emptyDir: {}
 ```
 
-- serviceName 필드를 통해서 헤드리스서비스의 이름을 지정할 수 있게 된다.
+serviceName 필드를 통해서 헤드리스서비스의 이름을 지정한다.
 
 **CLI를 이용한 생성**
 
@@ -90,7 +85,7 @@ secloudit-statefulset-2   1/1     Running   0          2s
 
 StatefulSet으로 배포한 파드의 이름은 위와 같이 고유하게 부여되고, 0번부터 차례로 생성되는 것을 확인할 수 있다.
 
-### 응용
+### 노드별 저장소 연결
 
 ![워커 노드 세 대에 걸친 StatefulSet의 Pod가 각각 PVC와 PV를 거쳐 자기 노드의 /mnt/common에 연결되는 정적 프로비저닝 구조](./images/kubernetes-5-statefulset-daemonset-2.svg)
 
@@ -102,9 +97,9 @@ statefulSet 리소스를 이용하여 위와 같은 정적 프로비저닝 구�
 $ kubectl delete statefulset secloudit-statefulset --namespace secloudit-namespace
 ```
 
-#### SC
+#### StorageClass
 
-앞의 Volume 편에서 만든 `secloudit-storageclass`가 남아 있다면 먼저 지운다. StorageClass의 `provisioner`, `reclaimPolicy`, `volumeBindingMode`는 만든 뒤 바꿀 수 없어, 같은 이름으로 적용하면 거부된다.
+[Kubernetes Resource 관리 4 - Volume](/posts/kubernetes-4-volume/)에서 만든 `secloudit-storageclass`가 남아 있다면 먼저 지운다. StorageClass의 `provisioner`, `reclaimPolicy`, `volumeBindingMode`는 만든 뒤 바꿀 수 없어, 같은 이름으로 적용하면 거부된다.
 
 ```bash
 $ kubectl delete storageclass secloudit-storageclass --ignore-not-found
@@ -382,6 +377,8 @@ spec:
           path: /var/log
 ```
 
+위의 yaml 파일을 배포하고 조회한 결과는 다음과 같다.
+
 ```console
 $ kubectl get pods --namespace kube-system -o wide
 NAME                        READY   STATUS    RESTARTS   AGE   IP               NODE                 NOMINATED NODE   READINESS GATES
@@ -392,5 +389,3 @@ secloudit-daemonset-tmrr4   1/1     Running   0          8s    10.233.88.12     
 ```
 
 이 예제는 로그 수집기라서 kube-system 네임스페이스에 배포했고, DaemonSet이라서 전체 노드에 파드가 하나씩 배포된 것을 확인할 수 있다.
-
-- 위의 yaml 파일을 배포하여 위 출력과 같은 실행 성공을 확인할 수 있다.

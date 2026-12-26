@@ -21,6 +21,7 @@ metadata:
 data:
   SECLOUDIT: "Platform as a service!"
 ```
+
 - data 필드 내부에 key-value pair형태로 사용할 데이터를 지정할 수 있다.
 
 ```bash
@@ -30,7 +31,28 @@ $ kubectl create configmap secloudit-configmap --from-literal=SECLOUDIT="Platfor
 
 - 위 YAML을 배포하는 대신 이런 방식으로 cli를 활용한 ConfigMap을 만들 수도 있다. 이름이 같으므로 둘 중 하나만 실행한다.
 
+내 클러스터에서는 이름을 `mgr-configmap`으로 바꿔 만들었다.
+
+```console
+ubuntu@mgr-cluster1:~$ kubectl create cm mgr-configmap --from-literal=SECLOUDIT="hello from configmap"
+configmap/mgr-configmap created
+```
+
+만들어진 configmap은 이런 방식으로 조회할 수 있다.
+
+```bash
+# 목록 조회
+# kubectl get configmap --namespace={NAMESPACE_NAME}
+$ kubectl get configmap --namespace=secloudit-namespace
+
+# 이름을 지정해서 조회
+# kubectl get configmap {CONFIG_MAP_NAME} --namespace={NAMESPACE_NAME}
+$ kubectl get configmap secloudit-configmap --namespace=secloudit-namespace
+```
+
 ### configMapKeyRef를 사용한 방식
+
+만들어진 configmap은 파드에서 다음과 같은 방식으로 사용될 수 있다.
 
 ```yaml
 apiVersion: v1
@@ -51,35 +73,6 @@ spec:
     command: ["/bin/sh"]
     args: ["-c", "while true; do echo $(SECLOUDIT_ENV); sleep 10;done"]
 ```
-- 만들어진 configmap은 위와 같은 방식으로 사용될 수 있다.
-
-```bash
-# 목록 조회
-# kubectl get configmap --namespace={NAMESPACE_NAME}
-$ kubectl get configmap --namespace=secloudit-namespace
-
-# 이름을 지정해서 조회
-# kubectl get configmap {CONFIG_MAP_NAME} --namespace={NAMESPACE_NAME}
-$ kubectl get configmap secloudit-configmap --namespace=secloudit-namespace
-```
-
-- 만들어진 configmap은 이런 방식으로 조회할 수 있다.
-
-```bash
-# kubectl logs {POD_NAME} --namespace {NAMESPACE_NAME}
-$ kubectl logs secloudit-pod --namespace secloudit-namespace
-```
-
-- 해당 작업이 수행된 pod에 대해서는 이처럼 로그를 확인할 수 있다.
-
-1. configmap 만들기.
-
-```console
-ubuntu@mgr-cluster1:~$ kubectl create cm mgr-configmap --from-literal=SECLOUDIT="hello from configmap"
-configmap/mgr-configmap created
-```
-
-2. 파드 배포에 해당 정보 사용하기.
 
 ```console
 ubuntu@mgr-cluster1:~$ vim 243p.yaml
@@ -107,7 +100,12 @@ spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          2
 ...
 ```
 
-3. 파드 로그조회로 확인하기.
+해당 작업이 수행된 pod에 대해서는 이처럼 로그를 확인할 수 있다.
+
+```bash
+# kubectl logs {POD_NAME} --namespace {NAMESPACE_NAME}
+$ kubectl logs secloudit-pod --namespace secloudit-namespace
+```
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl logs -f mgr-pod
@@ -142,7 +140,8 @@ data:
   SECLOUDIT: "Platform as a service!"
   PaaS: "Secloudit"
 ```
-- 위의 두가지 방식 중 하나로 configmap을 구성해준 뒤,
+
+위의 두가지 방식 중 하나로 configmap을 구성해준 뒤, 파드에서 envFrom으로 가져온다.
 
 ```yaml
 apiVersion: v1
@@ -160,9 +159,8 @@ spec:
     command: ["/bin/sh"]
     args: ["-c", "while true; do echo $(SECLOUDIT) $(PaaS); sleep 10;done"]
 ```
-- 자유롭게 사용할 수 있다.
-  - envFrom으로 가져오면 ConfigMap의 key가 그대로 환경변수 이름이 된다.
-  - 따라서 `$( )` 안에는 ConfigMap에 실제로 존재하는 key(`SECLOUDIT`, `PaaS`)를 적어야 한다.
+
+envFrom으로 가져오면 ConfigMap의 key가 그대로 환경변수 이름이 된다. 따라서 `$( )` 안에는 ConfigMap에 실제로 존재하는 key(`SECLOUDIT`, `PaaS`)를 적어야 한다.
 
 Pod에 접속해 환경변수를 확인하면 ConfigMap의 값이 잘 들어온 것을 볼 수 있다.
 
@@ -201,6 +199,7 @@ type: Opaque
 data:
   SECLOUDIT: UGxhdGZvcm0gYXMgYSBzZXJ2aWNlIQ==
 ```
+
 - 위와 같은 yaml 파일을 배포하면 해당 시크릿 정보가 클러스터(etcd)에 저장된다.
 - secret 리소스의 yaml 파일을 작성할 때, data 필드의 value값은 base64로 인코딩된 정보를 기입해야함을 잊지말자.
 
@@ -210,6 +209,18 @@ $ kubectl create secret generic secloudit-secret --from-literal=SECLOUDIT="Platf
 ```
 
 - cli 방식으로도 secret 정보를 저장해둘 수 있는데, 이 때에는 value값을 인코딩하지 않고 넣어야 한다. 위 YAML과 이름이 같으므로 둘 중 하나만 실행한다.
+
+만들어진 secret은 이런 방식으로 조회할 수 있다.
+
+```bash
+# 목록 조회
+# kubectl get secret --namespace={NAMESPACE_NAME}
+$ kubectl get secret --namespace=secloudit-namespace
+
+# 이름을 지정해서 조회
+# kubectl get secret {SECRET_NAME} --namespace={NAMESPACE_NAME}
+$ kubectl get secret secloudit-secret --namespace=secloudit-namespace
+```
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl create secret generic mgr-secret --from-literal=SECLOUDIT="sample-secret-value-for-pod"
@@ -264,6 +275,8 @@ Events:  <none>
 > Secret을 조회할 수 있는 권한을 RBAC으로 제한하고, etcd에 저장할 때 암호화하도록 설정하는 것이 실제 보호 수단이다.
 > 같은 이유로 Secret yaml 파일을 Git 저장소나 블로그에 그대로 올리면 값이 공개된 것과 같다.
 
+### 파드에서 사용하기
+
 만든 secret은 아래와 같이 파드에서 사용한다. 앞의 `secloudit-pod`를 지우고 배포한다.
 
 ```bash
@@ -300,7 +313,7 @@ $ kubectl get pod --namespace=secloudit-namespace
 $ kubectl get pod secloudit-pod --namespace=secloudit-namespace
 ```
 
-- 이후 이런 형태로 해당 시크릿정보를 불러와서 사용할 수 있다.
+이후 이런 형태로 해당 시크릿정보를 불러와서 사용할 수 있다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl logs -f mgr-scr-pod
@@ -320,130 +333,9 @@ SECLOUDIT_ENV=sample-secret-value-for-pod
 
 - 또한 해당 파드에 직접 접근하여 환경변수로 secret 정보가 디코딩 된 상태로 잘 불러와졌음을 알 수 있다.
 
-> secret 또한 configmap과 같이 여러방식으로 환경변수를 불러올 수 있다.
->
-> **실제 사용 방식**
->
-> - **여러 key-value 형태의 시크릿을 준비한다.**
->
-> ```yaml
-> apiVersion: v1
-> kind: Secret
-> metadata:
->   name: secloudit-secret
->   namespace: secloudit-namespace
-> type: Opaque
-> data:
->   # sample-user
->   SECLOUDIT: c2FtcGxlLXVzZXI=
->   # sample-password-1234
->   MOON: c2FtcGxlLXBhc3N3b3JkLTEyMzQ=
-> ```
->
-> - **방법 1. env 환경에서 여러 secret 정보를 사용하고자 할 때.** 앞의 `secloudit-pod`를 지우고 배포한다.
->
-> ```yaml
-> apiVersion: v1
-> kind: Pod
-> metadata:
->   name: secloudit-pod
->   namespace: secloudit-namespace
-> spec:
->   containers:
->   - image: busybox
->     name: secloudit-container
->     env:
->     - name: SECLOUDIT_ENV
->       valueFrom:
->         secretKeyRef:
->           name: secloudit-secret
->           key: SECLOUDIT
->     - name: MOON_ENV
->       valueFrom:
->         secretKeyRef:
->           name: secloudit-secret
->           key: MOON
->     command: ["/bin/sh"]
->     args: ["-c", "while true; do echo $(SECLOUDIT_ENV); echo $(MOON_ENV); echo ; sleep 10; done"]
-> ```
->
-> - **방법 2. envFrom 환경에서 환경변수 정보를 한번에 가져와서 사용할 때.** 여기서도 앞의 `secloudit-pod`를 지우고 배포한다.
->
-> ```yaml
-> apiVersion: v1
-> kind: Pod
-> metadata:
->   name: secloudit-pod
->   namespace: secloudit-namespace
-> spec:
->   containers:
->   - image: busybox
->     name: secloudit-container
->     # env 대신 envFrom을 사용하여 시크릿 통째로 가져오기
->     envFrom:
->     - secretRef:
->         name: secloudit-secret
->     command: ["/bin/sh"]
->     args: ["-c", "while true; do echo \"User: $(SECLOUDIT)\"; echo \"Password: $(MOON)\"; echo \"이런 형태로 의도한 그대로 텍스트를 출력하도록 한다.\"; sleep 10; done"]
-> ```
->
-> - **ConfigMap 과 Secret 모두 사용하는 방법**
->
-> ```yaml
-> apiVersion: apps/v1
-> kind: Deployment
-> metadata:
->   name: secloudit-deployment
->   namespace: secloudit-namespace
-> spec:
->   replicas: 1
->   selector:
->     matchLabels:
->       app: secloudit-app
->   # [여기서부터 Pod의 스펙이 들어갑니다]
->   template:
->     metadata:
->       labels:
->         app: secloudit-app
->     spec:
->       containers:
->       - image: busybox
->         name: secloudit-container
->         env:
->         # 1. 시크릿에서 가져오기
->         - name: SECRET_ENV
->           valueFrom:
->             secretKeyRef:
->               name: secloudit-secret
->               key: SECLOUDIT
->         # 2. 컨피그맵에서 가져오기
->         - name: CONFIG_ENV
->           valueFrom:
->             configMapKeyRef:
->               name: secloudit-configmap
->               key: SECLOUDIT
->         command: ["/bin/sh"]
->         # ${VAR}는 컨테이너 안의 셸이 치환한다. (앞의 $(VAR)와 결과는 같다)
->         args: ["-c", "while true; do echo Secret: ${SECRET_ENV}, Config: ${CONFIG_ENV}; sleep 10;done"]
-> ```
+### 여러 값 넣기
 
-### 응용
-
-직접 개발한 어플리케이션이라면 환경변수를 읽도록 만들면 되니 여기서 멈춰도 된다. 하지만 Redis, Nginx, MySQL처럼 **이미 만들어진 소프트웨어**를 그대로 가져다 쓰는 경우가 많다. 이런 소프트웨어는 대부분 환경변수가 아니라 **설정 파일**을 읽도록 만들어져 있다. 이때 Secret이나 ConfigMap을 볼륨으로 마운트하면, 그 내용이 컨테이너 안에 **파일**로 나타난다.
-
-소프트웨어는 평소처럼 지정된 경로의 파일을 읽기만 하면 되므로, **사용하는 이미지를 수정하지 않고** 설정을 끼워넣을 수 있게 된다.
-
-#### 방법
-
-앞에서 만든 `secloudit-pod`와 `secloudit-secret`을 지우고, 처음과 같은 값으로 secret을 다시 만든다. 아래 명령과 YAML은 이름이 같으므로 둘 중 하나만 실행한다.
-
-```bash
-$ kubectl delete pod secloudit-pod --namespace secloudit-namespace
-$ kubectl delete secret secloudit-secret --namespace secloudit-namespace
-
-# kubectl create secret generic {SECRET_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
-$ kubectl create secret generic secloudit-secret --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
-```
+secret 또한 configmap과 같이 여러방식으로 환경변수를 불러올 수 있다. 먼저 여러 key-value 형태의 시크릿을 준비한다.
 
 ```yaml
 apiVersion: v1
@@ -453,19 +345,120 @@ metadata:
   namespace: secloudit-namespace
 type: Opaque
 data:
-  SECLOUDIT: UGxhdGZvcm0gYXMgYSBzZXJ2aWNlIQ==
+  # sample-user
+  SECLOUDIT: c2FtcGxlLXVzZXI=
+  # sample-password-1234
+  MOON: c2FtcGxlLXBhc3N3b3JkLTEyMzQ=
 ```
-- 앞선 방식과 다를 바 없는 secret을 준비한다.
 
-> ```bash
-> # 목록 조회
-> # kubectl get secret --namespace={NAMESPACE_NAME}
-> $ kubectl get secret --namespace=secloudit-namespace
->
-> # 이름을 지정해서 조회
-> # kubectl get secret {SECRET_NAME} --namespace={NAMESPACE_NAME}
-> $ kubectl get secret secloudit-secret --namespace=secloudit-namespace
-> ```
+#### secretKeyRef로 하나씩 가져오기
+
+env 환경에서 여러 secret 정보를 사용하고자 할 때의 방법이다. 앞의 `secloudit-pod`를 지우고 배포한다.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: secloudit-pod
+  namespace: secloudit-namespace
+spec:
+  containers:
+  - image: busybox
+    name: secloudit-container
+    env:
+    - name: SECLOUDIT_ENV
+      valueFrom:
+        secretKeyRef:
+          name: secloudit-secret
+          key: SECLOUDIT
+    - name: MOON_ENV
+      valueFrom:
+        secretKeyRef:
+          name: secloudit-secret
+          key: MOON
+    command: ["/bin/sh"]
+    args: ["-c", "while true; do echo $(SECLOUDIT_ENV); echo $(MOON_ENV); echo ; sleep 10; done"]
+```
+
+#### envFrom으로 한번에 가져오기
+
+envFrom 환경에서 환경변수 정보를 한번에 가져와서 사용할 때의 방법이다. 여기서도 앞의 `secloudit-pod`를 지우고 배포한다.
+
+```yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: secloudit-pod
+  namespace: secloudit-namespace
+spec:
+  containers:
+  - image: busybox
+    name: secloudit-container
+    # env 대신 envFrom을 사용하여 시크릿 통째로 가져오기
+    envFrom:
+    - secretRef:
+        name: secloudit-secret
+    command: ["/bin/sh"]
+    args: ["-c", "while true; do echo \"User: $(SECLOUDIT)\"; echo \"Password: $(MOON)\"; echo \"이런 형태로 의도한 그대로 텍스트를 출력하도록 한다.\"; sleep 10; done"]
+```
+
+#### ConfigMap과 Secret 함께 사용하기
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secloudit-deployment
+  namespace: secloudit-namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: secloudit-app
+  # [여기서부터 Pod의 스펙이 들어갑니다]
+  template:
+    metadata:
+      labels:
+        app: secloudit-app
+    spec:
+      containers:
+      - image: busybox
+        name: secloudit-container
+        env:
+        # 1. 시크릿에서 가져오기
+        - name: SECRET_ENV
+          valueFrom:
+            secretKeyRef:
+              name: secloudit-secret
+              key: SECLOUDIT
+        # 2. 컨피그맵에서 가져오기
+        - name: CONFIG_ENV
+          valueFrom:
+            configMapKeyRef:
+              name: secloudit-configmap
+              key: SECLOUDIT
+        command: ["/bin/sh"]
+        # ${VAR}는 컨테이너 안의 셸이 치환한다. (앞의 $(VAR)와 결과는 같다)
+        args: ["-c", "while true; do echo Secret: ${SECRET_ENV}, Config: ${CONFIG_ENV}; sleep 10;done"]
+```
+
+## 볼륨으로 마운트하기
+
+직접 개발한 어플리케이션이라면 환경변수를 읽도록 만들면 되니 여기서 멈춰도 된다. 하지만 Redis, Nginx, MySQL처럼 **이미 만들어진 소프트웨어**를 그대로 가져다 쓰는 경우가 많다. 이런 소프트웨어는 대부분 환경변수가 아니라 **설정 파일**을 읽도록 만들어져 있다. 이때 Secret이나 ConfigMap을 볼륨으로 마운트하면, 그 내용이 컨테이너 안에 **파일**로 나타난다.
+
+소프트웨어는 평소처럼 지정된 경로의 파일을 읽기만 하면 되므로, **사용하는 이미지를 수정하지 않고** 설정을 끼워넣을 수 있게 된다.
+
+앞에서 만든 `secloudit-pod`와 `secloudit-secret`을 지우고, 처음과 같은 값으로 secret을 다시 만든다. 마지막 명령 대신 앞의 Secret 절에 있는 첫 YAML을 배포해도 된다.
+
+```bash
+$ kubectl delete pod secloudit-pod --namespace secloudit-namespace
+$ kubectl delete secret secloudit-secret --namespace secloudit-namespace
+
+# kubectl create secret generic {SECRET_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
+$ kubectl create secret generic secloudit-secret --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
+```
+
+그 secret을 볼륨으로 마운트하는 파드를 배포한다.
 
 ```yaml
 apiVersion: v1
@@ -501,7 +494,7 @@ Platform as a service!#
 - 설정한 secret의 key값을 파일명으로 하고, value값을 파일내용으로 하도록 위와 같이 설정되는 결과를 확인할 수 있다.
   - 파일 내용은 base64가 디코딩된 원래 값으로 들어간다.
 
-뒤의 편에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
+[Kubernetes Resource 관리 8 - NetworkPolicy, RBAC](/posts/kubernetes-8-networkpolicy-rbac/)에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
 
 ```bash
 $ kubectl delete pod/secloudit-pod secret/secloudit-secret configmap/secloudit-configmap deployment/secloudit-deployment --namespace secloudit-namespace

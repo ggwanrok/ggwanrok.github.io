@@ -5,19 +5,11 @@ series: cloud-native
 description: "NodePort, ClusterIP, LoadBalancer Service와 Ingress로 클러스터 안팎에서 Pod에 접속하기."
 ---
 
-## Network
-
-
 ![서버 외부의 요청이 nodePort, 서비스의 port, 파드의 targetPort를 차례로 거쳐 Nginx의 컨테이너 포트에 닿는 구조](./images/kubernetes-3-service-ingress-1.svg)
 
-- 외부로부터의 파드까지 접근방법은 위와 같다.
+외부 요청은 nodePort, Service의 port, 컨테이너의 targetPort를 차례로 거쳐 파드에 닿는다. 먼저 Service를 NodePort로 붙여 접속하고, 로드밸런서와 Ingress를 통한 외부 접근까지 해본다.
 
-이를 위해서 service를 nodePort로 붙여줄 것이다.
-또한 여기서 그치는 것이 아니라, 로드밸런서를 통해서 외부에서의 접근을 작업할 수 있도록 해볼 것이다.
-
-이를 위해서 service, ingress 리소스에 대해서 더 알아보자.
-
-### Service
+## Service
 
 ![Service 하나가 Pod 세 개로 요청을 나눠 보내고, 각 Pod에는 Container 두 개와 Volume이 있는 구조](./images/kubernetes-3-service-ingress-2.svg)
 
@@ -25,7 +17,7 @@ description: "NodePort, ClusterIP, LoadBalancer Service와 Ingress로 클러스�
 - 클러스터 내부에서 고정된 IP를 갖는다. Pod가 바뀌어도 서비스의 IP는 변하지 않기 때문에 클러스터 내/외부와의 통신이 계속 유지된다.
 - Pod 간의 로드밸런싱을 지원하고, 포트를 여러 개 여는 멀티 포트도 지원한다.
 
-#### 실습 1 : NodePort를 이용한 Nginx 접속
+### 실습 1 : NodePort를 이용한 Nginx 접속
 
 **Deployment 생성**
 
@@ -65,17 +57,18 @@ $ kubectl get service --namespace secloudit-namespace
 $ kubectl describe service secloudit-service --namespace secloudit-namespace
 ```
 
-- kubectl get svc 를 통해서 해당 서비스에 부여되어 있는 nodeport 번호와 쿠버네티스 아이피를 통해서 접근할 수 있다.
+kubectl get svc 를 통해서 해당 서비스에 부여되어 있는 nodeport 번호를 확인하고, 브라우저에서 `{KUBERNETES_IP}:{NODE_PORT}`로 접속하면 nginx 기본 화면(`Welcome to nginx!`)이 나온다. 여기서 `KUBERNETES_IP`는 서비스의 ClusterIP가 아니라 노드의 IP다.
 
-브라우저에서 `{KUBERNETES_IP}:{NODE_PORT}`로 접속하면 nginx 기본 화면(`Welcome to nginx!`)이 나온다. 여기서 `KUBERNETES_IP`는 서비스의 ClusterIP가 아니라 노드의 IP다.
+클러스터 밖에서 접속하려면 워커 노드에 플로팅 IP를 달아서 작업해줘야할 수 있다. 플로팅 IP는 인스턴스에 1:1로 연결하는 공인 IP다. 워커 노드에 달아두면 외부에서 그 노드에 바로 접속할 수 있어 실습하기가 편해진다. 대신 외부에 열리는 지점도 그만큼 늘어나므로 필요한 노드에만 연결한다.
 
-- 또한 **kubectl edit svc {service name}** 명령을 통해 노드포트 번호를 내 의도대로 변경할 수 있다.
+또한 **kubectl edit svc {service name}** 명령을 통해 노드포트 번호를 내 의도대로 변경할 수 있다.
 
-#### 실습 2 : ClusterIP 타입 사용
+### 실습 2 : ClusterIP 타입 사용
 
 **ClusterIP** : 내부 파드들 네트워킹에서 사용되는 타입이다.
 
 - Deployment
+
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -104,6 +97,7 @@ spec:
 ```
 
 - Service
+
 ```yaml
 apiVersion: v1
 kind: Service
@@ -123,6 +117,8 @@ spec:
     app: hello
 ```
 
+위의 yaml 파일을 배포해주면 성공적으로 서비스가 생성된다.
+
 **Service 목록 조회**
 
 ```console
@@ -138,9 +134,6 @@ NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   S
 secloudit-service   ClusterIP   10.233.12.139   <none>        8080/TCP   54s   app=hello
 ```
 
-
-위의 yaml 파일을 배포해주면 성공적으로 서비스가 생성된다.
-
 **Pod 목록 조회**
 
 ```console
@@ -152,7 +145,6 @@ secloudit-deployment-56854d999c-pbwfw   1/1     Running   0          2m51s   10.
 ```
 
 파드가 잘 뜨는 것을 확인할 수 있다.
-
 
 **Service 접속 확인**
 
@@ -195,8 +187,7 @@ URI: /
 Request ID: abaec589d74371351f174551bd29585d
 ```
 
-Pod를 만들고 그 컨테이너 안에서 Service 이름(또는 Service IP)과 Port 번호로 요청하면 Pod로 접근하는 것을 확인할 수 있다.
-
+Pod를 만들고 그 컨테이너 안에서 Service 이름(또는 Service IP)과 Port 번호로 요청하면 Pod로 접근하는 것을 확인할 수 있다. 내 클러스터에서 접속한 결과는 다음과 같다.
 
 ```console
 ubuntu@mgr-cluster1:~/202511$ kubectl run -it secloudit-pod-test --image=posquit0/doraemon bash
@@ -222,10 +213,7 @@ URI: /
 Request ID: 4166e864841360186623e8ddaf86af63
 ```
 
-클러스터 내부에서 파드를 만들어 접속을 진행해보면 연결된 deployment에서의 각 pod들에 대해서 잘 접근됨을 확인할 수 있다.
-
-
-#### 실습 3 : LoadBalancer 타입 사용
+### 실습 3 : LoadBalancer 타입 사용
 
 실습 2와 리소스 이름은 같고 라벨은 다르다. Deployment의 selector는 만든 뒤 바꿀 수 없어 그대로 적용하면 거부되므로, 실습 2에서 만든 것을 먼저 지운다.
 
@@ -234,6 +222,7 @@ $ kubectl delete deployment/secloudit-deployment service/secloudit-service --nam
 ```
 
 - Deployment
+
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
@@ -258,7 +247,9 @@ spec:
         ports:
         - containerPort: 80
 ```
+
 - Service
+
 ```yaml
 apiVersion: v1
 kind: Service
@@ -284,14 +275,7 @@ NAME                TYPE           CLUSTER-IP     EXTERNAL-IP     PORT(S)       
 secloudit-service   LoadBalancer   10.233.59.10   10.107.43.116   80:30252/TCP   5m39s   app=nginx
 ```
 
-위의 yaml 파일을 배포해주면 위와 같은 형태의 LoadBalancer Service가 생성된다.
-
-
-여기선 **external-ip**라는 특이점이 존재한다.
-이를 통해서 로드밸런서 서비스는 외부에 하나의 ip를 노출하게 되고,
-결과적으로 서브넷 대역 ip를 노출하게 되는 것이다.
-
-물론! 이 또한 내부 ip이다.
+위의 yaml 파일을 배포해주면 위와 같은 형태의 LoadBalancer Service가 생성된다. 여기선 **external-ip**라는 특이점이 존재한다. 이를 통해서 로드밸런서 서비스는 외부에 하나의 ip를 노출하게 되고, 결과적으로 서브넷 대역 ip를 노출하게 되는 것이다. 이 또한 내부 ip이다.
 
 > 쿠버네티스에는 로드밸런서 구현이 들어 있지 않다. 클라우드가 제공하는 로드밸런서나 MetalLB 같은 구현체가 있어야 External-IP가 생성된다.
 
@@ -316,53 +300,50 @@ NHN Cloud 콘솔의 네트워크 인터페이스 생성 화면에서 사설 IP�
 | 보안 | 사용 |
 | 보안 그룹 | default |
 
-고른 default 보안 그룹의 규칙은 다음과 같다.
+default 보안 그룹의 규칙은 [IaaS 환경 구성과 Kubernetes Cluster 설치](/posts/iaas-kubernetes-install/)에 적은 표와 같다. 여기에는 TCP 포트 전체(1 - 65535)를 모든 주소에 연 수신 규칙이 있다. 실제 서비스에서는 필요한 포트만 열어야 한다. External-IP에 연결한 공인 IP로 `{PUBLIC_IP}:{PORT_NUMBER}`에 접속하면 nginx 기본 화면이 나온다.
 
-| 방향 | IP 프로토콜 | 포트 범위 | Ether | 원격 |
-|---|---|---|---|---|
-| 수신 | 임의 | - | IPv6 | default |
-| 송신 | 임의 | - | IPv6 | ::/0 (CIDR) |
-| 송신 | 임의 | - | IPv4 | 0.0.0.0/0 (CIDR) |
-| 수신 | 임의 | - | IPv4 | default |
-| 수신 | TCP | 1 - 65535 | IPv4 | 0.0.0.0/0 (CIDR) |
-
-마지막 규칙은 TCP 포트 전체를 모든 주소에 연 것이다. 실제 서비스에서는 필요한 포트만 열어야 한다. External-IP에 연결한 공인 IP로 `{PUBLIC_IP}:{PORT_NUMBER}`에 접속하면 nginx 기본 화면이 나온다.
-
-- 이를 통해 성공적으로 로드밸런서 서비스를 이용하여 nginx 접속을 진행했다.
-
-아래 Ingress 실습에서 같은 이름을 다시 쓰므로 지우고 넘어간다.
+Ingress 실습에서 같은 이름을 다시 쓰므로 지우고 넘어간다.
 
 ```bash
 $ kubectl delete deployment/secloudit-deployment service/secloudit-service --namespace default
 ```
 
-### Ingress
+## Ingress
 
 ![외부 트래픽이 Ingress로 들어와 경로에 따라 SERVICE-1과 SERVICE-2로 나뉘고, 각 Service가 Pod 세 개로 이어지는 구조](./images/kubernetes-3-service-ingress-3.svg)
 
 - HTTP(S) 기반의 L7 로드밸런싱 기능을 제공하며, 외부에서 쿠버네티스 클러스터 내부로 들어오는 요청을 규칙에 따라 Service로 보낸다.
 - 외부에서 쿠버네티스에서 실행 중인 애플리케이션에 접근하기 위한 일종의 관문(Gateway) 같은 역할을 한다. Deployment에 바로 연결하는 것이 아니라 Service를 거쳐 Pod로 접근한다.
 
-#### 실습 1 : Nginx 접속하기
+Ingress를 사용하려면 Ingress 컨트롤러가 미리 설치되어 있어야 한다. 이 실습에서는 `ingress-nginx-controller`를 사용하고, 설치 여부는 `ingress-nginx` 네임스페이스의 Service 목록으로 확인할 수 있다. `ingress-nginx`는 [2026년 3월에 유지보수가 끝나](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/) 보안 수정도 더 나오지 않는다. 새로 구성한다면 Gateway API나 다른 Ingress 컨트롤러를 사용한다.
 
-> 실습 1을 진행하기 위해서는 hosts 파일에 사용할 도메인주소를 등록해둬야 한다.
-뒤의 실습으로만 진행해봐도 충분하다.
+```console
+# kubectl get service --namespace={NAMESPACE_NAME}
+$ kubectl get service --namespace=ingress-nginx
+NAME                                 TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)                      AGE
+ingress-nginx-controller             LoadBalancer   10.233.26.180   192.168.9.222   80:31080/TCP,443:31443/TCP   14d
+ingress-nginx-controller-admission   ClusterIP      10.233.18.235   <none>          443/TCP                      14d
+```
 
-##### Deployment 배포
+### 실습 1 : Nginx 접속하기
+
+실습 1을 진행하기 위해서는 hosts 파일에 사용할 도메인주소를 등록해둬야 한다. 등록하기 어렵다면 뒤의 실습으로만 진행해봐도 충분하다.
+
+#### Deployment 배포
 
 ```bash
 # kubectl create deployment {DEPLOYMENT_NAME} --image={IMAGE_NAME}:{VERSION} --port={PORT} --replicas={REPLICAS_NUMBER}
 $ kubectl create deployment secloudit-deployment --image=nginx --port 80 --replicas 3
 ```
 
-##### Service 배포
+#### Service 배포
 
 ```bash
 # kubectl expose deployment {DEPLOYMENT_NAME} --port={PORT_NUMBER} --target-port={TARGET_PORT_NUMBER} --name={SERVICE_NAME} --type={SERVICE_TYPE}
 $ kubectl expose deployment secloudit-deployment --port 80 --target-port 80 --name secloudit-service --type=ClusterIP
 ```
 
-##### Ingress 배포
+#### Ingress 배포
 
 ```bash
 # kubectl create ingress secloudit-ingress --class=nginx --rule="{HOST}/{PATH}={SERVICE}:{PORT}"
@@ -372,15 +353,14 @@ $ kubectl create ingress secloudit-ingress --class=nginx --rule="secloudit.ingre
 - 사용할 Domain 주소를 rule field를 통해서 채운다.
   - `/*={@@}` : 루트 주소와 그 아래 경로 전체에 대한 의미. `*`를 빼면 pathType이 Exact가 되어 `/` 하나만 맞는다.
   - @@ : 연계될 서비스와 접근 포트번호
-  
-##### 접속
+
+#### 접속
 
 Ingress에서 설정한 도메인 주소를 사용하여 브라우저에서 `http://{DOMAIN}`으로 접속하면 nginx 기본 화면이 나온다.
 
+### 실습 2 : Ingress를 통한 여러 Service 연계
 
-#### 실습 2 : Ingress를 통한 여러 Service 연계
-
-##### 실습 2와 실습 3, 실습 4에서 사용할 Deployment, Service
+#### 실습 2부터 실습 5까지 사용할 Deployment, Service
 
 ```yaml
 apiVersion: apps/v1
@@ -501,7 +481,7 @@ spec:
     app: "httpd"
 ```
 
-##### Ingress 배포
+#### Ingress 배포
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -541,12 +521,10 @@ spec:
             port:
               name: http
 ```
-- ingressClassName을 nginx로 한다면
-어노테이션(`nginx.ingress.kubernetes.io/rewrite-target`)은 ingress-nginx 컨트롤러가, 스펙은 쿠버네티스가 정한 형식이기에 이름을 그대로 사용하자.
+
+- ingressClassName을 nginx로 한다면 어노테이션(`nginx.ingress.kubernetes.io/rewrite-target`)은 ingress-nginx 컨트롤러가, 스펙은 쿠버네티스가 정한 형식이기에 이름을 그대로 사용하자.
   - `rewrite-target`의 값 `/`는 서비스로 넘길 때의 경로다. `/hello`로 들어온 요청이 서비스에는 `/`로 전달된다. 경로가 이미 `/`인 grafana 규칙은 바뀌지 않고 들어온 경로 그대로 전달된다.
-
 - rules 의 하위 필드들을 통해서 접근 url에 따른 연계 서비스로의 연결을 지원한다.
-
   - grafana를 루트로 배치하는 이유 : 기본적으로 루트로 받아서 /login 으로 리다이렉트 되는 구조이기 때문이다.
 
 ```console
@@ -570,18 +548,7 @@ ubuntu@mgr-cluster1:~/prac$ curl <공인 IP>:31080/grafana
 <a href="/login?redirectTo=%2Fgrafana">Found</a>.
 ```
 
-> Ingress를 사용하려면 Ingress 컨트롤러가 미리 설치되어 있어야 한다. 이 실습에서는 `ingress-nginx-controller`를 사용하고, 설치 여부는 `ingress-nginx` 네임스페이스의 Service 목록으로 확인할 수 있다.
-> `ingress-nginx`는 [2026년 3월에 유지보수가 끝나](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/) 보안 수정도 더 나오지 않는다. 새로 구성한다면 Gateway API나 다른 Ingress 컨트롤러를 사용한다.
-
-```console
-# kubectl get service --namespace={NAMESPACE_NAME}
-$ kubectl get service --namespace=ingress-nginx
-NAME                                 TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)                      AGE
-ingress-nginx-controller             LoadBalancer   10.233.26.180   192.168.9.222   80:31080/TCP,443:31443/TCP   14d
-ingress-nginx-controller-admission   ClusterIP      10.233.18.235   <none>          443/TCP                      14d
-```
-
-#### 실습 3 : host를 지정한 Ingress
+### 실습 3 : host를 지정한 Ingress
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -629,7 +596,7 @@ spec:
 
 ![Welcome to Grafana 문구 아래 사용자 이름과 비밀번호 입력칸이 있는 Grafana 로그인 화면](./images/kubernetes-3-service-ingress-4.png)
 
-#### 실습 4 : 공통된 Host 를 사용하여 세부 주소로 서비스를 분할하는 경우
+### 실습 4 : 공통된 Host 를 사용하여 세부 주소로 서비스를 분할하는 경우
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -668,129 +635,15 @@ spec:
 
 ```
 
-`host`에 적은 주소로 접속하면 루트(`/`)에 연결한 Grafana로 이어져, 실습 3과 같은 로그인 화면이 `/login`에서 나온다. 이렇게 여러가지 방법으로 게이트웨이 역할을 하는 인그레스의 사용법을 알아보았다.
+`host`에 적은 주소로 접속하면 루트(`/`)에 연결한 Grafana로 이어져, 실습 3과 같은 로그인 화면이 `/login`에서 나온다.
 
->아래와 같은 방식으로, 추가로 사용하고 싶은 서비스를 배포해준 뒤 (아래의 경우 Nginx)
-Ingress 경로에 의도한 service.name을 기입하여 적용하여 사용할 수 있다.
+### 실습 5 : 서비스 추가하기
+
+추가로 사용하고 싶은 서비스를 배포해준 뒤 Ingress 경로에 의도한 service.name을 기입하여 적용하여 사용할 수 있다. 여기서는 Nginx를 추가한다.
+
 - Deployment & Service
+
 ```yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: grafana
-  labels:
-    app: "grafana"
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: "grafana"
-  template:
-    metadata:
-      labels:
-        app: "grafana"
-    spec:
-      containers:
-      - name: grafana
-        image: grafana/grafana:latest
-        ports:
-        - name: http
-          containerPort: 3000
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: grafana
-  labels:
-    app: "grafana"
-spec:
-  type: ClusterIP
-  ports:
-  - name: http
-    protocol: TCP
-    port: 80
-    targetPort: 3000
-  selector:
-    app: "grafana"
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: hello
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: hello
-  template:
-    metadata:
-      name: hello
-      labels:
-        app: hello
-    spec:
-      containers:
-      - name: nginx
-        image: nginxdemos/hello:plain-text
-        ports:
-        - name: http
-          containerPort: 80
-          protocol: TCP
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: hello
-  labels:
-    app: hello
-spec:
-  type: ClusterIP
-  ports:
-  - name: http
-    protocol: TCP
-    port: 8080
-    targetPort: 80
-  selector:
-    app: hello
----
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: httpd
-  labels:
-    app: "httpd"
-spec:
-  replicas: 1
-  selector:
-    matchLabels:
-      app: "httpd"
-  template:
-    metadata:
-      labels:
-        app: "httpd"
-    spec:
-      containers:
-      - name: httpd
-        image: httpd:latest
-        ports:
-        - name: http
-          containerPort: 80
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: httpd
-  labels:
-    app: "httpd"
-spec:
-  type: ClusterIP
-  ports:
-  - name: http
-    protocol: TCP
-    port: 80
-    targetPort: 80
-  selector:
-    app: "httpd"
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -829,41 +682,10 @@ spec:
     port: 80
     targetPort: 80
 ```
-- Ingress
+
+- Ingress: 실습 4의 `paths` 끝에 다음 경로를 더해 다시 적용한다.
+
 ```yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: path
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /
-spec:
-  ingressClassName: nginx
-  rules:
-  - host: ingress-practice.{공인 IP}.nip.io
-    http:
-      paths:
-      - path: /hello
-        pathType: Prefix
-        backend:
-          service:
-            name: hello
-            port:
-              name: http
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: grafana
-            port:
-              name: http
-      - path: /httpd
-        pathType: Prefix
-        backend:
-          service:
-            name: httpd
-            port:
-              name: http
       - path: /nginx
         pathType: Prefix
         backend:
@@ -872,13 +694,12 @@ spec:
             port:
               name: http
 ```
-- Result
 
 `host`에 적은 주소 뒤에 `/nginx`를 붙여 접속하면 추가한 nginx의 기본 화면이 나온다.
 
 ![Welcome to nginx! 제목과 설치 안내 문구가 나온 nginx 기본 화면](./images/kubernetes-3-service-ingress-5.png)
 
-뒤의 편에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
+[Kubernetes Resource 관리 4 - Volume](/posts/kubernetes-4-volume/)에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
 
 ```bash
 $ kubectl delete deployment/secloudit-deployment service/secloudit-service --namespace secloudit-namespace
