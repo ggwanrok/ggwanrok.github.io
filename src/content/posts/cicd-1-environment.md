@@ -69,7 +69,7 @@ java -jar app.jar
 
 이 방식은 단순하지만 몇 가지 문제가 있다.
 
-첫째, EC2에 Java, Gradle, 빌드 환경이 모두 설치되어 있어야 한다.
+첫째, EC2에 JDK를 설치해야 하고, Gradle Wrapper(`gradlew`)가 내려받는 Gradle과 의존성도 서버에 쌓인다.
 둘째, 배포할 때마다 서버에서 직접 빌드를 수행해야 하므로 서버 부담이 커진다.
 셋째, MySQL, RabbitMQ 같은 의존 서비스까지 함께 관리하려면 환경 재현성이 떨어진다.
 넷째, 사람이 직접 명령어를 실행해야 하므로 실수가 발생하기 쉽다.
@@ -102,15 +102,15 @@ GitHub Actions Runner
   ├─ 2. Java 17 설정
   ├─ 3. Gradle test / bootJar
   ├─ 4. Docker image build
-  └─ 5. GHCR push
+  ├─ 5. GHCR push
+  │   └─ ghcr.io/solvesyncproject/solve_sync_spring_server:latest
+  └─ 6. EC2에 SSH 접속
   │
-  ▼
-GHCR
-ghcr.io/solvesyncproject/solve_sync_spring_server:latest
-  │
+  │ SSH로 배포 명령 실행
   ▼
 EC2
   ├─ 1. docker compose pull app
+  │   └─ GHCR에서 이미지를 내려받음
   └─ 2. docker compose up -d
   │
   ▼

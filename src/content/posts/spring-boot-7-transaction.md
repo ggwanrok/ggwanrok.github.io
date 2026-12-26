@@ -304,9 +304,9 @@ public void pay() {
 
 질문은 이것이다.
 
-> `pay()`를 호출할 때 새로운 Transaction을 만들까?
+> `pay()`를 호출할 때 새로운 Transaction을 만들까, 아니면 이미 실행 중인 `order()`의 Transaction을 그대로 사용할까?
 
-아니면 이미 실행 중인 `order()`의 Transaction을 그대로 사용할까? 이 동작을 결정하는 것이 Transaction Propagation, 트랜잭션 전파다.
+이 동작을 결정하는 것이 Transaction Propagation, 트랜잭션 전파다.
 
 ---
 
@@ -641,8 +641,7 @@ Transaction B
 하지만 이번 글에서 집중할 문제는 앞에서 살펴본 것처럼 **여러 Transaction이 같은 데이터를 동시에 수정할 때 발생하는 충돌**이다. Application에 다음과 같은 요구사항이 있다고 하자.
 
 - "누가 먼저 수정했는지 감지해야 한다."
-- "이 Row는 내가 수정하는 동안
-  다른 Transaction이 건드리면 안 된다."
+- "이 Row는 내가 수정하는 동안 다른 Transaction이 건드리면 안 된다."
 
 이때 JPA에서는 대표적으로 **Optimistic Lock**과 **Pessimistic Lock**을 사용할 수 있다.
 
@@ -776,10 +775,8 @@ public void decreaseStock(
 Transaction A
       │
       ▼
-Product 조회
-      │
-      ▼
-Lock 획득
+Product를 조회하면서 Lock 획득
+select ... for update
       │
       ▼
 재고 수정
@@ -791,15 +788,16 @@ COMMIT
 Lock 해제
 ```
 
-그 사이 같은 데이터를 변경하려는 Transaction B는 상황에 따라 기다리게 된다.
+`select ... for update`는 문장 하나로 읽기와 잠금을 함께 한다. 정확한 SQL은 Database와 Hibernate 버전에 따라 다르다.
+
+그 사이 같은 Row를 `PESSIMISTIC_WRITE`로 조회하려는 Transaction B는 조회에서 기다린다. A가 Commit한 뒤에야 조회가 끝나므로 B는 줄어든 재고를 읽는다.
 
 ```text
 Transaction A
 
-Row Lock 획득
+재고 10을 조회하면서 Row Lock 획득
       │
-      │ 수정 중
-      │
+      │ 10 → 9
       ▼
     COMMIT
       │
@@ -808,20 +806,27 @@ Lock 해제
 
 Transaction B
 
-Row 변경 시도
+findByIdWithLock()으로 같은 Row 조회 시도
       │
       ▼
     대기
       │
+      │ A의 COMMIT
       ▼
-A의 Lock 해제 후 진행
+Lock을 얻고 재고 9를 읽음
+      │
+      │ 9 → 8
+      ▼
+    COMMIT
 ```
+
+B가 `10`을 읽은 채로 기다리는 것이 아니므로 앞의 Lost Update가 생기지 않는다. 이 순서는 PostgreSQL의 기본 격리수준인 Read Committed를 기준으로 한 것이다(PostgreSQL 19 문서). Repeatable Read 이상에서는 기다린 뒤 `9`를 읽는 대신 에러가 난다.
 
 ---
 
 ##### 비관적 락의 대가
 
-비관적 락은 충돌을 강하게 제어할 수 있다. 하지만 공짜는 아니다. Lock을 잡고 있는 동안 다른 Transaction은 기다려야 한다.
+비관적 락은 충돌을 강하게 제어할 수 있다. 하지만 공짜는 아니다. Lock을 잡고 있는 동안 같은 Row를 수정하거나 잠그려는 다른 Transaction은 기다려야 한다. PostgreSQL처럼 MVCC를 사용하는 Database에서 일반 조회는 기다리지 않는다.
 
 ```text
 Lock 유지 시간 증가
@@ -863,10 +868,7 @@ Version 확인
 ```text
 Pessimistic
 
-조회
- │
- ▼
-Lock 획득
+조회하면서 Lock 획득
  │
  ▼
 작업
@@ -1028,11 +1030,11 @@ HTTP Request
   ▼
 DispatcherServlet
   │
+  ├─ DTO 변환
+  └─ Validation
+  │
   ▼
 Controller
-  │
-  ├─ DTO
-  └─ Validation
   │
   ▼
 Service Proxy
@@ -1050,18 +1052,13 @@ Repository
 Spring Data JPA
   │
   ▼
-EntityManager
-  │
-  ▼
-Persistence Context
+EntityManager, Persistence Context
+JPA API, 구현은 Hibernate
   │
   ├─ Entity 관리
   ├─ 연관관계
   ├─ Dirty Checking
   └─ Flush
-  │
-  ▼
-Hibernate
   │
   ▼
 JDBC

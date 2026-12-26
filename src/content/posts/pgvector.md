@@ -31,7 +31,7 @@ WHERE price BETWEEN 10000 AND 50000
 CREATE EXTENSION vector;
 ```
 
--  기존 테이블에 임베딩을 저장할 벡터 컬럼을 추가한다.
+-  임베딩을 저장할 벡터 컬럼이 있는 테이블을 만든다.
 
 ```sql
 CREATE TABLE contract_clauses (
@@ -42,6 +42,8 @@ CREATE TABLE contract_clauses (
     embedding       vector(1536)
 );
 ```
+
+이미 있는 테이블이라면 `ALTER TABLE 테이블명 ADD COLUMN embedding vector(1536);`처럼 벡터 컬럼만 추가한다.
 
 하나의 행은 다음처럼 구성된다.
 
@@ -212,12 +214,14 @@ LIMIT 5;
 > 위험도가 높고
 > 질문과 의미적으로 비슷한 조항
 
-JOIN과 사용자 권한 검사도 그대로 사용할 수 있다.
+JOIN과 사용자 권한 검사도 그대로 사용할 수 있다. 이것이 관계형 DB에서 벡터를 사용할 때 가장 큰 장점이다.
 
-> HNSW나 IVFFlat 같은 근사 인덱스를 쓰면 `WHERE` 조건은 인덱스를 읽은 뒤에 적용된다. 조건에 맞는 행이 적으면 `LIMIT 5`를 써도 결과가 5개보다 적을 수 있다.
-> 이때는 `hnsw.ef_search`나 `ivfflat.probes`를 늘리거나, pgvector 0.8.0부터 지원하는 반복 인덱스 스캔(`hnsw.iterative_scan`)을 켠다.
+다만 HNSW나 IVFFlat 같은 근사 인덱스를 쓰면 `WHERE` 조건은 인덱스를 읽은 뒤에 적용된다. 그래서 조건에 맞는 행이 적으면 `LIMIT 5`를 써도 결과가 5개보다 적을 수 있다. 이를 줄이는 기능이 조건에 맞는 행이 모자랄 때 인덱스를 더 읽는 반복 인덱스 스캔이다.
 
-이것이 관계형 DB에서 벡터를 사용할 때 가장 큰 장점이다.
+- HNSW: pgvector 1.0.0부터 기본으로 켜져 있다. 0.8.x에서는 `hnsw.iterative_scan`을 직접 켠다.
+- IVFFlat: 1.0.0에서도 기본으로 꺼져 있어 `ivfflat.iterative_scan`을 직접 켠다.
+
+반복 스캔을 켜도 정해진 한도까지만 읽으므로 결과가 5개보다 적을 수 있다. HNSW의 한도는 `hnsw.max_scan_tuples`(기본 20,000)와 `hnsw.scan_mem_multiplier`로 조정한다. 처음부터 더 넓게 찾으려면 `hnsw.ef_search`나 `ivfflat.probes`를 늘린다.
 
 ---
 

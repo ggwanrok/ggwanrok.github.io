@@ -45,8 +45,8 @@ description: "원 논문의 Encoder와 Decoder 구조를 기준으로 살펴보�
 - Attention에서는 학습을 통해 **문맥적으로 관련 있는 Query와 Key가 큰 내적값을 갖도록** 가중치 행렬을 조정한다.
 
 
-Q와 전치변환된 K의 내적 결과 [**A**]
-- Attention Score
+Q와 전치변환된 K의 행렬 곱 [**S**]
+- Attention Score (각 원소는 Query 하나와 Key 하나의 내적)
 - [i][j] : i번째 토큰은 j번째 토큰을 얼마나 주목하는가?
   - 예 : Q(study) * K(ai) -> study가 자신의 표현을 만들 때, ai를 얼마나 관련 있는 토큰으로 판단하는가?
   - 즉, 행정보는 '누구를 참고하는가'를 나타내고, 열정보는 '이 토큰이 얼마나 참고되는가'를 나타낸다.
@@ -61,7 +61,7 @@ Q와 전치변환된 K의 내적 결과 [**A**]
 
 이후 각 행별로 Softmax를 적용하여 **행 토큰이 열 토큰을 어느 비율로 참고하는가**를 나타내는 가중치 행렬 A를 완성한다.
 
-A와 V의 내적 결과 (Q와 전치변환 K의 결과 행렬은 V행렬과 내적 할 수 있는 구조를 가진 상태이므로 전치변환을 할 필요가 없다.)
+A와 V의 행렬 곱 [**AV**] (A는 토큰 수 × 토큰 수, V는 토큰 수 × Value 차원인 행렬이므로 전치변환을 하지 않고 곱할 수 있다.)
 - Attention Output
 - 참고하는 비율에 맞게 각 토큰이 실제 전달할 정보를 담도록 하는 작업
 
@@ -100,8 +100,9 @@ Transformer가 깊어져도 학습이 원활하게 이루어지도록 돕는다.
 이 단계 이후에도 Add & Norm 작업을 수행해준다.
 **이곳에서 Add 단계에서 더해지는 행렬은 초기 행렬이 아니라, 문맥정보가 반영된 행렬이다.**
 
-이 과정까지 수행되면, 산출물로 문맥정보를 담은 행렬을 얻게 되고
-Encoding 작업이 완료된다.
+이 과정까지 수행되면, 산출물로 문맥정보를 담은 행렬을 얻게 된다. 여기까지가 Encoder의 **한 층**이다.
+원 논문은 같은 구조의 층을 6개 쌓았고(그림의 N×), 앞 층의 출력이 다음 층의 입력이 된다.
+마지막 층까지 거치면 Encoding 작업이 완료되고, 그 출력이 Decoder로 전달된다.
 
 
 
@@ -130,10 +131,15 @@ Self-Attention 과정은 입력 정보의 모든 상관관계를 따진다.
 - 이 구조를 통해 실제 'I'를 예측해야할 때는 (start) 만 바라볼 수 있는 상태로 학습을 진행한다.
 - 이때 Causal Mask를 더해준 상태라 뒷부분은 알 수 없다.
 
-Linear 이전의 부분은 Self-Attention 과정을 이미 설명했으니 생략한다.
-> **Cross Attention** 기법을 적용하여
-Decoder의 표현을 Query로 사용하고, Encoder의 최종 출력을 Key와 Value로 사용한다.
+#### Cross-Attention
+
+그림에서 Masked Multi-Head Attention 위에 있는 Multi-Head Attention이 **Cross-Attention**이다. 계산 방법은 Self-Attention과 같지만 Q, K, V를 만드는 정보가 다르다.
+- Query : Decoder의 표현에서 만든다.
+- Key, Value : Encoder의 최종 출력에서 만든다.
+
 이를 통해 Decoder가 입력 문장의 관련 정보를 참고하며 다음 토큰을 예측할 수 있다.
+
+Add & Norm과 Feed Forward는 Encoder와 같으므로 생략한다. 원 논문은 Decoder도 층을 6개 쌓았고, 모든 층이 Encoder의 최종 출력을 참고한다.
 
 
 #### Linear

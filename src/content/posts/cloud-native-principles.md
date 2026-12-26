@@ -71,7 +71,7 @@ description: "클라우드 네이티브 애플리케이션의 개발 절차와 M
 | 특성 | 함께 나오는 말 |
 | --- | --- |
 | 무상태(Stateless) | Container 단위 |
-| 느슨한 결합 | HTTP, REST |
+| 느슨한 결합 | HTTP, REST, 메시지 |
 | 독립적 / 자율적 | Bind / 분산 DB 지향 |
 | CI/CD | DevOps, 자동화 |
 
@@ -82,7 +82,7 @@ description: "클라우드 네이티브 애플리케이션의 개발 절차와 M
 → 어떤 Instance가 요청을 받아도 결과가 같다.
 
 느슨한 결합
-→ Service는 HTTP / REST 같은 Interface로만 연결된다.
+→ Service는 HTTP / REST API나 메시지처럼 공개된 Interface로만 연결된다.
 
 독립적 / 자율적
 → 각 Service가 자신의 Data와 배포 단위를 가진다.

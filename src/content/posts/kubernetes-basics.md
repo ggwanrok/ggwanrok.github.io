@@ -157,13 +157,14 @@ Container Orchestration
 
 Docker와 비교하면 다루는 문제의 범위가 다르다.
 
-- Docker / Container Runtime
-- Container를 어떻게 실행할까?
-- Kubernetes
-- 어떤 Application을
-  어느 Node에
-  몇 개 실행하고
-  어떤 상태로 유지할까?
+```text
+Docker / Container Runtime
+→ Container를 어떻게 실행할까?
+
+Kubernetes
+→ 어떤 Application을 어느 Node에 몇 개 실행하고
+   어떤 상태로 유지할까?
+```
 
 여기서 Kubernetes를 단순히 **Container를 많이 실행해주는 Tool** 정도로 이해하면 조금 부족하다. Kubernetes의 핵심은 **원하는 상태를 선언하고 그 상태를 계속 유지한다는 것**에 있다.
 
@@ -291,11 +292,13 @@ Cluster 전체를 판단하고 관리하는 영역.
 * Desired State 유지
 * Worker Node 관리
 
-- Control Plane
-- 무엇을 실행할까?
-- 몇 개가 필요할까?
-- 어디에서 실행할까?
-- 현재 상태는 정상인가?
+```text
+Control Plane
+├─ 무엇을 실행할까?
+├─ 몇 개가 필요할까?
+├─ 어디에서 실행할까?
+└─ 현재 상태는 정상인가?
+```
 
 ---
 
@@ -583,23 +586,17 @@ Service가 정확히 어떻게 Pod와 연결되는지는 이후 Kubernetes Netwo
 
 각 Component를 하나의 흐름으로 연결하면 다음과 같다.
 
-![사용자가 원하는 상태를 kube-apiserver에 전달하면 etcd가 저장하고 Scheduler가 배치를 정하고 Controller가 상태를 맞추며, Worker Node의 kubelet이 Container Runtime으로 Pod와 Container를 실행하는 구조](./images/kubernetes-basics-8.svg)
+![사용자가 원하는 상태를 kube-apiserver에 전달하면 etcd에 저장되고, Controller가 Pod를 만들고 Scheduler가 Node를 정하고 Worker Node의 kubelet이 Container Runtime으로 Pod를 실행하며, 세 구성요소가 모두 kube-apiserver를 지켜보고 결과를 알리는 구조](./images/kubernetes-basics-8.svg)
 
-각 Component가 따로 움직이는 것처럼 보이지만 전체적으로는 하나의 흐름이다.
+각 Component가 따로 움직이는 것처럼 보이지만 전체적으로는 하나의 흐름이다. Controller, Scheduler, kubelet은 서로 직접 명령하지 않는다. 각자 kube-apiserver를 지켜보다가 자기가 할 일이 생기면 처리하고, 결과를 다시 kube-apiserver에 알린다. 그림에서 세 화살표가 kube-apiserver를 향하는 이유다.
 
-```text
-원하는 상태 전달
-      ↓
-상태 저장
-      ↓
-실행 위치 결정
-      ↓
-실제 Workload 실행
-      ↓
-현재 상태 관찰
-      ↓
-차이 발생 시 조정
-```
+Backend Pod 3개를 유지하는 Deployment를 만든다면 다음 순서로 진행된다. Deployment와 ReplicaSet은 뒤의 Workload Resource에서 다룬다.
+
+1. 사용자가 원하는 상태를 전달하면 kube-apiserver가 요청을 검사하고 etcd에 저장한다.
+2. Deployment Controller가 ReplicaSet을 만들고, ReplicaSet Controller가 Pod 3개를 만든다. 이때 Pod에는 아직 Node가 정해져 있지 않다.
+3. Scheduler가 Node가 정해지지 않은 Pod를 찾아 실행할 Node를 정한다.
+4. 그 Node의 kubelet이 자기 Node에 배정된 Pod를 보고 Container Runtime에 실행을 맡긴 뒤, Pod의 상태를 보고한다.
+5. Pod 하나가 사라지면 ReplicaSet Controller가 원하는 상태와의 차이를 확인하고 Pod를 다시 만든다.
 
 ---
 
@@ -875,8 +872,7 @@ ConfigMap / Secret
 
 최종적으로 원하는 상태를 지정한다.
 
-- Backend Pod가
-- 항상 3개 존재해야 한다.
+- Backend Pod가 항상 3개 존재해야 한다.
 
 그 이후 상태 조정은 Kubernetes가 담당한다.
 
@@ -956,6 +952,8 @@ NAME    READY   STATUS    RESTARTS   AGE
 nginx   1/1     Running   0          10s
 ```
 
+`create`는 Resource를 처음 만드는 명령형 방식이다. 선언형으로 관리할 때는 같은 파일에 `kubectl apply -f nginx.yaml`을 사용한다.
+
 대표적인 YAML 구조는 다음과 같다.
 
 ```yaml
@@ -997,6 +995,8 @@ spec:
 ### spec
 
 **Resource의 Desired State**
+
+ConfigMap과 Secret처럼 `spec` 없이 `data`에 값을 적는 Resource도 있다.
 
 개념적으로 보면 다음과 같다.
 
@@ -1051,7 +1051,7 @@ kubectl [command] [TYPE] [NAME] [flags]
 
 | 명령 | 의미 | 기본 형태 |
 | --- | --- | --- |
-| apply (생성) | 파일이나 표준입력(stdin)으로 리소스에 구성 변경 사항을 적용한다. | `kubectl apply -f FILENAME [flags]` |
+| apply (생성, 변경) | 파일이나 표준입력(stdin)으로 리소스에 구성 변경 사항을 적용한다. | `kubectl apply -f FILENAME [flags]` |
 | create (생성) | 파일이나 표준입력에서 하나 이상의 리소스를 생성한다. | `kubectl create -f FILENAME [flags]` |
 
 **yaml 파일의 리소스 생성**
@@ -1063,7 +1063,7 @@ $ kubectl apply -f nginx-deployment.yaml
 deployment.apps/nginx created
 ```
 
-`create`로도 만들 수 있다. 두 명령은 각각 리소스가 없는 상태에서 실행한 결과이고, 이미 있는 리소스에 `create`를 실행하면 `AlreadyExists` 오류가 난다.
+`create`로도 만들 수 있다. 앞에서 본 관리 방식으로 나누면 `apply`는 선언형, `create`는 명령형이다. `apply`는 리소스가 없으면 만들고, 있으면 바뀐 부분만 반영한다. 위와 아래의 출력은 각각 리소스가 없는 상태에서 실행한 결과이고, 이미 있는 리소스에 `create`를 실행하면 `AlreadyExists` 오류가 난다.
 
 ```console
 $ kubectl create -f nginx-deployment.yaml

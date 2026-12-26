@@ -572,6 +572,8 @@ Client
    ▼
 Load Balancer
    │
+   ▼
+여러 대의 Server
    ├── Server A
    ├── Server B
    └── Server C
@@ -627,7 +629,16 @@ Client → Cache
 
 #### Uniform Interface
 
-REST API는 서비스 전체에서 일관된 인터페이스를 사용해야 한다. 예를 들어 User API가 `GET /users/10`인데 Product API는 `/getProduct?id=10`처럼 전혀 다른 규칙으로 만들어져 있다면 API를 사용하는 입장에서 구조를 예측하기 어렵다. REST에서는 Resource와 HTTP 표준을 중심으로 일관성 있는 인터페이스를 만들려고 한다. 대표적인 규칙은 다음과 같다.
+REST에서 Uniform Interface는 다음 네 가지 조건으로 이루어진다.
+
+- Resource를 URI로 식별한다.
+- Representation으로 Resource를 조작한다.
+- 메시지만 보고 처리 방법을 알 수 있게 한다(self-descriptive message). HTTP에서는 Method, Status Code, `Content-Type` 같은 Header가 이 정보를 담는다.
+- 응답에 담긴 링크로 다음 행동을 안내한다(HATEOAS).
+
+이 글의 JSON 예시에는 링크가 없으므로 마지막 조건까지 지킨 것은 아니다.
+
+아래 규칙은 이 네 가지 조건 자체가 아니라, HTTP API를 일관되게 만들기 위해 널리 쓰는 관례다. 예를 들어 User API가 `GET /users/10`인데 Product API는 `/getProduct?id=10`처럼 전혀 다른 규칙으로 만들어져 있다면 API를 사용하는 입장에서 구조를 예측하기 어렵다. 그래서 Resource와 HTTP 표준을 중심으로 일관성 있는 인터페이스를 만들려고 한다. 대표적인 관례는 다음과 같다.
 
 ##### Resource는 명사로 표현한다.
 
@@ -767,6 +778,8 @@ Client
    ▼
 API Gateway
    │
+   ▼
+내부 서비스
    ├─ User Service
    ├─ Order Service
    ├─ Payment Service

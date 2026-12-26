@@ -357,7 +357,9 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
 | Rook Ceph | 1.12.3 |
 | Kubeflow | 1.7.0 |
 
-두 표는 OpenTofu를 빼면 K-PaaS v1.5.0 가이드의 버전과 같다. 그 가이드에는 OpenTofu 자리에 Terraform 1.3.4가 있다. v1.6.1 가이드에는 Kubespray 2.27.0, Kubernetes 1.31.4로 적혀 있다. **방화벽: Control Plane 노드** (필수 설정)
+두 표는 OpenTofu를 빼면 K-PaaS v1.5.0 가이드의 버전과 같다. 그 가이드에는 OpenTofu 자리에 Terraform 1.3.4가 있다. v1.6.1 가이드에는 Kubespray 2.27.0, Kubernetes 1.31.4로 적혀 있다.
+
+**방화벽: Control Plane 노드** (필수 설정)
 
 | 프로토콜 | 포트 | 용도 |
 | --- | --- | --- |
@@ -382,7 +384,9 @@ pem 파일의 권한을 **$ chmod 600 {pem파일}** 명령을 입력하여 파�
 | TCP | 30000-32767 | NodePort Services |
 | UDP | 4789 | Calico networking VXLAN |
 
-10255는 K-PaaS 가이드의 표에 있지만, 가이드의 설치 스크립트는 인증 없이 읽을 수 있는 이 포트를 꺼 둔다(`kube_read_only_port: 0`). **쿠버네티스 서비스의 External IP** (필수 설정)
+10255는 K-PaaS 가이드의 표에 있지만, 가이드의 설치 스크립트는 인증 없이 읽을 수 있는 이 포트를 꺼 둔다(`kube_read_only_port: 0`).
+
+**쿠버네티스 서비스의 External IP** (필수 설정)
 
 - 포털 서비스를 Ingress로 외부에 노출하려면 Ingress Nginx Controller가 쓸 네트워크 인터페이스를 1개 만들고 Public IP를 할당해야 한다.
 - 가이드에는 NHN Cloud와 KT Cloud의 설정 예시가 있다.
@@ -487,7 +491,7 @@ export INGRESS_NGINX_PRIVATE_IP=
 | `ETCD1_NODE_HOSTNAME`, `ETCD1_NODE_PRIVATE_IP` | (생략) | 컨트롤 플레인이 2개 이상이고 `ETCD_TYPE`이 external일 때만 넣는다 |
 | `ETCD{n}_NODE_HOSTNAME`, `ETCD{n}_NODE_PRIVATE_IP` | (생략) | 위와 같다 |
 | `MASTER1_NODE_HOSTNAME` | `edu{교육생번호}-cluster1` | 컨트롤 플레인 노드 이름 |
-| `MASTER1_NODE_PUBLIC_IP` | `###.###.###.###` | 컨트롤 플레인 노드의 플로팅 IP |
+| `MASTER1_NODE_PUBLIC_IP` | `<공인 IP>` | 컨트롤 플레인 노드의 플로팅 IP |
 | `MASTER1_NODE_PRIVATE_IP` | `192.168.1.###` | 컨트롤 플레인 노드의 사설 IP |
 | `MASTER{n}_NODE_HOSTNAME`, `MASTER{n}_NODE_PRIVATE_IP` | (생략) | 컨트롤 플레인이 2개 이상일 때만 넣는다 |
 | `KUBE_WORKER_HOSTS` | `3` | 워커 노드 수 |
@@ -502,7 +506,11 @@ export INGRESS_NGINX_PRIVATE_IP=
 | `METALLB_IP_RANGE` | `192.168.1.150-192.168.1.160` | MetalLB가 쓸 IP 대역 |
 | `INGRESS_NGINX_PRIVATE_IP` | `192.168.1.###` | Ingress Nginx Controller가 쓸 사설 IP |
 
-v1.6.0부터는 마지막 변수의 이름이 `INGRESS_NGINX_IP`다.
+v1.6.0부터는 위 표의 마지막 변수 이름이 `INGRESS_NGINX_IP`다. v1.6.1부터는 아래 변수도 넣어야 한다. 비워 두거나 `Y`, `N`이 아닌 값을 넣으면 설치 스크립트가 멈춘다.
+
+| 변수 | 입력값 | 뜻 |
+| --- | --- | --- |
+| `INSTALL_KYVERNO` | `Y` | Kyverno를 설치해 Pod 보안 표준(PSS)과 네임스페이스 사이의 네트워크 격리 정책을 적용할지 정한다 |
 
 ##### 쉘 스크립트 배포
 
@@ -559,7 +567,9 @@ ingress-nginx-controller-admission   ClusterIP      <CLUSTER-IP>   <none>       
 
 ##### 클러스터 설치 확인
 
-설치된 클러스터는 아래와 같이 확인해볼 수 있다. Kubernetes Node 확인
+설치된 클러스터는 아래와 같이 확인해볼 수 있다.
+
+Kubernetes Node 확인
 
 ```console
 ubuntu@edu1-cluster1:~$ kubectl get nodes
@@ -725,7 +735,9 @@ K8S_MASTER_NODE_IP : 기존 플로팅 IP
 IAAS_TYPE : 4 #(nhn cloud에 할당된 번호)
 HOST_DOMAIN : 새로붙인 네트워크 인터페이스의 플로팅 IP
 
-이때, host_domain 에서 ip 주소 뒤에 **.nip.io**를 붙이게 되면 "DNS 설정 없이도" 바로 도메인처럼 쓸 수 있게된다. **$ kubectl get pods -n {네임스페이스명}**을 통해서 설치된 리소스가 정상적으로 동작하는지를 확인하자. ingress를 조회하면 .nip.io가 붙은 주소를 볼 수 있다.
+이때, host_domain 에서 ip 주소 뒤에 **.nip.io**를 붙이게 되면 "DNS 설정 없이도" 바로 도메인처럼 쓸 수 있게된다.
+
+**$ kubectl get pods -n {네임스페이스명}**을 통해서 설치된 리소스가 정상적으로 동작하는지를 확인하자. ingress를 조회하면 .nip.io가 붙은 주소를 볼 수 있다.
 
 ```console
 $ kubectl get pods -n keycloak

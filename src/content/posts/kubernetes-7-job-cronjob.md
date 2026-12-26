@@ -17,6 +17,8 @@ job에서는 **수행하는 일이나, 횟수, 방식 등**을 설정할 수 있
 
 ### 생성
 
+아래 세 예제는 Job 이름이 모두 `secloudit-job`이다. 하나를 실행해 아래의 조회 명령으로 확인한 뒤, 지우고 다음 예제를 실행한다.
+
 **job 실행 당시 시점을 로그로 출력**
 
 ```bash
@@ -28,6 +30,7 @@ $ kubectl create job secloudit-job --namespace secloudit-namespace --image=busyb
 **10초 동안 대기하는 job 수행**
 
 ```bash
+$ kubectl delete job secloudit-job --namespace secloudit-namespace
 $ kubectl create job secloudit-job --namespace secloudit-namespace --image=busybox -- sleep 10
 ```
 
@@ -35,6 +38,7 @@ $ kubectl create job secloudit-job --namespace secloudit-namespace --image=busyb
 **지정한 문구 출력**
 
 ```bash
+$ kubectl delete job secloudit-job --namespace secloudit-namespace
 $ kubectl create job secloudit-job --namespace secloudit-namespace --image=busybox -- echo "Platform as a service!"
 ```
 
@@ -72,12 +76,18 @@ $ kubectl logs secloudit-job-kjvdp --namespace secloudit-namespace
 Mon Oct 27 01:58:21 UTC 2025
 ```
 
-종료된 Pod의 로그를 조회하면 `date`의 실행 결과가 출력된 것을 확인할 수 있다.
+첫 번째 예제로 만든 Pod의 로그를 조회하면 `date`의 실행 결과가 출력된 것을 확인할 수 있다.
 
 > 1회성 로깅이기 때문에 **-f** 옵션을 통해서 지속적으로 볼 필요는 없다.
 
 
 ### YAML 파일 배포를 통한 여러 기능 수행
+
+여기서도 Job 이름이 모두 같다. Job의 파드 템플릿은 만든 뒤 바꿀 수 없어 그대로 적용하면 거부되므로, 예제마다 앞의 Job을 지우고 배포한다.
+
+```bash
+$ kubectl delete job secloudit-job --namespace secloudit-namespace
+```
 
 ```yaml
 # 실습4) Job(단일잡)
@@ -245,7 +255,11 @@ Job History Limit의 기본값은 성공한 Job이 3개, 실패한 Job이 1개�
 
 #### 상황 1. date 는 무엇인가?
 
+아래 예제들은 CronJob 이름이 모두 `secloudit-cronjob`이므로, 앞에서 만든 CronJob을 지우고 실행한다. CronJob을 지우면 그 CronJob이 만든 Job과 Pod도 함께 지워진다.
+
 ```bash
+$ kubectl delete cronjob secloudit-cronjob --namespace secloudit-namespace
+
 # kubectl create cronjob {CRON_JOB_NAME} --namespace {NAMESPACE_NAME} --image={IMAGE_NAME}:{VERSION} --schedule={SCHEDULE} -- {COMMAND, ARGS, OPTIONS}
 $ kubectl create cronjob secloudit-cronjob --namespace secloudit-namespace --image=busybox --schedule="*/1 * * * *" -- date
 ```
@@ -276,6 +290,7 @@ Mon Oct 27 02:25:05 UTC 2025
 #### 상황 2. 수행이 시작되면 10초 동안 대기하는 작업
 
 ```bash
+$ kubectl delete cronjob secloudit-cronjob --namespace secloudit-namespace
 $ kubectl create cronjob secloudit-cronjob --namespace secloudit-namespace --image=busybox --schedule="*/1 * * * *" -- sleep 10
 ```
 
@@ -292,6 +307,7 @@ secloudit-cronjob-29358869-vzb8b   0/1     Completed   0          39s
 #### 상황 3. 지정된 문구 출력
 
 ```bash
+$ kubectl delete cronjob secloudit-cronjob --namespace secloudit-namespace
 $ kubectl create cronjob secloudit-cronjob --namespace secloudit-namespace --image=quay.io/prometheus/busybox --schedule="*/1 * * * *" -- echo "Platform as a service!"
 ```
 
@@ -342,7 +358,12 @@ spec:
 
 - echo 사용방법 인지하기
 
-`kubectl apply -f {cronjob.yaml파일 명}` 을 입력하여 배포
+앞의 CronJob을 지운 뒤 `kubectl apply -f {cronjob.yaml파일 명}` 을 입력하여 배포
+
+```bash
+$ kubectl delete cronjob secloudit-cronjob --namespace secloudit-namespace
+$ kubectl apply -f cronjob.yaml
+```
 
 ```console
 $ kubectl get pod --namespace secloudit-namespace

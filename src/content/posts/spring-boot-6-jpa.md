@@ -44,11 +44,11 @@ public void changeName(
 
 ```sql
 UPDATE users
-SET name = ?
+SET email = ?, name = ?
 WHERE id = ?;
 ```
 
-심지어 변경한 객체를 다시 `userRepository.save(user);` 하지도 않았다. 그런데 Transaction이 정상적으로 종료되면 Database의 `name`이 변경될 수 있다. 우리가 한 일이라고는 `user.changeName(newName);`으로 **Java Object의 상태를 변경한 것뿐이다.** 어떻게 객체의 변경이 Database의 변경으로 이어지는 걸까? 이번 글에서는 이 질문을 중심으로 JPA를 살펴본다.
+심지어 변경한 객체를 다시 `userRepository.save(user);` 하지도 않았다. 그런데 Transaction이 정상적으로 종료되면 Database의 `name`이 변경될 수 있다. 우리가 한 일이라고는 `user.changeName(newName);`으로 **Java Object의 상태를 변경한 것뿐이다.** 어떻게 객체의 변경이 Database의 변경으로 이어지는 걸까? 이번 글에서는 이 질문을 중심으로 JPA를 살펴본다. 이름만 바꿨는데 SQL에 `email`도 들어 있는 이유는 Dirty Checking에서 설명한다.
 
 ---
 
@@ -193,14 +193,15 @@ Hibernate는 실제로 Entity의 상태를 관리하고, 필요한 SQL을 만들
 
 ```text
 JPA
+ORM 표준
  │
- │ 표준
  ▼
 Hibernate
+JPA 구현체
  │
- │ 구현
  ▼
 JDBC
+DB 통신 API
  │
  ▼
 Database
@@ -336,7 +337,7 @@ public enum ProductStatus {
 }
 ```
 
-그러면 Database에는 `ON_SALE`, `SOLD_OUT`, DISCONTINUED처럼 값 자체가 저장된다. Enum 순서를 숫자로 저장하는 `ORDINAL`은 Enum의 순서가 바뀌면 기존 데이터의 의미까지 달라질 수 있기 때문에 일반적으로 `STRING`을 사용하는 편이 안전하다. 여기까지 보면 JPA가 Java Field와 DB Column을 연결한다는 것은 이해할 수 있다. 하지만 실제 Application의 객체는 혼자 존재하지 않는다.
+그러면 Database에는 `ON_SALE`, `SOLD_OUT`, `DISCONTINUED`처럼 값 자체가 저장된다. Enum 순서를 숫자로 저장하는 `ORDINAL`은 Enum의 순서가 바뀌면 기존 데이터의 의미까지 달라질 수 있기 때문에 일반적으로 `STRING`을 사용하는 편이 안전하다. 여기까지 보면 JPA가 Java Field와 DB Column을 연결한다는 것은 이해할 수 있다. 하지만 실제 Application의 객체는 혼자 존재하지 않는다.
 
 **객체는 다른 객체와 관계를 가진다.**
 
@@ -373,6 +374,7 @@ Database에서는 아주 자연스럽다. 그런데 Java Entity에서도 이 관
 @Entity
 public class Product {
 
+    @Id
     private Long id;
 
     private String name;
@@ -433,7 +435,7 @@ public class Product {
 }
 ```
 
-이제 `Product`는 `userId`라는 숫자를 가지고 있지 않는다. 대신 실제 `User` 객체를 참조한다. Database 구조는 그대로다. Database에서는 여전히 `products.user_id`라는 Foreign Key가 `users.id`를 가리킨다. JPA는 이 두 표현을 연결한다.
+이제 `Product`는 `userId`라는 숫자를 가지고 있지 않다. 대신 실제 `User` 객체를 참조한다. Database 구조는 그대로다. Database에서는 여전히 `products.user_id`라는 Foreign Key가 `users.id`를 가리킨다. JPA는 이 두 표현을 연결한다.
 
 | 구분 | 참조하는 쪽 | 참조되는 쪽 |
 | --- | --- | --- |
@@ -683,8 +685,7 @@ User.products도 함께 변경
 → 현재 Java Object 상태의 일관성 유지
 ```
 
-**DB에 관계를 두 번 저장하는 것이 아니다.**
->실제 데이터베이스에는 연관관계의 주인만을 기준으로 반영된다.
+**DB에 관계를 두 번 저장하는 것이 아니다.** 실제 데이터베이스에는 연관관계의 주인만을 기준으로 반영된다.
 
 이 구분이 양방향 연관관계를 이해할 때 가장 중요하다.
 
@@ -827,12 +828,7 @@ Java에서 객체만 생성한 상태는 **비영속**이다.
 User user = new User("Alice");
 ```
 
-아직 JPA는 이 객체를 관리하지 않는다.
-
-- Java Heap
-- User
-
-이 Entity를 `em.persist(user);`로 Persistence Context에 등록하거나 `em.find(User.class, 1L);`로 Database에서 조회하면 **영속 상태**가 된다.
+이 객체는 Java Heap에만 있고, 아직 JPA의 관리 대상이 아니다. 이 Entity를 `em.persist(user);`로 Persistence Context에 등록하거나 `em.find(User.class, 1L);`로 Database에서 조회하면 **영속 상태**가 된다.
 
 ![Persistence Context 안에 id가 1인 User가 들어 있는 모습](./images/spring-boot-6-jpa-5.svg)
 
@@ -953,11 +949,13 @@ Bob
 
 ```sql
 UPDATE users
-SET name = 'Bob'
-WHERE id = 1;
+SET email = ?, name = ?
+WHERE id = ?;
 ```
 
 이것이 **Dirty Checking**, 변경 감지다. 따라서 JPA의 수정에서는 **UPDATE Method를 호출했는가?**보다 **현재 객체가 Managed Entity이고 그 상태가 변경되었는가?**가 중요하다. 그래서 이미 Managed 상태인 Entity는 수정 후 무조건 `userRepository.save(user);`를 다시 호출할 필요가 없다.
+
+이름만 바꿨지만 Hibernate는 기본으로 수정할 수 있는 컬럼을 모두 UPDATE에 넣는다. 바뀐 컬럼만 넣으려면 Entity에 `@DynamicUpdate`를 붙인다.
 
 ---
 
@@ -1066,12 +1064,9 @@ Spring Data JPA
       │
       ▼
 EntityManager
+JPA API, 구현은 Hibernate
       │
-      ▼
-Persistence Context
-      │
-      ▼
-Hibernate
+      └─ Persistence Context: Entity를 보관하고 상태를 추적
       │
       ▼
 JDBC
@@ -1080,7 +1075,7 @@ JDBC
 Database
 ```
 
-즉 Spring Data JPA가 EntityManager나 Persistence Context를 없앤 것이 아니다. 개발자가 편하게 사용할 수 있도록 그 위에 Repository라는 추상화를 제공한 것이다.
+즉 Spring Data JPA가 EntityManager나 Persistence Context를 없앤 것이 아니다. 개발자가 편하게 사용할 수 있도록 그 위에 Repository라는 추상화를 제공한 것이다. Hibernate는 EntityManager 아래에 따로 있는 단계가 아니라 EntityManager와 Persistence Context를 구현한 것이다.
 
 ```text
 JpaRepository
@@ -1408,7 +1403,6 @@ Spring Data JPA는 그 위에서 Repository 사용을 한 단계 더 추상화�
 
 ```text
 우리가 작성하는 코드
-
 Service
 Repository
 Entity
@@ -1416,20 +1410,20 @@ Object Relationship
 
         ↓
 
-Spring Data JPA / JPA
-
-EntityManager
-Persistence Context
+Spring Data JPA
 
         ↓
 
-Hibernate
+EntityManager, Persistence Context
+JPA API, 구현은 Hibernate
+
+        ↓
+
 JDBC
 
         ↓
 
 Database
-
 Table
 Foreign Key
 ```

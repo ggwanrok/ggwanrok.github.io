@@ -27,7 +27,9 @@ docker compose up -d
 최신 Spring Boot 애플리케이션 실행
 ```
 
-이번 작업에서 핵심은 단순히 Dockerfile을 작성한 것이 아니라, GitHub Repository, GitHub Actions, GHCR, EC2, Docker Compose를 연결해 하나의 배포 파이프라인을 구성했다는 점이다. 각 구성 요소의 역할은 다음과 같다.
+이번 작업에서 핵심은 단순히 Dockerfile을 작성한 것이 아니라, GitHub Repository, GitHub Actions, GHCR, EC2, Docker Compose를 연결해 하나의 배포 파이프라인을 구성했다는 점이다.
+
+각 구성 요소의 역할은 다음과 같다.
 
 ```text
 Dockerfile

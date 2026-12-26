@@ -81,15 +81,23 @@ BM25는 단어의 등장 빈도와 문서 전체에서의 희소성과 문서 �
 - 단어가 전체 문서에는 드문가?
 - 문서가 너무 길어서 단어가 많이 포함된 것은 아닌가?
 
-그래서 오류 코드와 제품 번호와 조항 번호처럼 정확한 문자열이 중요한 검색에 강하다. 반대로 `신청`, `등록`, `접수`처럼 표현이 다른 단어를 같은 의미로 연결하지는 못한다. 다음 질문을 생각해 보자.
+그래서 오류 코드와 제품 번호와 조항 번호처럼 정확한 문자열이 중요한 검색에 강하다. 반대로 `신청`, `등록`, `접수`처럼 표현이 다른 단어를 같은 의미로 연결하지는 못한다.
+
+한국어 문서에서는 단어를 나누는 방법도 중요하다. 공백으로만 자르면 조사가 붙은 `휴가를`과 `휴가`가 서로 다른 단어가 되어 BM25가 둘을 잇지 못한다. 문서를 색인할 때와 질문을 처리할 때 모두 형태소 분석기를 써야 같은 단어로 잡힌다.
+
+다음 질문을 생각해 보자.
 
 > HTTP 429 오류가 발생하는 조건은?
 
-이 질문에서는 429라는 오류 코드가 핵심이다. 정확한 문자열을 찾는 Keyword Search가 적합할 수 있다. 반대로 다음 질문은 표현이 다양할 수 있다.
+이 질문에서는 429라는 오류 코드가 핵심이다. 정확한 문자열을 찾는 Keyword Search가 적합할 수 있다.
+
+반대로 다음 질문은 표현이 다양할 수 있다.
 
 > 휴가를 등록하는 방법이 궁금해.
 
-문서가 연차, 신청, 결재라는 표현을 사용한다면 단어가 정확하게 일치하지 않을 수 있다. 이때는 Vector Search가 더 유리할 수 있다. 두 검색 방식은 서로 다른 강점을 가진다.
+문서가 연차, 신청, 결재라는 표현을 사용한다면 단어가 정확하게 일치하지 않을 수 있다. 이때는 Vector Search가 더 유리할 수 있다.
+
+두 검색 방식은 서로 다른 강점을 가진다.
 
 ```text
 Vector Search
@@ -109,13 +117,15 @@ Vector Search와 Keyword Search를 함께 사용하는 방식이 Hybrid Search�
 
 > SKA-3928 배터리 교체 방법
 
-SKA-3928은 정확한 문자열 검색이 필요하고, 배터리 교체 방법은 의미 검색이 필요하다. Hybrid Search는 두 검색 결과를 합친 뒤 중복을 제거하고 최종 순위를 다시 계산한다.
+SKA-3928은 정확한 문자열 검색이 필요하고, 배터리 교체 방법은 의미 검색이 필요하다.
+
+Hybrid Search는 두 검색 결과를 합친 뒤 중복을 제거하고 최종 순위를 다시 계산한다.
 
 ```pseudo
 dense_results = dense_search(question, top_k = 10)
 sparse_results = keyword_search(question, top_k = 10)
 
-candidates = merge_by_document_id(
+candidates = merge_by_chunk_id(
     dense_results,
     sparse_results
 )
@@ -123,6 +133,8 @@ candidates = merge_by_document_id(
 results = rerank(question, candidates)
 return results.take(5)
 ```
+
+검색 단위가 Chunk이므로 결과를 합치는 키도 Chunk ID다. 문서 ID로 합치면 같은 문서에서 나온 서로 다른 Chunk 가운데 하나만 남는다.
 
 두 검색기의 Score 범위가 다를 수 있기 때문에 Score를 단순히 더하면 안 된다. Score를 정규화하거나 결과의 순위를 이용해 결합하는 방법을 사용할 수 있다.
 
@@ -151,7 +163,7 @@ combined_score = dense_score + sparse_score
         ↓
 순위 기반 결합
         ↓
-중복 문서 제거
+중복 Chunk 제거
         ↓
 최종 후보
 ```
@@ -172,7 +184,9 @@ Top-K는 검색 결과를 몇 개 가져올지 결정한다.
 Top-K Chunk
 ```
 
-Top-K가 너무 작으면 필요한 문서를 놓칠 수 있다. 반대로 너무 크면 질문과 관계없는 문서가 Context에 포함되고 입력 토큰과 비용이 증가한다. Similarity Threshold는 일정 기준보다 낮은 결과를 제외하는 값이다.
+Top-K가 너무 작으면 필요한 문서를 놓칠 수 있다. 반대로 너무 크면 질문과 관계없는 문서가 Context에 포함되고 입력 토큰과 비용이 증가한다.
+
+Similarity Threshold는 일정 기준보다 낮은 결과를 제외하는 값이다.
 
 ```pseudo
 candidates = search(question, top_k = 10)
@@ -221,7 +235,9 @@ Top-K를 작게 고정하면 정답 문서를 놓칠 수 있다. 반대로 검�
 - 휴가 규정 FAQ
 - 휴가 규정 복사본
 
-검색 결과는 네 개지만 사실상 같은 내용일 수 있다. MMR(Maximal Marginal Relevance)은 질문과의 관련성뿐만 아니라 결과 간 다양성도 함께 고려한다.
+검색 결과는 네 개지만 사실상 같은 내용일 수 있다.
+
+MMR(Maximal Marginal Relevance)은 질문과의 관련성뿐만 아니라 결과 간 다양성도 함께 고려한다.
 
 ```text
 MMR
@@ -380,4 +396,6 @@ Vector Search
 → Metadata Filter와 인증 흐름 확인
 ```
 
-이렇게 실패 원인과 개선 모듈을 연결해야 Retrieval Pipeline이 기능의 모음이 아니라 판단 가능한 구조가 된다. 다음 글에서는 검색된 문서가 있어도 답변이 틀리는 이유와 근거 있는 Generation을 살펴보자.
+이렇게 실패 원인과 개선 모듈을 연결해야 Retrieval Pipeline이 기능의 모음이 아니라 판단 가능한 구조가 된다.
+
+다음 글에서는 검색된 문서가 있어도 답변이 틀리는 이유와 근거 있는 Generation을 살펴보자.

@@ -74,7 +74,7 @@ public class UserController {
 
     private UserService userService;
 
-    public User getUser(Long id) {
+    public UserResponse getUser(Long id) {
         return userService.getUser(id);
     }
 }
@@ -357,7 +357,7 @@ Spring에서는 이 역할까지 Framework가 가져간다. 여기서 **IoC**가
 
 ```java
 UserRepository repository =
-        new UserRepository();
+        new UserRepositoryImpl();
 
 UserService service =
         new UserService(repository);
@@ -444,16 +444,16 @@ IoC는 하나의 **원칙**이다. 그렇다면 실제로 객체를 생성하고
 
 ![Spring IoC Container 안에서 UserController, UserService, UserRepository Bean이 차례로 의존하는 구조](./images/spring-boot-3-ioc-di-1.svg)
 
-Spring Container가 담당하는 일을 크게 보면 다음과 같다.
+Spring Container가 담당하는 일을 크게 보면 다음과 같다. 순서는 생성자 주입을 기준으로 한 것이다. 필드 주입과 Setter 주입은 객체를 만든 뒤에 의존 Bean을 넣는다. 주입 방식은 아래의 DI 방식에서 다룬다.
 
 ```text
-Bean 생성
-     │
-     ▼
 의존 관계 확인
      │
      ▼
-DI
+필요한 Bean 먼저 생성
+     │
+     ▼
+주입하면서 Bean 생성
      │
      ▼
 Bean 보관 및 제공
@@ -567,12 +567,7 @@ public class StockService {
 }
 ```
 
-생성자를 보면 바로 알 수 있다.
-
-- StockService를 만들기 위해서는
-- StockRepository가 필요하다.
-
-즉 객체가 가진 **필수 의존성**이 생성자에 명확하게 나타난다. Spring은 `StockService` Bean을 생성할 때 필요한 `StockRepository` Bean을 찾아 전달한다.
+생성자를 보면 `StockService`를 만들 때 `StockRepository`가 필요하다는 것을 바로 알 수 있다. 즉 객체가 가진 **필수 의존성**이 생성자에 명확하게 나타난다. Spring은 `StockService` Bean을 생성할 때 필요한 `StockRepository` Bean을 찾아 전달한다.
 
 ```text
 StockRepository Bean
@@ -677,7 +672,7 @@ public class StockService {
 }
 ```
 
-코드는 굉장히 간단하다. 하지만 의존성이 생성자에 드러나지 않는다. `new StockService();`라는 코드만 보면 아무런 의존성이 없는 객체처럼 보이지만, 실제로는 `StockRepository` 없이는 정상적으로 동작하지 않는다. 또한 Field를 `final`로 두기 어렵고, Spring Container 없이 순수 Java 객체로 테스트하기도 상대적으로 불편하다. 그래서 일반적인 Application 코드에서는 **생성자 주입을 더 권장**한다.
+코드는 굉장히 간단하다. 하지만 의존성이 생성자에 드러나지 않는다. `new StockService();`라는 코드만 보면 아무런 의존성이 없는 객체처럼 보이지만, 실제로는 `StockRepository` 없이는 정상적으로 동작하지 않는다. 또한 Field를 `final`로 둘 수 없고, Spring Container 없이 순수 Java 객체로 테스트하기도 상대적으로 불편하다. 그래서 일반적인 Application 코드에서는 **생성자 주입을 더 권장**한다.
 
 ---
 
@@ -842,13 +837,16 @@ Component Scan
 Bean 대상 탐색
       │
       ▼
-Bean 생성
+Bean 정의 등록
       │
       ▼
-의존 관계 확인
+생성자를 보고 필요한 Bean 확인
       │
       ▼
-DI
+필요한 Bean 먼저 생성
+      │
+      ▼
+주입하면서 Bean 생성
       │
       ▼
 Application 준비 완료
@@ -1028,12 +1026,7 @@ BService
 
 > **왜 A와 B가 서로 없으면 존재할 수 없는 구조가 되었을까?**
 
-순환 참조는 객체의 책임과 의존 관계가 지나치게 얽혀 있다는 신호일 수 있다.
-
-- A가 B에 의존
-- B도 A에 의존
-
-한다면 다음 방법을 고려할 수 있다.
+순환 참조는 객체의 책임과 의존 관계가 지나치게 얽혀 있다는 신호일 수 있다. A와 B가 서로 의존한다면 다음 방법을 고려할 수 있다.
 
 - 공통 책임을 다른 객체로 분리하거나
 - 의존 관계의 방향을 다시 잡거나
@@ -1063,7 +1056,6 @@ public class UserService {
 
 Spring은 실행 중에 다음과 같은 정보를 알아야 한다.
 
-- 이 Class가 Bean 대상인가?
 - 어떤 생성자가 존재하는가?
 - 생성자의 Parameter는 무엇인가?
 - UserRepository Bean이 존재하는가?
@@ -1077,9 +1069,8 @@ Java에서는 이를 가능하게 하는 기능 중 하나로 **Reflection**이 
 지금까지 Spring Container가 다음과 같은 일을 한다고 했다.
 
 - Bean 대상을 찾고
-- 객체를 생성하고
 - 필요한 의존성을 확인하고
-- 다른 Bean을 주입한다.
+- 다른 Bean을 주입하면서 객체를 생성한다.
 
 그런데 생각해보면 이것도 신기하다. 다음 코드가 있다고 하자.
 
@@ -1108,7 +1099,7 @@ Spring은 이 코드를 보고 다음 사실들을 알아내야 한다.
 > 따라서 UserService를 만들기 전에
 > UserRepository가 필요하다.
 
-개발자가 Spring에게 하나씩 알려준 것은 아니다. 그런데 Spring은 어떻게 **Class의 구조를 실행 중에 확인할 수 있을까?** 여기서 Java의 **Reflection**이 등장한다.
+개발자가 Spring에게 하나씩 알려준 것은 아니다. `@Service`가 붙어 있다는 사실은 Component Scan이 `.class` 파일을 읽어 알아낸다. 그렇다면 생성자처럼 **Class의 구조는 실행 중에 어떻게 확인할 수 있을까?** 여기서 Java의 **Reflection**이 등장한다.
 
 ---
 
@@ -1184,7 +1175,7 @@ com.example.service.UserService
 
 #### Annotation 확인하기
 
-먼저 Spring 입장에서 생각해보자. Component Scan을 통해 Class를 찾았다고 하더라도 모든 Class를 Bean으로 만들 필요는 없다. 예를 들어 다음과 같은 Class를 보고 Spring이 관리해야 할 대상인지 구분해야 한다.
+먼저 Spring 입장에서 생각해보자. 모든 Class를 Bean으로 만들 필요는 없으므로 Spring은 관리해야 할 대상을 구분해야 한다. Component Scan은 `MetadataReader`로 `.class` 파일의 Annotation 정보를 읽어 후보를 고른다. 후보를 고르려고 Class를 모두 로딩하지는 않는다. Reflection은 그 뒤에 Constructor를 확인하고 객체를 만드는 단계에서 쓰인다. 예를 들어 다음 Class는 `@Service`가 붙어 있으므로 후보가 된다.
 
 ```java
 @Service
@@ -1192,7 +1183,7 @@ public class UserService {
 }
 ```
 
-Reflection을 이용하면 Class에 특정 Annotation이 존재하는지 확인할 수 있다. 개념적인 코드는 다음과 같다.
+이미 로딩된 Class라면 Reflection으로도 특정 Annotation이 존재하는지 확인할 수 있다. 개념적인 코드는 다음과 같다.
 
 ```java
 Class<?> clazz = UserService.class;
@@ -1201,7 +1192,7 @@ boolean isService =
         clazz.isAnnotationPresent(Service.class);
 ```
 
-결과가 `true`라면 `UserService`에 `@Service`가 존재하므로 관리할 대상이라고 판단할 수 있다. 즉 우리가 코드에 작성한 `@Service`는 단순히 사람에게 보여주는 주석이 아니다. Framework가 Runtime에 읽을 수 있는 **Metadata**로 사용할 수 있다.
+결과가 `true`라면 `UserService`에 `@Service`가 존재한다는 뜻이다. 즉 우리가 코드에 작성한 `@Service`는 단순히 사람에게 보여주는 주석이 아니다. Framework가 Runtime에 읽을 수 있는 **Metadata**로 사용할 수 있다.
 
 ---
 
@@ -1237,10 +1228,6 @@ Reflection으로 조회
 ```
 
 이런 Metadata 활용이 Spring의 여러 Annotation 기반 기능을 이해하는 데 중요하다.
-
-> 다만 Component Scan이 후보를 찾을 때 Class를 모두 로딩해서 Reflection으로 확인하는 것은 아니다.
-> Spring은 `MetadataReader`로 `.class` 파일의 Annotation 정보를 먼저 읽어 대상을 고른다.
-> Reflection은 그 뒤에 Constructor를 확인하고 객체를 만드는 단계에서 쓰인다.
 
 ---
 
@@ -1299,12 +1286,7 @@ UserRepository
 
 ### DI와 Reflection이 연결되는 지점
 
-여기서 앞에서 배운 DI와 연결된다. Spring Container 안에 이미 다음 Bean이 있다고 해보자.
-
-- IoC Container
-- UserRepository Bean
-
-그리고 Reflection으로 `UserService` 생성자를 확인했더니 `UserRepository`가 필요하다는 사실을 알아냈다. 그러면 Container가 관리하고 있는 Bean 중에서 해당 타입을 찾을 수 있다. 개념적으로는 다음과 같은 과정이다.
+여기서 앞에서 배운 DI와 연결된다. Spring Container 안에 `UserRepository` Bean이 이미 있다고 해보자. 그리고 Reflection으로 `UserService` 생성자를 확인했더니 `UserRepository`가 필요하다는 사실을 알아냈다. 그러면 Container가 관리하고 있는 Bean 중에서 해당 타입을 찾을 수 있다. 개념적으로는 다음과 같은 과정이다.
 
 ```text
 UserService 생성 필요
@@ -1410,7 +1392,7 @@ Framework가 생성자가 몇 개인지, 어떤 Parameter가 필요한지, 어�
 
 ```java
 UserRepository repository =
-        new UserRepository();
+        new UserRepositoryImpl();
 
 UserService service =
         new UserService(repository);
@@ -1456,9 +1438,9 @@ Framework에게 넘긴다.
       ▼
 IoC Container
 
-Bean을 생성하고
 의존 관계를 확인하고
-DI하고
+필요한 Bean을 주입하면서
+Bean을 생성하고
 관리한다.
 ```
 

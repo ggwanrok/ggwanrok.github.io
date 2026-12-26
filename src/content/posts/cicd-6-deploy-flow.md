@@ -27,7 +27,7 @@ description: "dev 브랜치에 push한 뒤 서버에 반영되기까지 일어�
 18. docker compose up -d를 실행한다.
 19. 기존 app 컨테이너가 새 이미지 기반으로 교체된다.
 20. MySQL과 RabbitMQ는 volume을 유지한 상태로 계속 동작한다.
-21. Spring Boot 애플리케이션이 최신 버전으로 실행된다.
+21. 새 app 컨테이너에서 Spring Boot 애플리케이션이 시작된다. 정상으로 떴는지는 workflow가 확인하지 않는다.
 
 결과적으로 개발자는 `dev` 브랜치에 코드를 반영하는 것만으로 서버 배포까지 자동화할 수 있다.
 

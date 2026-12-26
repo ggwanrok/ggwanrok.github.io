@@ -102,6 +102,13 @@ Commercial support is available at
 
 > **label 검색 방법**
 
+- 라벨을 붙일 네임스페이스 두 개를 만든다.
+
+```bash
+$ kubectl create namespace secloudit-namespace-a
+$ kubectl create namespace secloudit-namespace-b
+```
+
 - namespace에 label을 부여해줬다면,
 
 ```console
@@ -161,6 +168,8 @@ trainee00               Active   42d
 - ServiceAccount는 Pod가 API 서버와 통신할 때 사용하는 신원이다. 권한은 이 ServiceAccount에 Role이나 ClusterRole을 바인딩해서 부여한다.
 - Pod에 ServiceAccount를 지정하지 않으면 그 네임스페이스의 `default` ServiceAccount가 할당되므로, API 서버를 통해 만든 Pod는 모두 ServiceAccount를 가진다.
 
+이 절의 YAML 템플릿은 필드를 설명하는 예시다. 아래 실습에서는 같은 이름의 리소스를 명령으로 만들므로 템플릿은 적용하지 않는다.
+
 **YAML 템플릿**
 
 ```yaml
@@ -180,6 +189,22 @@ metadata:                                            # 리소스의 메타데이
 ##### 해결방법 1
 
 - 시크릿 리소스 사용
+
+먼저 서비스어카운트를 만든다. 위 YAML 템플릿처럼 `enforce-mountable-secrets` 어노테이션을 켜 둔 서비스어카운트라면, 마운트할 시크릿을 서비스어카운트의 `secrets`에 등록해야 한다. 등록하지 않으면 파드 생성이 거부된다.
+
+```yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    kubernetes.io/enforce-mountable-secrets: "true"
+  name: secloudit-serviceaccount
+  namespace: secloudit-namespace
+secrets:
+- name: secloudit-secret # 파드가 마운트할 시크릿
+```
+
+서비스어카운트의 토큰을 담을 시크릿을 만들어 두면 컨트롤 플레인이 토큰을 발급해 그 시크릿에 채워 넣는다. 가리키는 서비스어카운트가 없으면 이 시크릿은 지워지므로 서비스어카운트를 만든 뒤에 적용한다.
 
 ```yaml
 apiVersion: v1
@@ -203,6 +228,7 @@ spec:
   containers:
   - name: secloudit-container
     image: busybox
+    command: ["sleep", "3600"] # 명령이 없으면 바로 종료되어 재시작을 반복한다
     volumeMounts:
       - name: secloudit-token
         mountPath: "/var/run/secrets/kubernetes.io/serviceaccount"
@@ -213,23 +239,17 @@ spec:
         secretName: secloudit-secret # 사용할 시크릿 객체의 이름 지정
 ```
 
-서비스어카운트의 토큰을 담을 시크릿을 만들어 두면 컨트롤 플레인이 토큰을 발급해 그 시크릿에 채워 넣는다. 이 토큰은 만료되지 않으며, 파드는 해당 시크릿을 마운트해 같은 토큰을 계속 사용한다. 위 YAML 템플릿처럼 `enforce-mountable-secrets` 어노테이션을 켜 둔 서비스어카운트라면, 마운트할 시크릿을 서비스어카운트의 `secrets`에 등록해야 한다. 등록하지 않으면 파드 생성이 거부된다.
-
-```yaml
-apiVersion: v1
-kind: ServiceAccount
-metadata:
-  annotations:
-    kubernetes.io/enforce-mountable-secrets: "true"
-  name: secloudit-serviceaccount
-  namespace: secloudit-namespace
-secrets:
-- name: secloudit-secret # 파드가 마운트할 시크릿
-```
+이 토큰은 만료되지 않으며, 파드는 해당 시크릿을 마운트해 같은 토큰을 계속 사용한다.
 
 ##### 해결방법 2
 
 - projected 볼륨 사용
+
+해결방법 1의 파드와 이름이 같으므로 먼저 지운다.
+
+```bash
+$ kubectl delete pod secloudit-pod --namespace secloudit-namespace
+```
 
 ```yaml
 apiVersion: v1
@@ -242,6 +262,7 @@ spec:
   containers:
   - name: secloudit-container
     image: busybox
+    command: ["sleep", "3600"] # 명령이 없으면 바로 종료되어 재시작을 반복한다
     volumeMounts:
       - name: secloudit-token
         mountPath: "/var/run/secrets/kubernetes.io/serviceaccount"
@@ -355,6 +376,8 @@ PolicyRule:
 ```
 
 ##### 서비스어카운트 생성
+
+앞의 해결방법에서 YAML로 이미 만들었다면 이름이 같아 거부되므로 건너뛴다.
 
 ```bash
 # kubectl create serviceaccount {SERVICE_ACCOUNT_NAME} --namespace {NAMESPACE_NAME}
@@ -490,8 +513,6 @@ $ kubectl describe role secloudit-role --namespace=secloudit-namespace
 ```console
 ubuntu@mgr-cluster1:~$ kubectl create role secloudit-role --verb=get --verb=list --verb=watch --resource=pods --namespace=secloudit-namespace
 role.rbac.authorization.k8s.io/secloudit-role created
-ubuntu@mgr-cluster1:~$ kubectl create serviceaccount secloudit-serviceaccount --namespace=secloudit-namespace
-error: failed to create serviceaccount: serviceaccounts "secloudit-serviceaccount" already exists
 ubuntu@mgr-cluster1:~$ kubectl get role --namespace=secloudit-namespace
 NAME             CREATED AT
 secloudit-role   2025-12-09T06:25:26Z
@@ -505,14 +526,9 @@ PolicyRule:
   pods       []                 []              [get list watch]
 ```
 
-##### 서비스어카운트 생성
-
-```bash
-# kubectl create serviceaccount {SERVICE_ACCOUNT_NAME} --namespace {NAMESPACE_NAME}
-$ kubectl create serviceaccount secloudit-serviceaccount --namespace=secloudit-namespace
-```
-
 ##### 롤바인딩 생성
+
+서비스어카운트는 앞에서 만든 `secloudit-serviceaccount`를 그대로 쓴다.
 
 ```bash
 # kubectl create rolebinding {ROLE_BINDING_NAME} --role={ROLE_NAME} --serviceaccount={NAMESPACE_NAME}:{SERVICE_ACCOUNT_NAME} --namespace={NAMESPACE_NAME}
@@ -609,7 +625,6 @@ metadata:
 rules:
   - apiGroups:
       - ""            # core api
-      - "extensions"
       - "apps"
     resources:
       - "deployments"
@@ -640,6 +655,8 @@ roleRef:
   name: secloudit-role
   apiGroup: rbac.authorization.k8s.io
 ```
+
+이 롤바인딩은 앞에서 만든 `secloudit-rolebinding`과 이름이 같다. 적용하면 대상이 서비스어카운트에서 User `secloudit`로 바뀌어, 서비스어카운트는 이 롤의 권한을 잃는다. 둘 다 권한이 필요하면 `subjects`에 함께 적거나 이름이 다른 롤바인딩을 만든다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251209$ vim role.yaml

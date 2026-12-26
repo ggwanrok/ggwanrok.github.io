@@ -93,10 +93,10 @@ PaaS 시장에는 출발점이 다른 네 부류의 회사와 프로젝트가 �
 | SW, HW 기업 | IBM | Bluemix |
 | IaaS 서비스 벤더 | Google | Google Cloud Platform |
 | IaaS 서비스 벤더 | Amazon | Amazon Web Services |
-| 오픈소스 | Spring | Cloud Foundry |
+| 오픈소스 | VMware (지금은 Cloud Foundry Foundation) | Cloud Foundry |
 | 오픈소스 | CNCF | Kubernetes |
 
 개발 경쟁이 치열해지면서 SaaS가 PaaS에 종속되는 정도도 크게 늘었고, 이를 풀 대안으로 오픈소스 기반의 개방형 클라우드 플랫폼이 주목받았다.
-대표적으로 Cloud Foundry, Stackato(ActiveState), Kubernetes, WSO2, Cloudify(GigaSpaces), Apache Stratos, tsuru가 있다.
+당시 대표적으로 Cloud Foundry, Stackato(ActiveState), Kubernetes, WSO2, Cloudify(GigaSpaces), Apache Stratos, tsuru가 있었다. 이 가운데 Apache Stratos는 2017년 1월에 은퇴해 더는 개발되지 않는다.
 
 > Kubernetes는 그 자체로 모든 것을 갖춘 PaaS는 아니다. 배포, 확장, 로드밸런싱처럼 PaaS와 겹치는 기능을 제공하는 컨테이너 플랫폼이고, PaaS를 만드는 바탕으로 많이 쓰인다.

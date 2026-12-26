@@ -227,6 +227,8 @@ Order Service
       ▼
      Kafka
       │
+      ▼
+   Consumer
       ├─ Notification Service
       └─ Analytics Service
 ```
@@ -372,7 +374,7 @@ HALF_OPEN
 
 #### Circuit Breaker 동작 흐름
 
-정상 상태에서는 요청을 그대로 대상 Service에 전달한다. 이 상태가 `CLOSED`다. 대상 Service의 호출 실패가 반복되기 시작하면 Circuit Breaker는 실패 상태를 기록한다. 실패율이 설정한 기준을 넘어가면 Circuit을 `OPEN` 상태로 변경한다.
+정상 상태에서는 요청을 그대로 대상 Service에 전달한다. 이 상태가 `CLOSED`다. 대상 Service의 호출 실패가 반복되기 시작하면 Circuit Breaker는 실패 상태를 기록한다. 실패율이 설정한 기준 이상이 되면 Circuit을 `OPEN` 상태로 변경한다.
 
 이제 대상 Service에 실제 요청을 보내지 않는다. 호출하는 Service의 Resource 사용을 줄일 수 있고, 장애 상태인 Service에도 복구할 시간을 줄 수 있다. 일정 시간이 지나면 `HALF_OPEN` 상태가 된다. 일부 요청을 실제 Service로 보내 정상적으로 복구됐는지 확인한다. 정상 응답이 확인되면 다시 `CLOSED` 상태로 돌아간다. 전체 흐름을 단순하게 정리하면 다음과 같다.
 
@@ -488,6 +490,8 @@ Order Service
       ▼
      Kafka
       │
+      ▼
+   Consumer
       ├─ Notification Service
       ├─ Analytics Service
       └─ Recommendation Service
@@ -501,6 +505,8 @@ Order Service는 자신에게 발생한 Event를 발행한다. 어떤 Service가
 Order
   ↓
 Kafka
+  ↓
+Consumer
   ├─ Notification
   └─ Analytics
 
@@ -509,6 +515,8 @@ Kafka
 Order
   ↓
 Kafka
+  ↓
+Consumer
   ├─ Notification
   ├─ Analytics
   └─ Recommendation
@@ -540,7 +548,7 @@ Order Service에는 주문이 존재하지만 Inventory Service나 Notification 
 
 ### Transactional Outbox
 
-이 문제를 완화하기 위해 사용할 수 있는 방법 중 하나가 Transactional Outbox Pattern이다. Business Data와 발행해야 할 Event 정보를 같은 Database Transaction 안에 저장한다.
+이 문제를 해결하기 위해 사용할 수 있는 방법 중 하나가 Transactional Outbox Pattern이다. Business Data와 발행해야 할 Event 정보를 같은 Database Transaction 안에 저장한다.
 
 ```text
 BEGIN
@@ -565,7 +573,7 @@ Order DB
       Kafka
 ```
 
-이렇게 하면 주문 Data는 저장됐지만 발행해야 할 Event 정보 자체가 사라지는 상황을 줄일 수 있다. 다만 Outbox를 사용한다고 해서 Message가 반드시 한 번만 전달되는 것은 아니다.
+이렇게 하면 주문 Data는 저장됐지만 발행해야 할 Event 정보 자체가 사라지는 상황을 막을 수 있다. 다만 Outbox를 사용한다고 해서 Message가 반드시 한 번만 전달되는 것은 아니다.
 
 ### 중복 Event와 Idempotency
 
@@ -602,8 +610,10 @@ Event ID 확인
     │
     ├─ YES → 무시
     │
-    └─ NO  → 처리 후 기록
+    └─ NO  → 같은 Transaction에서 처리하고 Event ID 기록
 ```
+
+처리와 기록을 따로 하면 그 사이에 장애가 났을 때 같은 Event를 다시 처리하게 된다. 그래서 처리한 Event ID는 Business Data와 같은 Database Transaction 안에서 기록한다.
 
 Message Broker는 분산 시스템의 복잡성을 없애주는 것이 아니다. 동기 통신에서 발생하던 직접적인 결합을 줄이는 대신 Event 유실, 중복, 순서, 재처리 같은 새로운 문제를 다뤄야 한다.
 
@@ -830,7 +840,7 @@ Client는 Gateway 하나만 바라본다.
 
 ```text
 /api/orders
-/api/products
+/api/inventories
 /api/payments
 /api/members
 ```

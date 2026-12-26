@@ -11,9 +11,9 @@ description: "IaaS, PaaS, SaaS의 차이와 VM, Container 비교, Public부터 M
 
 | 모델 | 사용자가 직접 관리하는 것 | 주로 쓰는 사람 | 통제 범위 |
 |---|---|---|---|
-| SaaS (Software as a Service) | 없음 | 최종 사용자 | 좁다 |
-| PaaS (Platform as a Service) | Applications, Databases | SW 개발자 | 중간 |
-| IaaS (Infrastructure as a Service) | Applications, Security, Databases, Operating Systems | IT 전문가 | 넓다 |
+| SaaS (Software as a Service) | 데이터와 계정, 사용 설정 | 최종 사용자 | 좁다 |
+| PaaS (Platform as a Service) | Applications, 데이터 | SW 개발자 | 중간 |
+| IaaS (Infrastructure as a Service) | Applications, 데이터, 런타임, 미들웨어, Operating Systems, Security | IT 전문가 | 넓다 |
 
 - 클라우드 서비스 모델은 지원하는 서비스 단계 (제공 상태) 에 따른 구분이 존재한다.
 
@@ -46,7 +46,7 @@ VM 기반 가상화(Hypervisor 기반)와 Container 기반 실행 환경을 비�
 ![Hypervisor 방식은 앱마다 Guest OS를 따로 두고, Container 방식은 Guest OS 없이 Container Engine 위에 앱과 라이브러리만 올린다](./images/cloud-services-3.svg)
 
 **1. Hypervisor**
-가상의 컴퓨터 그 자체를 하나의 앱에 제공해주는 것. 으로 이해할 수 있으며, 말 그대로 vm 그 자체를 제공해주는 형태라고 보면 된다.
+물리 서버의 자원을 나눠 여러 가상 머신(VM)을 만들고 실행하는 소프트웨어다. VM마다 자기 OS가 있어 독립된 컴퓨터처럼 동작한다.
 
 AWS의 EC2 서비스와 같이 물리적 하드웨어를 분할하여 제공되는 형태로 이해할 수 있다.
 
@@ -246,7 +246,7 @@ private : 아무나 사용할 수 없음
 > public cloud 의 경우에는 aws와 같이 비용을 지불하고 사용하는 구조로,
 이런 구조는 **사용하는 클라우드 서비스**에 대한 의존성이 큰 편이라고 할 수 있다.
 
-> private cloud 의 경우는 **IaaS 위에서 기업 자체적으로 구축한 클라우드 환경**으로 생각하면 편하다.
+> private cloud 의 경우는 **한 조직만 쓰도록 만든 클라우드 환경**이다.
 이는 사용자가 사용하고자 하는 것들을 끌어와 구축할 수 있게 되기에, public cloud 에서의 의존성 문제를 **일부 해소**해준다.
 
 
@@ -254,7 +254,7 @@ private : 아무나 사용할 수 없음
 - Private과 Public을 같이 사용해 한 서비스로 운영하는 구조
 >보안이 필요한 요소는 Private에, 그렇지 않은 요소는 Public에 둔다.
 
-On-Premise 인프라(또는 Private 클라우드)를 Public 클라우드와 결합해 사용하는 방식이다. 대표 제품으로 AWS Outposts, Azure Stack, Google Cloud Anthos가 있다. 이 가운데 Azure Stack HCI는 Azure Local로, 온프레미스용 Anthos는 GDC Virtual로 이름이 바뀌었다.
+On-Premise 인프라(또는 Private 클라우드)를 Public 클라우드와 결합해 사용하는 방식이다. 대표 제품으로 AWS Outposts, Azure Stack, Google Cloud Anthos가 있다. 이 가운데 Azure Stack HCI는 Azure Local로, 온프레미스용 Anthos는 GDC Virtual을 거쳐 Google Distributed Cloud(software only)로 이름이 바뀌었다.
 
 | 특징 | 내용 |
 |---|---|

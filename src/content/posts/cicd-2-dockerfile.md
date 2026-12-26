@@ -100,6 +100,8 @@ build/libs/solve-sync-spring-server-0.0.1-SNAPSHOT.jar
 
 > Docker 이미지를 빌드할 때 build/libs 디렉토리 안의 jar 파일을 사용한다.
 
+이 방식은 `build/libs`에 jar가 하나일 때만 동작한다. 이 프로젝트의 workflow는 `bootJar`만 실행하므로 jar가 하나만 생긴다. `./gradlew build`로 바꾸면 기본 설정에서는 `-plain.jar`도 함께 만들어져 와일드카드에 파일이 둘 걸린다. 파일이 여러 개일 때 `COPY`의 대상은 `/`로 끝나는 디렉토리여야 하므로, `app.jar`로 복사하는 이 줄은 실패한다.
+
 ---
 
 ### Dockerfile 작성법-4
@@ -160,7 +162,9 @@ ENTRYPOINT ["java", "-jar", "app.jar"]
 java -jar app.jar
 ```
 
-즉, Spring Boot 애플리케이션이 실행된다. 정리하면 이 Dockerfile은 다음과 같은 역할을 한다.
+즉, Spring Boot 애플리케이션이 실행된다.
+
+정리하면 이 Dockerfile은 다음과 같은 역할을 한다.
 
 1. Java 17 실행 환경을 준비한다.
 2. 컨테이너 내부 작업 디렉토리를 /app으로 지정한다.

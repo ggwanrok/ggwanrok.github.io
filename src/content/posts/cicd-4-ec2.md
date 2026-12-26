@@ -26,7 +26,7 @@ GitHub Actions 파일만 작성한다고 자동 배포가 되는 것은 아니�
 ```text
 22
 → SSH 접속용
-→ 가능하면 내 IP 또는 GitHub Actions 접근 방식을 고려해 제한하는 것이 좋다.
+→ GitHub Actions Runner도 이 포트로 접속하므로 내 IP로만 제한하면 배포가 멈춘다.
 
 80
 → HTTP 서비스 제공 시 사용
@@ -42,6 +42,8 @@ GitHub Actions 파일만 작성한다고 자동 배포가 되는 것은 아니�
 → Dozzle 접근 포트
 → 외부 공개는 권장하지 않는다.
 ```
+
+GitHub이 제공하는 기본 Runner는 고정 IP가 없다. GitHub은 Runner의 IP 범위를 공개하지만, 다른 서비스와 함께 쓰는 넓은 범위라서 허용 목록에 넣는 것을 권하지 않는다. 22번 포트의 출발지를 제한하려면 고정 IP를 쓸 수 있는 larger runner나 self-hosted runner가 필요하다.
 
 이번 Compose 설정에서는 Spring Boot 애플리케이션을 다음처럼 바인딩했다.
 
@@ -95,7 +97,9 @@ Ubuntu에서 Docker를 설치하면 기본적으로 Docker 명령 실행에 root
 sudo usermod -aG docker ubuntu
 ```
 
-이후 SSH 재접속을 해야 그룹 권한이 반영된다. 권한 설정이 되어 있지 않으면 다음과 같은 에러가 발생할 수 있다.
+이후 SSH 재접속을 해야 그룹 권한이 반영된다. `docker` 그룹은 root 수준의 권한을 준다. 따라서 GitHub Secrets에 넣은 SSH key가 유출되면 서버 전체의 권한을 내주는 것과 같다.
+
+권한 설정이 되어 있지 않으면 다음과 같은 에러가 발생할 수 있다.
 
 > permission denied while trying to connect to the Docker daemon socket
 
@@ -162,6 +166,7 @@ services:
   rabbitmq:
     image: rabbitmq:3.13-management
     container_name: solvesync-rabbitmq
+    hostname: solvesync-rabbitmq
     environment:
       TZ: Asia/Seoul
     volumes:
@@ -181,6 +186,8 @@ volumes:
   solvesync_mysql:
   solvesync_rabbitmq:
 ```
+
+`mysql:8.0`은 2026년 4월 30일에 지원이 끝났고, `rabbitmq:3.13`은 2024년 9월 30일에 커뮤니티 지원이 끝났다. 새로 만든다면 `mysql:8.4`와 지원 중인 RabbitMQ 4.x(2026년 12월 기준 4.3 이상)를 사용한다. 이미 데이터가 있는 volume을 쓴다면 태그를 바꾸기 전에 업그레이드 절차를 확인해야 한다.
 
 ---
 
@@ -223,6 +230,8 @@ EC2
 /app/config/application.yml
 ```
 
+Spring Boot는 실행한 디렉토리 아래 `config/`에 있는 설정 파일을 읽고, 이 값은 jar 안에 있는 설정보다 우선한다. 실행 디렉토리는 Dockerfile의 `WORKDIR /app`이므로, `/app/config/application.yml`에 두면 따로 옵션을 주지 않아도 적용된다.
+
 `ro`는 read-only를 의미한다. 즉, 컨테이너 내부에서 이 파일을 수정할 수 없도록 읽기 전용으로 마운트한다. 이렇게 구성한 이유는 애플리케이션 이미지와 운영 설정을 분리하기 위해서다. Docker 이미지에는 jar 파일만 포함하고, DB 주소, RabbitMQ 주소, OAuth Secret, JWT Secret 같은 운영 설정은 EC2의 설정 파일에서 관리한다.
 
 ---
@@ -262,7 +271,17 @@ depends_on이 보장하지 않는 것
 → MySQL이 실제로 연결 가능한 상태가 될 때까지 기다린다.
 ```
 
-따라서 더 안정적인 운영을 위해서는 MySQL healthcheck나 Spring Boot의 DB 연결 재시도 설정을 함께 고려할 수 있다.
+MySQL이 준비될 때까지 기다리게 하려면 MySQL에 healthcheck를 넣고, `depends_on`도 `service_healthy` 조건으로 바꿔야 한다. healthcheck만 넣고 위의 짧은 `depends_on`을 그대로 두면 기다리지 않는다.
+
+```yaml
+depends_on:
+  mysql:
+    condition: service_healthy
+  rabbitmq:
+    condition: service_started
+```
+
+더 안정적인 운영을 위해서는 Spring Boot의 DB 연결 재시도 설정도 함께 고려할 수 있다.
 
 ---
 
@@ -307,6 +326,7 @@ volumes:
 rabbitmq:
   image: rabbitmq:3.13-management
   container_name: solvesync-rabbitmq
+  hostname: solvesync-rabbitmq
   environment:
     TZ: Asia/Seoul
   volumes:
@@ -320,6 +340,10 @@ RabbitMQ 컨테이너를 실행하는 설정이다. `rabbitmq:3.13-management` �
 volumes:
   - solvesync_rabbitmq:/var/lib/rabbitmq
 ```
+
+volume만으로는 부족하고 `hostname`도 고정해야 한다. RabbitMQ는 node 이름별로 데이터를 저장하고, node 이름은 기본으로 호스트 이름을 따른다. `hostname`을 정하지 않으면 컨테이너를 새로 만들 때마다 호스트 이름이 바뀌어, volume이 남아 있어도 이전 큐와 메시지를 읽지 못한다. `container_name`은 호스트 이름을 정하지 않는다.
+
+이 글의 처음 예시에는 `hostname`이 빠져 있어 나중에 추가했다. `hostname` 없이 쓰던 volume이 있다면, `hostname`을 넣을 때도 node 이름이 바뀌어 이전 데이터가 이어지지 않는다.
 
 ---
 
@@ -344,6 +368,8 @@ ports:
 ```
 
 외부에서 접근하려면 Nginx에 인증을 붙이거나 SSH 터널링을 사용하는 방식이 더 안전하다.
+
+`docker.sock`을 연결하는 것 자체도 위험하다. `:ro`로 연결해도 Docker API 호출은 막히지 않으므로, Dozzle 컨테이너가 뚫리면 서버의 root 권한을 내주는 것과 같다. 로그가 보이는 것보다 큰 위험이므로 외부에 공개하지 않는 것이 더 중요하다.
 
 ---
 
@@ -407,7 +433,9 @@ spring:
       ddl-auto: update
 ```
 
-다만 `update`도 완전한 운영용 스키마 관리 방식은 아니다. 실제 운영 단계에서는 Flyway나 Liquibase 같은 DB 마이그레이션 도구를 사용하는 것이 더 안전하다. 정리하면 다음과 같다.
+다만 `update`도 완전한 운영용 스키마 관리 방식은 아니다. 실제 운영 단계에서는 Flyway나 Liquibase 같은 DB 마이그레이션 도구를 사용하는 것이 더 안전하다.
+
+정리하면 다음과 같다.
 
 ```text
 create

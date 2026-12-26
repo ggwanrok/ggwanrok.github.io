@@ -48,8 +48,10 @@ LLM의 사전학습 목표는 기본적으로 다음 토큰을 잘 예측하는 
 
 다음 두 답변은 모두 틀리지 않다.
 
-- 답변 A
-- reverse()를 사용하면 됩니다.
+```text
+답변 A
+reverse()를 사용하면 됩니다.
+```
 
 ```text
 답변 B
@@ -322,9 +324,10 @@ Scaling Law의 대표적인 사례가 Google DeepMind의 **Chinchilla**다. 기�
 | 모델         | 파라미터 |  학습 토큰 | 특징                       |
 | ---------- | ---: | -----: | ------------------------ |
 | GPT-3      | 175B | 약 300B | 모델은 크지만 학습 데이터가 상대적으로 부족 |
+| Gopher     | 280B | 약 300B | Chinchilla와 비슷한 연산량으로 학습   |
 | Chinchilla |  70B | 약 1.4T | 모델은 더 작지만 충분한 데이터로 학습    |
 
-Chinchilla는 GPT-3보다 파라미터 수가 적지만 더 많은 토큰을 학습함으로써 더 우수한 성능을 보였다. 
+Chinchilla는 Gopher와 같은 연산 예산에서 파라미터를 4분의 1로 줄이고 약 4배 많은 토큰을 학습해 더 우수한 성능을 보였다. 파라미터가 더 많은 GPT-3보다도 성능이 좋았다([Hoffmann et al., 2022](https://arxiv.org/abs/2203.15556)).
 
 핵심은 다음과 같다.
 
@@ -462,7 +465,7 @@ Teacher Model
 
 이를 **Soft Label**이라고 한다. Soft Label에는 Teacher가 학습한 클래스 간 관계가 포함되어 있다.
 
-- 고양이는 자동차보다는 개와 더 비슷하다.
+- Teacher는 이 입력이 여우(0.1)보다 개(0.2)에 더 가깝다고 본다.
 - 고양이와 개는 여우와도 어느 정도 관련이 있다.
 
 따라서 Student는 정답만 외우는 것이 아니라, Teacher가 각 후보를 어떻게 구분하는지도 학습할 수 있다.
@@ -625,6 +628,8 @@ Attention
 Attention
   ▼
 Router
+  ▼
+Expert
   ├─ Expert FFN 1
   ├─ Expert FFN 2
   ├─ Expert FFN 3

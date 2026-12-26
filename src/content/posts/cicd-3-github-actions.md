@@ -125,7 +125,9 @@ push:
 git push origin dev
 ```
 
-GitHub는 `dev` 브랜치에 push 이벤트가 발생한 것을 감지하고, `Deploy` workflow를 실행한다. 즉, 현재 구조에서 `dev` 브랜치는 배포 기준 브랜치 역할을 한다. 일반적인 개발 흐름은 다음과 같다.
+GitHub는 `dev` 브랜치에 push 이벤트가 발생한 것을 감지하고, `Deploy` workflow를 실행한다. 즉, 현재 구조에서 `dev` 브랜치는 배포 기준 브랜치 역할을 한다.
+
+일반적인 개발 흐름은 다음과 같다.
 
 ```text
 feature 브랜치에서 기능 개발
@@ -152,7 +154,15 @@ workflow_dispatch:
 1. dev 브랜치에 push될 때 자동 실행
 2. GitHub Actions 화면에서 Run workflow 버튼으로 수동 실행
 
-수동 실행 기능을 넣어두면, 서버에서 문제가 발생했거나 같은 커밋을 다시 배포하고 싶을 때 유용하다.
+수동 실행 기능을 넣어두면, 서버에서 문제가 발생해 `dev`의 최신 커밋을 다시 배포하고 싶을 때 유용하다. Run workflow는 고른 브랜치의 마지막 커밋을 실행하므로, 그 사이 `dev`가 바뀌었다면 이전에 배포한 커밋과 다르다. 같은 커밋을 다시 배포하려면 실행 기록에서 Re-run을 사용한다. Re-run은 처음 실행과 같은 커밋으로 동작하고, 처음 실행한 뒤 30일까지 할 수 있다.
+
+수동 실행에서는 `dev`가 아닌 브랜치도 고를 수 있어, 그 브랜치의 이미지가 `latest`로 배포될 수 있다. 위 workflow에는 이를 막는 조건이 없다. 막으려면 job에 다음 조건을 넣는다.
+
+```yaml
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/dev'
+```
 
 ---
 
@@ -300,7 +310,9 @@ Actions Runner 작업 디렉토리
     java-version: '17'
 ```
 
-이 단계는 Actions Runner에 Java 17 환경을 설정한다. Spring Boot 프로젝트가 Java 17 기반으로 작성되어 있기 때문에, 빌드를 수행하려면 Java 17이 필요하다. 여기서는 `temurin` 배포판을 사용했다. 앞서 Dockerfile에서는 `eclipse-temurin:17-jre`를 사용했는데, 둘의 역할은 다르다.
+이 단계는 Actions Runner에 Java 17 환경을 설정한다. Spring Boot 프로젝트가 Java 17 기반으로 작성되어 있기 때문에, 빌드를 수행하려면 Java 17이 필요하다. 여기서는 `temurin` 배포판을 사용했다.
+
+앞서 Dockerfile에서는 `eclipse-temurin:17-jre`를 사용했는데, 둘의 역할은 다르다.
 
 ```text
 GitHub Actions의 Java 17
@@ -464,7 +476,9 @@ permissions:
   packages: write
 ```
 
-따라서 이 `GITHUB_TOKEN`은 GHCR에 이미지를 push할 수 있는 권한을 갖는다. 여기서 중요한 점은 `GITHUB_TOKEN`과 `GHCR_PAT`의 역할이 다르다는 것이다.
+따라서 이 `GITHUB_TOKEN`은 GHCR에 이미지를 push할 수 있는 권한을 갖는다.
+
+여기서 중요한 점은 `GITHUB_TOKEN`과 `GHCR_PAT`의 역할이 다르다는 것이다.
 
 ```text
 GITHUB_TOKEN
@@ -527,7 +541,7 @@ COPY ${JAR_FILE} app.jar
 push: true
 ```
 
-이미지를 빌드한 뒤 Registry에 업로드하겠다는 의미다. 만약 `push: false`라면 이미지는 GitHub Actions Runner 내부에서만 생성되고, GHCR에는 올라가지 않는다. EC2는 GHCR에서 이미지를 pull 받아야 하므로 반드시 `push: true`가 필요하다.
+이미지를 빌드한 뒤 Registry에 업로드하겠다는 의미다. 만약 `push: false`이고 `load`도 켜지 않으면, `setup-buildx-action`이 기본으로 만드는 `docker-container` 빌더에서는 결과가 빌드 캐시에만 남는다. GHCR에 올라가지 않는 것은 물론 Runner의 `docker images`에도 보이지 않는다. EC2는 GHCR에서 이미지를 pull 받아야 하므로 반드시 `push: true`가 필요하다.
 
 ---
 
@@ -694,13 +708,13 @@ ssh -i ~/.ssh/ec2_key -o StrictHostKeyChecking=no "$EC2_USER@$EC2_HOST" "
 
 ```text
 EC2_USER=ubuntu
-EC2_HOST=13.125.xxx.xxx
+EC2_HOST=<공인 IP>
 ```
 
 실제 명령은 다음과 비슷하게 동작한다.
 
 ```bash
-ssh -i ~/.ssh/ec2_key ubuntu@13.125.xxx.xxx
+ssh -i ~/.ssh/ec2_key ubuntu@<공인 IP>
 ```
 
 `-i ~/.ssh/ec2_key`는 사용할 private key 파일을 지정하는 옵션이다.
@@ -709,7 +723,9 @@ ssh -i ~/.ssh/ec2_key ubuntu@13.125.xxx.xxx
 -o StrictHostKeyChecking=no
 ```
 
-이 옵션은 처음 접속하는 서버의 host key 확인 절차를 생략한다. 초기 자동 배포 환경에서는 편리하지만, 보안적으로는 개선 여지가 있다. 실제 운영 환경에서는 EC2 host key를 `known_hosts`에 등록하고 검증하는 방식이 더 안전하다.
+`no`는 모르는 host key를 확인 없이 받아들이고, 전에 저장한 것과 달라진 host key에도 접속을 허용한다. 처음 보는 서버만 받아들이는 값은 `accept-new`다. Runner는 매번 새로 만들어져 EC2의 host key를 갖고 있지 않으므로, 이 설정에서는 배포할 때마다 서버가 맞는지 확인하지 않고 접속하는 셈이다.
+
+초기 자동 배포 환경에서는 편리하지만, 보안적으로는 개선 여지가 있다. 실제 운영 환경에서는 미리 구한 EC2 host key를 GitHub Secrets에 등록하고, 접속하기 전에 Runner의 `known_hosts`에 써서 검증하는 방식이 더 안전하다.
 
 ---
 
@@ -724,7 +740,7 @@ docker compose pull app &&
 docker compose up -d
 ```
 
-중요한 점은 이 명령들이 GitHub Actions Runner가 아니라 EC2 서버 안에서 실행된다는 것이다.
+중요한 점은 이 명령들이 GitHub Actions Runner가 아니라 EC2 서버 안에서 실행된다는 것이다. 다만 `$GHCR_PAT`과 `$GHCR_USERNAME`은 EC2로 전달되기 전에 Runner에서 실제 값으로 바뀐다.
 
 ```text
 GitHub Actions Runner
@@ -766,7 +782,15 @@ echo '$GHCR_PAT' | docker login ghcr.io -u '$GHCR_USERNAME' --password-stdin
 
 EC2에서 GHCR에 로그인하는 명령어다. GHCR 이미지가 private이면 인증 없이 pull할 수 없다. 따라서 EC2가 이미지를 pull하기 전에 GHCR 로그인이 필요하다. `--password-stdin`을 사용한 이유는 토큰을 `docker login`의 인자로 넘기지 않기 위해서다.
 
-다만 이 명령은 `ssh`의 큰따옴표 안에 있어서, `$GHCR_PAT`은 Runner에서 실제 값으로 바뀐 뒤 EC2로 전달된다. 토큰이 어떤 명령에도 드러나지 않는 것은 아니다.
+다만 이 명령은 `ssh`의 큰따옴표 안에 있어서, `$GHCR_PAT`은 Runner에서 실제 값으로 바뀐 뒤 `ssh`의 인자로 넘어간다. 그래서 명령이 실행되는 동안 Runner와 EC2의 프로세스 목록에 토큰이 보일 수 있다.
+
+로그인한 뒤에도 토큰은 서버에 남는다. credential store를 따로 설정하지 않으면 `docker login`은 토큰을 EC2의 `~/.docker/config.json`에 base64로 저장한다. base64는 암호화가 아니므로 이 토큰에는 `read:packages` 권한만 주는 것이 안전하다.
+
+토큰을 `ssh`의 인자로도 넘기지 않으려면 표준 입력으로 보낸다. 다음은 위 workflow에 적용한 설정이 아니라 대안이며, EC2의 host key를 `known_hosts`에 등록했다고 가정한다.
+
+```bash
+echo "$GHCR_PAT" | ssh -i ~/.ssh/ec2_key "$EC2_USER@$EC2_HOST" "docker login ghcr.io -u '$GHCR_USERNAME' --password-stdin"
+```
 
 ---
 
@@ -817,5 +841,7 @@ Spring Boot 애플리케이션 재시작
 ```
 
 `-d` 옵션은 detached mode를 의미한다. 즉, 컨테이너를 백그라운드에서 실행한다.
+
+`up -d`는 컨테이너를 시작한 뒤 바로 끝난다. 그래서 Spring Boot가 시작하다가 종료되어도 workflow는 성공으로 표시된다. 이 workflow의 성공은 컨테이너를 시작했다는 뜻이지 애플리케이션이 정상이라는 뜻은 아니다. `app`에 healthcheck를 정의하고 `docker compose up -d --wait`를 사용하면 정상 상태가 될 때까지 기다리고, 정상이 되지 않으면 배포 단계도 실패로 끝난다.
 
 ---

@@ -114,7 +114,7 @@ Vector Store에 저장되는 값은 Vector 하나가 아니다. 검색 결과가
 
 ```json
 {
-  "id": "leave-policy:2025-03:section-2:chunk-3",
+  "id": "company-a:leave-policy:2025-03:9f2c1e7a:section-2:chunk-3",
   "documentId": "leave-policy",
   "content": "연차 휴가는 팀 리더의 승인을 받아야 한다.",
   "embedding": [0.12, -0.31, 0.88],
@@ -127,9 +127,11 @@ Vector Store에 저장되는 값은 Vector 하나가 아니다. 검색 결과가
 }
 ```
 
-`content`는 모델이 읽을 근거이고, `metadata`는 그 근거를 해석하고 통제하기 위한 값이다. Embedding을 다시 계산할 수는 있지만, 어떤 원문에서 만들어졌는지 알 수 없는 Vector는 답변의 출처로 사용하기 어렵다. 검색 레코드에는 원문과 Metadata를 함께 보존해야 한다. 이후 긴 문서를 검색에 적합한 크기의 Chunk로 나눈다.
+`id`는 테넌트, 문서, 버전, 내용의 Hash, 절, Chunk 순서를 이어 만든 값이다. 이렇게 만드는 이유는 다음 글의 멱등적인 적재에서 설명한다. `content`는 모델이 읽을 근거이고, `metadata`는 그 근거를 해석하고 통제하기 위한 값이다. Embedding을 다시 계산할 수는 있지만, 어떤 원문에서 만들어졌는지 알 수 없는 Vector는 답변의 출처로 사용하기 어렵다. 검색 레코드에는 원문과 Metadata를 함께 보존해야 한다.
 
-문서 전체를 하나의 Vector로 만들면 문서 안에 포함된 여러 주제가 하나의 의미로 섞일 수 있다. 반대로 너무 작게 나누면 질문에 필요한 문맥이 사라진다. 따라서 Chunking은 단순히 글자 수를 자르는 작업이 아니라, 검색 단위를 설계하는 과정으로 보는 것이 좋다. 각 Chunk는 Embedding Model을 통해 Vector로 변환된다.
+이후 긴 문서를 검색에 적합한 크기의 Chunk로 나눈다. 문서 전체를 하나의 Vector로 만들면 문서 안에 포함된 여러 주제가 하나의 의미로 섞일 수 있다. 반대로 너무 작게 나누면 질문에 필요한 문맥이 사라진다. 따라서 Chunking은 단순히 글자 수를 자르는 작업이 아니라, 검색 단위를 설계하는 과정으로 보는 것이 좋다.
+
+각 Chunk는 Embedding Model을 통해 Vector로 변환된다.
 
 ```text
 "휴가 신청 방법"
@@ -139,7 +141,9 @@ Vector Store에 저장되는 값은 Vector 하나가 아니다. 검색 결과가
 [0.12, -0.31, 0.88, ...]
 ```
 
-Vector는 텍스트의 의미를 숫자로 표현한 값이다. 질문도 같은 Embedding Model을 사용해 Vector로 변환한다. 같은 공간에 놓인 질문 Vector와 문서 Vector의 거리를 비교하면 의미적으로 가까운 문서를 찾을 수 있다. 마지막으로 Vector와 원문과 Metadata를 Vector Store에 저장한다.
+Vector는 텍스트의 의미를 숫자로 표현한 값이다. 질문도 같은 Embedding Model을 사용해 Vector로 변환한다. 같은 공간에 놓인 질문 Vector와 문서 Vector의 거리를 비교하면 의미적으로 가까운 문서를 찾을 수 있다.
+
+마지막으로 Vector와 원문과 Metadata를 Vector Store에 저장한다.
 
 ```text
 Chunk
@@ -173,7 +177,9 @@ Vector Search
 "퇴직자는 지급받은 업무용 장비를 반환해야 한다."
 ```
 
-문자열이 완전히 일치하지 않더라도 의미가 비슷한 문서를 검색할 수 있다는 것이 Vector Search의 핵심이다. 검색 결과에는 보통 문서 내용과 함께 검색 점수와 Metadata가 포함된다.
+문자열이 완전히 일치하지 않더라도 의미가 비슷한 문서를 검색할 수 있다는 것이 Vector Search의 핵심이다.
+
+검색 결과에는 보통 문서 내용과 함께 검색 점수와 Metadata가 포함된다.
 
 ```json
 {
@@ -210,7 +216,9 @@ Score
 → 최종 답변의 주장을 뒷받침하는지 확인
 ```
 
-이 세 값을 하나로 취급하면 Score가 높은 문서를 답변에 무조건 포함하게 된다. 검색 결과는 보통 Top-K 방식으로 가져온다.
+이 세 값을 하나로 취급하면 Score가 높은 문서를 답변에 무조건 포함하게 된다.
+
+검색 결과는 보통 Top-K 방식으로 가져온다.
 
 ```text
 전체 문서
@@ -342,7 +350,7 @@ def answer(question, user_context):
     )
 
     if documents is empty:
-        return no_evidence_answer()
+        return no_answer(status = "NO_RELEVANT_DOCUMENT")
 
     context = build_context(documents)
     answer = generator.generate(
@@ -352,9 +360,12 @@ def answer(question, user_context):
 
     return {
         "answer": answer,
+        "status": "ANSWERED",
         "sources": extract_sources(documents)
     }
 ```
+
+이 코드에는 답변 검증이 없으므로 `verificationResult`는 넣지 않았다. 검증 결과는 답변을 검증하는 단계에서 붙인다.
 
 ### 단계 사이의 계약
 
@@ -371,7 +382,9 @@ Generation
 → Answer + Status + Sources
 ```
 
-이 계약이 있으면 Vector Store를 바꾸거나 검색 전략을 추가해도 Generation의 책임은 달라지지 않는다. 반대로 계약이 없으면 검색 결과와 답변 생성이 하나의 코드에 섞이고, 어느 단계에서 실패했는지 확인하기 어려워진다. 이 흐름을 보면 RAG는 결국 다음 두 기능의 결합이라고 볼 수 있다.
+이 계약이 있으면 Vector Store를 바꾸거나 검색 전략을 추가해도 Generation의 책임은 달라지지 않는다. 반대로 계약이 없으면 검색 결과와 답변 생성이 하나의 코드에 섞이고, 어느 단계에서 실패했는지 확인하기 어려워진다.
+
+이 흐름을 보면 RAG는 결국 다음 두 기능의 결합이라고 볼 수 있다.
 
 ```text
 Retrieval

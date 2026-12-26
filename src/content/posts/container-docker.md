@@ -394,7 +394,8 @@ CMD ["python3", "webserver.py"]
 File System을 변경
 ├─ RUN
 ├─ COPY
-└─ ADD
+├─ ADD
+└─ WORKDIR (Directory가 없으면 만든다)
 ```
 
 ```text
@@ -604,13 +605,13 @@ CMD
 
 ### Container와 데이터
 
-Container에는 Image 위에 **Writable Layer**가 존재한다고 했다. MariaDB가 Container 내부에 데이터를 저장한다고 생각해보자.
+Container에는 Image 위에 **Writable Layer**가 존재한다고 했다. Application이 Container 내부의 `/app/data`에 파일을 저장한다고 생각해보자.
 
 ```text
 Container
 
 Writable Layer
-└─ /var/lib/mysql
+└─ /app/data
 ```
 
 문제는 Container를 삭제하면 이 Writable Layer 역시 Container와 함께 사라진다는 것이다.
@@ -620,12 +621,12 @@ Container 삭제
        ↓
 Writable Layer 삭제
        ↓
-DB Data 삭제
+저장한 Data 삭제
 ```
 
-Application Container는 같은 Image로 다시 만들면 되지만, DB의 중요한 Data까지 함께 사라지면 안 된다. 그래서 **Application의 생명주기와 Data의 생명주기를 분리해야 한다.**
+Container는 같은 Image로 다시 만들면 되지만, 보존해야 할 Data까지 함께 사라지면 안 된다. 그래서 **Application의 생명주기와 Data의 생명주기를 분리해야 한다.**
 
-공식 MariaDB Image는 `/var/lib/mysql`을 Volume으로 선언해 두어서, 아무것도 지정하지 않으면 이름 없는 **익명 Volume**에 데이터가 저장된다. 하지만 새 Container를 만들면 새 익명 Volume이 생기고 이전 데이터가 자동으로 이어지지 않는다. 그래서 저장할 위치를 직접 정해 연결한다.
+공식 MariaDB Image는 데이터를 저장하는 `/var/lib/mysql`을 Volume으로 선언해 두었다. 그래서 아무것도 지정하지 않으면 Writable Layer가 아니라 이름 없는 **익명 Volume**에 데이터가 저장된다. 하지만 새 Container를 만들면 새 익명 Volume이 생기고 이전 데이터가 자동으로 이어지지 않는다. 그래서 저장할 위치를 직접 정해 연결한다.
 
 ---
 
@@ -930,5 +931,5 @@ State는 Volume으로 분리
 
 결국 Docker는 단순히 애플리케이션을 격리해서 실행하는 도구가 아니라, **Application의 실행 환경을 재현 가능한 Image로 만들고, 이를 독립적인 Process 단위로 실행할 수 있도록 만드는 기술**이라고 이해할 수 있다. 이제 하나의 Container가 어떻게 만들어지고 실행되는지는 알았다.
 
-다음부터는 이러한 Container가 많아졌을 때,
-이를 실제 서비스 환경에서 어떻게 관리할 것인지로 넘어가보자.
+다음 글에서는 Container 하나의 내부를 조금 더 깊게 들여다본다.
+Container가 많아졌을 때 이를 실제 서비스 환경에서 어떻게 관리할 것인지는 그다음 Kubernetes 글에서 다룬다.

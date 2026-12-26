@@ -177,7 +177,7 @@ URI: /
 Request ID: f80f0e2ce4da268eb47e3d26ea998502
 ```
 
-Service IP와 Port 번호로 여러 번 요청하면 배포된 세 개의 Pod를 번갈아 가면서 접근하는 것을 확인할 수 있다. 배포한 클러스터에서 접근할 수 있고,
+Service IP와 Port 번호로 여러 번 요청하면 배포된 세 개의 Pod를 번갈아 가면서 접근하는 것을 확인할 수 있다. ClusterIP 타입이라 배포한 클러스터 안에서만 접근할 수 있다. 다음은 파드 안에서 서비스 이름으로 접근해 본 것이다.
 
 **Pod를 만들어 컨테이너에서 접속**
 
@@ -227,6 +227,12 @@ Request ID: 4166e864841360186623e8ddaf86af63
 
 #### 실습 3 : LoadBalancer 타입 사용
 
+실습 2와 리소스 이름은 같고 라벨은 다르다. Deployment의 selector는 만든 뒤 바꿀 수 없어 그대로 적용하면 거부되므로, 실습 2에서 만든 것을 먼저 지운다.
+
+```bash
+$ kubectl delete deployment/secloudit-deployment service/secloudit-service --namespace default
+```
+
 - Deployment
 ```yaml
 apiVersion: apps/v1
@@ -268,8 +274,7 @@ spec:
       targetPort: 80
 ```
 
-쿠버네티스 실습 초반부에 클러스터 환경을 구축하면서, 마스터 노드에 두번째 네트워크 인터페이스를 달아줬었는데, 네트워크 인터페이스에 연결된 서비스가 바로 **로드밸런서**이다.
-> 플로팅 IP를 통해서 외부 접근을 받은 뒤, 내부 아이피 망을 통해서 클러스터에 접근할 수 있도록 해준 것이 로드밸런서의 역할이다.
+LoadBalancer 타입 Service를 만들면 MetalLB가 클러스터를 설치할 때 정한 IP 대역에서 하나를 골라 External-IP로 준다. 쿠버네티스 실습 초반부에 클러스터 환경을 구축하면서 마스터 노드에 달아준 두번째 네트워크 인터페이스는 **로드밸런서**가 아니라, ingress-nginx 서비스의 External-IP로 온 요청을 노드가 받게 하는 통로다. 플로팅 IP는 그 네트워크 인터페이스를 외부에 연결한다.
 
 **Service 목록 조회**
 
@@ -325,6 +330,12 @@ NHN Cloud 콘솔의 네트워크 인터페이스 생성 화면에서 사설 IP�
 
 - 이를 통해 성공적으로 로드밸런서 서비스를 이용하여 nginx 접속을 진행했다.
 
+아래 Ingress 실습에서 같은 이름을 다시 쓰므로 지우고 넘어간다.
+
+```bash
+$ kubectl delete deployment/secloudit-deployment service/secloudit-service --namespace default
+```
+
 ### Ingress
 
 ![외부 트래픽이 Ingress로 들어와 경로에 따라 SERVICE-1과 SERVICE-2로 나뉘고, 각 Service가 Pod 세 개로 이어지는 구조](./images/kubernetes-3-service-ingress-3.svg)
@@ -355,11 +366,11 @@ $ kubectl expose deployment secloudit-deployment --port 80 --target-port 80 --na
 
 ```bash
 # kubectl create ingress secloudit-ingress --class=nginx --rule="{HOST}/{PATH}={SERVICE}:{PORT}"
-$ kubectl create ingress secloudit-ingress --class=nginx --rule="secloudit.ingress.com/=secloudit-service:80"
+$ kubectl create ingress secloudit-ingress --class=nginx --rule="secloudit.ingress.com/*=secloudit-service:80"
 ```
 
 - 사용할 Domain 주소를 rule field를 통해서 채운다.
-  - /={@@} : 루트 주소에 대한 의미
+  - `/*={@@}` : 루트 주소와 그 아래 경로 전체에 대한 의미. `*`를 빼면 pathType이 Exact가 되어 `/` 하나만 맞는다.
   - @@ : 연계될 서비스와 접근 포트번호
   
 ##### 접속
@@ -866,3 +877,10 @@ spec:
 `host`에 적은 주소 뒤에 `/nginx`를 붙여 접속하면 추가한 nginx의 기본 화면이 나온다.
 
 ![Welcome to nginx! 제목과 설치 안내 문구가 나온 nginx 기본 화면](./images/kubernetes-3-service-ingress-5.png)
+
+뒤의 편에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
+
+```bash
+$ kubectl delete deployment/secloudit-deployment service/secloudit-service --namespace secloudit-namespace
+$ kubectl delete deployment/secloudit-deployment service/secloudit-service ingress/secloudit-ingress --ignore-not-found --namespace default
+```

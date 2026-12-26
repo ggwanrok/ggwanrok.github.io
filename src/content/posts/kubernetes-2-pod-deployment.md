@@ -45,6 +45,8 @@ spec:                               # Pod 내의 Container 상세 설정
 $ kubectl run secloudit-pod --image=nginx:1.25 --namespace secloudit-namespace
 ```
 
+위 YAML로 이미 만들었다면 이름이 같아 `AlreadyExists`로 거부된다. 둘 중 하나만 실행한다.
+
 **CLI를 이용한 조회**
 
 ```bash
@@ -61,6 +63,12 @@ $ kubectl describe pod secloudit-pod --namespace secloudit-namespace
 #### yaml 파일을 통한 동작 구성
 
 - 파드 자체에 명령어를 심어서, 로그로 출력되게끔 한다.
+
+아래 파드는 앞에서 만든 파드와 이름이 같다. 파드는 이미지 같은 몇 가지 필드만 고칠 수 있어 그대로 적용하면 거부되므로, 앞의 파드를 먼저 지운다.
+
+```bash
+$ kubectl delete pod secloudit-pod --namespace secloudit-namespace
+```
 
 ```yaml
 apiVersion: v1
@@ -90,7 +98,7 @@ Platform as a service!
 Platform as a service!
 ```
 
-- 또한 여러 컨테이너를 띄워서 사용할 수 있다.
+- 또한 여러 컨테이너를 띄워서 사용할 수 있다. 이번에도 같은 명령으로 앞의 `secloudit-pod`를 지우고 배포한다.
 
 ```yaml
 apiVersion: v1
@@ -239,6 +247,13 @@ spring-music-deployment-655d5b4bd4-x72wr          0/1     Error               0 
 
 파드 3개를 통해 작업하던 레플리카셋이 **scale** 명령어를 통해서 6개의 파드를 띄워 관리하는 것을 확인할 수 있다.
 
+확인이 끝나면 레플리카셋을 지운다. 뒤의 Deployment 예제가 같은 `app: nginx` 라벨을 쓰는데, 라벨이 맞고 소유자가 없는 레플리카셋이 남아 있으면 Deployment가 자기 것으로 가져가기 때문이다.
+
+```bash
+$ kubectl delete replicaset secloudit-replicaset --namespace secloudit-namespace
+$ kubectl delete replicaset mgr-replicaset
+```
+
 
 
 ## Deployment
@@ -285,6 +300,7 @@ $ kubectl create deployment secloudit-deployment --image=nginx:1.26 --port=80 --
 ```
 
 - CLI를 통한 배포를 진행하고자 한다면, 이미지 정보를 반드시 기입해야 한다. 파드의 수(`--replicas`)를 적지 않으면 기본값인 1개로 만들어진다.
+- 위 YAML로 이미 만들었다면 이름이 같아 거부되므로, 둘 중 하나만 실행한다.
 
 **CLI를 이용한 조회**
 
@@ -307,9 +323,11 @@ $ kubectl describe deployment secloudit-deployment --namespace secloudit-namespa
 
 ##### 방식
 
-1. Deployment를 배포해준다.
+1. Deployment를 배포해준다. 앞에서 만든 `secloudit-deployment`는 이름이 같으므로 먼저 지운다.
 
 ```bash
+$ kubectl delete deployment secloudit-deployment --namespace secloudit-namespace
+
 # kubectl create deployment {DEPLOYMENT_NAME} --image={IMAGE_NAME}:{VERSION} --port={PORT} --replicas={REPLICAS_NUMBER} --namespace {NAMESPACE_NAME}
 $ kubectl create deployment secloudit-deployment --image=nginx:1.14 --replicas=2 --port 80 --namespace secloudit-namespace
 ```
@@ -397,7 +415,7 @@ REVISION  CHANGE-CAUSE
 
 ```bash
 # kubectl rollout undo deployment {DEPLOYMENT_NAME} --to-revision {NUMBER} --namespace {NAMESPACE_NAME}
-$ kubectl rollout undo deployment secloudit-deployment --to-revision 3 --namespace secloudit-namespace
+$ kubectl rollout undo deployment secloudit-deployment --to-revision 2 --namespace secloudit-namespace
 ```
 
 ```console
@@ -421,3 +439,9 @@ REVISION  CHANGE-CAUSE
 
 - 이처럼 현재상태의 revision 직전의 revision으로 돌아가며 새로운 현재상태의 revision을 기록할 수도 있고,
 - 명시된 revision으로 돌아가며 새로운 현재상태의 revision을 기록할 수도 있다.
+
+뒤의 편에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
+
+```bash
+$ kubectl delete pod/secloudit-pod deployment/secloudit-deployment --namespace secloudit-namespace
+```

@@ -62,7 +62,8 @@ DBMS는 다음과 같은 방법을 고려할 수 있다.
 1. employees 테이블 전체를 순차적으로 읽는다.
 2. employee_id 인덱스에서 100을 찾고 해당 행이 저장된 위치로 이동한다.
 3. 병렬로 테이블을 나누어 읽는다.
-4. 인덱스에서 필요한 컬럼까지 얻어 테이블 접근을 생략한다.
+
+필요한 컬럼이 모두 인덱스에 있다면 인덱스에서 값을 얻고 테이블 접근을 생략할 수도 있다. 위 쿼리는 `SELECT *`라서 해당하지 않지만, `employee_id`만 조회한다면 가능하다.
 
 어떤 방법이 항상 정답인 것은 아니다. 테이블 크기, 조건을 만족하는 행 수, 데이터 분포, 인덱스 상태, 메모리 크기, 캐시 상태, 디스크 접근 비용, 병렬 처리 가능 여부에 따라 최적의 실행 방법은 달라진다. 따라서 실행계획을 보는 목적은 단순히 다음을 확인하는 것이 아니다.
 
@@ -216,9 +217,9 @@ View 조회
 
 ---
 
-### 3.4 Planner와 Optimizer
+### 3.4 Planner / Optimizer
 
-Planner는 실행 가능한 여러 계획을 탐색한다.
+PostgreSQL에서 Planner와 Optimizer는 따로 실행되는 두 단계가 아니라 같은 단계를 가리킨다. 이 단계에서 실행 가능한 여러 계획을 탐색한다.
 
 - 어느 테이블부터 읽을 것인가?
 - 어떤 스캔 방식을 사용할 것인가?
@@ -227,7 +228,7 @@ Planner는 실행 가능한 여러 계획을 탐색한다.
 - 정렬을 먼저 할 것인가?
 - 병렬 처리를 사용할 것인가?
 
-Optimizer는 통계정보와 비용 모델을 이용하여 각 후보 계획의 비용을 계산한다.
+그리고 통계정보와 비용 모델을 이용하여 각 후보 계획의 비용을 계산한다.
 
 - 후보 계획 A: 예상 비용 100
 - 후보 계획 B: 예상 비용 350
@@ -356,11 +357,13 @@ Planning Time: 0.120 ms
 Execution Time: 0.041 ms
 ```
 
-이를 통해 다음을 비교할 수 있다.
+이를 통해 다음을 확인할 수 있다.
 
-- 예상 행 수와 실제 행 수
-- 예상 비용과 실제 소요시간
-- 예상 반복 구조와 실제 반복 횟수
+- 예상 행 수와 실제 행 수의 차이
+- 노드별 실제 소요시간
+- 노드별 실제 반복 횟수
+
+예상 비용은 시간 단위가 아니므로 실제 소요시간과 직접 비교할 수 없다.
 
 ---
 
@@ -1114,7 +1117,7 @@ Index Scan using idx_employees_department
 Index Cond: (department_id = 10)
 ```
 
-인덱스 탐색 단계에서 사용된 조건이다. 인덱스 검색 범위를 직접 좁힌다.
+인덱스 안에서 검사하는 조건이다. 위처럼 인덱스의 첫 컬럼에 걸린 조건은 인덱스를 읽는 범위를 좁힌다. 복합 인덱스에서 앞쪽 컬럼에 동등 조건이 없으면, 뒤쪽 컬럼의 조건은 `Index Cond`에 나오더라도 테이블 접근만 줄이고 인덱스를 읽는 범위는 줄이지 못할 수 있다. 실제로 읽은 페이지 수는 `Buffers`로 확인한다.
 
 ---
 
@@ -1465,9 +1468,7 @@ ON a.key = b.key
 
 ```text
 Hash
-  Buckets: 65536
-  Batches: 1
-  Memory Usage: 2048kB
+  Buckets: 65536  Batches: 1  Memory Usage: 2048kB
 ```
 
 `Batches: 1`이면 Hash Table이 한 번에 메모리에서 처리되었다는 의미다. 메모리가 부족하면 Batches: 8처럼 여러 Batch로 나뉠 수 있다. 이 경우 임시 디스크 I/O가 발생하고 성능이 크게 저하될 수 있다.
@@ -1690,8 +1691,7 @@ Sort
 ### 30.1 Quicksort
 
 ```text
-Sort Method: quicksort
-Memory: 2048kB
+Sort Method: quicksort  Memory: 2048kB
 ```
 
 전체 정렬이 메모리 안에서 처리되었다.
@@ -1718,8 +1718,7 @@ LIMIT 10;
 ### 30.3 External Merge
 
 ```text
-Sort Method: external merge
-Disk: 200MB
+Sort Method: external merge  Disk: 204800kB
 ```
 
 정렬 데이터가 허용된 메모리를 초과해 임시 디스크 파일을 사용한 것이다. 성능 저하의 중요한 단서다. 검토할 항목:
@@ -1809,9 +1808,7 @@ department_id를 Hash Key로 사용
 그룹 수가 많거나 행이 크거나 메모리가 부족하면 여러 Batch와 임시 디스크 사용이 발생할 수 있다.
 
 ```text
-Batches: 8
-Memory Usage: ...
-Disk Usage: ...
+Batches: 8  Memory Usage: ...  Disk Usage: ...
 ```
 
 ---
@@ -1978,9 +1975,9 @@ WHERE ordered_at >= DATE '2026-07-01'
   AND ordered_at < DATE '2026-08-01';
 ```
 
-실행계획에서 일부 파티션만 나타나거나 다음 정보가 보일 수 있다.
+위 쿼리처럼 날짜를 상수로 적으면 보통 계획을 세울 때 불필요한 파티션이 빠져서 필요한 파티션만 실행계획에 나타난다. 준비된 문장의 파라미터처럼 실행을 시작할 때 값이 정해지는 조건이라면 그때 파티션을 제외하고, 제외한 개수를 다음처럼 표시한다.
 
-> Subplans Removed
+> Subplans Removed: N
 
 확인할 내용:
 
@@ -2238,8 +2235,7 @@ shared written=5
 정렬, Hash, Materialize 등이 메모리를 초과하여 임시 파일을 사용한 경우 나타난다.
 
 ```text
-temp read=5000
-temp written=5000
+Buffers: temp read=5000 written=5000
 ```
 
 임시 파일 사용은 중요한 성능 저하 신호다. 다음 원인을 검토한다.
@@ -2526,9 +2522,7 @@ Hash Join
   → Hash
        (cost=8.00..8.00 rows=100 width=20)
        (actual rows=100 loops=1)
-       Buckets: 1024
-       Batches: 1
-       Memory Usage: 20kB
+       Buckets: 1024  Batches: 1  Memory Usage: 20kB
 
        → Seq Scan on departments d
             (cost=0.00..8.00 rows=100 width=20)
@@ -2687,13 +2681,20 @@ WHERE e.salary > a.avg_salary;
 
 ## 53. 디스크 정렬 문제 예제
 
+다음 쿼리는 `logs` 전체를 최신순으로 정렬한다.
+
+```sql
+SELECT *
+FROM logs
+ORDER BY created_at DESC;
+```
+
 실행계획:
 
 ```text
 Sort
   Sort Key: created_at DESC
-  Sort Method: external merge
-  Disk: 500MB
+  Sort Method: external merge  Disk: 512000kB
   → Seq Scan on logs
        actual rows=10000000
 ```
@@ -2703,7 +2704,7 @@ Sort
 ```text
 1,000만 행 정렬
 → work_mem 초과
-→ 500MB 임시 디스크 사용
+→ 512,000kB(500MB) 임시 디스크 사용
 ```
 
 가능한 개선:
@@ -2714,7 +2715,7 @@ Sort
 - 쿼리 단위 `work_mem` 검토
 - 파티셔닝 검토
 
-예:
+예를 들어 화면에 필요한 것이 한 서비스의 최신 로그 100건이라면 전체를 정렬할 필요가 없다. 다음 쿼리는 위 쿼리와 반환하는 행이 다르므로, 100건만 보여 줘도 되는지 먼저 확인한다.
 
 ```sql
 SELECT log_id, created_at, message
@@ -2991,7 +2992,7 @@ SQL, 통계, 인덱스를 먼저 검토한 뒤 다음을 고려한다.
 8. 예상 rows와 actual rows의 차이는 잘못된 실행계획의 가장 중요한 단서 중 하나다.
 9. Seq Scan이 나타났다고 무조건 문제가 있는 것은 아니다.
 10. Index Scan이 사용되었다고 무조건 빠른 것도 아니다.
-11. Index Cond는 인덱스 탐색에 사용된 조건이고, Filter는 후보 행을 읽은 뒤 검사한 조건이다.
+11. Index Cond는 인덱스 안에서 검사한 조건이고, Filter는 후보 행을 읽은 뒤 검사한 조건이다.
 12. Index Only Scan도 MVCC 가시성 확인 때문에 Heap Fetch가 발생할 수 있다.
 13. Bitmap Scan은 여러 행의 위치를 페이지 단위로 정리해 무작위 Heap 접근을 줄인다.
 14. Nested Loop는 내부 노드의 loops를 반드시 확인해야 한다.

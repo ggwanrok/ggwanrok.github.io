@@ -207,13 +207,13 @@ Proxy가 실제 객체를 내부에 가지고 있다가 요청을 넘기는 것�
 
 ### Proxy가 중요한 이유
 
-Proxy의 핵심은 단순히 객체를 한 번 더 거쳐간다는 데 있지 않다. **실제 객체를 수정하지 않고 호출 과정에 새로운 기능을 삽입할 수 있다는 것**이 중요하다. 기존 구조는 다음과 같았다.
+Proxy의 핵심은 단순히 객체를 한 번 더 거쳐간다는 데 있지 않다. **실제 객체를 수정하지 않고 호출 과정에 새로운 기능을 삽입할 수 있다는 것**이 중요하다. 앞의 `Subject`처럼 `UserService`를 Interface로 두고, 실제 로직은 `UserServiceImpl`이 구현한다고 하자. Proxy가 없는 구조는 다음과 같다.
 
 ```text
 Client
    │
    ▼
-UserService
+UserServiceImpl
    │
    ▼
 Business Logic
@@ -232,23 +232,42 @@ UserServiceProxy
    ├─ Security
    │
    ▼
-UserService
+UserServiceImpl
    │
    ▼
 Business Logic
 ```
 
-`UserService` 입장에서는 자신이 Proxy에 감싸져 있다는 사실조차 알 필요가 없다.
+`UserServiceImpl` 입장에서는 자신이 Proxy에 감싸져 있다는 사실조차 알 필요가 없다.
 
 ```java
-public class UserService {
+public interface UserService {
 
+    User getUser(Long id);
+}
+```
+
+```java
+public class UserServiceImpl
+        implements UserService {
+
+    private final UserRepository userRepository;
+
+    public UserServiceImpl(
+            UserRepository userRepository
+    ) {
+        this.userRepository = userRepository;
+    }
+
+    @Override
     public User getUser(Long id) {
 
         // 사용자 조회라는
         // 자신의 비즈니스 로직에만 집중
 
-        return ...;
+        return userRepository
+                .findById(id)
+                .orElseThrow();
     }
 }
 ```
@@ -316,14 +335,16 @@ Spring Bean은 Component Scan으로만 만들 수 있는 것이 아니다. 다�
 public class AppConfig {
 
     @Bean
-    public UserService userService() {
+    public UserService userService(
+            UserRepository userRepository
+    ) {
 
-        return new UserService();
+        return new UserServiceImpl(userRepository);
     }
 }
 ```
 
-그렇다면 Container에 실제 `UserService`가 아니라 Proxy를 넣는 것도 가능하다.
+그렇다면 Container에 실제 `UserServiceImpl`이 아니라 Proxy를 넣는 것도 가능하다.
 
 ```java
 @Configuration
@@ -335,7 +356,7 @@ public class AppConfig {
     ) {
 
         UserService target =
-                new UserService(userRepository);
+                new UserServiceImpl(userRepository);
 
         return new UserServiceProxy(target);
     }
@@ -345,7 +366,7 @@ public class AppConfig {
 구조적으로 보면 다음과 같다.
 
 ```text
-UserService
+UserServiceImpl
 실제 객체 생성
       │
       ▼
@@ -367,7 +388,7 @@ public UserController(
 
 이렇게 작성했더라도, 실제로 Container에서 전달받는 객체는 우리가 등록한 Proxy일 수 있다.
 
-![Spring IoC Container의 UserService Bean 자리에 UserServiceProxy가 있고 그 안에 실제 UserService Target이 들어 있는 구조](./images/spring-boot-4-proxy-aop-3.svg)
+![Spring IoC Container의 UserService Bean 자리에 UserServiceProxy가 있고 그 안에 실제 UserServiceImpl Target이 들어 있는 구조](./images/spring-boot-4-proxy-aop-3.svg)
 
 **Container에서 다른 객체에게 제공되는 Bean Reference가 Proxy일 수 있다.**
 
@@ -395,7 +416,7 @@ Proxy
     ├─ 실행 전 처리
     │
     ▼
-Target UserService
+Target UserServiceImpl
     │
     │ getUser()
     ▼
@@ -419,6 +440,10 @@ public class UserServiceProxy
         implements UserService {
 
     private final UserService target;
+
+    public UserServiceProxy(UserService target) {
+        this.target = target;
+    }
 
     ...
 }
@@ -472,7 +497,7 @@ JDK Dynamic Proxy는 **Interface를 기준으로 Proxy 객체를 생성하는 �
 
 ![UserServiceImpl인 Target과 JDK Proxy가 같은 UserService Interface를 구현하는 구조](./images/spring-boot-4-proxy-aop-4.svg)
 
-Target과 Proxy가 서로 상속 관계인 것은 아니다. 둘 다 **같은 Interface를 구현한다.** 예를 들어 다음 Interface와 구현체가 있다고 하자.
+Target과 Proxy가 서로 상속 관계인 것은 아니다. 둘 다 **같은 Interface를 구현한다.** 예를 들어 앞에서 본 Interface와 구현체를 다시 보자.
 
 ```java
 public interface UserService {
@@ -485,6 +510,14 @@ public interface UserService {
 public class UserServiceImpl
         implements UserService {
 
+    private final UserRepository userRepository;
+
+    public UserServiceImpl(
+            UserRepository userRepository
+    ) {
+        this.userRepository = userRepository;
+    }
+
     @Override
     public User getUser(Long id) {
         ...
@@ -496,7 +529,7 @@ Java에서는 `java.lang.reflect.Proxy`를 이용해 `UserService` Interface를 
 
 ```java
 UserService target =
-        new UserServiceImpl();
+        new UserServiceImpl(userRepository);
 
 UserService proxy =
         (UserService) Proxy.newProxyInstance(
@@ -554,7 +587,7 @@ method.invoke(target, args);
 
 ##### CGLIB Proxy
 
-CGLIB는 접근 방식이 다르다. Interface를 기준으로 별도의 Proxy 객체를 만드는 대신 **Target Class를 상속한 Subclass를 Runtime에 생성한다.** 예를 들어 다음 Class가 있다고 하자.
+CGLIB는 접근 방식이 다르다. Interface를 기준으로 별도의 Proxy 객체를 만드는 대신 **Target Class를 상속한 Subclass를 Runtime에 생성한다.** 이번에는 Interface 없이 Class로만 만든 `UserService`를 보자. 이 뒤의 예시에서도 `UserService`는 Interface가 없는 Class다.
 
 ```java
 public class UserService {
@@ -1524,12 +1557,7 @@ public class UserService {
 }
 ```
 
-그리고 해당 Bean Method가 AOP 대상이라고 하자. 개념적으로 Spring은 Target Bean을 준비한 뒤 Proxy를 통해 호출이 가로채질 수 있는 구조를 만든다.
-
-- 원본
-- UserService Bean
-
-AOP가 적용되면 호출 구조는 다음과 같다.
+그리고 해당 Bean Method가 AOP 대상이라고 하자. 개념적으로 Spring은 Target Bean을 준비한 뒤 Proxy를 통해 호출이 가로채질 수 있는 구조를 만든다. AOP가 적용되면 호출 구조는 다음과 같다.
 
 ![Spring IoC Container 안에서 UserService Proxy가 UserService Target을 부르는 구조](./images/spring-boot-4-proxy-aop-9.svg)
 

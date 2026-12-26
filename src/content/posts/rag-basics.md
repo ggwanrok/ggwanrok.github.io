@@ -478,7 +478,7 @@ Rewrite
 VectorStore
 ```
 
-Spring AI에서는 `RewriteQueryTransformer`와 같은 구성 요소를 통해 이러한 Query 변환 과정을 Retrieval Pipeline에 넣을 수 있다.
+Spring AI에서는 `QueryTransformer` 구성 요소로 이러한 Query 변환 과정을 Retrieval Pipeline에 넣을 수 있다. 위 예시처럼 이전 대화와 이어지는 질문을 합쳐 독립된 질문으로 만들 때는 `CompressionQueryTransformer`를, 장황하거나 모호한 질문 하나를 검색에 맞게 다듬을 때는 `RewriteQueryTransformer`를 사용한다.
 
 ---
 

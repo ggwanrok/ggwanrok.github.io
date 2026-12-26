@@ -82,7 +82,7 @@ K-PaaS 역시 이러한 Cloud Native 생태계의 여러 기술과 오픈소스�
 | | 단일(Monolithic) | 분산(Microservice) / API 기반 통신 |
 | 인프라스트럭처 | 서버 중심 | 컨테이너 중심 |
 | | 온프레미스 환경 기준 설계 | 온프레미스 & 클라우드 환경 기준 설계 |
-| | OS 종속 | OS 종속성 제거 |
+| | OS 종속 | OS 배포판과 설치 환경에 대한 종속 완화 |
 | | 수직 확장(스케일 업) | 수평 확장(스케일 아웃) |
 | | 최대 용량으로 사전 프로비저닝 | 수요에 따른 용량 자동 조정 |
 
@@ -225,22 +225,18 @@ MSA는 하나의 거대한 애플리케이션을 **독립적으로 개발하고 
 기존의 Monolithic Application이 여러 기능을 하나의 거대한 애플리케이션 안에 구성한다면, MSA에서는 기능을 각각의 서비스 단위로 분리한다.
 
 ```text
-Monolithic
-
-Application
+Monolithic Application
 ├─ User
 ├─ Order
 ├─ Product
 └─ Payment
+    ↓
+MSA
+├─ User Service
+├─ Order Service
+├─ Product Service
+└─ Payment Service
 ```
-
-↓
-
-- MSA
-- User Service
-- Order Service
-- Product Service
-- Payment Service
 
 ![쇼핑몰 웹이 REST API로 사용자 관리, 상품 관리, 주문 관리 서비스를 호출하고 각 서비스가 자기 데이터베이스를 쓰는 구조](./images/cloud-native-basics-3.svg)
 
@@ -372,7 +368,7 @@ DevOps라는 이름은 Development와 Operations의 합성어다. 개발과 운�
 | 기획 | 전체 개발 범위와 요건을 정의한다. | 개략적인 범위와 요건을 정의한다. |
 | 진행 | 전체 개발 요건을 반영해 설계, 개발, 테스트를 순차적으로 진행한다. | 핵심 기능 중심으로 설계하고 프로토타입을 검증한 뒤 빠르게 출시한다. |
 | 결과물 | 마지막에 최종 결과물이 나온다. | 피드백을 반영하며 점진적으로 개발하고 지속적으로 개선한다. |
-| 특징 | 기획 단계에 시간이 많이 든다. 초기 요구사항이 불명확하고 자주 바뀐다. 정형화된 절차와 방법론을 적용해 산출물이 많다. | 과도한 기획을 지양한다. 핵심 기능에 집중해 빠른 출시를 목표로 한다. 고객 가치가 높은 기능부터 반복적으로 개선한다. |
+| 특징 | 기획 단계에 시간이 많이 든다. 초기 요구사항이 불명확하거나 자주 바뀌면 대응하기 어렵다. 정형화된 절차와 방법론을 적용해 산출물이 많다. | 과도한 기획을 지양한다. 핵심 기능에 집중해 빠른 출시를 목표로 한다. 고객 가치가 높은 기능부터 반복적으로 개선한다. |
 
 전통적인 개발 환경에서는 개발과 운영의 역할이 명확하게 분리되는 경우가 많았다.
 
@@ -536,23 +532,14 @@ CD는 일반적으로 **Continuous Delivery** 또는 **Continuous Deployment**�
 
 ```text
 CI
-
-Code
- ↓
-Build
- ↓
-Test
+Code → Build → Test
+    ↓
+Continuous Delivery
+Deploy 가능한 상태까지 자동화
+    ↓
+Continuous Deployment
+운영 환경 배포까지 자동화
 ```
-
-↓
-
-- Continuous Delivery
-- Deploy 가능한 상태까지 자동화
-
-↓
-
-- Continuous Deployment
-- 운영 환경 배포까지 자동화
 
 CD Pipeline은 품질 보증과 안정적인 배포를 위한 단계로 이루어진다.
 
@@ -572,12 +559,12 @@ CD Pipeline은 품질 보증과 안정적인 배포를 위한 단계로 이루�
 
 PaaS 기반에서 CI/CD를 자동화하면 다음과 같은 흐름이 된다.
 
-![개발자가 GitLab에 올린 소스를 Jenkins가 빌드해 Harbor에 이미지를 저장하고 Argo CD가 Dev/Stage와 Prod 클러스터에 배포하는 흐름](./images/cloud-native-basics-12.svg)
+![개발자가 GitLab에 올린 소스를 Jenkins가 빌드해 이미지는 Harbor에, 배포.yaml은 GitLab에 저장하고, Argo CD가 배포.yaml을 읽어 Dev/Stage와 Prod 클러스터에 배포하면 클러스터가 Harbor에서 이미지를 받는 흐름](./images/cloud-native-basics-12.svg)
 
 1. 형상관리: 개발자가 개발 코드를 GitLab(SCM)에 올린다.
 2. 빌드: GitLab이 Jenkins Job 수행을 요청하면 Jenkins가 소스를 Pull 받아 빌드와 단위 테스트를 한다. 이때 Nexus를 함께 사용한다.
-3. 이미지 저장: Jenkins가 이미지를 만들어 Harbor에 저장하고 배포.yaml 파일을 생성한다.
-4. 배포: Jenkins가 변경을 Hook으로 알리면 Argo CD가 배포를 자동으로 수행한다.
+3. 이미지 저장: Jenkins가 이미지를 만들어 Harbor에 저장하고, 새 이미지 태그를 적은 배포.yaml 파일을 생성해 Git 저장소에 올린다.
+4. 배포: Jenkins가 변경을 Hook으로 알리면 Argo CD가 Git 저장소의 배포.yaml을 읽어 배포를 자동으로 수행한다.
 5. 배포_dev.yaml로 Dev/Stage의 Cluster에 Pod를 배포한다.
 6. 배포_prod.yaml로 Prod의 Cluster에 Pod를 배포한다.
 

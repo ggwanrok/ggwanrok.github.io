@@ -415,7 +415,7 @@ if (name == null || name.isBlank()) {
     throw new IllegalArgumentException();
 }
 
-if (age < 18) {
+if (age == null || age < 18) {
     throw new IllegalArgumentException();
 }
 ```
@@ -460,14 +460,18 @@ public record ProductCreateRequest(
         @Size(max = 100)
         String name,
 
+        @NotNull
         @Positive
         Integer price,
 
+        @NotNull
         @PositiveOrZero
         Integer stockQuantity
 ) {
 }
 ```
+
+`@Positive`와 `@PositiveOrZero`는 값이 `null`이면 통과시킨다. 그래서 반드시 필요한 값에는 `@NotNull`을 함께 붙인다.
 
 ---
 
@@ -537,6 +541,7 @@ public record UserCreateRequest(
         @NotBlank
         String name,
 
+        @NotBlank
         @Email
         String email
 ) {
@@ -689,13 +694,7 @@ Controller
 
 #### @Valid가 검증 규칙을 만드는 것은 아니다
 
-여기서 또 하나 많이 헷갈리는 부분이 있다.
-
-```java
-@Valid
-```
-
-자체가 이름은 비어 있으면 안 되고, Email 형식이어야 하고, 나이는 18 이상이어야 한다고 판단하는 것은 아니다. 실제 검증 규칙은 `@NotBlank`, `@Email`, `@Min` 같은 Constraint가 가지고 있다. `@Valid`는 쉽게 말하면 **“이 객체에 정의된 Validation 규칙을 지금 검사해라.”**라는 역할이다. 따라서 DTO가 다음과 같이 아무런 Constraint를 가지고 있지 않다고 하자.
+여기서 또 하나 많이 헷갈리는 부분이 있다. `@Valid` 자체가 이름은 비어 있으면 안 되고, Email 형식이어야 하고, 나이는 18 이상이어야 한다고 판단하는 것은 아니다. 실제 검증 규칙은 `@NotBlank`, `@Email`, `@Min` 같은 Constraint가 가지고 있다. `@Valid`는 쉽게 말하면 **“이 객체에 정의된 Validation 규칙을 지금 검사해라.”**라는 역할이다. 따라서 DTO가 다음과 같이 아무런 Constraint를 가지고 있지 않다고 하자.
 
 ```java
 public record UserRequest(
@@ -883,7 +882,7 @@ Service Parameter가 단순한 `Long`이 아니라 DTO일 수도 있다.
 @Validated
 public class UserService {
 
-    public void createUser(
+    public UserResponse createUser(
             @Valid UserCreateRequest request
     ) {
         ...
@@ -993,11 +992,7 @@ public class UserService {
 }
 ```
 
-외부 Bean에서 `deleteUser()`를 호출하면 Caller → Validation Proxy → Target.deleteUser()를 거친다. 하지만 같은 객체 내부에서 호출하면 `UserService.outer()`에서 `UserService.deleteUser()`로 바로 이어진다. Proxy가 다시 호출을 가로채지 못한다. 결국 지난 글에서 정리했던 질문이 그대로 돌아온다.
-
-> **Annotation이 붙어 있는가?**
-
-뿐만 아니라 **이 호출이 실제로 어떤 처리 경로를 통과하는가?**를 봐야 한다.
+외부 Bean에서 `deleteUser()`를 호출하면 Caller → Validation Proxy → Target.deleteUser()를 거친다. 하지만 같은 객체 내부에서 호출하면 `UserService.outer()`에서 `UserService.deleteUser()`로 바로 이어진다. Proxy가 다시 호출을 가로채지 못한다. 결국 지난 글에서 정리했던 질문이 그대로 돌아온다. **Annotation이 붙어 있는가?** 뿐만 아니라 **이 호출이 실제로 어떤 처리 경로를 통과하는가?**를 봐야 한다.
 
 ---
 
@@ -1076,6 +1071,7 @@ email
 → Email 형식
 
 age
+→ 필수
 → 18 이상
 ```
 

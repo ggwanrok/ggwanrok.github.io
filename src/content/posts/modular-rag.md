@@ -143,7 +143,9 @@ Index
 - 문서 버전과 권한을 어떻게 저장할 것인가
 - 같은 문서를 다시 넣었을 때 중복을 어떻게 막을 것인가
 
-문서가 검색하기 좋은 형태가 아니라면 이후 단계에서 검색 전략을 아무리 바꾸어도 한계가 있다. Ingest의 출력은 단순한 문자열 목록이 아니다.
+문서가 검색하기 좋은 형태가 아니라면 이후 단계에서 검색 전략을 아무리 바꾸어도 한계가 있다.
+
+Ingest의 출력은 단순한 문자열 목록이 아니다.
 
 ```text
 Chunk
@@ -184,7 +186,9 @@ Query Rewrite
 - 업무 장비 반환 정책
 ```
 
-여러 Query의 결과를 합친 뒤 중복 제거와 Re-ranking을 적용할 수 있다. 질문이 복잡하다면 하위 질문으로 나누는 Query Decomposition을 사용할 수도 있다.
+여러 Query의 결과를 합친 뒤 중복 제거와 Re-ranking을 적용할 수 있다.
+
+질문이 복잡하다면 하위 질문으로 나누는 Query Decomposition을 사용할 수도 있다.
 
 ```text
 2024년과 2025년 정책의 차이와 현재 적용 기준은?
@@ -221,19 +225,22 @@ Retriever를 하나만 두지 않고 질문의 특성에 따라 선택할 수도
 
 ```pseudo
 def select_retriever(query):
-    if contains_exact_identifier(query):
+    if is_identifier_only(query):
         return keyword_retriever
 
-    if asks_for_policy(query):
+    if contains_exact_identifier(query) or asks_for_policy(query):
         return hybrid_retriever
 
     return vector_retriever
 ```
 
-처음에는 규칙 기반 Router로 시작할 수 있다. 나중에 질문 분류 모델을 추가하더라도 어떤 경로가 선택되었는지를 기록해야 한다. Retrieval의 출력은 최종 답변이 아니라 후보 목록이다.
+제품 코드만 입력한 질문은 Keyword Search로 보내고, `SKA-3928 배터리 교체 방법`처럼 코드와 설명이 섞인 질문은 Hybrid Search로 보낸다. 처음에는 규칙 기반 Router로 시작할 수 있다. 나중에 질문 분류 모델을 추가하더라도 어떤 경로가 선택되었는지를 기록해야 한다.
+
+Retrieval의 출력은 최종 답변이 아니라 후보 목록이다.
 
 ```text
 Candidate
+├─ chunkId
 ├─ documentId
 ├─ content
 ├─ score
@@ -277,7 +284,9 @@ Top 5
 LLM
 ```
 
-Context Compression을 사용하면 문서 전체가 아니라 질문과 관련된 문장만 남길 수 있다. 다만 압축 과정에서 조건과 예외가 사라질 수 있으므로, 답변 품질과 함께 평가해야 한다. Post-Retrieval에는 Context 예산이 있다.
+Context Compression을 사용하면 문서 전체가 아니라 질문과 관련된 문장만 남길 수 있다. 다만 압축 과정에서 조건과 예외가 사라질 수 있으므로, 답변 품질과 함께 평가해야 한다.
+
+Post-Retrieval에는 Context 예산이 있다.
 
 ```text
 후보를 많이 가져오기
@@ -311,11 +320,16 @@ def generate(question, documents):
 
     return {
         "answer": answer,
+        "status": "ANSWERED",
         "sources": extract_sources(documents)
     }
 ```
 
-Generation 모듈은 어떤 검색기를 사용했는지 알 필요가 없다. 검색 결과가 문서 목록이라는 계약만 지키면 Dense Search든 Hybrid Search든 같은 Generation 모듈에 연결할 수 있다. 이 분리가 있어야 검색기를 교체해도 Prompt와 답변 형식을 다시 작성하지 않는다. Generation은 다음과 같은 계약을 받을 수 있다.
+이 함수는 답변과 상태와 출처까지만 채운다. 검증 결과는 답변을 검증하는 단계에서 붙인다.
+
+Generation 모듈은 어떤 검색기를 사용했는지 알 필요가 없다. 검색 결과가 문서 목록이라는 계약만 지키면 Dense Search든 Hybrid Search든 같은 Generation 모듈에 연결할 수 있다. 이 분리가 있어야 검색기를 교체해도 Prompt와 답변 형식을 다시 작성하지 않는다.
+
+Generation은 다음과 같은 계약을 받을 수 있다.
 
 ```text
 입력
@@ -351,7 +365,9 @@ RagState {
 }
 ```
 
-원본 질문과 재작성된 질문을 분리하면 검색 품질을 비교하기 쉽다. 어떤 모듈이 문서를 추가하고 제거했는지도 Trace에 남겨야 최종 답변을 설명할 수 있다. State에는 현재 값뿐 아니라 변경 이력도 필요하다.
+원본 질문과 재작성된 질문을 분리하면 검색 품질을 비교하기 쉽다. 어떤 모듈이 문서를 추가하고 제거했는지도 Trace에 남겨야 최종 답변을 설명할 수 있다.
+
+State에는 현재 값뿐 아니라 변경 이력도 필요하다.
 
 ```text
 originalQuestion
@@ -445,4 +461,6 @@ Golden Set에서 어떤 모듈을 추가했을 때 어떤 질문이 좋아졌는
 
 Modular RAG는 RAG를 복잡하게 만드는 방법이 아니다. RAG가 어떤 단계에서 실패하는지 분리해서 확인하고, 해당 단계만 바꿀 수 있도록 만드는 방법이다. Ingest는 검색 가능한 문서를 만들고, Pre-Retrieval은 질문을 검색에 맞게 준비한다. Retrieval은 관련 후보를 찾고, Post-Retrieval은 최종 근거를 선별한다. Generation은 선택된 근거를 바탕으로 답변을 만든다.
 
-이렇게 단계를 나누면 특정 모델이나 저장소를 바꾸더라도 전체 구조를 다시 작성할 필요가 없다. 다만 모듈은 필요한 만큼만 추가해야 한다. 좋은 Modular RAG는 기능이 많은 RAG가 아니라, 각 기능의 책임과 효과를 설명할 수 있는 RAG다. 다음 글에서는 한 번의 검색으로 충분하지 않은 질문을 처리하는 Self-RAG, Corrective RAG, Agentic RAG를 살펴보자.
+이렇게 단계를 나누면 특정 모델이나 저장소를 바꾸더라도 전체 구조를 다시 작성할 필요가 없다. 다만 모듈은 필요한 만큼만 추가해야 한다. 좋은 Modular RAG는 기능이 많은 RAG가 아니라, 각 기능의 책임과 효과를 설명할 수 있는 RAG다.
+
+다음 글에서는 한 번의 검색으로 충분하지 않은 질문을 처리하는 Self-RAG, Corrective RAG, Agentic RAG를 살펴보자.

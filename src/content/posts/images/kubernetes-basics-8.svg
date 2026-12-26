@@ -1,43 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 630 326" width="630" height="326" role="img" aria-label="사용자가 원하는 상태를 kube-apiserver에 전달하면 etcd가 저장하고 Scheduler가 배치를 정하고 Controller가 상태를 맞추며, Worker Node의 kubelet이 Container Runtime으로 Pod와 Container를 실행하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
-<rect x="12" y="222" width="616" height="92" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
-<rect x="12" y="82" width="90" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<rect x="232" y="82" width="150" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 0 630 344" width="630" height="344" role="img" aria-label="사용자가 원하는 상태를 kube-apiserver에 전달하면 etcd에 저장되고, Controller가 Pod를 만들고 Scheduler가 Node를 정하고 Worker Node의 kubelet이 Container Runtime으로 Pod를 실행하며, 세 구성요소가 모두 kube-apiserver를 지켜보고 결과를 알리는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="240" width="616" height="92" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="82" width="84" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="240" y="12" width="146" height="178" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
 <rect x="448" y="12" width="180" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="448" y="74" width="180" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="448" y="136" width="180" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<rect x="28" y="258" width="110" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<rect x="180" y="258" width="170" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<rect x="392" y="258" width="76" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<rect x="510" y="258" width="102" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<path d="M232 101L223 105.5L223 96.5Z" fill="#6b7280"/>
-<path d="M102 101 L225 101" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="28" y="276" width="110" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="180" y="276" width="170" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="392" y="276" width="76" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="510" y="276" width="102" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M240 101L231 105.5L231 96.5Z" fill="#6b7280"/>
+<path d="M96 101 L233 101" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M448 39L439 43.5L439 34.5Z" fill="#6b7280"/>
-<path d="M382 101 L415 101 L415 39 L441 39" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M448 101L439 105.5L439 96.5Z" fill="#6b7280"/>
-<path d="M382 101 L441 101" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M448 163L439 167.5L439 158.5Z" fill="#6b7280"/>
-<path d="M382 101 L415 101 L415 163 L441 163" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M307 222L302.5 213L311.5 213Z" fill="#6b7280"/>
-<path d="M307 120 L307 215" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M180 278L171 282.5L171 273.5Z" fill="#6b7280"/>
-<path d="M138 278 L173 278" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M392 278L383 282.5L383 273.5Z" fill="#6b7280"/>
-<path d="M350 278 L385 278" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M510 278L501 282.5L501 273.5Z" fill="#6b7280"/>
-<path d="M468 278 L503 278" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="57" y="106.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">사용자</text>
-<text x="307" y="106.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">kube-apiserver</text>
-<rect x="117.1" y="92" width="99.8" height="18" fill="#ffffff"/>
-<text x="167" y="105.5" font-size="13" fill="#4b5563" text-anchor="middle">원하는 상태 전달</text>
+<path d="M386 39 L441 39" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M386 101L395 105.5L395 96.5Z" fill="#6b7280"/>
+<path d="M448 101 L393 101" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M386 163L395 167.5L395 158.5Z" fill="#6b7280"/>
+<path d="M448 163 L393 163" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M313 190L308.5 199L317.5 199Z" fill="#6b7280"/>
+<path d="M128 276 L128 215 L313 215 L313 197" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 296L171 300.5L171 291.5Z" fill="#6b7280"/>
+<path d="M138 296 L173 296" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M392 296L383 300.5L383 291.5Z" fill="#6b7280"/>
+<path d="M350 296 L385 296" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M510 296L501 300.5L501 291.5Z" fill="#6b7280"/>
+<path d="M468 296 L503 296" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="54" y="106.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">사용자</text>
+<text x="313" y="106.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">kube-apiserver</text>
+<rect x="107.0" y="92.0" width="114" height="18" fill="#ffffff"/>
+<text x="164" y="105.5" font-size="13" fill="#4b5563" text-anchor="middle">1. 원하는 상태 전달</text>
 <text x="538" y="35.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">etcd</text>
-<text x="538" y="54.18" font-size="13" fill="#4b5563" text-anchor="middle">상태 저장</text>
-<text x="538" y="97.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Scheduler</text>
-<text x="538" y="116.18" font-size="13" fill="#4b5563" text-anchor="middle">Pod 배치 결정</text>
-<text x="538" y="159.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Controller</text>
-<text x="538" y="178.18" font-size="13" fill="#4b5563" text-anchor="middle">상태 비교 / 조정</text>
-<text x="26" y="245" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Worker Node</text>
-<text x="83" y="283.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">kubelet</text>
-<text x="265" y="283.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container Runtime</text>
-<text x="430" y="283.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
-<text x="561" y="283.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="538" y="54.18" font-size="13" fill="#4b5563" text-anchor="middle">1. 상태 저장</text>
+<text x="538" y="97.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Controller</text>
+<text x="538" y="116.18" font-size="13" fill="#4b5563" text-anchor="middle">2. Pod 생성, 5. 상태 조정</text>
+<text x="538" y="159.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Scheduler</text>
+<text x="538" y="178.18" font-size="13" fill="#4b5563" text-anchor="middle">3. 실행할 Node 결정</text>
+<rect x="132.0" y="206.0" width="176" height="18" fill="#ffffff"/>
+<text x="220" y="219.5" font-size="13" fill="#4b5563" text-anchor="middle">4. 배정된 Pod 확인, 상태 보고</text>
+<text x="26" y="263" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Worker Node</text>
+<text x="83" y="301.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">kubelet</text>
+<text x="265" y="301.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container Runtime</text>
+<text x="430" y="301.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="561" y="301.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
 </svg>

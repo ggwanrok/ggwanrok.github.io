@@ -28,7 +28,7 @@ data:
 $ kubectl create configmap secloudit-configmap --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
 ```
 
-- 이런 방식으로 cli를 활용한 ConfigMap을 만들 수도 있다.
+- 위 YAML을 배포하는 대신 이런 방식으로 cli를 활용한 ConfigMap을 만들 수도 있다. 이름이 같으므로 둘 중 하나만 실행한다.
 
 ### configMapKeyRef를 사용한 방식
 
@@ -120,6 +120,13 @@ hello from configmap
 
 앞선 방식에서는 특정 key-value값만 가져오는 방식이다. 지금 방식은 ConfigMap에 등록된 모든 key-value를 가져오게 된다.
 
+이 글의 YAML 예제는 파드 이름이 모두 `secloudit-pod`다. 파드는 이미지 같은 몇 가지 필드만 고칠 수 있어 같은 이름으로 다시 적용하면 거부되므로, 다음 예제로 넘어갈 때마다 앞의 파드를 지운다. ConfigMap도 같은 이름으로 다시 만들기 위해 지운다.
+
+```bash
+$ kubectl delete pod secloudit-pod --namespace secloudit-namespace
+$ kubectl delete configmap secloudit-configmap --namespace secloudit-namespace
+```
+
 ```bash
 # kubectl create configmap {CONFIG_MAP_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
 $ kubectl create configmap secloudit-configmap --from-literal=SECLOUDIT="Platform as a service!" --from-literal=PaaS="Secloudit" --namespace=secloudit-namespace
@@ -202,7 +209,7 @@ data:
 $ kubectl create secret generic secloudit-secret --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
 ```
 
-- cli 방식으로도 secret 정보를 저장해둘 수 있는데, 이 때에는 value값을 인코딩하지 않고 넣어야 한다.
+- cli 방식으로도 secret 정보를 저장해둘 수 있는데, 이 때에는 value값을 인코딩하지 않고 넣어야 한다. 위 YAML과 이름이 같으므로 둘 중 하나만 실행한다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl create secret generic mgr-secret --from-literal=SECLOUDIT="sample-secret-value-for-pod"
@@ -256,6 +263,12 @@ Events:  <none>
 > 즉 Secret이 값을 숨겨주는 것이 아니다.
 > Secret을 조회할 수 있는 권한을 RBAC으로 제한하고, etcd에 저장할 때 암호화하도록 설정하는 것이 실제 보호 수단이다.
 > 같은 이유로 Secret yaml 파일을 Git 저장소나 블로그에 그대로 올리면 값이 공개된 것과 같다.
+
+만든 secret은 아래와 같이 파드에서 사용한다. 앞의 `secloudit-pod`를 지우고 배포한다.
+
+```bash
+$ kubectl delete pod secloudit-pod --namespace secloudit-namespace
+```
 
 ```yaml
 apiVersion: v1
@@ -327,7 +340,7 @@ SECLOUDIT_ENV=sample-secret-value-for-pod
 >   MOON: c2FtcGxlLXBhc3N3b3JkLTEyMzQ=
 > ```
 >
-> - **방법 1. env 환경에서 여러 secret 정보를 사용하고자 할 때.**
+> - **방법 1. env 환경에서 여러 secret 정보를 사용하고자 할 때.** 앞의 `secloudit-pod`를 지우고 배포한다.
 >
 > ```yaml
 > apiVersion: v1
@@ -354,7 +367,7 @@ SECLOUDIT_ENV=sample-secret-value-for-pod
 >     args: ["-c", "while true; do echo $(SECLOUDIT_ENV); echo $(MOON_ENV); echo ; sleep 10; done"]
 > ```
 >
-> - **방법 2. envFrom 환경에서 환경변수 정보를 한번에 가져와서 사용할 때.**
+> - **방법 2. envFrom 환경에서 환경변수 정보를 한번에 가져와서 사용할 때.** 여기서도 앞의 `secloudit-pod`를 지우고 배포한다.
 >
 > ```yaml
 > apiVersion: v1
@@ -422,7 +435,12 @@ SECLOUDIT_ENV=sample-secret-value-for-pod
 
 #### 방법
 
+앞에서 만든 `secloudit-pod`와 `secloudit-secret`을 지우고, 처음과 같은 값으로 secret을 다시 만든다. 아래 명령과 YAML은 이름이 같으므로 둘 중 하나만 실행한다.
+
 ```bash
+$ kubectl delete pod secloudit-pod --namespace secloudit-namespace
+$ kubectl delete secret secloudit-secret --namespace secloudit-namespace
+
 # kubectl create secret generic {SECRET_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
 $ kubectl create secret generic secloudit-secret --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
 ```
@@ -482,3 +500,9 @@ Platform as a service!#
 
 - 설정한 secret의 key값을 파일명으로 하고, value값을 파일내용으로 하도록 위와 같이 설정되는 결과를 확인할 수 있다.
   - 파일 내용은 base64가 디코딩된 원래 값으로 들어간다.
+
+뒤의 편에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
+
+```bash
+$ kubectl delete pod/secloudit-pod secret/secloudit-secret configmap/secloudit-configmap deployment/secloudit-deployment --namespace secloudit-namespace
+```

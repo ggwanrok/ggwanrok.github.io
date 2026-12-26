@@ -123,8 +123,8 @@ Counter 클래스 사용
         ↓
 Loading
         ↓
-Preparation
-static total = 0
+Linking
+Preparation에서 static total = 0
         ↓
 Initialization
 static total = 100
@@ -219,7 +219,7 @@ class A {
 
 `static`과 일반 필드의 차이는 결국 다음 흐름으로 정리된다.
 
-![Class가 로딩과 링킹, 준비, 초기화를 거치며 static 값이 정해지고 그 뒤 new로 만든 인스턴스가 각각 생기는 순서](./images/java-static-3.svg)
+![Class가 로딩, 링킹(Preparation에서 static 기본값 준비), 초기화를 거치며 static 값이 정해지고 그 뒤 new로 만든 인스턴스가 각각 생기는 순서](./images/java-static-3.svg)
 
 `static`은 **클래스를 기준으로 한 번 준비되고 초기화된다.** 일반 필드는 **객체를 기준으로 객체가 생성될 때마다 만들어지고 초기화된다.**
 

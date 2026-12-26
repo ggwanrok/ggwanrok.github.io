@@ -561,6 +561,8 @@ PRIMARY KEY (student_id, course_id, semester)
 enrollment_id
 ```
 
+이때도 `UNIQUE (student_id, course_id, semester)`를 함께 둬야 같은 학기의 중복 신청을 막을 수 있다.
+
 즉, 키 구조는 업무 규칙에 따라 달라진다.
 
 ---
@@ -649,7 +651,7 @@ CHECK (score BETWEEN 0 AND 100)
 - 전공 필수 과목은 반드시 3학점 이상이어야 한다.
 - 한 학기 최대 신청 학점은 21학점이다.
 
-이러한 규칙은 CHECK, 트리거, 프로시저, 애플리케이션 로직 등으로 표현할 수 있다.
+한 행만 보고 판단할 수 있는 규칙은 `CHECK`로 표현할 수 있다. PostgreSQL의 `CHECK`는 지금 저장하는 행만 볼 수 있으므로, 졸업 여부나 신청 학점 합계처럼 다른 테이블이나 다른 행을 봐야 하는 규칙은 트리거, 프로시저, 애플리케이션 로직 등으로 지킨다.
 
 ---
 
@@ -887,6 +889,7 @@ INNER JOIN majors
 | --- | --- |
 | 1 | 컴퓨터공학과 |
 | 2 | 인공지능학과 |
+| 3 | 경영학과 |
 
 결과:
 
@@ -895,7 +898,7 @@ INNER JOIN majors
 | 김철수 | 컴퓨터공학과 |
 | 이영희 | 인공지능학과 |
 
-`major_id`가 NULL인 서지훈은 연결할 학과가 없으므로 제외된다. `INNER`는 생략할 수 있다. `JOIN majors`는 다음과 같은 의미다.
+`major_id`가 NULL인 서지훈은 연결할 학과가 없으므로 제외된다. 소속 학생이 없는 경영학과도 제외된다. `INNER`는 생략할 수 있다. `JOIN majors`는 다음과 같은 의미다.
 
 ```sql
 INNER JOIN majors

@@ -399,13 +399,19 @@ Container의 실행 상태는 이 Main Process와 강하게 연결된다. Main P
 
 ### CMD와 Process 구조
 
-Exec Form을 사용하면 Application이 직접 PID 1이 된다.
+배열로 적는 Exec Form에서는 적어 둔 프로그램이 Shell 없이 바로 실행된다. 그래서 Application을 직접 적으면 Application이 PID 1이 된다.
 
 ```dockerfile
 CMD ["python3", "webserver.py"]
 ```
 
-반면 Shell을 거쳐 실행하면 Shell이 PID 1이 되고 Application은 Child Process가 된다.
+반면 배열 없이 적는 Shell Form은 Docker가 `/bin/sh -c`로 실행한다. 이렇게 Shell을 거쳐 실행하면 Shell이 PID 1이 되고 Application은 Child Process가 된다.
+
+```dockerfile
+CMD python3 webserver.py
+```
+
+Exec Form으로 Shell을 직접 적은 다음 예시도 결과가 같다. Exec Form이라도 실행하는 프로그램이 Shell이면 PID 1은 Shell이다.
 
 ```dockerfile
 CMD ["/bin/sh", "-c", "python3 webserver.py"]
@@ -498,7 +504,7 @@ runc
 
 앞에서 살펴본 Namespace, Cgroup, RootFS, Security 같은 Linux 실행 환경을 실제 Process에 적용하고 Application을 실행하는 것이 `runc`의 핵심 역할이다. 여기서 Network는 조금 구분해서 볼 필요가 있다.
 
-`runc`는 Container가 사용할 **Network Namespace라는 격리 기반**을 구성할 수 있지만, Docker에서 사용하는 veth, Linux Bridge, IPAM, Port Publishing 같은 Network 구성 전체를 runc가 혼자 담당하는 것은 아니다. 이런 Docker Network 구성은 Docker의 Network 관리 계층이 Container 생성 과정과 함께 구성한다.
+`runc`는 Container가 사용할 **Network Namespace라는 격리 기반**을 구성할 수 있지만, Docker에서 사용하는 veth, Linux Bridge, IPAM, Port Publishing 같은 Network 구성 전체를 runc가 혼자 담당하는 것은 아니다. 이런 Docker Network 구성은 Docker의 Network 관리 계층이 맡고, runc가 Container를 만든 뒤 Application Process가 시작되기 전에 연결한다.
 
 즉 Container를 실행한다는 것은 하나의 프로그램이 모든 작업을 처리하는 것이 아니라, 다음과 같이 여러 계층이 역할을 나누는 과정에 가깝다.
 
@@ -570,11 +576,8 @@ docker run
     ▼
 Docker Engine
     │
-    ├─ Network 구성
-    │   ├─ IP 할당
-    │   ├─ veth
-    │   ├─ Bridge 연결
-    │   └─ Port Publishing
+    ├─ Image 확인 (없으면 Pull)
+    └─ Container 실행 설정 구성
     │
     ▼
 containerd
@@ -587,12 +590,23 @@ containerd
 containerd-shim
     │
     ▼
-runc
+runc : Container 생성
     │
     ├─ Namespace
     ├─ Cgroup
     ├─ RootFS / Mount
     └─ Security
+    │
+    ▼
+Docker Engine : Network 연결
+    │
+    ├─ IP 할당
+    ├─ veth
+    ├─ Bridge 연결
+    └─ Port Publishing
+    │
+    ▼
+runc : Process 시작
     │
     ▼
 Application Process
@@ -601,7 +615,7 @@ PID 1
 
 File System 관점에서는 Image의 Read-Only Layer 위에 Writable Layer를 더하고 OverlayFS로 하나의 RootFS를 만든다. Process 관점에서는 Namespace로 보이는 환경을 나누고, Cgroup으로 Resource 사용량을 제한하며, 필요한 Security 설정을 적용한다.
 
-Network 관점에서는 독립된 Network Namespace를 만들고 veth와 Bridge를 이용해 Host 및 다른 Container와 통신할 수 있는 경로를 구성한다. 그리고 마지막에 Application Process가 실행된다.
+Network 관점에서는 runc가 독립된 Network Namespace를 먼저 만들고, Docker가 그 안에 veth의 한쪽을 넣은 뒤 Bridge에 연결해 Host 및 다른 Container와 통신할 수 있는 경로를 구성한다. veth를 넣을 Network Namespace가 있어야 하므로 이 순서가 된다. 그리고 마지막에 Application Process가 실행된다.
 
 결국 `docker run`은 단순히 **Image를 실행한다.**라고 보기보다, **Image를 Process가 사용할 File System으로 구성하고, Linux Kernel의 격리와 Resource 제어 기능을 적용하고, 필요한 Network를 연결한 뒤 그 환경에서 Application Process를 실행하는 과정**이라고 이해하는 편이 더 정확하다.
 

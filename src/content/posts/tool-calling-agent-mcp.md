@@ -202,13 +202,13 @@ Tool Calling에서는 결국 **Tool Schema가 모델과 Application 사이의 In
 
 여기서 Tool을 단순히 **LLM이 Java Method를 호출하는 기능**으로만 보면 중요한 부분을 놓치기 쉽다. 사용자의 요청은 자연어다.
 
-> "내 주문 지금 어디야?"
+> "주문 12345 지금 어디야?"
 
 하지만 Application은 자연어 자체를 가지고 업무 Method를 실행하지 않는다.
 
 ```text
 자연어 요청
-"내 주문 지금 어디야?"
+"주문 12345 지금 어디야?"
   ▼
 LLM의 판단
   ▼
@@ -892,15 +892,8 @@ public List<Document> searchDocuments(
 
 차이는 단순히 Search Method에 `@Tool`을 붙였다는 데 있지 않다.
 
-**Pipeline RAG**
-
-- Application이
-- 검색 시점과 흐름을 결정
-
-**Agentic RAG**
-
-- Model이
-- 검색 여부와 다음 Retrieval을 결정
+- **Pipeline RAG**: Application이 검색 시점과 흐름을 결정한다.
+- **Agentic RAG**: Model이 검색 여부와 다음 Retrieval을 결정한다.
 
 즉 Retrieval Pipeline의 일부 제어권이 Application의 고정된 흐름에서 모델의 판단으로 이동한다. 그만큼 장단점도 생긴다.
 
@@ -1248,7 +1241,9 @@ public class TermGlossaryAdvisor
 
         String glossary =
             glossaryService.forQuestion(
-                request.prompt().getContents()
+                request.prompt()
+                    .getUserMessage()
+                    .getText()
             );
 
         if (glossary.isBlank()) {
@@ -1327,15 +1322,17 @@ Safety
 Memory
 ```
 
-순서라면 위험한 요청을 먼저 걸러낼 수 있다. 반대로 Memory → Safety라면 이후 요청을 차단하더라도 이미 Memory에 기록된 뒤일 수 있다. Spring AI에서는 `order` 값으로 Advisor의 순서를 정할 수 있다.
+순서라면 위험한 요청을 먼저 걸러낼 수 있다. 반대로 Memory → Safety라면 이후 요청을 차단하더라도 이미 Memory에 기록된 뒤일 수 있다. Spring AI에서는 `order` 값으로 Advisor의 순서를 정할 수 있다. 코드에 적은 차례가 아니라 `order`가 순서를 정한다.
 
-```text
-Audit       order 0
-Safety      order 100
-Memory      order 200
-RAG         order 300
-Logger      order 400
-```
+`order`를 정하지 않으면 Advisor마다 정해진 기본값을 쓴다. Spring AI 1.0.0과 2.1.1 소스 기준으로 `MessageChatMemoryAdvisor`의 기본값은 가장 앞 순서인 `Ordered.HIGHEST_PRECEDENCE`에 가깝고(각각 `+ 1000`, `+ 200`), `QuestionAnswerAdvisor`와 `SafeGuardAdvisor`의 기본값은 0이다. 따라서 Memory를 기본값으로 두고 Safety에 0이나 100을 주면 Memory가 먼저 실행된다. Safety를 앞에 두려면 Memory의 기본값보다 작은 값을 준다.
+
+| Advisor | order |
+| --- | --- |
+| Audit | `Ordered.HIGHEST_PRECEDENCE + 50` |
+| Safety | `Ordered.HIGHEST_PRECEDENCE + 100` |
+| Memory | 기본값 |
+| RAG | `300` |
+| Logger | `400` |
 
 요청은 낮은 `order`부터 들어간다.
 
@@ -1423,6 +1420,7 @@ ChatClient supportClient(
 
             QuestionAnswerAdvisor
                 .builder(vectorStore)
+                .order(300)
                 .build()
         )
         .build();

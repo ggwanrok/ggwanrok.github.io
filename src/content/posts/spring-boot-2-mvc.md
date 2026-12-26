@@ -14,9 +14,16 @@ GET /api/users/10
 Spring Boot에서는 보통 이런 코드를 작성한다.
 
 ```java
-@GetMapping("/users/{id}")
-public UserResponse getUser(@PathVariable Long id) {
-    return userService.getUser(id);
+@RestController
+@RequestMapping("/api")
+public class UserController {
+
+    ...
+
+    @GetMapping("/users/{id}")
+    public UserResponse getUser(@PathVariable Long id) {
+        return userService.getUser(id);
+    }
 }
 ```
 
@@ -332,7 +339,7 @@ Thymeleaf / JSP
 HTML
 ```
 
-즉 Controller가 데이터를 준비하고 ViewResolver가 적절한 View를 찾아 HTML을 만들어 응답하는 구조다.
+즉 Controller가 데이터와 View 이름을 넘기면 ViewResolver가 그 이름에 맞는 View를 찾고, Thymeleaf나 JSP 같은 View가 HTML을 만드는 구조다.
 
 ---
 
@@ -345,13 +352,13 @@ HTML
 public class UserController {
 
     @GetMapping("/users/1")
-    public User getUser() {
-        return user;
+    public UserResponse getUser() {
+        return response;
     }
 }
 ```
 
-`User` 객체를 반환하면 Spring은 이를 View 이름으로 해석하지 않는다. HTTP Response Body에 들어갈 데이터로 처리한다. 개념적으로 다음과 같이 이해할 수 있다.
+`UserResponse` 객체를 반환하면 Spring은 이를 View 이름으로 해석하지 않는다. HTTP Response Body에 들어갈 데이터로 처리한다. 개념적으로 다음과 같이 이해할 수 있다.
 
 ```text
 @RestController
@@ -385,6 +392,9 @@ HTTP Response
      │
      ▼
 ViewResolver
+     │
+     ▼
+View
      │
      ▼
 HTML
@@ -813,7 +823,7 @@ DELETE
 → @DeleteMapping
 ```
 
-예를 들어 `@GetMapping("/users")`은 `GET /users`와 연결된다. `@PostMapping("/users")`는 `POST /users`와 연결된다. 지난 글에서 REST를 다음처럼 정리했다.
+클래스에 `@RequestMapping("/api")`가 붙어 있으므로 위 코드의 `@GetMapping("/users")`은 `GET /api/users`와, `@PostMapping("/users")`는 `POST /api/users`와 연결된다. 지난 글에서 REST를 다음처럼 정리했다.
 
 ```text
 URI
@@ -870,7 +880,7 @@ GET /api/users
 
 #### HTTP 데이터를 Java Parameter로 어떻게 받을까?
 
-여기서 다음 코드를 다시 보자.
+여기서 `@RequestMapping("/api")`가 붙은 `UserController`의 다음 코드를 다시 보자.
 
 ```java
 @GetMapping("/users/{id}")
@@ -923,13 +933,13 @@ public UserResponse getUser(
 다음 Request가 들어왔다고 하자.
 
 ```http
-GET /users/100
+GET /api/users/100
 ```
 
 Spring은 이를 다음과 같이 연결한다.
 
 ```text
-/users/{id}
+/api/users/{id}
         │
         ▼
        100
@@ -968,7 +978,7 @@ public List<UserResponse> getUsers(
 다음 Request가 들어오면
 
 ```http
-GET /users?name=alice
+GET /api/users?name=alice
 ```
 
 Spring은 이를 다음과 같이 연결한다.
@@ -980,7 +990,7 @@ name=alice
 String name = "alice"
 ```
 
-Query Parameter는 보통 검색, 필터, 정렬, Paging 같은 조건을 전달하는 데 사용한다. 예를 들어 `GET /users?age=20&sort=name`처럼 사용할 수 있다. 필수가 아닌 Parameter나 기본값도 지정할 수 있다.
+Query Parameter는 보통 검색, 필터, 정렬, Paging 같은 조건을 전달하는 데 사용한다. 예를 들어 `GET /api/users?age=20&sort=name`처럼 사용할 수 있다. 필수가 아닌 Parameter나 기본값도 지정할 수 있다.
 
 ```java
 @RequestParam(
@@ -997,7 +1007,7 @@ String type
 POST나 PUT처럼 데이터를 전달해야 하는 Request에서는 HTTP Body가 많이 사용된다. 예를 들어 다음과 같은 요청이 들어온다고 하자.
 
 ```http
-POST /users
+POST /api/users
 Content-Type: application/json
 ```
 
@@ -1013,13 +1023,13 @@ Controller에서는 다음처럼 받을 수 있다.
 ```java
 @PostMapping("/users")
 public UserResponse createUser(
-        @RequestBody CreateUserRequest request
+        @RequestBody UserCreateRequest request
 ) {
     ...
 }
 ```
 
-Spring은 JSON을 Java Object로 변환한다.
+`UserCreateRequest`는 요청 데이터를 담는 record다. Spring은 JSON을 이 Java Object로 변환한다.
 
 ```text
 HTTP Request Body
@@ -1034,14 +1044,14 @@ HttpMessageConverter
         │
         ▼
 
-CreateUserRequest
+UserCreateRequest
 ```
 
 따라서 Controller에서는 이미 Java Object가 된 상태로 데이터를 사용할 수 있다.
 
 ```java
-request.getName();
-request.getEmail();
+request.name();
+request.email();
 ```
 
 Request와 Response를 함께 보면 구조가 대칭적이다.
@@ -1171,7 +1181,7 @@ Controller는 Client의 HTTP Request를 Application 내부로 연결하는 계�
 @PutMapping("/users/{id}")
 public UserResponse updateUser(
         @PathVariable Long id,
-        @RequestBody UpdateUserRequest request
+        @RequestBody UserUpdateRequest request
 ) {
 
     // 사용자가 존재하는지 확인
@@ -1431,20 +1441,15 @@ public class UserController {
     }
 
     @GetMapping("/users/{id}")
-    public User getUser(
+    public UserResponse getUser(
             @PathVariable Long id
     ) {
-        return userService.getUserById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND
-                        )
-                );
+        return userService.getUser(id);
     }
 }
 ```
 
-Controller는 `UserService`에게 실제 작업을 요청한다. User가 없으면 `404 Not Found`로 응답한다. `null`을 그대로 반환하면 없는 User를 조회해도 `200 OK`가 나간다.
+Controller는 `UserService`에게 실제 작업을 요청한다.
 
 ```text
 GET /api/users/10
@@ -1452,7 +1457,7 @@ GET /api/users/10
         ▼
 UserController
         │
-        │ getUserById(10)
+        │ getUser(10)
         ▼
 UserService
 ```
@@ -1471,11 +1476,27 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public Optional<User> getUserById(Long id) {
-        return userRepository.findById(id);
+    public UserResponse getUser(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(UserNotFoundException::new);
+
+        return new UserResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail()
+        );
     }
 }
 ```
+
+```java
+@ResponseStatus(HttpStatus.NOT_FOUND)
+public class UserNotFoundException
+        extends RuntimeException {
+}
+```
+
+Entity인 `User`를 그대로 반환하지 않고 `UserResponse`로 바꾼다. User가 없으면 `UserNotFoundException`이 발생하고, Spring MVC는 `@ResponseStatus`를 보고 `404 Not Found`로 응답한다. `null`을 그대로 반환하면 없는 User를 조회해도 `200 OK`가 나간다.
 
 흐름은 다음과 같다.
 
@@ -1515,9 +1536,14 @@ public class UserService {
 
 ```java
 @Repository
-public class UserRepository {
+public class UserRepositoryImpl
+        implements UserRepository {
+
+    ...
 }
 ```
+
+`UserRepository`는 앞에서 본 Interface이고, `UserRepositoryImpl`은 그 구현 클래스다. Spring Data JPA를 사용하면 이 구현 클래스를 직접 작성하지 않는다. 이 내용은 6편에서 다룬다.
 
 이 객체들은 모두 Spring이 관리하는 Bean이 될 수 있다. 그리고 각 객체는 자신이 필요한 객체를 생성자를 통해 요구하고 있다.
 
@@ -1552,7 +1578,7 @@ public UserService(UserRepository userRepository) {
 개발자가 직접 다음 코드를 반복하지 않는다.
 
 ```java
-new UserRepository();
+new UserRepositoryImpl();
 new UserService(...);
 new UserController(...);
 ```
@@ -1577,9 +1603,9 @@ UserController
 
 ## Framework 영역과 개발자 영역
 
-이 흐름을 이해할 때 한 번 더 나누어 보면 좋다. 우리가 직접 구현하는 영역과 Spring이 대신 처리하는 영역이다.
+이 흐름을 이해할 때 한 번 더 나누어 보면 좋다. 우리가 직접 구현하는 영역과 Tomcat, Spring MVC가 대신 처리하는 영역이다.
 
-![Tomcat, DispatcherServlet, HandlerMapping, HandlerAdapter까지는 Framework 영역이고 Controller, Service, Repository는 개발자 영역이라는 구분](./images/spring-boot-2-mvc-4.svg)
+![Servlet Container인 Tomcat 다음에 Spring MVC의 DispatcherServlet, HandlerMapping, HandlerAdapter가 이어지고, Controller, Service, Repository는 개발자 영역이라는 구분](./images/spring-boot-2-mvc-4.svg)
 
 물론 내부적으로는 훨씬 많은 Component들이 동작한다. 하지만 개발자 입장에서 중요한 것은 **Framework가 HTTP Request를 우리가 작성한 Controller Method까지 연결해준다는 것**이다. 그 이후부터 우리가 작성한 Controller, Service, Repository가 Application의 기능을 수행한다.
 
@@ -1587,19 +1613,17 @@ UserController
 
 ### Spring MVC를 직접 만든다면?
 
-지금까지의 구조를 보면 Spring MVC가 굉장히 많은 일을 대신하고 있다는 것을 알 수 있다. Spring Framework가 없다면 개발자가 직접 다음 작업들을 구현해야 한다.
+지금까지의 구조를 보면 Spring MVC가 굉장히 많은 일을 대신하고 있다는 것을 알 수 있다. Socket 연결과 HTTP Parsing은 Tomcat이 맡는다. Spring MVC 없이 Servlet만으로 만든다면 개발자가 그 뒤의 다음 작업들을 직접 구현해야 한다.
 
-- Socket으로 요청 받기
-- HTTP Message 분석하기
 - URL과 Method를 비교하기
 - 어떤 Controller를 실행할지 찾기
 - Request 값을 Method Parameter로 변환하기
 - Controller Method 실행하기
-- Response Message 만들기
+- 반환값을 JSON 같은 응답 형식으로 바꾸기
 
 Spring MVC는 이 구조를 Framework 내부에 이미 구현해두고 `@GetMapping("/users/{id}")` 같은 선언만으로 사용할 수 있게 해준다. 따라서 Spring Boot가 편리하다는 것은 내부 과정이 사라졌다는 뜻이 아니다.
 
-> **복잡한 Web Server 처리 구조를 Framework가 대신 구현하고 연결해주고 있다는 의미다.**
+> **Spring MVC가 Servlet 위에서 요청을 Controller Method까지 이어 주는 일을 대신하고 있다는 의미다.**
 
 ---
 
@@ -1671,7 +1695,7 @@ Controller, Service, Repository
 
 여기까지 보면 Spring Boot Backend의 큰 흐름은 다음처럼 정리된다.
 
-![Client 요청이 Spring Framework의 Tomcat과 DispatcherServlet을 거쳐 개발자 코드인 Controller, Service, Repository와 DB로 이어지는 구조](./images/spring-boot-2-mvc-5.svg)
+![Client 요청이 Tomcat과 Spring MVC의 DispatcherServlet을 거쳐 개발자 코드인 Controller, Service, Repository와 DB로 이어지는 구조](./images/spring-boot-2-mvc-5.svg)
 
 그리고 아직 남아 있는 중요한 질문이 있다. 우리는 다음 코드를 작성했을 뿐이다.
 

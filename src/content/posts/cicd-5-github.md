@@ -37,8 +37,7 @@ EC2_HOST
 → EC2 퍼블릭 IP 또는 도메인
 
 EC2_USER
-→ EC2 SSH 접속 사용자
-→ Ubuntu 기준 ubuntu
+→ EC2 SSH 접속 사용자 (Ubuntu 기준 ubuntu)
 
 EC2_SSH_KEY
 → EC2 접속용 private key 전체 내용
@@ -70,7 +69,9 @@ GitHub Actions에서 GHCR에 이미지를 push할 때는 `GITHUB_TOKEN`을 사�
 password: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-`GITHUB_TOKEN`은 GitHub Actions에서 자동으로 제공되므로 직접 등록할 필요가 없다. 하지만 EC2는 GitHub Actions 내부 환경이 아니기 때문에 `GITHUB_TOKEN`을 사용할 수 없다. 따라서 EC2가 GHCR에서 private image를 pull하기 위해 별도의 Personal Access Token을 발급하고, 이를 `GHCR_PAT`로 등록했다. 정리하면 다음과 같다.
+`GITHUB_TOKEN`은 GitHub Actions에서 자동으로 제공되므로 직접 등록할 필요가 없다. 하지만 EC2는 GitHub Actions 내부 환경이 아니기 때문에 `GITHUB_TOKEN`을 사용할 수 없다. 따라서 EC2가 GHCR에서 private image를 pull하기 위해 별도의 Personal Access Token을 발급하고, 이를 `GHCR_PAT`로 등록했다. GHCR은 PAT 가운데 classic만 받는다. 이미지를 내려받는 데는 `read:packages` 권한이면 충분하므로 그 권한만 주는 것이 안전하다.
+
+정리하면 다음과 같다.
 
 ```text
 GitHub Actions

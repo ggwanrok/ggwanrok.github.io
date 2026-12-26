@@ -96,7 +96,19 @@ StatefulSet으로 배포한 파드의 이름은 위와 같이 고유하게 부�
 
 statefulSet 리소스를 이용하여 위와 같은 정적 프로비저닝 구조의 저장소를 구축할 수 있다.
 
+앞의 `secloudit-statefulset`은 아래 예제와 같은 `app: nginx` 라벨을 쓴다. 남겨 두면 아래 Headless Service가 그 파드까지 함께 고르므로 지우고 시작한다.
+
+```bash
+$ kubectl delete statefulset secloudit-statefulset --namespace secloudit-namespace
+```
+
 #### SC
+
+앞의 Volume 편에서 만든 `secloudit-storageclass`가 남아 있다면 먼저 지운다. StorageClass의 `provisioner`, `reclaimPolicy`, `volumeBindingMode`는 만든 뒤 바꿀 수 없어, 같은 이름으로 적용하면 거부된다.
+
+```bash
+$ kubectl delete storageclass secloudit-storageclass --ignore-not-found
+```
 
 ```yaml
 kind: StorageClass
@@ -195,6 +207,8 @@ spec:
 - 물론 해당 PV를 정상적으로 이용하기 위해선 이용하고자 하는 저장소에 **/mnt/common** 경로가 존재하고, 권한을 부여받은 상태여야 한다.
 
 #### PVC
+
+StatefulSet은 `템플릿 이름-파드 이름`으로 된 PVC가 이미 있으면 새로 만들지 않고 그것을 쓴다. 여기서는 그 이름(`seclouditvolume-seclouditsts-0` 등)으로 PVC를 미리 만들어 둔다. 아래 StatefulSet의 `volumeClaimTemplates`에 적는 용량도 이 PVC와 같게 맞춘다.
 
 ```yaml
 # 첫번째 PVC
@@ -298,7 +312,7 @@ spec:
       storageClassName: "secloudit-storageclass"
       resources:
         requests:
-          storage: 1Gi
+          storage: 5Gi
 ```
 
 statefulSet까지 배포해준다면 각 statefulset의 pod들과 연결된 저장소에 정보가 잘 저장된다.

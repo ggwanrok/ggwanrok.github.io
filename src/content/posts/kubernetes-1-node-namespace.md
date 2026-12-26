@@ -174,6 +174,12 @@ secloudit-deployment-7f975757f5-pxn97   1/1   Running            0   24m    10.2
 mgr-cluster3에 있던 파드 세 개가 mgr-cluster2와 mgr-cluster4에 새로 만들어진 것을 확인할 수 있다.
 mgr-cluster2에 생긴 두 개는 이미지를 받지 못해 아직 `ImagePullBackOff` 상태다.
 
+drain한 노드는 cordon 상태로 남는다. 확인이 끝나면 다시 스케줄 되도록 되돌린다.
+
+```bash
+$ kubectl uncordon mgr-cluster3
+```
+
 #### Toleration
 
 - Toleration은 동일한 값의 Taint가 설정된 Node에 Pod를 배포할 수 있도록 Pod에 설정하는 기능
@@ -203,12 +209,12 @@ metadata:                                              # 리소스의 메타데�
 spec:                                                  # Deployment의 상세 설정
   selector:                                            # Deployment가 어떤 파드를 관리해야 하는지 레이블 지정
     matchLabels:                                       # 배포할 Pod의 레이블
-      apps: apps                                       # 연결할 Pod의 레이블 키-값 쌍
+      app: nginx-toleration                            # 연결할 Pod의 레이블 키-값 쌍
   replicas: 4                                          # 실행할 Pod의 개수
   template:                                            # Deployment가 생성할 파드에 대한 템플릿
     metadata:                                          # Pod에 적용할 메타데이터
       labels:                                          # Pod 레이블 지정
-        apps: apps                                     # Pod의 레이블 키-값 쌍
+        app: nginx-toleration                          # Pod의 레이블 키-값 쌍
     spec:                                              # Pod의 실제 동작 방식과 구성 설정
       containers:                                      # Pod 안에 포함될 컨테이너의 상세 설정
       - name: container                                # 컨테이너 이름
@@ -227,6 +233,12 @@ spec:                                                  # Deployment의 상세 �
 
 cordon, uncordon, drain, taint, toleration 을 통해서 Node를 관리할 수 있다.
 
+뒤의 편에서 `secloudit-deployment`라는 이름을 다시 쓰므로, 실습이 끝나면 만든 Deployment를 지운다.
+
+```bash
+$ kubectl delete deployment secloudit-deployment nginx-toleration --namespace default
+```
+
 
 ## Namespace
 
@@ -234,7 +246,7 @@ cordon, uncordon, drain, taint, toleration 을 통해서 Node를 관리할 수 �
 
 - 리소스를 논리적으로 나누기 위한 리소스
 - 논리적으로만 구분해 놓은 것이라, 기본적으로는 다른 네임스페이스에 있는 Pod끼리도 통신할 수 있다.
-- 네임스페이스를 지정하지 않으면 default 네임스페이스에 할당
+- 네임스페이스를 지정하지 않으면 현재 context에 정해 둔 네임스페이스에 할당. context에도 정해 두지 않았다면 default 네임스페이스에 할당
 - 논리적인 그룹에 대한 권한 관리, CPU & Memory 등 리소스 제한이 가능
 - kube-system 네임스페이스는 쿠버네티스 시스템이 동작하기 위한 리소스들의 그룹
 
@@ -387,11 +399,11 @@ spec:
         cpu: "6"
 
 ---
-# 생성되지 않는 Pod: requests.cpu(7)가 할당량(4)과 자신의 limits.cpu(5)보다 크다
+# 생성되지 않는 Pod: requests.cpu(5)가 할당량(4)을 넘는다
 apiVersion: v1
 kind: Pod
 metadata:
-  name: secloudit-resourcequota-pod
+  name: secloudit-resourcequota-pod-denied
   namespace: secloudit-namespace
 spec:
   containers:
@@ -400,12 +412,18 @@ spec:
     resources:
       requests:
         memory: "8Gi"
-        cpu: "7"
+        cpu: "5"
       limits:
         memory: "10Gi"
         cpu: "5"
 ```
 
+
+먼저 만든 파드가 할당량의 requests와 limits를 모두 쓰고 있다. 그대로 두면 다음 LimitRange 예시의 파드도 할당량 초과로 거부되므로 지우고 넘어간다.
+
+```bash
+$ kubectl delete pod secloudit-resourcequota-pod --namespace secloudit-namespace
+```
 
 #### LimitRange
 
@@ -463,7 +481,7 @@ spec:
 apiVersion: v1
 kind: Pod
 metadata:
-  name: secloudit-limitrange-pod
+  name: secloudit-limitrange-pod-denied
   namespace: secloudit-namespace
 spec:
   containers:
@@ -476,4 +494,10 @@ spec:
       limits:
         memory: "2Gi"
         cpu: "2"
+```
+
+`secloudit-namespace`는 뒤의 편에서도 쓰므로, 실습이 끝나면 파드와 제한을 지운다.
+
+```bash
+$ kubectl delete pod/secloudit-limitrange-pod resourcequota/secloudit-resourcequota limitrange/secloudit-limitrange --namespace secloudit-namespace
 ```

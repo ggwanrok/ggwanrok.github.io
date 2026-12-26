@@ -165,9 +165,9 @@ SELECT 결과 전체를 함수 결과에 추가한다.
 
 ```sql
 RETURN QUERY
-SELECT product_id, product_name, stock_qty
-FROM products
-WHERE stock_qty < p_threshold;
+SELECT p.product_id, p.product_name, p.stock_qty
+FROM products AS p
+WHERE p.stock_qty < p_threshold;
 ```
 
 `RETURN QUERY` 이후에도 다음 문장이 실행될 수 있다.
@@ -284,12 +284,24 @@ RETURN v_result;
 #### 여러 행과 컬럼
 
 ```sql
+CREATE FUNCTION fn_products_below_stock(p_threshold integer)
 RETURNS TABLE (
     product_id bigint,
     product_name varchar,
     stock_qty integer
 )
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    RETURN QUERY
+    SELECT p.product_id, p.product_name, p.stock_qty
+    FROM products AS p
+    WHERE p.stock_qty < p_threshold;
+END;
+$$;
 ```
+
+`RETURNS TABLE`의 컬럼 이름은 함수 안에서 변수로도 쓰인다. 테이블 컬럼과 이름이 같을 때 별칭 없이 `product_id`라고 쓰면 `column reference "product_id" is ambiguous` 오류가 나므로, `p.product_id`처럼 테이블 별칭을 붙인다.
 
 호출 결과는 일반 테이블처럼 사용할 수 있다.
 
@@ -425,7 +437,7 @@ CREATE PROCEDURE pr_create_order(
 
 ### 동시성 제어
 
-여러 요청이 같은 상품 재고를 동시에 변경할 수 있다면 행을 잠가야 한다.
+재고 차감만 한다면 앞에서 본 조건부 `UPDATE` 한 문장으로 충분하다. `UPDATE`가 행을 잠그고, 기본 격리수준인 Read Committed에서는 다른 트랜잭션을 기다린 뒤 `WHERE` 조건을 다시 검사하기 때문이다. 가격이나 판매 상태까지 먼저 조회해 판단한 뒤 변경한다면 조회할 때 행을 잠가야 한다.
 
 ```sql
 SELECT *
@@ -496,7 +508,7 @@ RETURNING customer_id;
 트리거는 테이블에서 특정 이벤트가 발생했을 때 **트리거 함수를 자동 실행**한다.
 
 ```text
-INSERT, UPDATE, DELETE
+INSERT, UPDATE, DELETE, TRUNCATE
 → Trigger
 → Trigger Function 실행
 ```
@@ -516,19 +528,30 @@ RETURNS trigger
 LANGUAGE plpgsql
 AS $$
 BEGIN
-    ...
+    -- 변경 내용을 기록하는 로직
     RETURN NEW;
 END;
 $$;
 ```
 
+함수를 만든 뒤 `CREATE TRIGGER`로 이벤트와 연결한다.
+
+```sql
+CREATE TRIGGER trg_audit_orders
+AFTER INSERT OR UPDATE OR DELETE ON orders
+FOR EACH ROW
+EXECUTE FUNCTION fn_audit_orders();
+```
+
+`AFTER` 트리거의 반환값은 무시되므로 `DELETE`에서도 `RETURN NEW`로 끝낼 수 있다. 반면 행 단위 `BEFORE` 트리거가 NULL을 반환하면 그 행의 작업이 취소된다. `DELETE`에서는 `NEW`가 NULL이므로 `BEFORE DELETE` 트리거라면 `RETURN OLD`를 써야 한다.
+
 트리거 함수에는 일반 매개변수 대신 PostgreSQL이 특별한 값을 제공한다.
 
 | 값                 | 의미                           |
 | ----------------- | ---------------------------- |
-| `OLD`             | 변경 전 행                       |
-| `NEW`             | 변경 후 행                       |
-| `TG_OP`           | `INSERT`, `UPDATE`, `DELETE` |
+| `OLD`             | 변경 전 행 (행 단위 트리거)            |
+| `NEW`             | 변경 후 행 (행 단위 트리거)            |
+| `TG_OP`           | `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE` |
 | `TG_TABLE_NAME`   | 이벤트가 발생한 테이블                 |
 | `TG_TABLE_SCHEMA` | 테이블의 스키마                     |
 
@@ -578,11 +601,15 @@ SQL 문 한 번당 한 번 실행된다.
 FOR EACH STATEMENT
 ```
 
-대량 작업에서 행마다 다른 판단이 필요 없다면 Statement 트리거나 집합 기반 처리를 검토한다.
+대량 작업에서 행마다 다른 판단이 필요 없다면 Statement 트리거나 집합 기반 처리를 검토한다. 문장 단위 트리거에서는 `OLD`와 `NEW`가 모두 NULL이다. 바뀐 행이 필요하면 `AFTER` 트리거에 `REFERENCING OLD TABLE AS ... NEW TABLE AS ...`를 지정해 바뀐 행 전체를 테이블처럼 조회한다. `INSERT`에는 `NEW TABLE`만, `DELETE`에는 `OLD TABLE`만 지정할 수 있다.
+
+`TRUNCATE`에는 문장 단위 트리거만 만들 수 있다. 따라서 행 단위 감사 트리거에는 `TRUNCATE`로 비운 내역이 남지 않는다.
 
 ---
 
 ### `OLD`와 `NEW`
+
+행 단위 트리거에서 두 값은 다음과 같다.
 
 | 작업     | OLD    | NEW    |
 | ------ | ------ | ------ |
@@ -590,21 +617,29 @@ FOR EACH STATEMENT
 | UPDATE | 변경 전 행 | 변경 후 행 |
 | DELETE | 삭제 전 행 | 없음     |
 
-예를 들어 감사 로그에서는 다음처럼 사용할 수 있다.
+예를 들어 앞에서 만든 감사 함수의 본문은 다음처럼 채울 수 있다. `audit_log`에는 `operation`(text), `old_data`(jsonb), `new_data`(jsonb) 컬럼이 있다고 가정한다.
 
 ```sql
-INSERT INTO audit_log(
-    operation,
-    old_data,
-    new_data
-)
-VALUES (
-    TG_OP,
-    CASE WHEN TG_OP IN ('UPDATE', 'DELETE')
-         THEN to_jsonb(OLD) END,
-    CASE WHEN TG_OP IN ('INSERT', 'UPDATE')
-         THEN to_jsonb(NEW) END
-);
+CREATE OR REPLACE FUNCTION fn_audit_orders()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO audit_log(
+        operation,
+        old_data,
+        new_data
+    )
+    VALUES (
+        TG_OP,
+        CASE WHEN TG_OP IN ('UPDATE', 'DELETE')
+             THEN to_jsonb(OLD) END,
+        CASE WHEN TG_OP IN ('INSERT', 'UPDATE')
+             THEN to_jsonb(NEW) END
+    );
+    RETURN NEW;
+END;
+$$;
 ```
 
 ---

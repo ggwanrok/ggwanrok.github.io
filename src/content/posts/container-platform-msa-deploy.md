@@ -13,11 +13,11 @@ description: "ConfigMap, 레파지토리, 파이프라인을 준비해 네 개�
 
 MSA 어플리케이션에서는 어떤 식으로 작업해야할지 알아보자.
 
-> 각 화면은
-- msa-sample-ui : 화면 서비스를 담당하는 api
-- msa-sample-gateway : api 서버 앞단에서 여러 api 서버들의 end-point를 단일화하여 라우팅, 로드밸런싱 등의 역할을 하는 api
-- msa-sample-api : 메인 화면 정보에 대한 서비스를 담당하는 api
-- msa-sample-sd-api : side 화면 정보에 대한 서비스를 담당하는 api
+> 각 서비스의 역할은 다음과 같다.
+- msa-sample-ui : 화면을 보여 주는 서비스
+- msa-sample-gateway : api 서버 앞단에서 여러 api 서버들의 end-point를 단일화하여 라우팅, 로드밸런싱 등의 역할을 하는 게이트웨이
+- msa-sample-api : 메인 화면에 들어갈 정보를 주는 api
+- msa-sample-sd-api : side 화면에 들어갈 정보를 주는 api
 
 이번에도 물론 openbao unseal 작업은 선행되어야 작업할 수 있다.
 
@@ -96,5 +96,5 @@ k-paas 설치할 때, 보안상의 이유로 플랫폼에서 제공되는 네임
 INSTALL_KYVERNO 값을 Y로 두었기 때문.
 
 > 그리고 현재 주어진 순서대로 실습을 진행했을 때, 정상적으로 배포가 안되는 것을 확인할 수 있을텐데,
-도커 허브 공식 홈페이지에서 해당 어플리케이션에서 사용할 jdk version을 전부 내렸기 때문에 안된다는 것을 인지하자.
-- 대체 이미지를 사용한 빌드를 진행해야 한다.
+도커 허브의 `openjdk` 공식 이미지에서 사용할 jdk version의 태그를 더 받을 수 없기 때문에 안된다는 것을 인지하자. 이 이미지는 지원이 끝났고, 2026년 12월 26일에 조회하면 8, 11, 17, 21 태그가 없다.
+- `eclipse-temurin`이나 `amazoncorretto` 같은 대체 이미지를 사용한 빌드를 진행해야 한다.

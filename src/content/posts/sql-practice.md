@@ -477,24 +477,24 @@ Hash Join은 다음과 같은 상황에 적합하다.
 ON e.department_id = d.department_id
 ```
 
-Hash Join은 이와 같은 동등 비교에 강하다.
+Hash Join은 이와 같은 동등 비교가 있어야 사용할 수 있다.
 
 ---
 
 #### Hash Join의 단점
 
-Hash Join은 해시 테이블을 메모리에 생성해야 한다. 해시 테이블이 메모리보다 커지면 디스크를 활용하면서 추가 비용이 발생할 수 있다. 또한 기본적으로 해시값을 기준으로 찾기 때문에 다음과 같은 범위 조건에는 적합하지 않다.
+Hash Join은 해시 테이블을 메모리에 생성해야 한다. 해시 테이블이 메모리보다 커지면 디스크를 활용하면서 추가 비용이 발생할 수 있다. 또한 해시값이 같은지로 찾기 때문에 다음과 같은 범위 조건만으로는 Hash Join을 사용할 수 없다.
 
 ```sql
 ON e.salary > g.minimum_salary
 ```
 
 ```text
-Hash Join
-→ 주로 동등 조건
+동등 조건이 있음
+→ Hash Join 사용 가능
 
-범위 조건
-→ 다른 JOIN 방식이 더 적합할 수 있음
+범위 조건만 있음
+→ Nested Loop Join 등 다른 방식 사용
 ```
 
 ---
@@ -508,13 +508,18 @@ SMJ는 Sort Merge Join의 약자다. 두 입력을 JOIN 키 기준으로 정렬�
 | employees | 10, 10, 20, 30, 30, 40 |
 | departments | 10, 20, 30, 50 |
 
-양쪽 데이터가 정렬되어 있으므로 현재 값을 비교하면서 위치를 이동한다.
+양쪽 데이터가 정렬되어 있으므로 현재 값을 비교하면서 위치를 이동한다. 다음에서 앞의 값은 `employees`, 뒤의 값은 `departments`다.
 
 ```text
-10과 10 비교 → 일치
-20과 20 비교 → 일치
-30과 30 비교 → 일치
-40과 50 비교 → 40 쪽 이동
+10과 10 비교 → 일치, employees 이동
+10과 10 비교 → 일치, employees 이동
+20과 10 비교 → departments 이동
+20과 20 비교 → 일치, employees 이동
+30과 20 비교 → departments 이동
+30과 30 비교 → 일치, employees 이동
+30과 30 비교 → 일치, employees 이동
+40과 30 비교 → departments 이동
+40과 50 비교 → employees 이동, 남은 행이 없어 종료
 ```
 
 이미 지나간 값을 다시 처음부터 검색할 필요가 없다.
@@ -781,7 +786,7 @@ WHERE department_id NOT IN (
 );
 ```
 
-하지만 서브쿼리 결과에 `NULL`이 포함되면 비교 결과가 예상과 다르게 나타날 수 있다. SQL에서 `NULL`은 값이 없다는 의미이지 일반적인 값처럼 비교할 수 있는 대상이 아니기 때문이다. 존재하지 않는 데이터를 찾는 경우에는 `NOT EXISTS`가 의도를 더 명확하게 표현하는 경우가 많다.
+하지만 서브쿼리 결과에 `NULL`이 하나라도 있으면 `NOT IN`은 어떤 부서에 대해서도 참이 되지 않는다. 같은 값이 있으면 거짓이고, 같은 값이 없어도 `NULL`과 비교한 결과가 UNKNOWN이라 전체가 UNKNOWN이 되기 때문이다. 앞의 예처럼 `employees`에 `department_id`가 `NULL`인 직원이 있으면, 직원이 없는 부서가 있어도 이 쿼리의 결과는 0행이다. 존재하지 않는 데이터를 찾는 경우에는 `NOT EXISTS`를 사용한다.
 
 ---
 
@@ -1219,7 +1224,6 @@ GROUP BY department_id;
 ```sql
 SELECT
     employee_id,
-    first_name,
     department_id,
     salary,
     AVG(salary) OVER (
@@ -1231,8 +1235,8 @@ FROM employees;
 결과는 직원별 행을 유지하면서 부서 평균을 추가한다.
 
 ```text
-employee_id | department_id | salary | department_average
-------------+---------------+--------+-------------------
+employee_id | department_id | salary | department_average_salary
+------------+---------------+--------+--------------------------
 101         | 10            | 9000   | 8000
 102         | 10            | 7000   | 8000
 103         | 20            | 6000   | 5500
@@ -1550,7 +1554,7 @@ FROM employees;
 
 #### LAST_VALUE의 Window Frame 주의점
 
-다음처럼 작성하면 `LAST_VALUE()`가 예상과 다르게 현재 행의 값을 반환할 수 있다.
+다음처럼 작성하면 `LAST_VALUE()`는 파티션의 마지막 값이 아니라 현재 행의 값을 반환한다.
 
 ```sql
 LAST_VALUE(salary) OVER (
@@ -1559,7 +1563,7 @@ LAST_VALUE(salary) OVER (
 )
 ```
 
-윈도우의 기본 범위가 현재 행까지만 설정될 수 있기 때문이다. 파티션 전체의 마지막 값을 조회하려면 범위를 직접 지정한다.
+`ORDER BY`만 쓰면 기본 Window Frame이 파티션의 첫 행부터 현재 행(정렬 값이 같은 행 포함)까지이기 때문이다. 파티션 전체의 마지막 값을 조회하려면 범위를 직접 지정한다.
 
 ```sql
 LAST_VALUE(salary) OVER (
