@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 422" width="640" height="422" role="img" aria-label="워커 노드 세 대에 걸친 StatefulSet의 Pod가 각각 PVC와 PV를 거쳐 자기 노드의 /mnt/common에 연결되는 정적 프로비저닝 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="16" y="12" width="188" height="398" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="226" y="12" width="188" height="398" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="436" y="12" width="188" height="398" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="50" y="112" width="120" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="50" y="188" width="120" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="50" y="270" width="120" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M40 343v44a70 9 0 0 0 140 0v-44" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="110" cy="343" rx="70" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="260" y="112" width="120" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="260" y="188" width="120" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="260" y="270" width="120" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M250 343v44a70 9 0 0 0 140 0v-44" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="320" cy="343" rx="70" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="470" y="112" width="120" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="470" y="188" width="120" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="470" y="270" width="120" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M460 343v44a70 9 0 0 0 140 0v-44" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="530" cy="343" rx="70" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M110 188L105.5 179L114.5 179Z" fill="#6b7280"/>
+<path d="M110 154 L110 181" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M110 270L105.5 261L114.5 261Z" fill="#6b7280"/>
+<path d="M110 228 L110 263" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M110 334L105.5 325L114.5 325Z" fill="#6b7280"/>
+<path d="M110 310 L110 327" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 188L315.5 179L324.5 179Z" fill="#6b7280"/>
+<path d="M320 154 L320 181" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 270L315.5 261L324.5 261Z" fill="#6b7280"/>
+<path d="M320 228 L320 263" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 334L315.5 325L324.5 325Z" fill="#6b7280"/>
+<path d="M320 310 L320 327" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M530 188L525.5 179L534.5 179Z" fill="#6b7280"/>
+<path d="M530 154 L530 181" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M530 270L525.5 261L534.5 261Z" fill="#6b7280"/>
+<path d="M530 228 L530 263" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M530 334L525.5 325L534.5 325Z" fill="#6b7280"/>
+<path d="M530 310 L530 327" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M26 46 L614 46 L614 244 L26 244 L26 46" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M38 80 L602 80 L602 168 L38 168 L38 80" fill="none" stroke="#8fa7dd" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="30" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Worker1</text>
+<text x="110" y="138.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Pod</text>
+<text x="110" y="213.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PVC</text>
+<text x="110" y="295.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PV</text>
+<text x="110" y="377.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">/mnt/common</text>
+<text x="240" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Worker2</text>
+<text x="320" y="138.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Pod</text>
+<text x="320" y="213.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PVC</text>
+<text x="320" y="295.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PV</text>
+<text x="320" y="377.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">/mnt/common</text>
+<text x="450" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Worker3</text>
+<text x="530" y="138.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Pod</text>
+<text x="530" y="213.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PVC</text>
+<text x="530" y="295.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PV</text>
+<text x="530" y="377.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">/mnt/common</text>
+<text x="320" y="68" font-size="14" font-weight="600" fill="#4b5563" text-anchor="middle">Namespace</text>
+<text x="320" y="102" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">StatefulSet</text>
+</svg>

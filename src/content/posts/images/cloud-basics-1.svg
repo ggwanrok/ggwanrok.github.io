@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 230" width="560" height="230" role="img" aria-label="서버, 스토리지, 모바일, 애플리케이션, 데이터베이스가 클라우드 컴퓨팅에 이어지고, 배포 방식은 프라이빗, 퍼블릭, 하이브리드 클라우드로 나뉘는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="88" width="544" height="52" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="8" y="12" width="104" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="118" y="12" width="104" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="228" y="12" width="104" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="338" y="12" width="104" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="448" y="12" width="104" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="176" width="160" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="200" y="176" width="160" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="380" y="176" width="160" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M60 52 L60 88" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M170 52 L170 88" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M280 52 L280 88" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 52 L390 88" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M500 52 L500 88" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M100 140 L100 176" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M280 140 L280 176" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M460 140 L460 176" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="280" y="119.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">클라우드 컴퓨팅</text>
+<text x="60" y="37.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Server</text>
+<text x="170" y="37.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Storage</text>
+<text x="280" y="37.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Mobile</text>
+<text x="390" y="37.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Applications</text>
+<text x="500" y="37.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Database</text>
+<text x="100" y="202.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Private Cloud</text>
+<text x="280" y="202.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Public Cloud</text>
+<text x="460" y="202.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Hybrid Cloud</text>
+</svg>

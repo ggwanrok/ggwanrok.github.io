@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 382" width="676" height="382" role="img" aria-label="Ingress와 Service가 Pod를 노출하고, Pod는 ConfigMap, Secret, PVC를 쓰며, Deployment 등 다섯 가지 Resource가 Pod 실행을 제어하는 관계" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="80" y="14" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="280" y="14" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="290" y="130" width="100" height="54" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="14" y="106" width="128" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="14" y="168" width="128" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="280" y="250" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="280" y="328" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="540" y="14" width="124" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="540" y="75" width="124" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="540" y="136" width="124" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="540" y="197" width="124" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="540" y="258" width="124" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M280 35L271 39.5L271 30.5Z" fill="#6b7280"/>
+<path d="M200 35 L273 35" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M340 130L335.5 121L344.5 121Z" fill="#6b7280"/>
+<path d="M340 56 L340 123" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M142 127L151 122.5L151 131.5Z" fill="#6b7280"/>
+<path d="M290 157 L192 157 L192 127 L149 127" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M142 189L151 184.5L151 193.5Z" fill="#6b7280"/>
+<path d="M290 157 L192 157 L192 189 L149 189" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M340 250L335.5 241L344.5 241Z" fill="#6b7280"/>
+<path d="M340 184 L340 243" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M340 328L335.5 319L344.5 319Z" fill="#6b7280"/>
+<path d="M340 292 L340 321" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 157L399 152.5L399 161.5Z" fill="#6b7280"/>
+<path d="M540 35 L496 35 L496 157 L397 157" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 157L399 152.5L399 161.5Z" fill="#6b7280"/>
+<path d="M540 96 L496 96 L496 157 L397 157" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 157L399 152.5L399 161.5Z" fill="#6b7280"/>
+<path d="M540 157 L397 157" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 157L399 152.5L399 161.5Z" fill="#6b7280"/>
+<path d="M540 218 L496 218 L496 157 L397 157" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 157L399 152.5L399 161.5Z" fill="#6b7280"/>
+<path d="M540 279 L496 279 L496 157 L397 157" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="140" y="40.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Ingress</text>
+<text x="340" y="40.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Service</text>
+<text x="340" y="162.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Pod</text>
+<rect x="303.87" y="84" width="72.26" height="18" fill="#ffffff"/>
+<text x="340" y="97.5" font-size="13" fill="#4b5563" text-anchor="middle">서비스 노출</text>
+<text x="78" y="132.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">ConfigMap</text>
+<text x="78" y="194.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Secret</text>
+<text x="241" y="148" font-size="13" fill="#4b5563" text-anchor="middle">설정 정보</text>
+<text x="340" y="276.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PVC</text>
+<text x="340" y="354.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PV</text>
+<rect x="303.87" y="208" width="72.26" height="18" fill="#ffffff"/>
+<text x="340" y="221.5" font-size="13" fill="#4b5563" text-anchor="middle">영구 저장소</text>
+<text x="602" y="40.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Deployment</text>
+<text x="602" y="101.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">StatefulSet</text>
+<text x="602" y="162.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Job</text>
+<text x="602" y="223.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">CronJob</text>
+<text x="602" y="284.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">DaemonSet</text>
+<text x="443" y="148" font-size="13" fill="#4b5563" text-anchor="middle">Pod 실행 제어</text>
+</svg>

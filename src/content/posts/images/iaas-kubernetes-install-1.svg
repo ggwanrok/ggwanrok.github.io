@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 96" width="540" height="96" role="img" aria-label="대시보드 접속, 네트워크 설정, 인스턴스 생성 및 설정, 네트워크 인터페이스 설정, 인스턴스 접속 순서로 이어지는 환경 설정 과정" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="4" y="12" width="92" height="72" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="114" y="12" width="92" height="72" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="224" y="12" width="92" height="72" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="334" y="12" width="92" height="72" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="444" y="12" width="92" height="72" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M114 48L105 52.5L105 43.5Z" fill="#6b7280"/>
+<path d="M96 48 L107 48" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M224 48L215 52.5L215 43.5Z" fill="#6b7280"/>
+<path d="M206 48 L217 48" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M334 48L325 52.5L325 43.5Z" fill="#6b7280"/>
+<path d="M316 48 L327 48" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M444 48L435 52.5L435 43.5Z" fill="#6b7280"/>
+<path d="M426 48 L437 48" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="50" y="43.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">대시보드</text>
+<text x="50" y="61.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">접속</text>
+<text x="160" y="43.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">네트워크</text>
+<text x="160" y="61.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">설정</text>
+<text x="270" y="43.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+<text x="270" y="61.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">생성 및 설정</text>
+<text x="380" y="34.48" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">네트워크</text>
+<text x="380" y="52.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">인터페이스</text>
+<text x="380" y="70.88" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">설정</text>
+<text x="490" y="43.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+<text x="490" y="61.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">접속</text>
+</svg>

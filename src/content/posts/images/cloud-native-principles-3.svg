@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 224" width="540" height="224" role="img" aria-label="ENV Config의 설정 파일이 Local env, dev env, oper env에 하나씩 전달되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="16" y="62" width="180" height="100" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="334" y="12" width="190" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="334" y="84" width="190" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="334" y="156" width="190" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M334 40L325 44.5L325 35.5Z" fill="#6b7280"/>
+<path d="M196 112 L265 112 L265 40 L327 40" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M334 112L325 116.5L325 107.5Z" fill="#6b7280"/>
+<path d="M196 112 L327 112" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M334 184L325 188.5L325 179.5Z" fill="#6b7280"/>
+<path d="M196 112 L265 112 L265 184 L327 184" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="106" y="90.1" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">ENV Config</text>
+<text x="106" y="108.98" font-size="13" fill="#3f5a9e" text-anchor="middle">config_local.xml</text>
+<text x="106" y="127.18" font-size="13" fill="#3f5a9e" text-anchor="middle">config_dev.xml</text>
+<text x="106" y="145.38" font-size="13" fill="#3f5a9e" text-anchor="middle">config_oper.xml</text>
+<text x="429" y="36.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Local env</text>
+<text x="429" y="55.18" font-size="13" fill="#4b5563" text-anchor="middle">config_local.xml</text>
+<text x="429" y="108.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">dev env</text>
+<text x="429" y="127.18" font-size="13" fill="#4b5563" text-anchor="middle">config_dev.xml</text>
+<text x="429" y="180.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">oper env</text>
+<text x="429" y="199.18" font-size="13" fill="#4b5563" text-anchor="middle">config_oper.xml</text>
+</svg>

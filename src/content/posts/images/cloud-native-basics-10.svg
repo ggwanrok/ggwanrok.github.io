@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 232" width="660" height="232" role="img" aria-label="Code와 Commit 다음에 CI Pipeline의 Build, Unit Test, Integration Test와 CD Pipeline의 Review, Staging, Production이 이어지는 파이프라인" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="224" y="12" width="422" height="90" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="224" y="130" width="422" height="90" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="14" y="46" width="72" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="110" y="46" width="84" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="97" y="152" width="110" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="238" y="46" width="104" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="372" y="46" width="104" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="506" y="46" width="126" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="238" y="164" width="104" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="372" y="164" width="104" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="506" y="164" width="126" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M110 67L101 71.5L101 62.5Z" fill="#6b7280"/>
+<path d="M86 67 L103 67" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M238 67L229 71.5L229 62.5Z" fill="#6b7280"/>
+<path d="M194 67 L231 67" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M152 88 L152 152" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M372 67L363 71.5L363 62.5Z" fill="#6b7280"/>
+<path d="M342 67 L365 67" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M506 67L497 71.5L497 62.5Z" fill="#6b7280"/>
+<path d="M476 67 L499 67" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M372 185L363 189.5L363 180.5Z" fill="#6b7280"/>
+<path d="M342 185 L365 185" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M506 185L497 189.5L497 180.5Z" fill="#6b7280"/>
+<path d="M476 185 L499 185" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M435 130L430.5 121L439.5 121Z" fill="#6b7280"/>
+<path d="M435 102 L435 123" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="50" y="72.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Code</text>
+<text x="152" y="72.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Commit</text>
+<text x="152" y="178.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Related Code</text>
+<text x="238" y="35" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">CI Pipeline</text>
+<text x="238" y="153" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">CD Pipeline</text>
+<text x="290" y="72.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Build</text>
+<text x="424" y="72.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Unit Test</text>
+<text x="569" y="72.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Integration Test</text>
+<text x="290" y="190.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Review</text>
+<text x="424" y="190.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Staging</text>
+<text x="569" y="190.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Production</text>
+</svg>

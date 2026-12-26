@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 236" width="560" height="236" role="img" aria-label="Cluster 안에서 Control Plane Node와 Worker Node 세 대가 서로 통신하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="536" height="212" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="200" y="44" width="160" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="32" y="152" width="152" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="204" y="152" width="152" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="376" y="152" width="152" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M108 152L103.5 143L112.5 143Z" fill="#6b7280"/>
+<path d="M280 100L284.5 109L275.5 109Z" fill="#6b7280"/>
+<path d="M280 107 L280 126 L108 126 L108 145" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M280 152L275.5 143L284.5 143Z" fill="#6b7280"/>
+<path d="M280 100L284.5 109L275.5 109Z" fill="#6b7280"/>
+<path d="M280 107 L280 145" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M452 152L447.5 143L456.5 143Z" fill="#6b7280"/>
+<path d="M280 100L284.5 109L275.5 109Z" fill="#6b7280"/>
+<path d="M280 107 L280 126 L452 126 L452 145" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Cluster</text>
+<text x="280" y="68.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Control Plane</text>
+<text x="280" y="87.18" font-size="13" fill="#3f5a9e" text-anchor="middle">Node (Master)</text>
+<text x="108" y="175.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Worker</text>
+<text x="108" y="194.18" font-size="13" fill="#4b5563" text-anchor="middle">Node</text>
+<text x="280" y="175.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Worker</text>
+<text x="280" y="194.18" font-size="13" fill="#4b5563" text-anchor="middle">Node</text>
+<text x="452" y="175.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Worker</text>
+<text x="452" y="194.18" font-size="13" fill="#4b5563" text-anchor="middle">Node</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 168" width="580" height="168" role="img" aria-label="Code를 빌드한 Build와 Config를 합쳐 Release를 만드는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="20" width="130" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="214" y="20" width="130" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="214" y="104" width="130" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="436" y="62" width="130" height="52" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M214 46L205 50.5L205 41.5Z" fill="#6b7280"/>
+<path d="M144 46 L207 46" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M436 88L427 92.5L427 83.5Z" fill="#6b7280"/>
+<path d="M344 46 L390 46 L390 88 L429 88" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M436 88L427 92.5L427 83.5Z" fill="#6b7280"/>
+<path d="M344 130 L390 130 L390 88 L429 88" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="79" y="51.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Code</text>
+<text x="279" y="51.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Build</text>
+<text x="279" y="135.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Config</text>
+<text x="501" y="93.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Release</text>
+</svg>

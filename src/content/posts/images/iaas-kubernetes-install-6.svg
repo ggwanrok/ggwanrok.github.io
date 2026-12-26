@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 318" width="540" height="318" role="img" aria-label="단일 Control Plane이 Node 세 개와 통신하고 각 Node가 Rook-Ceph에 쓰는 볼륨을 직접 갖는 구성" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="10" width="524" height="296" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="155" y="44" width="230" height="84" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="22" y="200" width="154" height="84" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="193" y="200" width="154" height="84" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="364" y="200" width="154" height="84" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="167" y="82" width="50" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="223" y="82" width="104" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="333" y="82" width="42" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="30" y="238" width="48" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="83" y="238" width="38" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="126" y="238" width="42" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="201" y="238" width="48" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="254" y="238" width="38" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="297" y="238" width="42" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="372" y="238" width="48" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="425" y="238" width="38" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="468" y="238" width="42" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M99 200L94.5 191L103.5 191Z" fill="#6b7280"/>
+<path d="M270 128L274.5 137L265.5 137Z" fill="#6b7280"/>
+<path d="M270 135 L270 164 L99 164 L99 193" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M270 200L265.5 191L274.5 191Z" fill="#6b7280"/>
+<path d="M270 128L274.5 137L265.5 137Z" fill="#6b7280"/>
+<path d="M270 135 L270 193" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M441 200L436.5 191L445.5 191Z" fill="#6b7280"/>
+<path d="M270 128L274.5 137L265.5 137Z" fill="#6b7280"/>
+<path d="M270 135 L270 164 L441 164 L441 193" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="270" y="33" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Cluster</text>
+<text x="270" y="67" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Control Plane (Master Node)</text>
+<text x="192" y="102.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">etcd</text>
+<text x="275" y="102.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">control plane</text>
+<text x="354" y="102.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">pod</text>
+<text x="99" y="223" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Node</text>
+<text x="54" y="258.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">node</text>
+<text x="102" y="258.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">vol</text>
+<text x="147" y="258.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">pod</text>
+<text x="270" y="223" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Node</text>
+<text x="225" y="258.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">node</text>
+<text x="273" y="258.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">vol</text>
+<text x="318" y="258.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">pod</text>
+<text x="441" y="223" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Node</text>
+<text x="396" y="258.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">node</text>
+<text x="444" y="258.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">vol</text>
+<text x="489" y="258.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">pod</text>
+</svg>

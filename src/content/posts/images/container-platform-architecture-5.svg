@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 850" width="676" height="850" role="img" aria-label="External User의 요청이 Floating IP와 Internet Gateway, VPC-Hub의 Network Firewall, VPC Peering을 거쳐 VPC-Spoke의 WEB, WAS, DB로 차례로 전달되는 NHN Cloud 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="76" width="660" height="762" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="16" y="106" width="644" height="724" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="24" y="176" width="628" height="646" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="32" y="206" width="612" height="228" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="44" y="276" width="588" height="78" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="150" y="288" width="376" height="56" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="32" y="478" width="612" height="336" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="42" y="556" width="188" height="246" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="152" y="600" width="68" height="192" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="244" y="556" width="188" height="246" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="354" y="600" width="68" height="192" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="446" y="556" width="188" height="246" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="556" y="600" width="68" height="192" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="268" y="12" width="140" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="268" y="116" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="258" y="216" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="160" y="297" width="162" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="354" y="297" width="162" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="258" y="384" width="160" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="258" y="488" width="160" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="52" y="672" width="82" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="158" y="610" width="56" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="158" y="720" width="56" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="52" y="596" width="82" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="254" y="672" width="82" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="360" y="610" width="56" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="360" y="720" width="56" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="456" y="672" width="82" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="562" y="610" width="56" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="562" y="720" width="56" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M322 316 L354 316" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 116L333.5 107L342.5 107Z" fill="#6b7280"/>
+<path d="M338 52 L338 109" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 216L333.5 207L342.5 207Z" fill="#6b7280"/>
+<path d="M338 154 L338 209" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 288L333.5 279L342.5 279Z" fill="#6b7280"/>
+<path d="M338 254 L338 281" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 384L333.5 375L342.5 375Z" fill="#6b7280"/>
+<path d="M338 344 L338 377" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 488L333.5 479L342.5 479Z" fill="#6b7280"/>
+<path d="M338 422L342.5 431L333.5 431Z" fill="#6b7280"/>
+<path d="M338 429 L338 481" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M152 696L143 700.5L143 691.5Z" fill="#6b7280"/>
+<path d="M134 696 L145 696" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M72.5 596L68 587L77 587Z" fill="#6b7280"/>
+<path d="M290 526 L290 541 L72.5 541 L72.5 589" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M93 672L88.5 663L97.5 663Z" fill="#6b7280"/>
+<path d="M93 646 L93 665" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M354 696L345 700.5L345 691.5Z" fill="#6b7280"/>
+<path d="M336 696 L347 696" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M254 696L245 700.5L245 691.5Z" fill="#6b7280"/>
+<path d="M220 696 L247 696" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M556 696L547 700.5L547 691.5Z" fill="#6b7280"/>
+<path d="M538 696 L549 696" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M456 696L447 700.5L447 691.5Z" fill="#6b7280"/>
+<path d="M422 696 L449 696" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="338" y="37.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">External User</text>
+<text x="22" y="99" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Organization</text>
+<text x="30" y="129" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Region</text>
+<text x="338" y="140.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Floating IP</text>
+<text x="38" y="199" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Project</text>
+<text x="46" y="229" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">VPC-Hub</text>
+<text x="338" y="240.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Internet Gateway</text>
+<text x="58" y="299" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Subnet-NFW</text>
+<text x="241" y="321.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Network Firewall(A)</text>
+<text x="435" y="321.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Network Firewall(S)</text>
+<text x="338" y="408.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Peering Gateway</text>
+<text x="46" y="501" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">VPC-Spoke</text>
+<text x="338" y="512.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Peering Gateway</text>
+<rect x="296.515" y="446" width="82.97" height="18" fill="#ffffff"/>
+<text x="338" y="459.5" font-size="13" fill="#4b5563" text-anchor="middle">VPC Peering</text>
+<text x="136" y="579" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Subnet-WEB</text>
+<text x="93" y="691.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Load</text>
+<text x="93" y="710.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Balancer</text>
+<text x="186" y="636.94" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">WEB1</text>
+<text x="186" y="655.48" font-size="13" fill="#4b5563" text-anchor="middle">AZ-A</text>
+<text x="186" y="746.94" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">WEB2</text>
+<text x="186" y="765.48" font-size="13" fill="#4b5563" text-anchor="middle">AZ-B</text>
+<text x="93" y="616.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">WEB</text>
+<text x="93" y="635.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Firewall</text>
+<text x="338" y="579" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Subnet-WAS</text>
+<text x="295" y="691.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Load</text>
+<text x="295" y="710.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Balancer</text>
+<text x="388" y="636.94" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">WAS1</text>
+<text x="388" y="655.48" font-size="13" fill="#4b5563" text-anchor="middle">AZ-A</text>
+<text x="388" y="746.94" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">WAS2</text>
+<text x="388" y="765.48" font-size="13" fill="#4b5563" text-anchor="middle">AZ-B</text>
+<text x="540" y="579" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Subnet-DB</text>
+<text x="497" y="691.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Load</text>
+<text x="497" y="710.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Balancer</text>
+<text x="590" y="636.94" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">DB1</text>
+<text x="590" y="655.48" font-size="13" fill="#4b5563" text-anchor="middle">AZ-A</text>
+<text x="590" y="746.94" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">DB2</text>
+<text x="590" y="765.48" font-size="13" fill="#4b5563" text-anchor="middle">AZ-B</text>
+</svg>

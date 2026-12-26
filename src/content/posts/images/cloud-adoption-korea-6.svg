@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 580" width="676" height="580" role="img" aria-label="기관별 업무 담당자, 경상북도 업무 담당자, 운영자가 SaaS, PaaS, IaaS, Physical Layer로 쌓인 통합업무시스템을 쓰고, 시스템은 외부시스템과 연계되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="214" y="8" width="300" height="560" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="222" y="42" width="284" height="86" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="222" y="138" width="284" height="140" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="222" y="288" width="284" height="140" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="222" y="438" width="284" height="122" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="6" y="8" width="122" height="560" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="42" width="110" height="196" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="566" y="8" width="104" height="560" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="72" width="132" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="366" y="72" width="132" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="168" width="86" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="321" y="168" width="86" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="412" y="168" width="86" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="222" width="132" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="366" y="222" width="132" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="318" width="86" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="321" y="318" width="86" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="412" y="318" width="86" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="372" width="268" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="468" width="132" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="366" y="468" width="132" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="512" width="132" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="366" y="512" width="132" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="76" width="94" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="128" width="94" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="180" width="94" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="336" width="110" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="478" width="110" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="572" y="60" width="92" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="572" y="160" width="92" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="572" y="260" width="92" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="572" y="360" width="92" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="572" y="460" width="92" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M214 140L205 144.5L205 135.5Z" fill="#6b7280"/>
+<path d="M122 140 L207 140" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M214 360L205 364.5L205 355.5Z" fill="#6b7280"/>
+<path d="M122 360 L207 360" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M214 499L205 503.5L205 494.5Z" fill="#6b7280"/>
+<path d="M122 499 L207 499" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M566 288L557 292.5L557 283.5Z" fill="#6b7280"/>
+<path d="M514 288L523 283.5L523 292.5Z" fill="#6b7280"/>
+<path d="M521 288 L559 288" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="364" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">통합업무시스템 목표모델</text>
+<text x="236" y="65" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">SaaS</text>
+<text x="296" y="101.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">ERP</text>
+<text x="432" y="101.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">그룹웨어</text>
+<text x="236" y="161" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">PaaS</text>
+<text x="273" y="196.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">개발환경</text>
+<text x="364" y="196.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">실행환경</text>
+<text x="455" y="196.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">서비스환경</text>
+<text x="296" y="250.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">운영환경</text>
+<text x="432" y="241.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">인프라제어 및</text>
+<text x="432" y="259.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">관리환경</text>
+<text x="236" y="311" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">IaaS</text>
+<text x="273" y="337.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">업무망</text>
+<text x="273" y="355.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="364" y="337.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">DMZ 업무망</text>
+<text x="364" y="355.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="455" y="337.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">DMZ 외부망</text>
+<text x="455" y="355.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="364" y="391.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">IaaS 플랫폼 + Hypervisor</text>
+<text x="364" y="409.78" font-size="13" fill="#4b5563" text-anchor="middle">KVM, RHEV 등</text>
+<text x="236" y="461" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Physical Layer</text>
+<text x="296" y="491.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">서버 하드웨어</text>
+<text x="432" y="491.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">스토리지 하드웨어</text>
+<text x="296" y="535.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">네트워크 하드웨어</text>
+<text x="432" y="535.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">기타 하드웨어</text>
+<text x="67" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">사용자</text>
+<text x="67" y="65" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">기관별 담당자</text>
+<text x="67" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">A 기관</text>
+<text x="67" y="154.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">B 기관</text>
+<text x="67" y="206.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">… N 기관</text>
+<text x="67" y="355.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">경상북도</text>
+<text x="67" y="373.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">업무 담당자</text>
+<text x="67" y="504.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">운영자</text>
+<rect x="139.52" y="107" width="56.96" height="18" fill="#ffffff"/>
+<text x="168" y="120.5" font-size="13" fill="#4b5563" text-anchor="middle">업무수행</text>
+<rect x="139.52" y="318" width="56.96" height="36" fill="#ffffff"/>
+<text x="168" y="331.5" font-size="13" fill="#4b5563" text-anchor="middle">업무</text>
+<text x="168" y="349.5" font-size="13" fill="#4b5563" text-anchor="middle">모니터링</text>
+<rect x="136.97" y="457" width="62.06" height="36" fill="#ffffff"/>
+<text x="168" y="470.5" font-size="13" fill="#4b5563" text-anchor="middle">모니터링,</text>
+<text x="168" y="488.5" font-size="13" fill="#4b5563" text-anchor="middle">보안/운영</text>
+<text x="618" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">외부시스템</text>
+<text x="618" y="92.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">문서유통센터</text>
+<text x="618" y="192.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">금융기관</text>
+<text x="618" y="292.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">국세청</text>
+<text x="618" y="392.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">e나라도움</text>
+<text x="618" y="492.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">지방보조금</text>
+<rect x="523.76" y="244" width="32.48" height="36" fill="#ffffff"/>
+<text x="540" y="257.5" font-size="13" fill="#4b5563" text-anchor="middle">외부</text>
+<text x="540" y="275.5" font-size="13" fill="#4b5563" text-anchor="middle">연계</text>
+</svg>

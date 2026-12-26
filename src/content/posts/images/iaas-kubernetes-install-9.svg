@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 322" width="560" height="322" role="img" aria-label="master와 여러 node로 된 Kubernetes Cluster에 Portal, Pipeline, Source Control, Harbor, Keycloak, Kubeflow, Vault가 올라가고 NFS나 Ceph를 쓰는 Storage Class가 연결된 구성" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="10" width="404" height="300" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="22" y="112" width="220" height="58" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="22" y="176" width="220" height="124" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="440" y="10" width="114" height="146" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="40" y="44" width="110" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="270" y="44" width="124" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="34" y="120" width="196" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="34" y="184" width="94" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="136" y="184" width="94" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="34" y="232" width="94" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="136" y="232" width="94" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="262" y="120" width="132" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="262" y="176" width="132" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="458" y="46" width="78" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="458" y="98" width="78" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M150 69 L270 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M412 83L421 78.5L421 87.5Z" fill="#6b7280"/>
+<path d="M440 83 L419 83" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="22" y="33" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Kubernetes Cluster</text>
+<text x="95" y="74.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">master</text>
+<text x="332" y="65.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">node</text>
+<text x="332" y="84.18" font-size="13" fill="#4b5563" text-anchor="middle">여러 대</text>
+<text x="132" y="146.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Portal</text>
+<text x="81" y="209.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Harbor</text>
+<text x="183" y="209.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Keycloak</text>
+<text x="81" y="257.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Kubeflow</text>
+<text x="183" y="257.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Vault</text>
+<text x="132" y="290" font-size="15" fill="#4b5563" text-anchor="middle">…</text>
+<text x="328" y="146.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Pipeline</text>
+<text x="328" y="202.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Source Control</text>
+<text x="497" y="33" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Storage Class</text>
+<text x="497" y="72.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">NFS</text>
+<text x="497" y="124.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Ceph</text>
+</svg>

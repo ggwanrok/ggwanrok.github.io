@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 368" width="640" height="368" role="img" aria-label="Production deploy가 설정에 적힌 URL로 MySQL, Outbound email service, Amazon S3, Twitter에 연결하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="424" y="12" width="202" height="344" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="14" y="44" width="132" height="300" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M446 55v48a79 9 0 0 0 158 0v-48" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="525" cy="55" rx="79" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M446 131v48a79 9 0 0 0 158 0v-48" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="525" cy="131" rx="79" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M446 207v48a79 9 0 0 0 158 0v-48" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="525" cy="207" rx="79" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M446 283v48a79 9 0 0 0 158 0v-48" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="525" cy="283" rx="79" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M446 79L437 83.5L437 74.5Z" fill="#6b7280"/>
+<path d="M146 79 L439 79" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M446 155L437 159.5L437 150.5Z" fill="#6b7280"/>
+<path d="M146 155 L439 155" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M446 231L437 235.5L437 226.5Z" fill="#6b7280"/>
+<path d="M146 231 L439 231" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M446 307L437 311.5L437 302.5Z" fill="#6b7280"/>
+<path d="M146 307 L439 307" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="80" y="188.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Production</text>
+<text x="80" y="209.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">deploy</text>
+<text x="525" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Attached resources</text>
+<text x="525" y="91.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">MySQL</text>
+<rect x="209.365" y="70" width="149.27" height="18" fill="#ffffff"/>
+<text x="284" y="83.5" font-size="13" fill="#4b5563" text-anchor="middle">mysql://auth@host/db</text>
+<text x="525" y="156.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Outbound</text>
+<text x="525" y="177.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">email service</text>
+<rect x="220.33" y="146" width="127.34" height="18" fill="#ffffff"/>
+<text x="284" y="159.5" font-size="13" fill="#4b5563" text-anchor="middle">smtp://auth@host/</text>
+<text x="525" y="243.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Amazon S3</text>
+<rect x="172.645" y="222" width="222.71" height="18" fill="#ffffff"/>
+<text x="284" y="235.5" font-size="13" fill="#4b5563" text-anchor="middle">https://auth@s3.amazonaws.com/</text>
+<text x="525" y="319.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Twitter</text>
+<rect x="188.837" y="298" width="190.325" height="18" fill="#ffffff"/>
+<text x="284" y="311.5" font-size="13" fill="#4b5563" text-anchor="middle">http://auth@api.twitter.com/</text>
+</svg>

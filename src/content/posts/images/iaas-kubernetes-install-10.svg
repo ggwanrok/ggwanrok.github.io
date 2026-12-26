@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 332" width="576" height="332" role="img" aria-label="파이프라인화가 안 된 프로세스는 명령어를 하나씩 차례로 처리하고 파이프라인화된 프로세스는 페치, 디코드, 실행, 주소변환 단계를 한 칸씩 어긋나게 겹쳐 처리하는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="104" y="38" width="78" height="38" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="182" y="38" width="78" height="38" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="260" y="38" width="78" height="38" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="338" y="38" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="416" y="38" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="494" y="38" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="104" y="126" width="78" height="38" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="182" y="126" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="260" y="126" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="338" y="126" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="416" y="126" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="494" y="126" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="182" y="178" width="78" height="38" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="260" y="178" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="338" y="178" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="416" y="178" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="494" y="178" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="260" y="230" width="78" height="38" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="338" y="230" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="416" y="230" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="494" y="230" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="338" y="282" width="78" height="38" rx="0" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="416" y="282" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="494" y="282" width="78" height="38" rx="0" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M182 197L173 201.5L173 192.5Z" fill="#6b7280"/>
+<path d="M143 164 L143 197 L175 197" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M260 249L251 253.5L251 244.5Z" fill="#6b7280"/>
+<path d="M221 216 L221 249 L253 249" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 301L329 305.5L329 296.5Z" fill="#6b7280"/>
+<path d="M299 268 L299 301 L331 301" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="6" y="24" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">파이프라인화가 안 된 프로세스</text>
+<text x="143" y="61.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">페치1</text>
+<text x="221" y="61.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">디코드1</text>
+<text x="299" y="61.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행1</text>
+<text x="377" y="61.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">페치2</text>
+<text x="455" y="61.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">디코드2</text>
+<text x="533" y="61.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">실행2</text>
+<text x="6" y="112" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">파이프라인화된 프로세스</text>
+<text x="6" y="150" font-size="13" fill="#4b5563" text-anchor="start">BU(버스 유닛)</text>
+<text x="143" y="149.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">페치1</text>
+<text x="221" y="149.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">페치2</text>
+<text x="299" y="149.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">페치3</text>
+<text x="377" y="149.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">페치4</text>
+<text x="455" y="149.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">페치5</text>
+<text x="533" y="149.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">페치6</text>
+<text x="6" y="202" font-size="13" fill="#4b5563" text-anchor="start">IU(명령 유닛)</text>
+<text x="221" y="201.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">디코드1</text>
+<text x="299" y="201.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">디코드2</text>
+<text x="377" y="201.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">디코드3</text>
+<text x="455" y="201.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">디코드4</text>
+<text x="533" y="201.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">디코드5</text>
+<text x="6" y="254" font-size="13" fill="#4b5563" text-anchor="start">EU(실행 유닛)</text>
+<text x="299" y="253.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행1</text>
+<text x="377" y="253.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">실행2</text>
+<text x="455" y="253.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">실행3</text>
+<text x="533" y="253.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">실행4</text>
+<text x="6" y="306" font-size="13" fill="#4b5563" text-anchor="start">AU(주소 유닛)</text>
+<text x="377" y="305.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">주소변환1</text>
+<text x="455" y="305.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">주소변환2</text>
+<text x="533" y="305.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">주소변환3</text>
+</svg>

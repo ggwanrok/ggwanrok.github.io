@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 640" width="560" height="640" role="img" aria-label="고객과 관리자 직원의 요청이 UI와 API Gateway를 거쳐 온라인몰 서비스로 들어가고, Service Mesh로 묶인 전시, 상품, 주문, 이벤트 서비스가 각자의 DB를 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="286" width="544" height="204" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="8" y="520" width="544" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="24" y="8" width="250" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="400" y="8" width="136" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="24" y="84" width="120" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="154" y="84" width="120" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="400" y="84" width="136" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="50" y="206" width="198" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="400" y="206" width="136" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="300" y="160" width="72" height="32" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="200" y="296" width="160" height="36" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="456" y="296" width="80" height="36" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="14" y="384" width="103" height="94" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M18 539v42a47.5 9 0 0 0 95 0v-42" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="65.5" cy="539" rx="47.5" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="121" y="384" width="103" height="94" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M125 539v42a47.5 9 0 0 0 95 0v-42" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="172.5" cy="539" rx="47.5" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="228" y="384" width="103" height="94" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M232 539v42a47.5 9 0 0 0 95 0v-42" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="279.5" cy="539" rx="47.5" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="335" y="384" width="103" height="94" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M339 539v42a47.5 9 0 0 0 95 0v-42" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="386.5" cy="539" rx="47.5" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="442" y="384" width="103" height="94" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M446 539v42a47.5 9 0 0 0 95 0v-42" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="493.5" cy="539" rx="47.5" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M84 84L79.5 75L88.5 75Z" fill="#6b7280"/>
+<path d="M84 46L88.5 55L79.5 55Z" fill="#6b7280"/>
+<path d="M84 53 L84 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M214 84L209.5 75L218.5 75Z" fill="#6b7280"/>
+<path d="M214 46L218.5 55L209.5 55Z" fill="#6b7280"/>
+<path d="M214 53 L214 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M468 84L463.5 75L472.5 75Z" fill="#6b7280"/>
+<path d="M468 46L472.5 55L463.5 55Z" fill="#6b7280"/>
+<path d="M468 53 L468 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M84 206L79.5 197L88.5 197Z" fill="#6b7280"/>
+<path d="M84 146L88.5 155L79.5 155Z" fill="#6b7280"/>
+<path d="M84 153 L84 199" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M214 206L209.5 197L218.5 197Z" fill="#6b7280"/>
+<path d="M214 146L218.5 155L209.5 155Z" fill="#6b7280"/>
+<path d="M214 153 L214 199" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M468 206L463.5 197L472.5 197Z" fill="#6b7280"/>
+<path d="M468 146L472.5 155L463.5 155Z" fill="#6b7280"/>
+<path d="M468 153 L468 199" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M84 176 L300 176" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M372 176 L468 176" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M149 286L144.5 277L153.5 277Z" fill="#6b7280"/>
+<path d="M149 244L153.5 253L144.5 253Z" fill="#6b7280"/>
+<path d="M149 251 L149 279" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M468 286L463.5 277L472.5 277Z" fill="#6b7280"/>
+<path d="M468 244L472.5 253L463.5 253Z" fill="#6b7280"/>
+<path d="M468 251 L468 279" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M65.5 478 L65.5 530" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M65.5 358 L65.5 384" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M172.5 478 L172.5 530" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M172.5 358 L172.5 384" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M279.5 478 L279.5 530" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M279.5 358 L279.5 384" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M386.5 478 L386.5 530" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M386.5 358 L386.5 384" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M493.5 478 L493.5 530" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M493.5 358 L493.5 384" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M280 332 L280 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M65.5 358 L493.5 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="149" y="32.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객(대국민)</text>
+<text x="468" y="32.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">직원(관리자)</text>
+<text x="84" y="110.94" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">MC UI</text>
+<text x="84" y="129.48" font-size="13" fill="#4b5563" text-anchor="middle">Proxy, HTTPD</text>
+<text x="214" y="110.94" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EC UI</text>
+<text x="214" y="129.48" font-size="13" fill="#4b5563" text-anchor="middle">Proxy, HTTPD</text>
+<text x="468" y="110.94" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Back Office UI</text>
+<text x="468" y="129.48" font-size="13" fill="#4b5563" text-anchor="middle">Proxy, HTTPD</text>
+<text x="149" y="230.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">API G/W</text>
+<text x="468" y="230.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">API G/W</text>
+<text x="336" y="181.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Cache</text>
+<text x="22" y="309" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">온라인몰 서비스</text>
+<text x="280" y="319.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Service Mesh</text>
+<text x="496" y="319.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">MQ</text>
+<text x="280" y="616" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">온라인몰 DB</text>
+<text x="65.5" y="417.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">전시</text>
+<text x="65.5" y="436.38" font-size="13" fill="#4b5563" text-anchor="middle">Proxy</text>
+<text x="65.5" y="454.58" font-size="13" fill="#4b5563" text-anchor="middle">어플리케이션</text>
+<text x="65.5" y="572.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">전시</text>
+<text x="172.5" y="417.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">상품</text>
+<text x="172.5" y="436.38" font-size="13" fill="#4b5563" text-anchor="middle">Proxy</text>
+<text x="172.5" y="454.58" font-size="13" fill="#4b5563" text-anchor="middle">어플리케이션</text>
+<text x="172.5" y="572.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">상품</text>
+<text x="279.5" y="417.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">주문</text>
+<text x="279.5" y="436.38" font-size="13" fill="#4b5563" text-anchor="middle">Proxy</text>
+<text x="279.5" y="454.58" font-size="13" fill="#4b5563" text-anchor="middle">어플리케이션</text>
+<text x="279.5" y="572.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">주문</text>
+<text x="386.5" y="417.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">이벤트</text>
+<text x="386.5" y="436.38" font-size="13" fill="#4b5563" text-anchor="middle">Proxy</text>
+<text x="386.5" y="454.58" font-size="13" fill="#4b5563" text-anchor="middle">어플리케이션</text>
+<text x="386.5" y="572.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">이벤트</text>
+<text x="493.5" y="417.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">…</text>
+<text x="493.5" y="436.38" font-size="13" fill="#4b5563" text-anchor="middle">Proxy</text>
+<text x="493.5" y="454.58" font-size="13" fill="#4b5563" text-anchor="middle">어플리케이션</text>
+<text x="493.5" y="572.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">…</text>
+</svg>

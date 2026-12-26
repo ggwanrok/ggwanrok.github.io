@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 344" width="480" height="344" role="img" aria-label="사용자가 msa-sample-ui에 접속하면 msa-sample-gateway를 거쳐 msa-sample-api와 msa-sample-sd-api로 요청이 나뉘는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="180" y="12" width="120" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="140" y="96" width="200" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="140" y="186" width="200" height="48" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="14" y="284" width="200" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="266" y="284" width="200" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M240 96L235.5 87L244.5 87Z" fill="#6b7280"/>
+<path d="M240 54 L240 89" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M240 186L235.5 177L244.5 177Z" fill="#6b7280"/>
+<path d="M240 144 L240 179" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M114 284L109.5 275L118.5 275Z" fill="#6b7280"/>
+<path d="M240 234 L240 259 L114 259 L114 277" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M366 284L361.5 275L370.5 275Z" fill="#6b7280"/>
+<path d="M240 234 L240 259 L366 259 L366 277" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="240" y="38.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">사용자</text>
+<text x="240" y="125.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">msa-sample-ui</text>
+<text x="240" y="215.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">msa-sample-gateway</text>
+<text x="114" y="313.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">msa-sample-api</text>
+<text x="366" y="313.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">msa-sample-sd-api</text>
+</svg>

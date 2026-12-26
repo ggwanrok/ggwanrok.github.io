@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 249" width="560" height="249" role="img" aria-label="A 컨텍스트가 B와 C의 업스트림이고 B 컨텍스트가 C의 업스트림인 추상적 수준의 컨텍스트 맵" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="200" y="14" width="160" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="14" y="150" width="160" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="386" y="150" width="160" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M200 43 L94 43 L94 150" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M360 43 L466 43 L466 150" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M174 179 L386 179" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="280" y="48.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">이름-A 컨텍스트</text>
+<text x="94" y="184.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">이름-B 컨텍스트</text>
+<text x="466" y="184.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">이름-C 컨텍스트</text>
+<text x="182" y="34" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">U</text>
+<text x="110" y="140" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">D</text>
+<text x="378" y="34" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">U</text>
+<text x="450" y="140" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">D</text>
+<text x="188" y="170" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">U</text>
+<text x="372" y="170" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">D</text>
+<text x="280" y="234" font-size="13" fill="#4b5563" text-anchor="middle">U: 업스트림(Upstream), D: 다운스트림(Downstream)</text>
+</svg>

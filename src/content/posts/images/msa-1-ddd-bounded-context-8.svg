@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 452" width="640" height="452" role="img" aria-label="이벤트 도출에서 커맨드 도출, 애그리게잇 식별, 바운디드 컨텍스트 식별, 마이크로서비스 도출로 이어지고 마지막 단계에서 애그리게잇 식별로 돌아가 반복하는 다섯 단계" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="72" y="12" width="170" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="72" y="104" width="170" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="72" y="196" width="170" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="72" y="288" width="170" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="72" y="380" width="170" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M157 104L152.5 95L161.5 95Z" fill="#6b7280"/>
+<path d="M157 72 L157 97" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M157 196L152.5 187L161.5 187Z" fill="#6b7280"/>
+<path d="M157 164 L157 189" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M157 288L152.5 279L161.5 279Z" fill="#6b7280"/>
+<path d="M157 256 L157 281" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M157 380L152.5 371L161.5 371Z" fill="#6b7280"/>
+<path d="M157 348 L157 373" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M72 226L63 230.5L63 221.5Z" fill="#6b7280"/>
+<path d="M72 410 L32 410 L32 226 L65 226" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="157" y="36.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">이벤트 도출</text>
+<text x="157" y="57.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">(브레인스토밍)</text>
+<text x="262" y="36.5" font-size="14" fill="#4b5563" text-anchor="start">요구사항에 따라 발생하는 이벤트를 최대한 도출</text>
+<text x="262" y="57.5" font-size="14" fill="#4b5563" text-anchor="start">타임라인에 따라 순서대로 배치</text>
+<text x="157" y="128.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">커맨드 도출</text>
+<text x="157" y="149.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">(Command)</text>
+<text x="262" y="118" font-size="14" fill="#4b5563" text-anchor="start">각 이벤트를 일으키는 트리거를 도출</text>
+<text x="262" y="139" font-size="14" fill="#4b5563" text-anchor="start">(트리거: 커맨드, 외부 시스템 등)</text>
+<text x="262" y="160" font-size="14" fill="#4b5563" text-anchor="start">도메인 이벤트와 함께 타임라인에 배치</text>
+<text x="157" y="220.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">애그리게잇 식별</text>
+<text x="157" y="241.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">(Aggregate)</text>
+<text x="262" y="231" font-size="14" fill="#4b5563" text-anchor="start">이벤트를 발생시키는 애그리게잇을 식별</text>
+<text x="157" y="312.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">바운디드 컨텍스트</text>
+<text x="157" y="333.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">식별</text>
+<text x="262" y="312.5" font-size="14" fill="#4b5563" text-anchor="start">하나 이상의 애그리게잇이 포함되도록 경계를 식별</text>
+<text x="262" y="333.5" font-size="14" fill="#4b5563" text-anchor="start">최종 바운디드 컨텍스트를 마이크로서비스 후보로 식별</text>
+<text x="157" y="404.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">마이크로서비스</text>
+<text x="157" y="425.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">도출</text>
+<text x="262" y="415" font-size="14" fill="#4b5563" text-anchor="start">상호 호출관계, 독립적 배포 등을 고려해 서비스 도출</text>
+<rect x="15.76" y="309" width="32.48" height="18" fill="#ffffff"/>
+<text x="32" y="322.5" font-size="13" fill="#4b5563" text-anchor="middle">반복</text>
+</svg>

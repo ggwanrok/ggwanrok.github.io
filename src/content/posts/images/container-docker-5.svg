@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 346" width="660" height="346" role="img" aria-label="Docker는 CLI가 Docker daemon을 거쳐 registry, image, container, kernel을 다루고 Podman은 daemon 없이 직접 다루는 구조 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="120" width="84" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="140" y="120" width="150" height="54" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="155" y="44" width="120" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="70" y="232" width="96" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="167" y="292" width="96" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="264" y="232" width="100" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="424" y="120" width="92" height="54" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="512" y="44" width="134" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="512" y="196" width="134" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="512" y="246" width="134" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="512" y="296" width="134" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M140 147L131 151.5L131 142.5Z" fill="#6b7280"/>
+<path d="M98 147 L133 147" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M215 82L219.5 91L210.5 91Z" fill="#6b7280"/>
+<path d="M215 120 L215 89" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M118 232L113.5 223L122.5 223Z" fill="#6b7280"/>
+<path d="M215 174 L215 202 L118 202 L118 225" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M215 292L210.5 283L219.5 283Z" fill="#6b7280"/>
+<path d="M215 174 L215 285" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M314 232L309.5 223L318.5 223Z" fill="#6b7280"/>
+<path d="M215 174 L215 202 L314 202 L314 225" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M512 63L503 67.5L503 58.5Z" fill="#6b7280"/>
+<path d="M470 120 L470 63 L505 63" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M512 215L503 219.5L503 210.5Z" fill="#6b7280"/>
+<path d="M470 174 L470 215 L505 215" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M512 265L503 269.5L503 260.5Z" fill="#6b7280"/>
+<path d="M470 174 L470 265 L505 265" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M512 315L503 319.5L503 310.5Z" fill="#6b7280"/>
+<path d="M470 174 L470 315 L505 315" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="190" y="26" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Docker</text>
+<text x="545" y="26" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Podman</text>
+<text x="56" y="143.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">CLI</text>
+<text x="56" y="162.18" font-size="13" fill="#4b5563" text-anchor="middle">docker</text>
+<text x="215" y="152.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Docker daemon</text>
+<text x="215" y="68.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">registry</text>
+<text x="118" y="256.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">image</text>
+<text x="215" y="316.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">kernel</text>
+<text x="314" y="256.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">container</text>
+<text x="470" y="152.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Podman</text>
+<text x="579" y="68.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Image Registry</text>
+<text x="579" y="220.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Containers</text>
+<text x="579" y="270.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Images</text>
+<text x="579" y="320.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Kernel</text>
+</svg>

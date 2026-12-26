@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 444" width="676" height="444" role="img" aria-label="kubectl, Control Plane 구성요소, Cloud, Worker Node 세 대의 kubelet과 kube-proxy가 연결된 Cluster 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="76" width="660" height="356" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="20" y="92" width="248" height="326" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="292" y="262" width="112" height="146" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="418" y="262" width="112" height="146" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="544" y="262" width="112" height="146" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="54" y="130" width="188" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="54" y="206" width="188" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="54" y="286" width="188" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="54" y="358" width="62" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="124" y="358" width="118" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="14" width="110" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="400" y="14" width="120" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="304" y="300" width="88" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="304" y="354" width="88" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="430" y="300" width="88" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="430" y="354" width="88" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="556" y="300" width="88" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="556" y="354" width="88" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M54 219.2L45 223.7L45 214.7Z" fill="#6b7280"/>
+<path d="M33.97 54L38.47 63L29.47 63Z" fill="#6b7280"/>
+<path d="M33.97 61 L33.97 219.2 L47 219.2" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M460 54L464.5 63L455.5 63Z" fill="#6b7280"/>
+<path d="M242 150L251 145.5L251 154.5Z" fill="#6b7280"/>
+<path d="M249 150 L460 150 L460 61" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M148 206L143.5 197L152.5 197Z" fill="#6b7280"/>
+<path d="M148 170L152.5 179L143.5 179Z" fill="#6b7280"/>
+<path d="M148 177 L148 199" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M148 286L143.5 277L152.5 277Z" fill="#6b7280"/>
+<path d="M148 250L152.5 259L143.5 259Z" fill="#6b7280"/>
+<path d="M148 257 L148 279" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M54 380L45 384.5L45 375.5Z" fill="#6b7280"/>
+<path d="M54 239L45 243.5L45 234.5Z" fill="#6b7280"/>
+<path d="M47 239 L44 239 L44 380 L47 380" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M242 380L251 375.5L251 384.5Z" fill="#6b7280"/>
+<path d="M242 239L251 234.5L251 243.5Z" fill="#6b7280"/>
+<path d="M249 239 L255 239 L255 380 L249 380" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M304 319L295 323.5L295 314.5Z" fill="#6b7280"/>
+<path d="M242 219.2L251 214.7L251 223.7Z" fill="#6b7280"/>
+<path d="M249 219.2 L282 219.2 L282 319 L297 319" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M304 373L295 377.5L295 368.5Z" fill="#6b7280"/>
+<path d="M242 219.2L251 214.7L251 223.7Z" fill="#6b7280"/>
+<path d="M249 219.2 L282 219.2 L282 373 L297 373" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M430 319L421 323.5L421 314.5Z" fill="#6b7280"/>
+<path d="M242 219.2L251 214.7L251 223.7Z" fill="#6b7280"/>
+<path d="M249 219.2 L408 219.2 L408 319 L423 319" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M430 373L421 377.5L421 368.5Z" fill="#6b7280"/>
+<path d="M242 219.2L251 214.7L251 223.7Z" fill="#6b7280"/>
+<path d="M249 219.2 L408 219.2 L408 373 L423 373" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M556 319L547 323.5L547 314.5Z" fill="#6b7280"/>
+<path d="M242 219.2L251 214.7L251 223.7Z" fill="#6b7280"/>
+<path d="M249 219.2 L534 219.2 L534 319 L549 319" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M556 373L547 377.5L547 368.5Z" fill="#6b7280"/>
+<path d="M242 219.2L251 214.7L251 223.7Z" fill="#6b7280"/>
+<path d="M249 219.2 L534 219.2 L534 373 L549 373" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="654" y="100" font-size="14" font-weight="600" fill="#14181f" text-anchor="end">Cluster</text>
+<text x="144" y="115" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Control Plane</text>
+<text x="148" y="154.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">cloud-controller-manager</text>
+<text x="148" y="232.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">kube-apiserver</text>
+<text x="148" y="310.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">kube-controller-manager</text>
+<text x="85" y="384.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">etcd</text>
+<text x="183" y="384.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">kube-scheduler</text>
+<text x="75" y="39.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">kubectl</text>
+<text x="460" y="39.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Cloud</text>
+<text x="348" y="285" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Worker Node</text>
+<text x="348" y="323.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">kubelet</text>
+<text x="348" y="377.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">kube-proxy</text>
+<text x="474" y="285" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Worker Node</text>
+<text x="474" y="323.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">kubelet</text>
+<text x="474" y="377.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">kube-proxy</text>
+<text x="600" y="285" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Worker Node</text>
+<text x="600" y="323.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">kubelet</text>
+<text x="600" y="377.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">kube-proxy</text>
+</svg>

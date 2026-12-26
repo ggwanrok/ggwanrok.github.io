@@ -1,0 +1,54 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { posts, formatDate } from '../../posts';
+import { series } from '../../series';
+
+export const getStaticPaths = () => posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+// 큰 제목이 거의 없는 글은 작은 제목까지 목차에 넣는다.
+const h2 = headings.filter((h) => h.depth === 2);
+const toc = h2.length > 2 ? h2 : headings.filter((h) => h.depth <= 3);
+const { name, order = [] }: { name: string; order?: string[] } = series[post.data.series];
+const siblings = posts
+  .filter((p) => p.data.series === post.data.series)
+  .reverse()
+  .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+const at = siblings.findIndex((p) => p.id === post.id);
+const prev = siblings[at - 1];
+const next = siblings[at + 1];
+---
+<Base title={post.data.title} description={post.data.description} type="article">
+  <a class="post-series" href={`/?series=${post.data.series}`}>{name}</a>
+  <h1 class="post-title">{post.data.title}</h1>
+  <time class="post-date" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+
+  <div class="post">
+    {toc.length > 1 && (
+      <details class="toc">
+        <summary>목차</summary>
+        <nav aria-label="목차">{toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}</nav>
+      </details>
+      <script is:inline>if (matchMedia('(min-width: 960px)').matches) document.querySelector('.toc').open = true;</script>
+    )}
+    <article>
+      <div class="prose"><Content /></div>
+      {siblings.length > 1 && (
+        <nav class="siblings" aria-label="같은 시리즈">
+          <h2>{name}</h2>
+          <ol>
+            {siblings.map((p) => (
+              <li>{p.id === post.id ? <span aria-current="page">{p.data.title}</span> : <a href={`/posts/${p.id}/`}>{p.data.title}</a>}</li>
+            ))}
+          </ol>
+        </nav>
+        <nav class="prev-next" aria-label="이전 글과 다음 글">
+          {prev && <a href={`/posts/${prev.id}/`}><span>이전 글</span><b>{prev.data.title}</b></a>}
+          {next && <a class="next" href={`/posts/${next.id}/`}><span>다음 글</span><b>{next.data.title}</b></a>}
+        </nav>
+      )}
+    </article>
+  </div>
+</Base>

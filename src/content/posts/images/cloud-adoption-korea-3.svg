@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 431" width="580" height="431" role="img" aria-label="정보시스템을 클라우드 진단에 넣고 SaaS, MSA, PaaS 순으로 도입 평가를 해서 SaaS 적용, MSA 적용, PaaS 적용, 전환 보류 가운데 하나로 정하는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="200" y="12" width="140" height="50" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="200" y="96" width="140" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="200" y="180" width="140" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="200" y="264" width="140" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="440" y="96" width="130" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="440" y="180" width="130" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="440" y="264" width="130" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="440" y="348" width="130" height="50" rx="8" fill="#ffffff" stroke="#9aa3b0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="8" y="17" width="130" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="8" y="75" width="130" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="8" y="133" width="130" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="8" y="191" width="130" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M200 37L191 41.5L191 32.5Z" fill="#6b7280"/>
+<path d="M138 37 L193 37" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M200 37L191 41.5L191 32.5Z" fill="#6b7280"/>
+<path d="M138 95 L168 95 L168 37 L193 37" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M200 37L191 41.5L191 32.5Z" fill="#6b7280"/>
+<path d="M138 153 L168 153 L168 37 L193 37" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M200 37L191 41.5L191 32.5Z" fill="#6b7280"/>
+<path d="M138 211 L168 211 L168 37 L193 37" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M270 96L265.5 87L274.5 87Z" fill="#6b7280"/>
+<path d="M270 62 L270 89" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M270 180L265.5 171L274.5 171Z" fill="#6b7280"/>
+<path d="M270 146 L270 173" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M270 264L265.5 255L274.5 255Z" fill="#6b7280"/>
+<path d="M270 230 L270 257" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M440 121L431 125.5L431 116.5Z" fill="#6b7280"/>
+<path d="M340 121 L433 121" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M440 205L431 209.5L431 200.5Z" fill="#6b7280"/>
+<path d="M340 205 L433 205" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M440 289L431 293.5L431 284.5Z" fill="#6b7280"/>
+<path d="M340 289 L433 289" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M505 96L500.5 87L509.5 87Z" fill="#6b7280"/>
+<path d="M340 37 L505 37 L505 89" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M440 373L431 377.5L431 368.5Z" fill="#6b7280"/>
+<path d="M270 314 L270 373 L433 373" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="270" y="42.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">클라우드 진단</text>
+<text x="270" y="126.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SaaS 도입 평가</text>
+<text x="270" y="210.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">MSA 도입 평가</text>
+<text x="270" y="294.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">PaaS 도입 평가</text>
+<text x="505" y="126.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SaaS 적용</text>
+<text x="505" y="210.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">MSA 적용</text>
+<text x="505" y="294.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">PaaS 적용</text>
+<text x="505" y="378.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">전환 보류</text>
+<text x="73" y="42.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">정보시스템 A</text>
+<text x="73" y="100.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">정보시스템 B</text>
+<text x="73" y="158.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">정보시스템 C</text>
+<text x="73" y="216.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">정보시스템 D</text>
+<rect x="257.075" y="70" width="25.85" height="18" fill="#ffffff"/>
+<text x="270" y="83.5" font-size="13" fill="#4b5563" text-anchor="middle">No</text>
+<rect x="257.075" y="154" width="25.85" height="18" fill="#ffffff"/>
+<text x="270" y="167.5" font-size="13" fill="#4b5563" text-anchor="middle">No</text>
+<rect x="257.075" y="238" width="25.85" height="18" fill="#ffffff"/>
+<text x="270" y="251.5" font-size="13" fill="#4b5563" text-anchor="middle">No</text>
+<rect x="375.673" y="112" width="28.655" height="18" fill="#ffffff"/>
+<text x="390" y="125.5" font-size="13" fill="#4b5563" text-anchor="middle">Yes</text>
+<rect x="375.673" y="196" width="28.655" height="18" fill="#ffffff"/>
+<text x="390" y="209.5" font-size="13" fill="#4b5563" text-anchor="middle">Yes</text>
+<rect x="375.673" y="280" width="28.655" height="18" fill="#ffffff"/>
+<text x="390" y="293.5" font-size="13" fill="#4b5563" text-anchor="middle">Yes</text>
+<rect x="342.075" y="364" width="25.85" height="18" fill="#ffffff"/>
+<text x="355" y="377.5" font-size="13" fill="#4b5563" text-anchor="middle">No</text>
+<text x="505" y="416" font-size="13" fill="#4b5563" text-anchor="middle">미전환 시 영향도 검토</text>
+</svg>

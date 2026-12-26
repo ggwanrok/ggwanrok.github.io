@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 384" width="600" height="384" role="img" aria-label="중앙부처, 지자체, 공공기관이 자체 운영하던 통합대상 정보시스템을 공공 클라우드 센터와 민간 클라우드 센터로 나눠 옮기는 계획" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="284" width="186" height="88" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="207" y="284" width="186" height="88" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="406" y="284" width="186" height="88" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="8" y="206" width="584" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="50" y="8" width="200" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="8" y="92" width="284" height="78" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="350" y="8" width="200" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="308" y="92" width="284" height="78" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="16" y="292" width="82" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="104" y="292" width="82" height="44" rx="8" fill="#ffffff" stroke="#9aa3b0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="215" y="292" width="82" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="303" y="292" width="82" height="44" rx="8" fill="#ffffff" stroke="#9aa3b0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="414" y="292" width="82" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="502" y="292" width="82" height="44" rx="8" fill="#ffffff" stroke="#9aa3b0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M150 52L154.5 61L145.5 61Z" fill="#6b7280"/>
+<path d="M150 92 L150 59" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M150 170L154.5 179L145.5 179Z" fill="#6b7280"/>
+<path d="M150 206 L150 177" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M450 52L454.5 61L445.5 61Z" fill="#6b7280"/>
+<path d="M450 92 L450 59" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M450 170L454.5 179L445.5 179Z" fill="#6b7280"/>
+<path d="M450 206 L450 177" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M57 246L61.5 255L52.5 255Z" fill="#6b7280"/>
+<path d="M57 292 L57 253" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M256 246L260.5 255L251.5 255Z" fill="#6b7280"/>
+<path d="M256 292 L256 253" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M455 246L459.5 255L450.5 255Z" fill="#6b7280"/>
+<path d="M455 292 L455 253" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="300" y="231.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">소규모 전산실에서 자체 운영하던 통합대상 정보시스템을 이전, 통합</text>
+<text x="150" y="35.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">공공 클라우드 센터</text>
+<text x="150" y="118.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">공공 이전 대상</text>
+<text x="150" y="137.08" font-size="13" fill="#4b5563" text-anchor="middle">국가안보, 수사, 재판,</text>
+<text x="150" y="155.28" font-size="13" fill="#4b5563" text-anchor="middle">내부업무 등 주요 정보</text>
+<text x="450" y="35.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">민간 클라우드 센터</text>
+<text x="450" y="118.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">민간 이전 대상</text>
+<text x="450" y="137.08" font-size="13" fill="#4b5563" text-anchor="middle">대국민 공개용 홈페이지 등</text>
+<text x="450" y="155.28" font-size="13" fill="#4b5563" text-anchor="middle">효율적 활용 우선</text>
+<text x="57" y="319.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">통합대상</text>
+<text x="145" y="319.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">통합제외</text>
+<text x="101" y="358" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">중앙부처의 정보시스템</text>
+<text x="256" y="319.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">통합대상</text>
+<text x="344" y="319.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">통합제외</text>
+<text x="300" y="358" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">지자체의 정보시스템</text>
+<text x="455" y="319.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">통합대상</text>
+<text x="543" y="319.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">통합제외</text>
+<text x="499" y="358" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">공공기관의 정보시스템</text>
+</svg>

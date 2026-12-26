@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 258" width="520" height="258" role="img" aria-label="쿠버네티스가 Job 세 개를 만들고 각 Job이 Pod를 하나씩 실행하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="180" y="12" width="160" height="46" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="20" y="106" width="140" height="46" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="20" y="200" width="140" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="190" y="106" width="140" height="46" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="190" y="200" width="140" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="360" y="106" width="140" height="46" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="360" y="200" width="140" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M90 106L85.5 97L94.5 97Z" fill="#6b7280"/>
+<path d="M260 58 L260 82 L90 82 L90 99" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M90 200L85.5 191L94.5 191Z" fill="#6b7280"/>
+<path d="M90 152 L90 193" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M260 106L255.5 97L264.5 97Z" fill="#6b7280"/>
+<path d="M260 58 L260 99" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M260 200L255.5 191L264.5 191Z" fill="#6b7280"/>
+<path d="M260 152 L260 193" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M430 106L425.5 97L434.5 97Z" fill="#6b7280"/>
+<path d="M260 58 L260 82 L430 82 L430 99" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M430 200L425.5 191L434.5 191Z" fill="#6b7280"/>
+<path d="M430 152 L430 193" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="260" y="40.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Kubernetes</text>
+<text x="90" y="134.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Job</text>
+<text x="90" y="228.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="260" y="134.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Job</text>
+<text x="260" y="228.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="430" y="134.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Job</text>
+<text x="430" y="228.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+</svg>

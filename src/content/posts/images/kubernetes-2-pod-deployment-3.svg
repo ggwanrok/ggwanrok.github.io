@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380" role="img" aria-label="Deployment가 ReplicaSet 두 개를 관리하고 각 ReplicaSet이 Pod 세 개를 관리하며 Pod마다 Container 두 개와 Volume이 있는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="202" width="94" height="112" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="113" y="202" width="94" height="112" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="212" y="202" width="94" height="112" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="334" y="202" width="94" height="112" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="433" y="202" width="94" height="112" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="532" y="202" width="94" height="112" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="12" width="180" height="48" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="80" y="108" width="160" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="21" y="238" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="21" y="274" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="14" y="336" width="94" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="120" y="238" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="120" y="274" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="113" y="336" width="94" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="219" y="238" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="219" y="274" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="212" y="336" width="94" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="400" y="108" width="160" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="341" y="238" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="341" y="274" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="334" y="336" width="94" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="440" y="238" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="440" y="274" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="433" y="336" width="94" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="539" y="238" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="539" y="274" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="532" y="336" width="94" height="32" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M160 108L155.5 99L164.5 99Z" fill="#6b7280"/>
+<path d="M320 60 L320 84 L160 84 L160 101" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M61 202L56.5 193L65.5 193Z" fill="#6b7280"/>
+<path d="M160 154 L160 178 L61 178 L61 195" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M61 314 L61 336" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M160 202L155.5 193L164.5 193Z" fill="#6b7280"/>
+<path d="M160 154 L160 195" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M160 314 L160 336" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M259 202L254.5 193L263.5 193Z" fill="#6b7280"/>
+<path d="M160 154 L160 178 L259 178 L259 195" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M259 314 L259 336" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M480 108L475.5 99L484.5 99Z" fill="#6b7280"/>
+<path d="M320 60 L320 84 L480 84 L480 101" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M381 202L376.5 193L385.5 193Z" fill="#6b7280"/>
+<path d="M480 154 L480 178 L381 178 L381 195" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M381 314 L381 336" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M480 202L475.5 193L484.5 193Z" fill="#6b7280"/>
+<path d="M480 154 L480 195" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M480 314 L480 336" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M579 202L574.5 193L583.5 193Z" fill="#6b7280"/>
+<path d="M480 154 L480 178 L579 178 L579 195" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M579 314 L579 336" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="320" y="41.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Deployment</text>
+<text x="160" y="136.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">ReplicaSet</text>
+<text x="61" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="61" y="256.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="61" y="292.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="61" y="356.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="160" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="160" y="256.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="160" y="292.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="160" y="356.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="259" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="259" y="256.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="259" y="292.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="259" y="356.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="480" y="136.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">ReplicaSet</text>
+<text x="381" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="381" y="256.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="381" y="292.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="381" y="356.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="480" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="480" y="256.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="480" y="292.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="480" y="356.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="579" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="579" y="256.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="579" y="292.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="579" y="356.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+</svg>

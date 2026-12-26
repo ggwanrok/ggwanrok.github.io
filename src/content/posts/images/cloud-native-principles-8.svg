@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 329" width="560" height="329" role="img" aria-label="가로축은 프로세스 유형, 세로축은 실행 중인 프로세스 수로 web 2개, worker 4개, clock 1개가 쌓인 그림" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="172" y="214" width="108" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="172" y="162" width="108" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="292" y="214" width="108" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="292" y="162" width="108" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="292" y="110" width="108" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="292" y="58" width="108" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="412" y="214" width="108" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M154 30L158.5 39L149.5 39Z" fill="#6b7280"/>
+<path d="M154 270 L154 37" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M546 270L537 274.5L537 265.5Z" fill="#6b7280"/>
+<path d="M154 270 L539 270" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="226" y="240.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">web.1</text>
+<text x="226" y="188.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">web.2</text>
+<text x="346" y="240.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">worker.1</text>
+<text x="346" y="188.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">worker.2</text>
+<text x="346" y="136.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">worker.3</text>
+<text x="346" y="84.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">worker.4</text>
+<text x="466" y="240.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">clock.1</text>
+<text x="76" y="140" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Scale</text>
+<text x="76" y="160" font-size="13" fill="#4b5563" text-anchor="middle">(running processes)</text>
+<text x="346" y="294" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Workload diversity</text>
+<text x="346" y="314" font-size="13" fill="#4b5563" text-anchor="middle">(process types)</text>
+</svg>

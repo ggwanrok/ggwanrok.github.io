@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 436" width="660" height="436" role="img" aria-label="여러 개로 실행되는 애플리케이션 실행 영역이 내부 서비스, 외부 서비스, Cache, MoM, 관리형 DB로 이루어진 백엔드 서비스와 양방향으로 연결된 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<path d="M478 12H638a10 10 0 0 1 10 10V414a10 10 0 0 1 -10 10H22a10 10 0 0 1 -10 -10V302a10 10 0 0 1 10 -10H468V22a10 10 0 0 1 10 -10Z" fill="#f6f7f9" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="30" y="30" width="356" height="196" rx="8" fill="#ffffff" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="24" y="24" width="356" height="196" rx="8" fill="#ffffff" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="18" y="18" width="356" height="196" rx="8" fill="#ffffff" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="304" y="304" width="330" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="12" width="356" height="196" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="488" y="36" width="140" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="488" y="120" width="140" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="100" y="328" width="90" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="202" y="328" width="90" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M318 345v46a55 9 0 0 0 110 0v-46" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="373" cy="345" rx="55" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M442 345v46a39 9 0 0 0 78 0v-46" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="481" cy="345" rx="39" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M542 345v46a39 9 0 0 0 78 0v-46" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="581" cy="345" rx="39" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M468 119L459 123.5L459 114.5Z" fill="#6b7280"/>
+<path d="M386 119L395 114.5L395 123.5Z" fill="#6b7280"/>
+<path d="M393 119 L461 119" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M199 292L194.5 283L203.5 283Z" fill="#6b7280"/>
+<path d="M199 226L203.5 235L194.5 235Z" fill="#6b7280"/>
+<path d="M199 233 L199 285" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="190" y="95.8" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">애플리케이션</text>
+<text x="190" y="116.8" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행 영역</text>
+<text x="190" y="135.68" font-size="13" fill="#3f5a9e" text-anchor="middle">여러 개 실행</text>
+<text x="558" y="71.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">내부 서비스</text>
+<text x="558" y="146.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">외부 서비스</text>
+<text x="558" y="165.18" font-size="13" fill="#4b5563" text-anchor="middle">API</text>
+<text x="28" y="352" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">백엔드</text>
+<text x="28" y="374.5" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">서비스</text>
+<text x="145" y="363.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Cache</text>
+<text x="247" y="363.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">MoM</text>
+<text x="318" y="327" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">관리형 DB</text>
+<text x="373" y="380.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Master</text>
+<text x="481" y="380.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Slave</text>
+<text x="531" y="374" font-size="14" fill="#4b5563" text-anchor="middle">...</text>
+<text x="581" y="380.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Slave</text>
+</svg>

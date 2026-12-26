@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 116" width="640" height="116" role="img" aria-label="SaaS가 있는지 확인하고, 적합하면 적합성을 검토하고, 적합하면 기관과 협의해 도입을 희망하는 곳을 SaaS 도입대상으로 정하는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="6" y="12" width="112" height="92" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="178" y="12" width="112" height="92" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="350" y="12" width="112" height="92" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="522" y="12" width="112" height="92" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M178 58L169 62.5L169 53.5Z" fill="#6b7280"/>
+<path d="M118 58 L171 58" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M350 58L341 62.5L341 53.5Z" fill="#6b7280"/>
+<path d="M290 58 L343 58" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M522 58L513 62.5L513 53.5Z" fill="#6b7280"/>
+<path d="M462 58 L515 58" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="62" y="35.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">① SaaS</text>
+<text x="62" y="54.64" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">존재유무</text>
+<text x="62" y="73.18" font-size="13" fill="#4b5563" text-anchor="middle">디지털서비스</text>
+<text x="62" y="91.38" font-size="13" fill="#4b5563" text-anchor="middle">이용지원시스템</text>
+<text x="234" y="53.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">② SaaS</text>
+<text x="234" y="72.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">적합성 검토</text>
+<rect x="131.76" y="33" width="32.48" height="18" fill="#ffffff"/>
+<text x="148" y="46.5" font-size="13" fill="#4b5563" text-anchor="middle">적합</text>
+<text x="406" y="63.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">③ 기관협의</text>
+<rect x="303.76" y="33" width="32.48" height="18" fill="#ffffff"/>
+<text x="320" y="46.5" font-size="13" fill="#4b5563" text-anchor="middle">적합</text>
+<text x="578" y="53.24" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">④ SaaS</text>
+<text x="578" y="72.84" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">도입대상</text>
+<rect x="463.52" y="33" width="56.96" height="18" fill="#ffffff"/>
+<text x="492" y="46.5" font-size="13" fill="#4b5563" text-anchor="middle">도입희망</text>
+</svg>

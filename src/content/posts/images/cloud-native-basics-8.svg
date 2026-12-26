@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 285" width="660" height="285" role="img" aria-label="폭포수는 기획부터 테스트까지 순서대로 끝낸 뒤 한 번 출시하고, 애자일은 프로토타입으로 먼저 출시한 뒤 개선과 업그레이드를 반복하는 흐름 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="44" width="92" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="122" y="44" width="92" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="44" width="92" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="338" y="44" width="92" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="446" y="44" width="92" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="554" y="44" width="92" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="14" y="184" width="65" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="95" y="184" width="65" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="176" y="184" width="65" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="257" y="184" width="65" height="52" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="338" y="184" width="65" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="419" y="184" width="65" height="52" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="500" y="184" width="65" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="581" y="184" width="65" height="52" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M122 66L113 70.5L113 61.5Z" fill="#6b7280"/>
+<path d="M106 66 L115 66" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 66L221 70.5L221 61.5Z" fill="#6b7280"/>
+<path d="M214 66 L223 66" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 66L329 70.5L329 61.5Z" fill="#6b7280"/>
+<path d="M322 66 L331 66" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M446 66L437 70.5L437 61.5Z" fill="#6b7280"/>
+<path d="M430 66 L439 66" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M554 66L545 70.5L545 61.5Z" fill="#6b7280"/>
+<path d="M538 66 L547 66" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M16 96 L16 102 L644 102 L644 96" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M95 210L86 214.5L86 205.5Z" fill="#6b7280"/>
+<path d="M79 210 L88 210" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M176 210L167 214.5L167 205.5Z" fill="#6b7280"/>
+<path d="M160 210 L169 210" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M257 210L248 214.5L248 205.5Z" fill="#6b7280"/>
+<path d="M241 210 L250 210" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 210L329 214.5L329 205.5Z" fill="#6b7280"/>
+<path d="M322 210 L331 210" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M419 210L410 214.5L410 205.5Z" fill="#6b7280"/>
+<path d="M403 210 L412 210" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M500 210L491 214.5L491 205.5Z" fill="#6b7280"/>
+<path d="M484 210 L493 210" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M581 210L572 214.5L572 205.5Z" fill="#6b7280"/>
+<path d="M565 210 L574 210" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M16 244 L16 250 L320 250 L320 244" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M340 244 L340 250 L644 250 L644 244" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="14" y="28" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">폭포수 방법론</text>
+<text x="60" y="71.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">기획</text>
+<text x="168" y="71.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">분석</text>
+<text x="276" y="71.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">설계</text>
+<text x="384" y="71.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">개발</text>
+<text x="492" y="71.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">테스트</text>
+<text x="600" y="71.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">서비스 출시</text>
+<text x="330" y="122" font-size="13" fill="#4b5563" text-anchor="middle">긴 개발 일정</text>
+<text x="14" y="168" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">애자일 방법론</text>
+<text x="46.5" y="215.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">기획</text>
+<text x="127.5" y="205.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">프로토</text>
+<text x="127.5" y="224.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">타입</text>
+<text x="208.5" y="215.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">개선</text>
+<text x="289.5" y="205.24" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">서비스</text>
+<text x="289.5" y="224.84" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">출시</text>
+<text x="370.5" y="215.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">개선</text>
+<text x="451.5" y="205.24" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">업그</text>
+<text x="451.5" y="224.84" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">레이드</text>
+<text x="532.5" y="215.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">개선</text>
+<text x="613.5" y="205.24" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">업그</text>
+<text x="613.5" y="224.84" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">레이드</text>
+<text x="168" y="270" font-size="13" fill="#4b5563" text-anchor="middle">기존보다 짧은 기간에 최소 기능 출시</text>
+<text x="492" y="270" font-size="13" fill="#4b5563" text-anchor="middle">짧은 주기로 업그레이드</text>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 310" width="640" height="310" role="img" aria-label="VM은 Hypervisor 위에서 앱마다 Guest OS를 두고 Container는 Container Engine 위에서 앱과 Bin/Libs만 두는 구조 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="40" width="96" height="138" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="114" y="40" width="96" height="138" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="214" y="40" width="96" height="138" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="330" y="76" width="96" height="102" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="430" y="76" width="96" height="102" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="530" y="76" width="96" height="102" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="22" y="70" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="22" y="106" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="22" y="142" width="80" height="30" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="122" y="70" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="122" y="106" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="122" y="142" width="80" height="30" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="222" y="70" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="222" y="106" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="222" y="142" width="80" height="30" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="14" y="184" width="296" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="14" y="224" width="296" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="14" y="264" width="296" height="34" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<rect x="338" y="106" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="338" y="142" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="438" y="106" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="438" y="142" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="538" y="106" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="538" y="142" width="80" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="330" y="184" width="296" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="330" y="224" width="296" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="330" y="264" width="296" height="34" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="162" y="26" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Virtual Machine</text>
+<text x="62" y="63" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">VM</text>
+<text x="62" y="89.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP A</text>
+<text x="62" y="125.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Bin/Libs</text>
+<text x="62" y="161.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Guest OS</text>
+<text x="162" y="63" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">VM</text>
+<text x="162" y="89.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP B</text>
+<text x="162" y="125.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Bin/Libs</text>
+<text x="162" y="161.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Guest OS</text>
+<text x="262" y="63" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">VM</text>
+<text x="262" y="89.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP C</text>
+<text x="262" y="125.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Bin/Libs</text>
+<text x="262" y="161.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Guest OS</text>
+<text x="162" y="206.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Hypervisor</text>
+<text x="162" y="246.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Host OS(Linux)</text>
+<text x="162" y="286.04" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Hardware</text>
+<text x="478" y="26" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="378" y="99" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Container</text>
+<text x="378" y="125.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP A</text>
+<text x="378" y="161.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Bin/Libs</text>
+<text x="478" y="99" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="478" y="125.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP B</text>
+<text x="478" y="161.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Bin/Libs</text>
+<text x="578" y="99" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="578" y="125.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP C</text>
+<text x="578" y="161.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Bin/Libs</text>
+<text x="478" y="206.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Container Engine</text>
+<text x="478" y="246.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Host OS(Linux)</text>
+<text x="478" y="286.04" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">Hardware</text>
+</svg>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 282" width="440" height="282" role="img" aria-label="H/W, Host OS, Container Runtime 위에서 App과 Bins/Lib를 묶은 컨테이너 세 개가 실행되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="12" width="132" height="106" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="154" y="12" width="132" height="106" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="294" y="12" width="132" height="106" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="26" y="44" width="108" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="26" y="80" width="108" height="30" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="166" y="44" width="108" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="166" y="80" width="108" height="30" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="306" y="44" width="108" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="306" y="80" width="108" height="30" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="14" y="130" width="412" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="14" y="174" width="412" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="14" y="234" width="412" height="36" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="80" y="35" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Container</text>
+<text x="80" y="64.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">App1</text>
+<text x="80" y="100.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Bins/Lib</text>
+<text x="220" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="220" y="64.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">App2</text>
+<text x="220" y="100.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Bins/Lib</text>
+<text x="360" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="360" y="64.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">App3</text>
+<text x="360" y="100.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Bins/Lib</text>
+<text x="220" y="153.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container Runtime(Engine)</text>
+<text x="220" y="196.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Host OS</text>
+<text x="220" y="215.18" font-size="13" fill="#4b5563" text-anchor="middle">Windows, Linux, Mac</text>
+<text x="220" y="257.4" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">H/W</text>
+</svg>

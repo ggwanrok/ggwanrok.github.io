@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 72" width="600" height="72" role="img" aria-label="Dockerfile을 Build하면 Docker Image가 되고 Run하면 Docker Container가 되는 흐름 가운데 Docker Image 단계" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="134" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="220" y="12" width="134" height="48" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="428" y="12" width="160" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M220 36L211 40.5L211 31.5Z" fill="#6b7280"/>
+<path d="M146 36 L213 36" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M428 36L419 40.5L419 31.5Z" fill="#6b7280"/>
+<path d="M354 36 L421 36" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="79" y="41.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Dockerfile</text>
+<text x="287" y="41.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Docker Image</text>
+<text x="508" y="41.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Docker Container</text>
+<rect x="159.808" y="27" width="40.385" height="18" fill="#ffffff"/>
+<text x="180" y="40.5" font-size="13" fill="#4b5563" text-anchor="middle">Build</text>
+<rect x="371.632" y="27" width="32.735" height="18" fill="#ffffff"/>
+<text x="388" y="40.5" font-size="13" fill="#4b5563" text-anchor="middle">Run</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 286" width="580" height="286" role="img" aria-label="Hypervisor는 OS까지 묶어 가상화하고, Container는 호스트 OS 하나 위에서 애플리케이션과 실행 환경만 묶는다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="82" width="272" height="100" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="300" y="38" width="132" height="98" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="440" y="38" width="132" height="98" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="16" y="90" width="124" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="148" y="90" width="124" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="16" y="136" width="256" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="8" y="190" width="272" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="8" y="236" width="272" height="38" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<rect x="307" y="46" width="118" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="307" y="90" width="118" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="447" y="46" width="118" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="447" y="90" width="118" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="300" y="144" width="272" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="300" y="190" width="272" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="300" y="236" width="272" height="38" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="144" y="24" font-size="16" font-weight="600" fill="#14181f" text-anchor="middle">Hypervisor</text>
+<text x="436" y="24" font-size="16" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="78" y="114.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">애플리케이션</text>
+<text x="210" y="114.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">애플리케이션</text>
+<text x="144" y="160.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">OS</text>
+<text x="144" y="214.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Hypervisor</text>
+<text x="144" y="260.04" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">하드웨어</text>
+<text x="366" y="70.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">애플리케이션</text>
+<text x="366" y="114.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">실행 환경</text>
+<text x="506" y="70.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">애플리케이션</text>
+<text x="506" y="114.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">실행 환경</text>
+<text x="436" y="168.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">컨테이너 관리 소프트웨어</text>
+<text x="436" y="214.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">호스트 OS</text>
+<text x="436" y="260.04" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">하드웨어</text>
+</svg>

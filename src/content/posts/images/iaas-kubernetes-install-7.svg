@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 188" width="560" height="188" role="img" aria-label="환경 구성, NFS 서버 설치, SSH key 생성 및 배포, Deployment 다운로드, 환경변수 입력, 쉘 스크립트 배포, 설치 확인으로 이어지는 일곱 단계" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="9" y="12" width="160" height="56" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="200" y="12" width="160" height="56" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="391" y="12" width="160" height="56" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="9" y="120" width="116" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="151" y="120" width="116" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="293" y="120" width="116" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="435" y="120" width="116" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M200 40L191 44.5L191 35.5Z" fill="#6b7280"/>
+<path d="M169 40 L193 40" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M391 40L382 44.5L382 35.5Z" fill="#6b7280"/>
+<path d="M360 40 L384 40" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M67 120L62.5 111L71.5 111Z" fill="#6b7280"/>
+<path d="M471 68 L471 94 L67 94 L67 113" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M151 148L142 152.5L142 143.5Z" fill="#6b7280"/>
+<path d="M125 148 L144 148" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M293 148L284 152.5L284 143.5Z" fill="#6b7280"/>
+<path d="M267 148 L286 148" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M435 148L426 152.5L426 143.5Z" fill="#6b7280"/>
+<path d="M409 148 L428 148" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="89" y="45.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">1. 환경 구성</text>
+<text x="280" y="45.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">2. NFS 서버 설치</text>
+<text x="471" y="35.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">3. SSH key</text>
+<text x="471" y="54.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">생성 및 배포</text>
+<text x="67" y="143.24" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">4. Deployment</text>
+<text x="67" y="162.84" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">다운로드</text>
+<text x="209" y="143.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">5. 환경변수</text>
+<text x="209" y="162.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">입력</text>
+<text x="351" y="143.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">6. 쉘 스크립트</text>
+<text x="351" y="162.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">배포</text>
+<text x="493" y="153.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">7. 설치 확인</text>
+</svg>

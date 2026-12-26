@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 222" width="560" height="222" role="img" aria-label="K-PaaS Container Platform을 인스턴스 환경 구성, 클러스터 설치, 포털 설치, 필요한 서비스 설치 순서로 구축하는 과정" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="10" width="544" height="200" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="382" y="48" width="158" height="148" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="22" y="94" width="98" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="142" y="94" width="98" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="262" y="94" width="98" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="396" y="84" width="130" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="396" y="138" width="130" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M142 124L133 128.5L133 119.5Z" fill="#6b7280"/>
+<path d="M120 124 L135 124" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M262 124L253 128.5L253 119.5Z" fill="#6b7280"/>
+<path d="M240 124 L255 124" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M382 124L373 128.5L373 119.5Z" fill="#6b7280"/>
+<path d="M360 124 L375 124" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="280" y="33" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">K-PaaS Container Platform</text>
+<text x="71" y="119.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">1. 인스턴스</text>
+<text x="71" y="138.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">환경 구성</text>
+<text x="191" y="119.24" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">2. 클러스터</text>
+<text x="191" y="138.84" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">설치</text>
+<text x="311" y="129.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">3. 포털 설치</text>
+<text x="461" y="71" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">4. 필요한 서비스 설치</text>
+<text x="461" y="111.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">파이프라인 서비스</text>
+<text x="461" y="165.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">소스컨트롤 서비스</text>
+</svg>

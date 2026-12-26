@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 252" width="580" height="252" role="img" aria-label="서버 한 대에 운영체제와 애플리케이션 하나를 올리던 구조에서, 가상화 계층 위에 운영체제와 앱을 여러 벌 올리는 구조로 바뀐다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="4" y="34" width="220" height="206" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="274" y="34" width="302" height="206" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="10" y="40" width="208" height="82" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="10" y="130" width="208" height="48" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="10" y="186" width="208" height="48" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<rect x="281" y="40" width="43" height="37" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="281" y="85" width="43" height="37" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="330" y="40" width="43" height="37" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="330" y="85" width="43" height="37" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="379" y="40" width="43" height="37" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="379" y="85" width="43" height="37" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="428" y="40" width="43" height="37" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="428" y="85" width="43" height="37" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="477" y="40" width="43" height="37" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="477" y="85" width="43" height="37" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="526" y="40" width="43" height="37" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="526" y="85" width="43" height="37" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="281" y="130" width="288" height="48" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="281" y="186" width="288" height="48" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<path d="M274 137L265 141.5L265 132.5Z" fill="#6b7280"/>
+<path d="M224 137 L267 137" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="114" y="24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">전통적인 구조</text>
+<text x="426" y="24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">가상화 구조</text>
+<text x="114" y="86.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">애플리케이션</text>
+<text x="114" y="159.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">운영체제</text>
+<text x="114" y="215.4" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">서버 하드웨어</text>
+<text x="302.5" y="63.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">앱</text>
+<text x="302.5" y="108.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">OS</text>
+<text x="351.5" y="63.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">앱</text>
+<text x="351.5" y="108.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">OS</text>
+<text x="400.5" y="63.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">앱</text>
+<text x="400.5" y="108.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">OS</text>
+<text x="449.5" y="63.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">앱</text>
+<text x="449.5" y="108.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">OS</text>
+<text x="498.5" y="63.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">앱</text>
+<text x="498.5" y="108.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">OS</text>
+<text x="547.5" y="63.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">앱</text>
+<text x="547.5" y="108.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">OS</text>
+<text x="425" y="159.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">가상화 계층</text>
+<text x="425" y="215.4" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">서버 하드웨어</text>
+</svg>

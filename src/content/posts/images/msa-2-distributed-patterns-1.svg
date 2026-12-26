@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 346" width="640" height="346" role="img" aria-label="레벨 1 기능영역 하나가 업무기능 넷으로, 그중 하나가 업무프로세스 셋으로, 다시 그중 하나가 단위프로세스 넷으로 나뉘는 업무 기능 분해 계층" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="297" y="14" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="86" y="106" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="226" y="106" width="120" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="366" y="106" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="506" y="106" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="146" y="198" width="132" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="298" y="198" width="132" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="450" y="198" width="132" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="86" y="290" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="226" y="290" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="366" y="290" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="506" y="290" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M146 106L141.5 97L150.5 97Z" fill="#6b7280"/>
+<path d="M357 58 L357 82 L146 82 L146 99" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M286 106L281.5 97L290.5 97Z" fill="#6b7280"/>
+<path d="M357 58 L357 82 L286 82 L286 99" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M426 106L421.5 97L430.5 97Z" fill="#6b7280"/>
+<path d="M357 58 L357 82 L426 82 L426 99" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M566 106L561.5 97L570.5 97Z" fill="#6b7280"/>
+<path d="M357 58 L357 82 L566 82 L566 99" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M212 198L207.5 189L216.5 189Z" fill="#6b7280"/>
+<path d="M286 150 L286 174 L212 174 L212 191" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M364 198L359.5 189L368.5 189Z" fill="#6b7280"/>
+<path d="M286 150 L286 174 L364 174 L364 191" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M516 198L511.5 189L520.5 189Z" fill="#6b7280"/>
+<path d="M286 150 L286 174 L516 174 L516 191" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M146 290L141.5 281L150.5 281Z" fill="#6b7280"/>
+<path d="M364 242 L364 266 L146 266 L146 283" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M286 290L281.5 281L290.5 281Z" fill="#6b7280"/>
+<path d="M364 242 L364 266 L286 266 L286 283" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M426 290L421.5 281L430.5 281Z" fill="#6b7280"/>
+<path d="M364 242 L364 266 L426 266 L426 283" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M566 290L561.5 281L570.5 281Z" fill="#6b7280"/>
+<path d="M364 242 L364 266 L566 266 L566 283" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="14" y="41" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 1</text>
+<text x="357" y="41.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">기능영역</text>
+<text x="14" y="133" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 2</text>
+<text x="146" y="133.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">업무기능</text>
+<text x="286" y="133.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">업무기능</text>
+<text x="426" y="133.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">업무기능</text>
+<text x="566" y="133.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">업무기능</text>
+<text x="14" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 3</text>
+<text x="212" y="225.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">업무프로세스</text>
+<text x="364" y="225.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">업무프로세스</text>
+<text x="516" y="225.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">업무프로세스</text>
+<text x="14" y="317" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 4</text>
+<text x="146" y="317.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">단위프로세스</text>
+<text x="286" y="317.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">단위프로세스</text>
+<text x="426" y="317.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">단위프로세스</text>
+<text x="566" y="317.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">단위프로세스</text>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 240" width="460" height="240" role="img" aria-label="하나의 Codebase가 production, staging, developer 1, developer 2 네 곳에 배포되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="16" y="98" width="140" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="284" y="40" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="284" y="90" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="284" y="140" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="284" y="190" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M284 59L275 63.5L275 54.5Z" fill="#6b7280"/>
+<path d="M156 128 L220 128 L220 59 L277 59" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M284 109L275 113.5L275 104.5Z" fill="#6b7280"/>
+<path d="M156 128 L220 128 L220 109 L277 109" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M284 159L275 163.5L275 154.5Z" fill="#6b7280"/>
+<path d="M156 128 L220 128 L220 159 L277 159" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M284 209L275 213.5L275 204.5Z" fill="#6b7280"/>
+<path d="M156 128 L220 128 L220 209 L277 209" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="86" y="133.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Codebase</text>
+<text x="364" y="26" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Deploys</text>
+<text x="364" y="64.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">production</text>
+<text x="364" y="114.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">staging</text>
+<text x="364" y="164.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">developer 1</text>
+<text x="364" y="214.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">developer 2</text>
+</svg>

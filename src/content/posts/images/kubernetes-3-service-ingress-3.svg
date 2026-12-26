@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 398" width="540" height="398" role="img" aria-label="외부 트래픽이 Ingress로 들어와 경로에 따라 SERVICE-1과 SERVICE-2로 나뉘고, 각 Service가 Pod 세 개로 이어지는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="108" width="516" height="88" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="190" y="12" width="160" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<rect x="24" y="144" width="228" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="58" y="242" width="160" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="346" width="76" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="100" y="346" width="76" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="188" y="346" width="76" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="288" y="144" width="228" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="322" y="242" width="160" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="276" y="346" width="76" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="364" y="346" width="76" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="452" y="346" width="76" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M270 108L265.5 99L274.5 99Z" fill="#6b7280"/>
+<path d="M270 56 L270 101" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M138 242L133.5 233L142.5 233Z" fill="#6b7280"/>
+<path d="M138 182 L138 235" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M50 346L45.5 337L54.5 337Z" fill="#6b7280"/>
+<path d="M138 296 L138 321 L50 321 L50 339" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M138 346L133.5 337L142.5 337Z" fill="#6b7280"/>
+<path d="M138 296 L138 339" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M226 346L221.5 337L230.5 337Z" fill="#6b7280"/>
+<path d="M138 296 L138 321 L226 321 L226 339" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M402 242L397.5 233L406.5 233Z" fill="#6b7280"/>
+<path d="M402 182 L402 235" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M314 346L309.5 337L318.5 337Z" fill="#6b7280"/>
+<path d="M402 296 L402 321 L314 321 L314 339" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M402 346L397.5 337L406.5 337Z" fill="#6b7280"/>
+<path d="M402 296 L402 339" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M490 346L485.5 337L494.5 337Z" fill="#6b7280"/>
+<path d="M402 296 L402 321 L490 321 L490 339" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="270" y="39.4" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">https://www</text>
+<text x="270" y="131" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Ingress</text>
+<rect x="246.238" y="73" width="47.525" height="18" fill="#ffffff"/>
+<text x="270" y="86.5" font-size="13" fill="#4b5563" text-anchor="middle">Traffic</text>
+<text x="138" y="167.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">services.example.com/service1</text>
+<text x="138" y="265.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">SERVICE-1</text>
+<text x="138" y="284.18" font-size="13" fill="#4b5563" text-anchor="middle">Service</text>
+<text x="50" y="371.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="138" y="371.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="226" y="371.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="402" y="167.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">services.example.com/service2</text>
+<text x="402" y="265.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">SERVICE-2</text>
+<text x="402" y="284.18" font-size="13" fill="#4b5563" text-anchor="middle">Service</text>
+<text x="314" y="371.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="402" y="371.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="490" y="371.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+</svg>

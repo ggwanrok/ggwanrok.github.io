@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 280" width="660" height="280" role="img" aria-label="코드, 단위 테스트, 빌드가 반복되는 CI를 거쳐 배포용 코드가 나오고 QA 테스트, 배포 준비, 배포로 이어지는 CD 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="12" width="452" height="122" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="194" y="170" width="452" height="98" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="30" y="74" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="180" y="74" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="330" y="74" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="526" y="74" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="210" y="208" width="104" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="372" y="208" width="104" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="534" y="208" width="104" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="14" y="208" width="136" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M180 95L171 99.5L171 90.5Z" fill="#6b7280"/>
+<path d="M150 95 L173 95" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M330 95L321 99.5L321 90.5Z" fill="#6b7280"/>
+<path d="M300 95 L323 95" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M526 95L517 99.5L517 90.5Z" fill="#6b7280"/>
+<path d="M450 95 L519 95" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M90 74L85.5 65L94.5 65Z" fill="#6b7280"/>
+<path d="M390 74 L390 50 L90 50 L90 67" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M586 208L581.5 199L590.5 199Z" fill="#6b7280"/>
+<path d="M586 116 L586 201" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M476 229L485 224.5L485 233.5Z" fill="#6b7280"/>
+<path d="M534 229 L483 229" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M314 229L323 224.5L323 233.5Z" fill="#6b7280"/>
+<path d="M372 229 L321 229" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M210 229L201 233.5L201 224.5Z" fill="#6b7280"/>
+<path d="M150 229 L203 229" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="28" y="35" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">CI(지속적 통합)</text>
+<text x="90" y="100.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">코드</text>
+<text x="240" y="100.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">단위 테스트</text>
+<text x="390" y="100.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">빌드</text>
+<text x="586" y="100.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">배포용 코드</text>
+<text x="208" y="193" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">CD(지속적 제공)</text>
+<text x="262" y="234.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">배포</text>
+<text x="424" y="234.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">배포 준비</text>
+<text x="586" y="234.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">QA 테스트</text>
+<text x="82" y="234.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">CD(지속적 배포)</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 346" width="640" height="346" role="img" aria-label="Node 안 여러 Pod의 Container Volume이 네트워크로 NFS Server의 /dev/sdb를 함께 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="360" height="300" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="28" y="44" width="372" height="300" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="44" y="80" width="340" height="92" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="104" y="90" width="266" height="72" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="44" y="184" width="340" height="150" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="104" y="194" width="266" height="130" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="486" y="150" width="142" height="120" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M232 108v36a60 9 0 0 0 120 0v-36" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="292" cy="108" rx="60" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M232 211v36a60 9 0 0 0 120 0v-36" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="292" cy="211" rx="60" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M232 271v36a60 9 0 0 0 120 0v-36" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="292" cy="271" rx="60" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M500 193v54a57 9 0 0 0 114 0v-54" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/><ellipse cx="557" cy="193" rx="57" ry="9" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M500 205.6L491 210.1L491 201.1Z" fill="#6b7280"/>
+<path d="M352 126 L440 126 L440 205.6 L493 205.6" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M500 220L491 224.5L491 215.5Z" fill="#6b7280"/>
+<path d="M352 229 L440 229 L440 220 L493 220" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M500 234.4L491 238.9L491 229.9Z" fill="#6b7280"/>
+<path d="M352 289 L440 289 L440 234.4 L493 234.4" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="33" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Node</text>
+<text x="42" y="67" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Node</text>
+<text x="58" y="103" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Pod</text>
+<text x="118" y="113" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Container</text>
+<text x="292" y="138.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="58" y="207" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Pod</text>
+<text x="118" y="217" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Container</text>
+<text x="292" y="241.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="292" y="301.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="557" y="173" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">NFS Server</text>
+<text x="557" y="232.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">/dev/sdb</text>
+</svg>

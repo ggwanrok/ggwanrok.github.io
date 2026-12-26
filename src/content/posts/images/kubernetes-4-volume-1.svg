@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 352" width="676" height="352" role="img" aria-label="두 Pod가 PVC를 쓰고 PVC와 PV가 서로 묶이며, PV는 클러스터 밖 Storage와 StorageClass로 이어지고, StorageClass와 연결된 PV Controller가 PVC로 향하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="10" y="10" width="552" height="330" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="24" y="46" width="146" height="280" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="36" y="82" width="122" height="232" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="50" y="122" width="94" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="50" y="236" width="94" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="206" y="122" width="164" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="418" y="122" width="130" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="218" y="236" width="140" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="418" y="236" width="130" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M590 125v50a38 9 0 0 0 76 0v-50" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="628" cy="125" rx="38" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M206 150L197 154.5L197 145.5Z" fill="#6b7280"/>
+<path d="M144 150 L199 150" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M206 150L197 154.5L197 145.5Z" fill="#6b7280"/>
+<path d="M144 264 L184 264 L184 150 L199 150" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M418 150L409 154.5L409 145.5Z" fill="#6b7280"/>
+<path d="M370 150L379 145.5L379 154.5Z" fill="#6b7280"/>
+<path d="M377 150 L411 150" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M548 150 L590 150" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M483 236L478.5 227L487.5 227Z" fill="#6b7280"/>
+<path d="M483 178 L483 229" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M418 264 L358 264" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M288 178L292.5 187L283.5 187Z" fill="#6b7280"/>
+<path d="M288 236 L288 185" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="24" y="33" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Kubernetes Cluster</text>
+<text x="38" y="69" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Node</text>
+<text x="50" y="105" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Deployment</text>
+<text x="97" y="155.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="97" y="269.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="288" y="146.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PVC</text>
+<text x="288" y="165.18" font-size="13" fill="#4b5563" text-anchor="middle">PersistentVolumeClaim</text>
+<text x="483" y="146.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PV</text>
+<text x="483" y="165.18" font-size="13" fill="#4b5563" text-anchor="middle">PersistentVolume</text>
+<text x="288" y="260.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PV Controller</text>
+<text x="288" y="279.18" font-size="13" fill="#4b5563" text-anchor="middle">controller-manager</text>
+<text x="483" y="260.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">SC</text>
+<text x="483" y="279.18" font-size="13" fill="#3f5a9e" text-anchor="middle">StorageClass</text>
+<text x="628" y="162.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Storage</text>
+</svg>

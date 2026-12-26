@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 372" width="640" height="372" role="img" aria-label="DaemonSet은 노드 1, 2, 3에 Pod를 하나씩 두고, ReplicaSet은 노드 1에 두 개, 노드 3에 한 개를 두고 노드 2에는 두지 않은 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="16" y="104" width="192" height="162" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="224" y="104" width="192" height="162" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="432" y="104" width="192" height="162" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="230" y="12" width="180" height="46" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="230" y="314" width="180" height="46" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="42" y="138" width="140" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="24" y="200" width="86" height="52" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="114" y="200" width="86" height="52" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="250" y="138" width="140" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="458" y="138" width="140" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="485" y="200" width="86" height="52" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M112 138L107.5 129L116.5 129Z" fill="#6b7280"/>
+<path d="M320 58 L320 82 L112 82 L112 131" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M67 252L71.5 261L62.5 261Z" fill="#6b7280"/>
+<path d="M320 314 L320 290 L67 290 L67 259" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M157 252L161.5 261L152.5 261Z" fill="#6b7280"/>
+<path d="M320 314 L320 290 L157 290 L157 259" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M320 138L315.5 129L324.5 129Z" fill="#6b7280"/>
+<path d="M320 58 L320 131" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M528 138L523.5 129L532.5 129Z" fill="#6b7280"/>
+<path d="M320 58 L320 82 L528 82 L528 131" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M528 252L532.5 261L523.5 261Z" fill="#6b7280"/>
+<path d="M320 314 L320 290 L528 290 L528 259" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="320" y="40.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">DaemonSet</text>
+<text x="320" y="342.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">ReplicaSet</text>
+<text x="30" y="127" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">노드 1</text>
+<text x="112" y="163.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">DaemonSet Pod</text>
+<text x="67" y="221.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">ReplicaSet</text>
+<text x="67" y="239.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="157" y="221.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">ReplicaSet</text>
+<text x="157" y="239.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="238" y="127" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">노드 2</text>
+<text x="320" y="163.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">DaemonSet Pod</text>
+<text x="446" y="127" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">노드 3</text>
+<text x="528" y="163.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">DaemonSet Pod</text>
+<text x="528" y="221.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">ReplicaSet</text>
+<text x="528" y="239.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+</svg>

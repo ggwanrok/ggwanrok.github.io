@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 470" width="580" height="470" role="img" aria-label="IaaS에서는 개발자가 응용 SW를 코딩하고, TA 전문가가 프레임워크와 미들웨어, 운영체제를 환경마다 손으로 설치하며, IaaS는 가상머신까지 자동으로 구성한다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="224" y="8" width="113" height="316" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="232" y="110" width="97" height="154" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="341" y="8" width="113" height="316" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="349" y="110" width="97" height="154" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="458" y="8" width="113" height="316" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="466" y="110" width="97" height="154" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="8" y="372" width="564" height="86" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="8" y="56" width="92" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="8" y="150" width="92" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="232" y="56" width="97" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="238" y="142" width="85" height="33" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="238" y="181" width="85" height="33" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="238" y="220" width="85" height="33" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="232" y="274" width="97" height="40" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<rect x="349" y="56" width="97" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="355" y="142" width="85" height="33" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="355" y="181" width="85" height="33" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="355" y="220" width="85" height="33" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="349" y="274" width="97" height="40" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<rect x="466" y="56" width="97" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="472" y="142" width="85" height="33" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="472" y="181" width="85" height="33" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="472" y="220" width="85" height="33" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="466" y="274" width="97" height="40" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<rect x="22" y="406" width="172" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="204" y="406" width="172" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="386" y="406" width="172" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M232 78L223 82.5L223 73.5Z" fill="#6b7280"/>
+<path d="M100 78 L225 78" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M232 172L223 176.5L223 167.5Z" fill="#6b7280"/>
+<path d="M100 172 L225 172" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M280 314L284.5 323L275.5 323Z" fill="#6b7280"/>
+<path d="M280 372 L280 321" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="54" y="83.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">개발자</text>
+<text x="54" y="177.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">TA 전문가</text>
+<text x="280.5" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">개발 환경</text>
+<text x="280.5" y="83.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">응용 SW</text>
+<text x="280.5" y="133" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SW 플랫폼</text>
+<text x="280.5" y="163.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">프레임워크</text>
+<text x="280.5" y="202.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">미들웨어</text>
+<text x="280.5" y="241.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">운영체제</text>
+<text x="280.5" y="299.04" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">가상머신</text>
+<rect x="149.76" y="69" width="32.48" height="18" fill="#ffffff"/>
+<text x="166" y="82.5" font-size="13" fill="#4b5563" text-anchor="middle">코딩</text>
+<rect x="132.292" y="154" width="67.415" height="36" fill="#ffffff"/>
+<text x="166" y="167.5" font-size="13" fill="#4b5563" text-anchor="middle">SW 수작업</text>
+<text x="166" y="185.5" font-size="13" fill="#4b5563" text-anchor="middle">설치, 구성</text>
+<text x="397.5" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">테스트 환경</text>
+<text x="397.5" y="83.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">응용 SW</text>
+<text x="397.5" y="133" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SW 플랫폼</text>
+<text x="397.5" y="163.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">프레임워크</text>
+<text x="397.5" y="202.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">미들웨어</text>
+<text x="397.5" y="241.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">운영체제</text>
+<text x="397.5" y="299.04" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">가상머신</text>
+<text x="514.5" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">운영 환경</text>
+<text x="514.5" y="83.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">응용 SW</text>
+<text x="514.5" y="133" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SW 플랫폼</text>
+<text x="514.5" y="163.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">프레임워크</text>
+<text x="514.5" y="202.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">미들웨어</text>
+<text x="514.5" y="241.18" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">운영체제</text>
+<text x="514.5" y="299.04" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">가상머신</text>
+<text x="22" y="395" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">IaaS</text>
+<text x="108" y="430.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">서버</text>
+<text x="290" y="430.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">스토리지</text>
+<text x="472" y="430.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">네트워크</text>
+<rect x="109.62" y="339" width="148.76" height="18" fill="#ffffff"/>
+<text x="184" y="352.5" font-size="13" fill="#4b5563" text-anchor="middle">표준화된 HW의 자동 구성</text>
+</svg>

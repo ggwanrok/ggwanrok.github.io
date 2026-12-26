@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 516" width="640" height="516" role="img" aria-label="한 도메인 안의 네 서브 도메인에 바운디드 컨텍스트가 놓이고, ERP 컨텍스트는 재고와 구매 영역에도 걸쳐 있는 관계도" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="616" height="410" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="28" y="46" width="250" height="120" rx="10" fill="#f6f7f9" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="290" y="46" width="322" height="142" rx="10" fill="#f6f7f9" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="28" y="178" width="250" height="228" rx="10" fill="#f6f7f9" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="290" y="200" width="322" height="206" rx="10" fill="#f6f7f9" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="52" y="84" width="150" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="424" y="84" width="150" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="44" y="214" width="140" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="44" y="330" width="140" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="232" y="172" width="236" height="142" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="290" y="452" width="338" height="52" rx="8" fill="#ffffff" stroke="#9aa3b0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<path d="M202 113 L424 113" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M113.5 142 L114 214" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M184 243 L232 243" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M446.5 142 L446.5 172" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M114 272 L114 330" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M408.3 452L403.8 443L412.8 443Z" fill="#6b7280"/>
+<path d="M408.3 314 L408.3 445" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">도메인</text>
+<text x="42" y="69" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">최적 매입 (핵심)</text>
+<text x="304" y="69" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">구매 (지원)</text>
+<text x="126" y="201" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">재고 (지원)</text>
+<text x="490" y="232" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">자원계획 (일반)</text>
+<text x="127" y="107.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">최적 매입</text>
+<text x="127" y="128.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">컨텍스트</text>
+<text x="499" y="107.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">구매</text>
+<text x="499" y="128.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">컨텍스트</text>
+<text x="114" y="237.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">재고</text>
+<text x="114" y="258.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">컨텍스트</text>
+<text x="114" y="353.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">매핑</text>
+<text x="114" y="374.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">컨텍스트</text>
+<text x="350" y="248.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">ERP 컨텍스트</text>
+<text x="459" y="473.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">1개의 바운디드 컨텍스트는 여러 개의</text>
+<text x="459" y="492.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">마이크로서비스로 분리될 수 있음</text>
+</svg>

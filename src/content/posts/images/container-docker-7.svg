@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 340" width="676" height="340" role="img" aria-label="podman build와 pull은 Images로, podman run은 Containers로 바로 이어지고 Registry의 이미지가 Images를 거쳐 Container가 되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="472" height="316" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="24" y="64" width="142" height="184" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="206" y="64" width="122" height="250" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="348" y="64" width="122" height="250" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="500" y="62" width="168" height="190" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="34" y="100" width="122" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="34" y="150" width="122" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="34" y="200" width="122" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="216" y="98" width="102" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="216" y="150" width="102" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="216" y="202" width="102" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="216" y="254" width="102" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="358" y="98" width="102" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="358" y="150" width="102" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="358" y="202" width="102" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="507" y="98" width="74" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="585" y="98" width="78" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="507" y="150" width="74" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="585" y="150" width="78" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="507" y="202" width="74" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="585" y="202" width="78" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M156 119 L186 119 L186 42" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M156 169 L186 169 L186 42" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M409 64L404.5 55L413.5 55Z" fill="#6b7280"/>
+<path d="M186 42 L409 42 L409 57" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M206 219L197 223.5L197 214.5Z" fill="#6b7280"/>
+<path d="M156 219 L199 219" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M318 117L327 112.5L327 121.5Z" fill="#6b7280"/>
+<path d="M358 117 L325 117" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M318 169L327 164.5L327 173.5Z" fill="#6b7280"/>
+<path d="M358 169 L325 169" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M318 273L327 268.5L327 277.5Z" fill="#6b7280"/>
+<path d="M358 221 L338 221 L338 273 L325 273" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M460 117L469 112.5L469 121.5Z" fill="#6b7280"/>
+<path d="M507 117 L467 117" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M460 169L469 164.5L469 173.5Z" fill="#6b7280"/>
+<path d="M507 169 L467 169" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M460 221L469 216.5L469 225.5Z" fill="#6b7280"/>
+<path d="M507 221 L467 221" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Podman Host</text>
+<text x="38" y="87" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Podman CLI</text>
+<text x="95" y="123.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">podman build</text>
+<text x="95" y="173.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">podman pull</text>
+<text x="95" y="223.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">podman run</text>
+<text x="220" y="87" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Containers</text>
+<text x="362" y="87" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Images</text>
+<text x="267" y="121.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="267" y="173.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="267" y="225.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="267" y="277.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="409" y="121.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Red Hat</text>
+<text x="409" y="173.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Redis</text>
+<text x="409" y="225.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">NGINX</text>
+<text x="514" y="85" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Container Registry</text>
+<text x="544" y="121.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Red Hat</text>
+<text x="624" y="121.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Ubuntu</text>
+<text x="544" y="173.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Redis</text>
+<text x="624" y="173.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">CentOS</text>
+<text x="544" y="225.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">NGINX</text>
+<text x="624" y="225.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">MongoDB</text>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 206" width="640" height="206" role="img" aria-label="공공클라우드센터는 보안영역과 민관협력영역으로, 민간클라우드센터는 보안인증영역과 민간영역으로 나뉘고 두 센터가 연계되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="6" y="8" width="286" height="186" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="348" y="8" width="286" height="186" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="14" y="44" width="132" height="140" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="152" y="44" width="132" height="140" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="356" y="44" width="132" height="140" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="494" y="44" width="132" height="140" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M348 101L339 105.5L339 96.5Z" fill="#6b7280"/>
+<path d="M292 101L301 96.5L301 105.5Z" fill="#6b7280"/>
+<path d="M299 101 L341 101" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="149" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">공공클라우드센터</text>
+<text x="491" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">민간클라우드센터</text>
+<text x="80" y="82.64" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">① 보안영역</text>
+<text x="80" y="101.18" font-size="13" fill="#4b5563" text-anchor="middle">국가안보, 수사재판,</text>
+<text x="80" y="119.38" font-size="13" fill="#4b5563" text-anchor="middle">내부업무 등 중요</text>
+<text x="80" y="137.58" font-size="13" fill="#4b5563" text-anchor="middle">정보를 처리하는</text>
+<text x="80" y="155.78" font-size="13" fill="#4b5563" text-anchor="middle">정보시스템</text>
+<text x="218" y="100.84" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">② 민관협력영역</text>
+<text x="218" y="119.38" font-size="13" fill="#3f5a9e" text-anchor="middle">업무망 연결이 필요한</text>
+<text x="218" y="137.58" font-size="13" fill="#3f5a9e" text-anchor="middle">민간 클라우드</text>
+<text x="422" y="82.64" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">③ 보안인증영역</text>
+<text x="422" y="101.18" font-size="13" fill="#4b5563" text-anchor="middle">대국민 공개용,</text>
+<text x="422" y="119.38" font-size="13" fill="#4b5563" text-anchor="middle">정보자원의 효율성이</text>
+<text x="422" y="137.58" font-size="13" fill="#4b5563" text-anchor="middle">우선되는</text>
+<text x="422" y="155.78" font-size="13" fill="#4b5563" text-anchor="middle">정보시스템</text>
+<text x="560" y="91.74" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">민간영역(Public)</text>
+<text x="560" y="110.28" font-size="13" fill="#4b5563" text-anchor="middle">민간기업, 개인이</text>
+<text x="560" y="128.48" font-size="13" fill="#4b5563" text-anchor="middle">사용하는</text>
+<text x="560" y="146.68" font-size="13" fill="#4b5563" text-anchor="middle">정보시스템</text>
+<rect x="303.76" y="73" width="32.48" height="18" fill="#ffffff"/>
+<text x="320" y="86.5" font-size="13" fill="#4b5563" text-anchor="middle">연계</text>
+</svg>

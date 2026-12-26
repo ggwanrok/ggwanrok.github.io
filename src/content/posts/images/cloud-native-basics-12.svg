@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 512" width="676" height="512" role="img" aria-label="개발자가 GitLab에 올린 소스를 Jenkins가 빌드해 Harbor에 이미지를 저장하고 Argo CD가 Dev/Stage와 Prod 클러스터에 배포하는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="300" width="316" height="200" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="348" y="300" width="316" height="200" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="34" width="72" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="118" y="20" width="122" height="70" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="400" y="20" width="164" height="70" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="600" y="34" width="66" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="118" y="176" width="152" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="400" y="176" width="164" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="26" y="334" width="141" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="173" y="334" width="141" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="26" y="370" width="288" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="26" y="406" width="288" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="26" y="442" width="288" height="46" rx="6" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="362" y="334" width="141" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="509" y="334" width="141" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="362" y="370" width="288" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="362" y="406" width="288" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="362" y="442" width="288" height="46" rx="6" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M118 55L109 59.5L109 50.5Z" fill="#6b7280"/>
+<path d="M84 55 L111 55" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M400 55L391 59.5L391 50.5Z" fill="#6b7280"/>
+<path d="M240 55 L393 55" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M564 55L573 50.5L573 59.5Z" fill="#6b7280"/>
+<path d="M600 55 L571 55" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M194 176L189.5 167L198.5 167Z" fill="#6b7280"/>
+<path d="M441 90 L441 133 L194 133 L194 169" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M498.4 176L493.9 167L502.9 167Z" fill="#6b7280"/>
+<path d="M498.4 90 L498.4 169" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M400 204L391 208.5L391 199.5Z" fill="#6b7280"/>
+<path d="M270 204 L393 204" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M170 300L165.5 291L174.5 291Z" fill="#6b7280"/>
+<path d="M449.2 232 L449.2 266 L170 266 L170 293" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M506 300L501.5 291L510.5 291Z" fill="#6b7280"/>
+<path d="M506 232 L506 293" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="48" y="60.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">개발자</text>
+<text x="179" y="42.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">1. GitLab</text>
+<text x="179" y="61.08" font-size="13" fill="#4b5563" text-anchor="middle">SCM</text>
+<text x="179" y="79.28" font-size="13" fill="#4b5563" text-anchor="middle">Git Dev Code</text>
+<text x="482" y="42.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">2. Jenkins</text>
+<text x="482" y="61.08" font-size="13" fill="#3f5a9e" text-anchor="middle">Build &amp; Unit Test</text>
+<text x="482" y="79.28" font-size="13" fill="#3f5a9e" text-anchor="middle">이미지, 배포.yaml 생성</text>
+<text x="633" y="60.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Nexus</text>
+<text x="194" y="200.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">3. Harbor</text>
+<text x="194" y="219.18" font-size="13" fill="#4b5563" text-anchor="middle">Image Registry</text>
+<text x="482" y="200.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">4. Argo CD</text>
+<text x="482" y="219.18" font-size="13" fill="#3f5a9e" text-anchor="middle">배포 수행(자동화)</text>
+<rect x="251.23" y="37" width="137.54" height="36" fill="#ffffff"/>
+<text x="320" y="50.5" font-size="13" fill="#4b5563" text-anchor="middle">Jenkins Job 수행 요청</text>
+<text x="320" y="68.5" font-size="13" fill="#4b5563" text-anchor="middle">Source Pull</text>
+<rect x="281.37" y="124" width="72.26" height="18" fill="#ffffff"/>
+<text x="317.5" y="137.5" font-size="13" fill="#4b5563" text-anchor="middle">이미지 저장</text>
+<rect x="449.757" y="141" width="96.485" height="18" fill="#ffffff"/>
+<text x="498" y="154.5" font-size="13" fill="#4b5563" text-anchor="middle">변경 Hook 알림</text>
+<text x="26" y="323" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">5. Dev/Stage</text>
+<text x="96.5" y="353.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP A</text>
+<text x="243.5" y="353.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP B</text>
+<text x="170" y="389.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Apache Tomcat, WildFly</text>
+<text x="170" y="425.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Docker</text>
+<text x="170" y="460.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Dev. Cluster (Kubernetes)</text>
+<text x="170" y="478.78" font-size="13" fill="#4b5563" text-anchor="middle">Label D</text>
+<rect x="121.885" y="269" width="96.23" height="18" fill="#ffffff"/>
+<text x="170" y="282.5" font-size="13" fill="#4b5563" text-anchor="middle">배포_dev.yaml</text>
+<text x="362" y="323" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">6. Prod</text>
+<text x="432.5" y="353.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP A</text>
+<text x="579.5" y="353.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">APP B</text>
+<text x="506" y="389.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Apache Tomcat, WildFly</text>
+<text x="506" y="425.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Docker</text>
+<text x="506" y="460.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Prod. Cluster (Kubernetes)</text>
+<text x="506" y="478.78" font-size="13" fill="#4b5563" text-anchor="middle">Label P</text>
+<rect x="454.315" y="269" width="103.37" height="18" fill="#ffffff"/>
+<text x="506" y="282.5" font-size="13" fill="#4b5563" text-anchor="middle">배포_prod.yaml</text>
+</svg>

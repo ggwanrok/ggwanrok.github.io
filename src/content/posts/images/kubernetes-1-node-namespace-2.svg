@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 580" width="676" height="580" role="img" aria-label="Cluster 하나를 monitoring과 test 네임스페이스로 나누고, 각 네임스페이스에서 Service가 Pod 세 개에 연결되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="6" y="8" width="664" height="560" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="18" y="44" width="312" height="512" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="27" y="146" width="94" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="127" y="146" width="94" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="227" y="146" width="94" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="346" y="44" width="312" height="512" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="355" y="146" width="94" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="455" y="146" width="94" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="555" y="146" width="94" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="355" y="388" width="94" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="455" y="388" width="94" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="555" y="388" width="94" height="108" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="94" y="80" width="160" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="34" y="180" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="34" y="214" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="27" y="268" width="94" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="134" y="180" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="134" y="214" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="127" y="268" width="94" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="234" y="180" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="234" y="214" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="227" y="268" width="94" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="422" y="80" width="160" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="362" y="180" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="362" y="214" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="355" y="268" width="94" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="462" y="180" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="462" y="214" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="455" y="268" width="94" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="562" y="180" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="562" y="214" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="555" y="268" width="94" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="422" y="322" width="160" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="362" y="422" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="362" y="456" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="355" y="510" width="94" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="462" y="422" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="462" y="456" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="455" y="510" width="94" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="562" y="422" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="562" y="456" width="80" height="28" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="555" y="510" width="94" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M74 146L69.5 137L78.5 137Z" fill="#6b7280"/>
+<path d="M174 116 L174 131 L74 131 L74 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M74 254 L74 268" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M174 146L169.5 137L178.5 137Z" fill="#6b7280"/>
+<path d="M174 116 L174 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M174 254 L174 268" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M274 146L269.5 137L278.5 137Z" fill="#6b7280"/>
+<path d="M174 116 L174 131 L274 131 L274 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M274 254 L274 268" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M402 146L397.5 137L406.5 137Z" fill="#6b7280"/>
+<path d="M502 116 L502 131 L402 131 L402 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M402 254 L402 268" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M502 146L497.5 137L506.5 137Z" fill="#6b7280"/>
+<path d="M502 116 L502 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M502 254 L502 268" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M602 146L597.5 137L606.5 137Z" fill="#6b7280"/>
+<path d="M502 116 L502 131 L602 131 L602 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M602 254 L602 268" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M402 388L397.5 379L406.5 379Z" fill="#6b7280"/>
+<path d="M502 358 L502 373 L402 373 L402 381" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M402 496 L402 510" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M502 388L497.5 379L506.5 379Z" fill="#6b7280"/>
+<path d="M502 358 L502 381" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M502 496 L502 510" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M602 388L597.5 379L606.5 379Z" fill="#6b7280"/>
+<path d="M502 358 L502 373 L602 373 L602 381" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M602 496 L602 510" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="338" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Cluster</text>
+<text x="174" y="67" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Namespace: monitoring</text>
+<text x="174" y="103.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Service</text>
+<text x="74" y="169" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="74" y="198.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="74" y="232.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="74" y="287.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="174" y="169" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="174" y="198.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="174" y="232.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="174" y="287.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="274" y="169" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="274" y="198.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="274" y="232.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="274" y="287.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="502" y="67" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Namespace: test</text>
+<text x="502" y="103.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Service</text>
+<text x="402" y="169" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="402" y="198.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="402" y="232.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="402" y="287.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="502" y="169" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="502" y="198.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="502" y="232.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="502" y="287.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="602" y="169" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="602" y="198.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="602" y="232.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="602" y="287.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="502" y="345.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Service</text>
+<text x="402" y="411" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="402" y="440.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="402" y="474.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="402" y="529.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="502" y="411" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="502" y="440.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="502" y="474.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="502" y="529.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+<text x="602" y="411" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<text x="602" y="440.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="602" y="474.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="602" y="529.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
+</svg>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 102" width="640" height="102" role="img" aria-label="Timer가 http://foo/batch를 호출하면 Cloud Native Application이 Backing Service와 데이터를 주고받으며 작업하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<path d="M14 23v58a61 9 0 0 0 122 0v-58" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="75" cy="23" rx="61" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="204" y="18" width="160" height="68" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="526" y="22" width="100" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M204 52L195 56.5L195 47.5Z" fill="#6b7280"/>
+<path d="M136 52L145 47.5L145 56.5Z" fill="#6b7280"/>
+<path d="M143 52 L197 52" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M364 52L373 47.5L373 56.5Z" fill="#6b7280"/>
+<path d="M526 52 L371 52" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="75" y="53.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Backing</text>
+<text x="75" y="74.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Service</text>
+<text x="284" y="46.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Cloud Native</text>
+<text x="284" y="67.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Application</text>
+<text x="576" y="57.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Timer</text>
+<rect x="390.127" y="43" width="109.745" height="18" fill="#ffffff"/>
+<text x="445" y="56.5" font-size="13" fill="#4b5563" text-anchor="middle">http://foo/batch</text>
+</svg>

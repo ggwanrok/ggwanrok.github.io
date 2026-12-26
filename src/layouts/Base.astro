@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+const { title, description, type = 'website' } = Astro.props;
+const fullTitle = title ? `${title} | 문관록 기술 블로그` : '문관록 기술 블로그';
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title ?? fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:site_name" content="문관록 기술 블로그" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&family=Noto+Sans+KR:wght@400..700&display=swap" />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 가기</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">문관록 기술 블로그</a>
+        <nav aria-label="메뉴">
+          <a href="https://moongr.vercel.app/">포트폴리오</a>
+          <a href="https://github.com/ggwanrok">GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="site-footer"><div class="wrap">문관록, 백엔드와 인프라 개발자</div></footer>
+  </body>
+</html>

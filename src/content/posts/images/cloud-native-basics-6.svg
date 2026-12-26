@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 432" width="640" height="432" role="img" aria-label="DevOps 팀이 설정 파일을 만들어 오케스트레이션 플랫폼에 전달하면 스케줄, 호스트 구별, 배포, 라이프사이클 관리가 반복되는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="290" y="12" width="200" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="270" y="94" width="240" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="270" y="176" width="240" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="330" y="258" width="120" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="480" y="320" width="146" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="330" y="382" width="120" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="160" y="320" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="340" y="318" width="100" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M390 94L385.5 85L394.5 85Z" fill="#6b7280"/>
+<path d="M390 52 L390 87" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 176L385.5 167L394.5 167Z" fill="#6b7280"/>
+<path d="M390 134 L390 169" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 258L385.5 249L394.5 249Z" fill="#6b7280"/>
+<path d="M390 216 L390 251" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M553 320L548.5 311L557.5 311Z" fill="#6b7280"/>
+<path d="M450 277 L553 277 L553 313" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M450 401L459 396.5L459 405.5Z" fill="#6b7280"/>
+<path d="M553 358 L553 401 L457 401" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 358L234.5 367L225.5 367Z" fill="#6b7280"/>
+<path d="M330 401 L230 401 L230 365" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M330 277L321 281.5L321 272.5Z" fill="#6b7280"/>
+<path d="M230 320 L230 277 L323 277" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="14" y="38" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">1) 구성 설정</text>
+<text x="14" y="130" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">2) 컨테이너 배포</text>
+<text x="14" y="340" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">3) 수명주기 관리</text>
+<text x="390" y="37.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">DevOps 팀</text>
+<text x="390" y="119.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">설정 파일(.json 또는 .yaml)</text>
+<text x="390" y="201.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">컨테이너 오케스트레이션 플랫폼</text>
+<text x="390" y="282.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">스케줄</text>
+<text x="553" y="344.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">정확한 호스트 구별</text>
+<text x="390" y="406.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">배포</text>
+<text x="230" y="344.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">라이프사이클 관리</text>
+<text x="390" y="344.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">컨테이너</text>
+<rect x="335.51" y="64" width="108.98" height="18" fill="#ffffff"/>
+<text x="390" y="77.5" font-size="13" fill="#4b5563" text-anchor="middle">컨피규레이션 설정</text>
+<rect x="340.1" y="146" width="99.8" height="18" fill="#ffffff"/>
+<text x="390" y="159.5" font-size="13" fill="#4b5563" text-anchor="middle">저장된 정보 전달</text>
+</svg>

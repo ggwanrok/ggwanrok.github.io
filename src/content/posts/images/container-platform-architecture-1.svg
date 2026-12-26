@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 480" width="676" height="480" role="img" aria-label="Storage Class인 NFS와 Ceph를 쓰는 Kubernetes Cluster 위에 Portal, Pipeline, Source Control, Harbor, KeyCloak, Kubeflow, Vault가 배포된 구성" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="12" width="660" height="336" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="188" y="384" width="300" height="84" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="150" y="42" width="120" height="50" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="330" y="42" width="150" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="18" y="112" width="122" height="144" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="148" y="112" width="122" height="199" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="278" y="112" width="126" height="108" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="408" y="112" width="122" height="181" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="538" y="112" width="120" height="53" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="538" y="177" width="120" height="71" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="538" y="260" width="120" height="53" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="204" y="418" width="128" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="344" y="418" width="128" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M270 67 L330 67" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 348L342.5 357L333.5 357Z" fill="#6b7280"/>
+<path d="M338 384 L338 355" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="22" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Kubernetes Cluster</text>
+<text x="210" y="72.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">master</text>
+<text x="405" y="63.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">node</text>
+<text x="405" y="82.18" font-size="13" fill="#4b5563" text-anchor="middle">여러 대</text>
+<text x="79" y="134.8" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Portal</text>
+<text x="79" y="153.68" font-size="13" fill="#4b5563" text-anchor="middle">Portal-API</text>
+<text x="79" y="171.88" font-size="13" fill="#4b5563" text-anchor="middle">Common-API</text>
+<text x="79" y="190.08" font-size="13" fill="#4b5563" text-anchor="middle">Web-UI</text>
+<text x="79" y="208.28" font-size="13" fill="#4b5563" text-anchor="middle">Terraman</text>
+<text x="79" y="226.48" font-size="13" fill="#4b5563" text-anchor="middle">Metrics-API</text>
+<text x="79" y="244.68" font-size="13" fill="#4b5563" text-anchor="middle">Portal-Broker</text>
+<text x="209" y="135" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pipeline</text>
+<text x="209" y="153.88" font-size="13" fill="#4b5563" text-anchor="middle">Pipeline-API</text>
+<text x="209" y="172.08" font-size="13" fill="#4b5563" text-anchor="middle">Common-API</text>
+<text x="209" y="190.28" font-size="13" fill="#4b5563" text-anchor="middle">Web-Pipeline</text>
+<text x="209" y="208.48" font-size="13" fill="#4b5563" text-anchor="middle">Inspection-API</text>
+<text x="209" y="226.68" font-size="13" fill="#4b5563" text-anchor="middle">Pipeline-Broker</text>
+<text x="209" y="244.88" font-size="13" fill="#4b5563" text-anchor="middle">Inspection-Svr</text>
+<text x="209" y="263.08" font-size="13" fill="#4b5563" text-anchor="middle">CI-Server</text>
+<text x="209" y="281.28" font-size="13" fill="#4b5563" text-anchor="middle">Config-Server</text>
+<text x="209" y="299.48" font-size="13" fill="#4b5563" text-anchor="middle">PostgreSQL</text>
+<text x="341" y="135" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Source Control</text>
+<text x="341" y="153.88" font-size="13" fill="#4b5563" text-anchor="middle">SC-API</text>
+<text x="341" y="172.08" font-size="13" fill="#4b5563" text-anchor="middle">Web-SC</text>
+<text x="341" y="190.28" font-size="13" fill="#4b5563" text-anchor="middle">SC-Broker</text>
+<text x="341" y="208.48" font-size="13" fill="#4b5563" text-anchor="middle">SCM-Server</text>
+<text x="469" y="135.1" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Harbor</text>
+<text x="469" y="153.98" font-size="13" fill="#4b5563" text-anchor="middle">Chartmuseum</text>
+<text x="469" y="172.18" font-size="13" fill="#4b5563" text-anchor="middle">Core</text>
+<text x="469" y="190.38" font-size="13" fill="#4b5563" text-anchor="middle">Portal</text>
+<text x="469" y="208.58" font-size="13" fill="#4b5563" text-anchor="middle">JobService</text>
+<text x="469" y="226.78" font-size="13" fill="#4b5563" text-anchor="middle">Nginx</text>
+<text x="469" y="244.98" font-size="13" fill="#4b5563" text-anchor="middle">...</text>
+<text x="469" y="263.18" font-size="13" fill="#4b5563" text-anchor="middle">Database</text>
+<text x="469" y="281.38" font-size="13" fill="#4b5563" text-anchor="middle">Redis</text>
+<text x="598" y="134.8" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">KeyCloak</text>
+<text x="598" y="153.68" font-size="13" fill="#4b5563" text-anchor="middle">Keycloak</text>
+<text x="598" y="199.7" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Kubeflow</text>
+<text x="598" y="218.58" font-size="13" fill="#4b5563" text-anchor="middle">Ml-pipeline</text>
+<text x="598" y="236.78" font-size="13" fill="#4b5563" text-anchor="middle">...</text>
+<text x="598" y="282.8" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Vault</text>
+<text x="598" y="301.68" font-size="13" fill="#4b5563" text-anchor="middle">vault</text>
+<text x="598" y="333" font-size="14" fill="#4b5563" text-anchor="middle">...</text>
+<text x="338" y="407" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Storage Class</text>
+<text x="268" y="442.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">NFS</text>
+<text x="408" y="442.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Ceph</text>
+</svg>

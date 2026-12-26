@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 420" width="580" height="420" role="img" aria-label="레벨 1과 2는 고객마다 인스턴스를 따로 두는 싱글 테넌트이고, 레벨 3은 인스턴스 하나를, 레벨 4는 자동으로 늘어나는 인스턴스를 여러 고객이 함께 쓰는 멀티 테넌트다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="38" width="274" height="158" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="294" y="38" width="274" height="158" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="250" width="274" height="158" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="294" y="250" width="274" height="158" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="80" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="108" y="80" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="196" y="80" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="146" width="82" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="108" y="146" width="82" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="196" y="146" width="82" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="302" y="80" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="390" y="80" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="478" y="80" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="302" y="146" width="82" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="390" y="146" width="82" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="478" y="146" width="82" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="20" y="292" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="108" y="292" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="196" y="292" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="358" width="258" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="302" y="292" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="390" y="292" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="478" y="292" width="82" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="302" y="358" width="258" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M61 114 L61 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M149 114 L149 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M237 114 L237 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M343 114 L343 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M431 114 L431 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M519 114 L519 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M61 326 L61 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M149 326 L149 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M237 326 L237 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M343 326 L343 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M431 326 L431 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M519 326 L519 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="61" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 1  Custom Tenant</text>
+<text x="61" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="149" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="237" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="61" y="168.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Instance 1</text>
+<text x="149" y="168.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Instance 2</text>
+<text x="237" y="168.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Instance 3</text>
+<text x="308" y="61" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 2  Single Tenant</text>
+<text x="343" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="431" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="519" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="343" y="168.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Instance</text>
+<text x="431" y="168.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Instance</text>
+<text x="519" y="168.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Instance</text>
+<text x="26" y="273" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 3  Multi Tenant</text>
+<text x="61" y="314.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="149" y="314.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="237" y="314.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="149" y="382.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Single Instance</text>
+<text x="308" y="273" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 4  Scalable Multi Tenant</text>
+<text x="343" y="314.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="431" y="314.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="519" y="314.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
+<text x="431" y="382.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Auto Scaling Instance</text>
+<text x="12" y="26" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">싱글 테넌트</text>
+<text x="12" y="238" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">멀티 테넌트</text>
+</svg>

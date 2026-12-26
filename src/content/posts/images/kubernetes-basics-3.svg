@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 128" width="460" height="128" role="img" aria-label="Pod 하나 안에 Container 세 개가 들어 있는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="12" width="432" height="104" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="32" y="48" width="124" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="168" y="48" width="124" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="304" y="48" width="124" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="230" y="35" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Pod</text>
+<text x="94" y="77.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="230" y="77.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="366" y="77.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+</svg>

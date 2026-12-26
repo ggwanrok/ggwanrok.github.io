@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 326" width="600" height="326" role="img" aria-label="다섯 토큰의 Causal Mask 표. 각 토큰은 자기 자신과 이전 토큰의 칸이 0이고, 미래 토큰의 칸은 음의 무한대로 가려진다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="102" y="90" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="158" y="90" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="214" y="90" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="270" y="90" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="326" y="90" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="102" y="136" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="158" y="136" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="214" y="136" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="270" y="136" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="326" y="136" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="102" y="182" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="158" y="182" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="214" y="182" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="270" y="182" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="326" y="182" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="102" y="228" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="158" y="228" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="214" y="228" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="270" y="228" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="326" y="228" width="50" height="40" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="102" y="274" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="158" y="274" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="214" y="274" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="270" y="274" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="326" y="274" width="50" height="40" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="400" y="96" width="28" height="30" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="400" y="136" width="28" height="30" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="300" y="24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">각 토큰은 자기 자신과 이전 토큰만 볼 수 있다</text>
+<text x="238" y="56" font-size="13" fill="#4b5563" text-anchor="middle">Key (보는 대상)</text>
+<text x="14" y="196" font-size="13" fill="#4b5563" text-anchor="start">Query</text>
+<text x="14" y="214" font-size="13" fill="#4b5563" text-anchor="start">(보는 쪽)</text>
+<text x="126" y="80" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T0</text>
+<text x="88" y="115" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T0</text>
+<text x="127" y="115.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="183" y="115.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="239" y="115.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="295" y="115.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="351" y="115.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="182" y="80" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T1</text>
+<text x="88" y="161" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T1</text>
+<text x="127" y="161.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="183" y="161.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="239" y="161.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="295" y="161.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="351" y="161.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="238" y="80" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T2</text>
+<text x="88" y="207" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T2</text>
+<text x="127" y="207.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="183" y="207.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="239" y="207.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="295" y="207.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="351" y="207.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="294" y="80" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T3</text>
+<text x="88" y="253" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T3</text>
+<text x="127" y="253.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="183" y="253.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="239" y="253.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="295" y="253.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="351" y="253.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">-inf</text>
+<text x="350" y="80" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T4</text>
+<text x="88" y="299" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">T4</text>
+<text x="127" y="299.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="183" y="299.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="239" y="299.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="295" y="299.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="351" y="299.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">0</text>
+<text x="414" y="116.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle"> </text>
+<text x="438" y="115" font-size="13" fill="#14181f" text-anchor="start">0: 볼 수 있음</text>
+<text x="414" y="156.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle"> </text>
+<text x="438" y="155" font-size="13" fill="#14181f" text-anchor="start">-inf: 가려져 볼 수 없음</text>
+<text x="400" y="196" font-size="13" fill="#14181f" text-anchor="start">예) T2는 T0, T1, T2만 본다</text>
+<text x="400" y="222" font-size="13" fill="#14181f" text-anchor="start">-inf인 칸은 Softmax를</text>
+<text x="400" y="241" font-size="13" fill="#14181f" text-anchor="start">거치면 비중이 0이 된다</text>
+</svg>

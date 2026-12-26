@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 318" width="676" height="318" role="img" aria-label="Cloud Foundry의 로그가 Apache Kafka로 모인 뒤 LeoFS, Elasticsearch, Hadoop, Other Kafka로 나뉘어 전달되는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="120" width="144" height="78" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="216" y="130" width="128" height="58" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="404" y="14" width="260" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="404" y="92" width="260" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="404" y="170" width="260" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="404" y="248" width="260" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M216 159L207 163.5L207 154.5Z" fill="#6b7280"/>
+<path d="M156 159 L209 159" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M404 43L395 47.5L395 38.5Z" fill="#6b7280"/>
+<path d="M344 159 L374 159 L374 43 L397 43" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M404 121L395 125.5L395 116.5Z" fill="#6b7280"/>
+<path d="M344 159 L374 159 L374 121 L397 121" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M404 199L395 203.5L395 194.5Z" fill="#6b7280"/>
+<path d="M344 159 L374 159 L374 199 L397 199" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M404 277L395 281.5L395 272.5Z" fill="#6b7280"/>
+<path d="M344 159 L374 159 L374 277 L397 277" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="84" y="146.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Cloud Foundry</text>
+<text x="84" y="165.08" font-size="13" fill="#4b5563" text-anchor="middle">Component logs</text>
+<text x="84" y="183.28" font-size="13" fill="#4b5563" text-anchor="middle">Application logs</text>
+<text x="280" y="164.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Apache Kafka</text>
+<text x="534" y="39.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">LeoFS</text>
+<text x="534" y="58.18" font-size="13" fill="#4b5563" text-anchor="middle">로그를 오래 보관하는 오브젝트 스토리지</text>
+<text x="534" y="117.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Elasticsearch</text>
+<text x="534" y="136.18" font-size="13" fill="#4b5563" text-anchor="middle">Kibana와 함께 데이터 시각화</text>
+<text x="534" y="195.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Hadoop</text>
+<text x="534" y="214.18" font-size="13" fill="#4b5563" text-anchor="middle">데이터 분석 (다른 팀)</text>
+<text x="534" y="273.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Other Kafka</text>
+<text x="534" y="292.18" font-size="13" fill="#4b5563" text-anchor="middle">다른 팀도 자기 로그 스택에 가져다 씀</text>
+</svg>

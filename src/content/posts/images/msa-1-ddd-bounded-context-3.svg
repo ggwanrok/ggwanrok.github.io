@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 606" width="676" height="606" role="img" aria-label="Product와 BacklogItem, Sprint가 있는 가운데 컨텍스트에 Tenant, Forum, Account, SupportPlan, TimeConsumingResource가 있는 다섯 컨텍스트가 이어진 컨텍스트 맵" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="250" height="112" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="290" y="12" width="374" height="112" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="156" width="652" height="290" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="12" y="478" width="120" height="116" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="156" y="478" width="140" height="116" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="320" y="478" width="344" height="116" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="87" y="24" width="100" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="24" y="78" width="100" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="150" y="78" width="100" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="302" y="24" width="90" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="424" y="24" width="110" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="566" y="24" width="86" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="302" y="78" width="110" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="444" y="78" width="140" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="196" y="170" width="130" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="230" width="144" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="172" y="230" width="178" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="358" y="230" width="184" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="550" y="230" width="106" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="284" width="144" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="172" y="284" width="178" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="358" y="284" width="184" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="338" width="160" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="302" y="342" width="120" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="212" y="400" width="140" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="372" y="400" width="130" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="22" y="490" width="100" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="22" y="548" width="100" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="166" y="490" width="120" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="166" y="548" width="120" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="386" y="490" width="194" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="328" y="548" width="140" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="474" y="548" width="84" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="564" y="548" width="92" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M137 58 L137 68 L74 68 L74 78" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M137 58 L137 68 L200 68 L200 78" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M392 41 L424 41" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M534 41 L566 41" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M412 95 L444 95" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M196 187 L92 187 L92 230" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M261 204 L261 230" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M326 187 L450 187 L450 230" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M92 264 L92 284" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M261 264 L261 284" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M450 264 L450 284" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M92 318 L92 338" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M362 376 L362 388 L282 388 L282 400" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M362 376 L362 388 L437 388 L437 400" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M72 524 L72 548" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M226 524 L226 548" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M444.2 524 L444.2 536 L398 536 L398 548" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M516 524 L516 548" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M550.9 524 L550.9 536 L610 536 L610 548" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M137 124 L137 156" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M477 124 L477 156" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M72 446 L72 478" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M226 446 L226 478" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M492 446 L492 478" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M132 536 L156 536" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="137" y="46.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Tenant</text>
+<text x="74" y="100.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">User</text>
+<text x="200" y="100.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Role</text>
+<text x="347" y="46.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Forum</text>
+<text x="479" y="46.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Discussion</text>
+<text x="609" y="46.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Post</text>
+<text x="357" y="100.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Calendar</text>
+<text x="514" y="100.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">CalendarEntry</text>
+<text x="261" y="192.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Product</text>
+<text x="92" y="252.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">BacklogItem</text>
+<text x="261" y="252.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Release</text>
+<text x="450" y="252.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Sprint</text>
+<text x="603" y="252.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Discussion</text>
+<text x="92" y="306.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Task</text>
+<text x="261" y="306.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">ScheduledBacklogItem</text>
+<text x="450" y="306.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">CommittedBacklogItem</text>
+<text x="100" y="360.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EstimationLogEntry</text>
+<text x="362" y="364.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Team</text>
+<text x="282" y="422.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">ProductOwner</text>
+<text x="437" y="422.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">TeamMember</text>
+<text x="72" y="512.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Account</text>
+<text x="72" y="570.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Payment</text>
+<text x="226" y="512.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SupportPlan</text>
+<text x="226" y="570.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Incident</text>
+<text x="483" y="512.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">TimeConsumingResource</text>
+<text x="398" y="570.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">ResourceManager</text>
+<text x="516" y="570.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Schedule</text>
+<text x="610" y="570.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Availability</text>
+</svg>

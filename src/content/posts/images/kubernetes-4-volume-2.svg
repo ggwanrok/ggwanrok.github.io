@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 394" width="676" height="394" role="img" aria-label="관리자가 스토리지를 연결하고 PV를 만들면 사용자가 PVC를 만들어 PV에 묶고 파드에서 쓰는 흐름 가운데 관리자 쪽을 강조한 그림" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="10" y="10" width="656" height="164" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="10" y="186" width="656" height="196" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="262" y="282" width="130" height="86" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="26" y="28" width="84" height="128" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M536 31v38a57 9 0 0 0 114 0v-38" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="593" cy="31" rx="57" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M290 103v42a85 9 0 0 0 170 0v-42" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/><ellipse cx="375" cy="103" rx="85" ry="9" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="26" y="204" width="84" height="160" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="277" y="214" width="196" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M287 323v28a40 9 0 0 0 80 0v-28" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="327" cy="323" rx="40" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M536 50L527 54.5L527 45.5Z" fill="#6b7280"/>
+<path d="M110 50 L529 50" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M290 124L281 128.5L281 119.5Z" fill="#6b7280"/>
+<path d="M110 124 L283 124" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M593 78L597.5 87L588.5 87Z" fill="#6b7280"/>
+<path d="M460 124 L593 124 L593 85" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M277 236L268 240.5L268 231.5Z" fill="#6b7280"/>
+<path d="M110 236 L270 236" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M375 154L379.5 163L370.5 163Z" fill="#6b7280"/>
+<path d="M375 214 L375 161" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M262 325L253 329.5L253 320.5Z" fill="#6b7280"/>
+<path d="M110 325 L255 325" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M433.8 258L438.3 267L429.3 267Z" fill="#6b7280"/>
+<path d="M392 325 L433.8 325 L433.8 265" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="68" y="97.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">관리자</text>
+<text x="593" y="62.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">GCE Storage</text>
+<text x="375" y="136.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PersistentVolume</text>
+<text x="68" y="289.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">사용자</text>
+<text x="375" y="241.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PersistentVolumeClaim</text>
+<text x="276" y="305" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">파드</text>
+<text x="327" y="349.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">볼륨</text>
+<text x="122" y="42" font-size="13" fill="#14181f" text-anchor="start">1. 스토리지 연결 세팅</text>
+<text x="122" y="116" font-size="13" fill="#14181f" text-anchor="start">2. API로 PV 생성</text>
+<text x="122" y="228" font-size="13" fill="#14181f" text-anchor="start">3. PVC 생성</text>
+<text x="122" y="298" font-size="13" fill="#14181f" text-anchor="start">5. PVC를 참조하는</text>
+<text x="122" y="317.5" font-size="13" fill="#14181f" text-anchor="start">파드 생성</text>
+<text x="486" y="232" font-size="13" fill="#14181f" text-anchor="start">4. 알맞은 크기와 접근</text>
+<text x="486" y="251.5" font-size="13" fill="#14181f" text-anchor="start">모드의 PV를 찾아 바인딩</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 228" width="600" height="228" role="img" aria-label="Dev의 Plan, Code, Build, Test와 Ops의 Release, Deploy, Operate, Monitor가 이어지고 Monitor 다음에 다시 Plan으로 돌아가는 DevOps 순환" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="12" width="572" height="86" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="14" y="130" width="572" height="86" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="34" y="44" width="118" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="172" y="44" width="118" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="44" width="118" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="448" y="44" width="118" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="448" y="162" width="118" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="162" width="118" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="172" y="162" width="118" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="34" y="162" width="118" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M172 64L163 68.5L163 59.5Z" fill="#6b7280"/>
+<path d="M152 64 L165 64" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M310 64L301 68.5L301 59.5Z" fill="#6b7280"/>
+<path d="M290 64 L303 64" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M448 64L439 68.5L439 59.5Z" fill="#6b7280"/>
+<path d="M428 64 L441 64" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M507 162L502.5 153L511.5 153Z" fill="#6b7280"/>
+<path d="M507 84 L507 155" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M428 182L437 177.5L437 186.5Z" fill="#6b7280"/>
+<path d="M448 182 L435 182" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M290 182L299 177.5L299 186.5Z" fill="#6b7280"/>
+<path d="M310 182 L297 182" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M152 182L161 177.5L161 186.5Z" fill="#6b7280"/>
+<path d="M172 182 L159 182" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M93 84L97.5 93L88.5 93Z" fill="#6b7280"/>
+<path d="M93 162 L93 91" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="28" y="35" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">Dev</text>
+<text x="28" y="153" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Ops</text>
+<text x="93" y="69.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Plan</text>
+<text x="231" y="69.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Code</text>
+<text x="369" y="69.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Build</text>
+<text x="507" y="69.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Test</text>
+<text x="507" y="187.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Release</text>
+<text x="369" y="187.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Deploy</text>
+<text x="231" y="187.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Operate</text>
+<text x="93" y="187.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Monitor</text>
+</svg>

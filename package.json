@@ -1,0 +1,17 @@
+{
+  "name": "tech-blog",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.14.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.4.0",
+    "astro": "^7.5.3",
+    "remark-breaks": "^4.0.0",
+    "remark-cjk-friendly": "^2.3.6"
+  }
+}

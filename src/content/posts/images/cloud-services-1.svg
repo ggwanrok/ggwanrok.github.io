@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 461" width="580" height="461" role="img" aria-label="전통적 IT는 모든 층을 사용자가 관리하고, IaaS는 운영체제 위쪽을, PaaS는 애플리케이션과 데이터를 사용자가 관리하며, SaaS는 모든 층을 서비스로 제공한다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="6" y="38" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="6" y="80" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="6" y="122" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="6" y="164" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="6" y="206" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="6" y="248" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="6" y="290" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="6" y="332" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="6" y="374" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="150" y="38" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="150" y="80" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="150" y="122" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="150" y="164" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="150" y="206" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M150 223V214a8 8 0 0 1 8 -8H278a8 8 0 0 1 8 8V223" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="150" y="248" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="150" y="290" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="150" y="332" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="150" y="374" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="294" y="38" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="294" y="80" width="136" height="34" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="294" y="122" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="294" y="164" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="294" y="206" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="294" y="248" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="294" y="290" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="294" y="332" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="294" y="374" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="438" y="38" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="438" y="80" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="438" y="122" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="438" y="164" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="438" y="206" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="438" y="248" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="438" y="290" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="438" y="332" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="438" y="374" width="136" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="150" y="432" width="22" height="18" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/><rect x="300" y="432" width="22" height="18" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="74" y="24" font-size="16" font-weight="600" fill="#14181f" text-anchor="middle">전통적 IT</text>
+<text x="74" y="60.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">애플리케이션</text>
+<text x="74" y="102.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">데이터</text>
+<text x="74" y="144.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">런타임</text>
+<text x="74" y="186.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">미들웨어</text>
+<text x="74" y="228.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">운영체제</text>
+<text x="74" y="270.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">가상화</text>
+<text x="74" y="312.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">서버</text>
+<text x="74" y="354.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">스토리지</text>
+<text x="74" y="396.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">네트워킹</text>
+<text x="218" y="24" font-size="16" font-weight="600" fill="#14181f" text-anchor="middle">IaaS</text>
+<text x="218" y="60.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">애플리케이션</text>
+<text x="218" y="102.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">데이터</text>
+<text x="218" y="144.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">런타임</text>
+<text x="218" y="186.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">미들웨어</text>
+<text x="218" y="228.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">운영체제</text>
+<text x="218" y="270.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">가상화</text>
+<text x="218" y="312.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">서버</text>
+<text x="218" y="354.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">스토리지</text>
+<text x="218" y="396.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">네트워킹</text>
+<text x="362" y="24" font-size="16" font-weight="600" fill="#14181f" text-anchor="middle">PaaS</text>
+<text x="362" y="60.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">애플리케이션</text>
+<text x="362" y="102.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">데이터</text>
+<text x="362" y="144.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">런타임</text>
+<text x="362" y="186.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">미들웨어</text>
+<text x="362" y="228.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">운영체제</text>
+<text x="362" y="270.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">가상화</text>
+<text x="362" y="312.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">서버</text>
+<text x="362" y="354.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">스토리지</text>
+<text x="362" y="396.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">네트워킹</text>
+<text x="506" y="24" font-size="16" font-weight="600" fill="#14181f" text-anchor="middle">SaaS</text>
+<text x="506" y="60.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">애플리케이션</text>
+<text x="506" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">데이터</text>
+<text x="506" y="144.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">런타임</text>
+<text x="506" y="186.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">미들웨어</text>
+<text x="506" y="228.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">운영체제</text>
+<text x="506" y="270.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">가상화</text>
+<text x="506" y="312.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">서버</text>
+<text x="506" y="354.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">스토리지</text>
+<text x="506" y="396.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">네트워킹</text>
+<text x="180" y="446" font-size="13" fill="#4b5563" text-anchor="start">사용자가 관리</text>
+<text x="330" y="446" font-size="13" fill="#4b5563" text-anchor="start">서비스로 제공</text>
+</svg>

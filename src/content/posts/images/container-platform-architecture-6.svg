@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 588" width="676" height="588" role="img" aria-label="인터넷이 VPC 경계의 인터넷 게이트웨이와 라우터를 거쳐 프라이빗 서브넷 A에, 네트워크 ACL까지 거쳐 퍼블릭 서브넷 B에 연결되는 AWS 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="8" y="76" width="660" height="500" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="24" y="134" width="628" height="426" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="40" y="276" width="262" height="268" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="322" y="276" width="314" height="268" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="278" y="12" width="120" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="248" y="113" width="180" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="278" y="196" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="436" y="196" width="120" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="54" y="396" width="112" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="54" y="472" width="112" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="176" y="396" width="112" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="176" y="472" width="112" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="336" y="334" width="286" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="336" y="396" width="137" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="336" y="472" width="137" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="485" y="396" width="137" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="485" y="472" width="137" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M338 52 L338 113" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M338 155 L338 196" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M398 217 L436 217" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M278 217 L171 217 L171 276" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M496 238 L496 276" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="338" y="37.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">인터넷</text>
+<text x="22" y="99" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">AWS 리전 A</text>
+<text x="38" y="157" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">VPC</text>
+<text x="38" y="177" font-size="13" fill="#4b5563" text-anchor="start">172.31.0.0/16</text>
+<text x="338" y="139.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">인터넷 게이트웨이 A</text>
+<text x="338" y="222.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">라우터</text>
+<text x="496" y="222.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">네트워크 ACL</text>
+<text x="54" y="299" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">프라이빗 서브넷 A</text>
+<text x="54" y="319" font-size="13" fill="#4b5563" text-anchor="start">172.31.0.0/20</text>
+<text x="336" y="299" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">퍼블릭 서브넷 B</text>
+<text x="336" y="319" font-size="13" fill="#4b5563" text-anchor="start">172.31.16.0/20</text>
+<text x="110" y="417.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EC2</text>
+<text x="110" y="436.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+<text x="110" y="493.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EC2</text>
+<text x="110" y="512.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+<text x="232" y="417.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EC2</text>
+<text x="232" y="436.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+<text x="232" y="493.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EC2</text>
+<text x="232" y="512.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+<text x="479" y="361.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">NAT 게이트웨이</text>
+<text x="404.5" y="417.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EC2</text>
+<text x="404.5" y="436.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+<text x="404.5" y="493.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EC2</text>
+<text x="404.5" y="512.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+<text x="553.5" y="417.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EC2</text>
+<text x="553.5" y="436.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+<text x="553.5" y="493.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">EC2</text>
+<text x="553.5" y="512.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">인스턴스</text>
+</svg>

@@ -1,0 +1,740 @@
+---
+title: "PostgreSQL PL/pgSQ 정리"
+date: 2026-07-31T00:21:47.464+09:00
+series: database
+description: "Function, Procedure, Trigger의 차이와 성능, 보안, 객체를 고르는 기준."
+---
+
+### 간단 미리보기
+
+```text
+PL/pgSQL
+→ 함수(Function)
+→ 프로시저(Procedure)
+→ 트리거(Trigger)
+```
+
+* **PL/pgSQL**: 함수·프로시저·트리거 함수의 내부 로직을 작성하는 언어
+* **Function**: 값을 계산하거나 조회 결과를 반환
+* **Procedure**: 여러 SQL을 하나의 업무 절차로 묶어 실행
+* **Trigger**: 테이블 이벤트가 발생했을 때 자동 실행
+
+
+---
+
+## PL/pgSQL
+
+PL/pgSQL은 일반 SQL에 다음 기능을 추가한 PostgreSQL의 절차형 언어다.
+
+```text
+변수
+조건문
+반복문
+예외 처리
+동적 SQL
+```
+
+기본 구조는 다음과 같다.
+
+```sql
+DECLARE
+    v_total numeric := 0;
+BEGIN
+    -- 실제 실행 로직
+
+EXCEPTION
+    WHEN OTHERS THEN
+        -- 오류 처리
+END;
+```
+
+### 블록 구조
+
+| 구역          | 역할               |
+| ----------- | ---------------- |
+| `DECLARE`   | 지역 변수 선언, 생략 가능  |
+| `BEGIN`     | 실행 로직 시작         |
+| `EXCEPTION` | 발생한 오류 처리, 생략 가능 |
+| `END`       | 블록 종료            |
+
+매개변수는 `CREATE FUNCTION`이나 `CREATE PROCEDURE`에서 선언하고, 내부에서만 사용할 변수는 `DECLARE`에 선언한다.
+
+---
+
+### 조회 결과를 변수에 저장
+
+```sql
+SELECT total_amount
+INTO v_total
+FROM orders
+WHERE order_id = p_order_id;
+```
+
+`SELECT INTO`는 조회 결과를 화면에 출력하는 것이 아니라 **PL/pgSQL 변수에 저장**한다.
+
+#### `INTO STRICT`
+
+```sql
+SELECT *
+INTO STRICT v_order
+FROM orders
+WHERE order_id = p_order_id;
+```
+
+* 결과가 0행이면 `NO_DATA_FOUND`
+* 결과가 2행 이상이면 `TOO_MANY_ROWS`
+* 정확히 1행이어야 정상 처리
+
+---
+
+###  `%TYPE`과 `%ROWTYPE`
+
+```sql
+v_price products.unit_price%TYPE;
+v_order orders%ROWTYPE;
+```
+
+* `%TYPE`: 특정 컬럼과 같은 자료형
+* `%ROWTYPE`: 테이블 한 행 전체와 같은 구조
+
+테이블 컬럼 타입이 변경돼도 변수 타입을 일일이 수정할 필요가 줄어든다.
+
+---
+
+### `FOUND`와 `PERFORM`
+
+#### `FOUND`
+
+직전에 실행한 SQL이 행을 처리했는지 확인한다.
+
+```sql
+UPDATE products
+SET stock_qty = stock_qty - p_quantity
+WHERE product_id = p_product_id
+  AND stock_qty >= p_quantity;
+
+IF NOT FOUND THEN
+    RAISE EXCEPTION '상품이 없거나 재고가 부족합니다.';
+END IF;
+```
+
+#### `PERFORM`
+
+함수의 반환값이 필요하지 않고 실행만 필요할 때 사용한다.
+
+```sql
+PERFORM fn_reserve_stock(p_product_id, p_quantity);
+```
+
+---
+
+### 조건문과 반복문
+
+```sql
+IF p_quantity <= 0 THEN
+    RAISE EXCEPTION '수량은 1 이상이어야 합니다.';
+ELSIF p_quantity >= 100 THEN
+    ...
+ELSE
+    ...
+END IF;
+```
+
+반복문은 `LOOP`, `WHILE`, `FOR` 등을 사용할 수 있다.
+
+다만 여러 행에 같은 처리를 적용한다면 반복문보다 다음과 같은 **집합 기반 SQL**을 우선한다.
+
+```sql
+UPDATE products
+SET unit_price = unit_price * 0.9
+WHERE unit_price >= 70000;
+```
+
+반복문은 행마다 서로 다른 판단이나 순차 의존성이 있을 때 사용한다.
+
+---
+
+### 반환 방식
+
+#### `RETURN 값`
+
+값 하나를 반환하고 함수를 즉시 종료한다.
+
+```sql
+RETURN round(v_result, 2);
+```
+
+#### `RETURN QUERY`
+
+SELECT 결과 전체를 함수 결과에 추가한다.
+
+```sql
+RETURN QUERY
+SELECT product_id, product_name, stock_qty
+FROM products
+WHERE stock_qty < p_threshold;
+```
+
+`RETURN QUERY` 이후에도 다음 문장이 실행될 수 있다.
+
+#### `RETURN NEXT`
+
+현재 출력 변수에 담긴 값을 한 행으로 추가한다.
+
+```sql
+product_name := '키보드';
+discount_percent := 10;
+discounted_price := 80000;
+
+RETURN NEXT;
+```
+
+정리하면:
+
+```text
+RETURN 값
+→ 결과 하나 반환 + 함수 종료
+
+RETURN QUERY
+→ SELECT 결과 전체 추가 + 함수 계속 실행
+
+RETURN NEXT
+→ 현재 행 하나 추가 + 함수 계속 실행
+```
+
+---
+
+### `RAISE`와 `EXCEPTION`
+
+둘은 반드시 함께 사용할 필요가 없다.
+
+```text
+RAISE
+→ 메시지나 오류를 발생시킴
+
+EXCEPTION
+→ 발생한 오류를 잡아 처리함
+```
+
+#### 직접 오류 발생
+
+```sql
+IF p_quantity <= 0 THEN
+    RAISE EXCEPTION '수량 오류: %', p_quantity
+        USING ERRCODE = '22003';
+END IF;
+```
+
+#### 오류를 잡아 대체 처리
+
+```sql
+BEGIN
+    SELECT total_amount
+    INTO STRICT v_total
+    FROM orders
+    WHERE order_id = p_order_id;
+
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        v_total := 0;
+END;
+```
+
+#### 오류를 잡은 뒤 다시 전달
+
+```sql
+EXCEPTION
+    WHEN OTHERS THEN
+        RAISE NOTICE '처리 중 오류 발생';
+        RAISE;
+```
+
+마지막의 인수 없는 `RAISE;`는 현재 잡은 원래 오류를 다시 외부로 전달한다.
+
+---
+
+## Function
+
+함수는 주로 **값을 계산하거나 데이터를 조회해 결과를 반환**한다.
+
+```sql
+SELECT fn_name(...);
+```
+
+함수는 SQL 문 안에서 사용할 수 있다.
+
+```sql
+SELECT
+    customer_name,
+    fn_grade_discount_rate(customer_grade)
+FROM customers;
+```
+
+---
+
+### 함수의 반환 형태
+
+#### 단일 값
+
+```sql
+RETURNS numeric
+RETURNS text
+RETURNS jsonb
+```
+
+```sql
+RETURN v_result;
+```
+
+#### 여러 행과 컬럼
+
+```sql
+RETURNS TABLE (
+    product_id bigint,
+    product_name varchar,
+    stock_qty integer
+)
+```
+
+호출 결과는 일반 테이블처럼 사용할 수 있다.
+
+```sql
+SELECT *
+FROM fn_products_below_stock(70);
+```
+
+---
+
+### `LANGUAGE SQL`과 `LANGUAGE plpgsql`
+
+#### `LANGUAGE SQL`
+
+한두 개의 단순한 SQL 문으로 끝날 때 적합하다.
+
+```sql
+CREATE FUNCTION fn_tax_amount(
+    p_amount numeric,
+    p_rate numeric
+)
+RETURNS numeric
+LANGUAGE sql
+AS $$
+    SELECT round(p_amount * p_rate, 2);
+$$;
+```
+
+#### `LANGUAGE plpgsql`
+
+다음 기능이 필요할 때 사용한다.
+
+```text
+지역 변수
+IF·CASE
+반복문
+예외 처리
+동적 SQL
+```
+
+가장 복잡한 언어를 쓰는 것이 아니라 **가장 단순하게 표현 가능한 언어를 선택**하는 것이 원칙이다.
+
+---
+
+### 함수 변동성
+
+변동성은 옵티마이저에게 함수의 동작 특성을 알려주는 약속이다.
+
+| 속성          | 의미                       | 예시              |
+| ----------- | ------------------------ | --------------- |
+| `IMMUTABLE` | 같은 입력이면 항상 같은 결과         | 세금·할인율 계산       |
+| `STABLE`    | 하나의 SQL 문 안에서 결과가 안정적    | 테이블 조회 함수       |
+| `VOLATILE`  | 호출마다 결과나 DB 상태가 달라질 수 있음 | DML, `random()` |
+
+```text
+순수 계산 → IMMUTABLE
+테이블 조회 → STABLE
+INSERT·UPDATE·DELETE → VOLATILE
+```
+
+기본값은 `VOLATILE`이며, 확실할 때만 더 강한 속성을 지정한다.
+
+---
+
+### `STRICT`
+
+```sql
+STRICT
+```
+
+인자 중 하나라도 `NULL`이면 함수 본문을 실행하지 않고 바로 `NULL`을 반환한다.
+
+따라서 `NULL` 자체를 특별한 의미로 사용해야 하는 함수에는 `STRICT`를 붙이면 안 된다.
+
+예를 들어:
+
+```sql
+fn_orders_by_status(NULL)
+```
+
+에서 `NULL`을 “전체 상태 조회”로 사용한다면 `STRICT`를 붙이지 않아야 한다.
+
+---
+
+### 함수도 DML 가능
+
+PostgreSQL 함수도 권한이 있다면 데이터를 변경할 수 있다.
+
+```sql
+UPDATE products
+SET stock_qty = stock_qty - p_quantity
+WHERE product_id = p_product_id
+  AND stock_qty >= p_quantity
+RETURNING stock_qty
+INTO v_remaining;
+```
+
+다만 `SELECT fn_reserve_stock(...)`이 실제 데이터를 변경한다는 부작용이 있으므로 이름과 문서에서 명확히 드러내야 한다.
+
+---
+
+## Procedure
+
+프로시저는 **여러 SQL 문을 하나의 업무 절차로 묶는 객체**다.
+
+```sql
+CALL pr_name(...);
+```
+
+예를 들어 주문 생성 프로시저는 다음 작업을 순서대로 수행한다.
+
+```text
+입력값 검증
+→ 고객 확인
+→ 상품 확인 및 잠금
+→ 재고 확인
+→ 재고 차감
+→ 주문 생성
+→ 주문 상세 생성
+→ 주문 번호 반환
+```
+
+---
+
+### 매개변수
+
+| 종류      | 의미             |
+| ------- | -------------- |
+| `IN`    | 입력값            |
+| `OUT`   | 처리 결과 출력       |
+| `INOUT` | 입력받은 값을 수정해 출력 |
+
+```sql
+CREATE PROCEDURE pr_create_order(
+    IN p_customer_id bigint,
+    IN p_product_id bigint,
+    IN p_quantity integer,
+    INOUT p_order_id bigint
+)
+```
+
+`p_order_id`는 호출할 때 입력되지만, 프로시저 내부에서 생성된 주문 번호로 변경되어 반환된다.
+
+---
+
+### 동시성 제어
+
+여러 요청이 같은 상품 재고를 동시에 변경할 수 있다면 행을 잠가야 한다.
+
+```sql
+SELECT *
+INTO v_product
+FROM products
+WHERE product_id = p_product_id
+FOR UPDATE;
+```
+
+이후 재고를 확인하고 차감한다.
+
+```text
+상품 행 잠금
+→ 재고 확인
+→ 재고 차감
+→ 주문 생성
+```
+
+잠금 없이 조회한 뒤 나중에 수정하면 여러 트랜잭션이 같은 재고를 동시에 사용했다고 판단할 수 있다.
+
+---
+
+### 트랜잭션 경계
+
+기본적으로 프로시저 내부에 `COMMIT`을 넣지 않고 호출자가 전체 트랜잭션을 관리한다.
+
+```sql
+BEGIN;
+
+CALL pr_create_order(...);
+
+COMMIT;
+```
+
+중간에 오류가 발생하면:
+
+```sql
+ROLLBACK;
+```
+
+으로 재고 차감, 주문 생성, 주문 상세 생성을 모두 취소할 수 있다.
+
+> 업무의 원자성은 프로시저 자체가 아니라 프로시저를 감싸는 트랜잭션 경계에서 만들어진다.
+
+프로시저 내부 `COMMIT`과 `ROLLBACK`은 최상위 `CALL` 등 여러 조건을 만족할 때만 가능하므로 일반적인 업무 프로시저에서는 신중하게 사용한다.
+
+---
+
+### UPSERT와 멱등성
+
+```sql
+INSERT INTO customers(...)
+VALUES (...)
+ON CONFLICT (email_normalized)
+DO UPDATE
+SET customer_name = EXCLUDED.customer_name
+RETURNING customer_id;
+```
+
+`UPSERT`를 사용하면 같은 요청이 반복돼도 중복 고객을 생성하지 않을 수 있다.
+
+배치 작업에서는 `batch_key`를 별도 테이블에 먼저 기록해 같은 배치가 다시 실행되는 것을 막을 수 있다.
+
+```text
+같은 키 + 같은 조건
+→ 재실행하지 않고 기존 결과 반환
+
+같은 키 + 다른 조건
+→ 오류 처리
+```
+
+---
+
+## Trigger
+
+트리거는 테이블에서 특정 이벤트가 발생했을 때 **트리거 함수를 자동 실행**한다.
+
+```text
+INSERT
+UPDATE
+DELETE
+→ Trigger
+→ Trigger Function 실행
+```
+
+트리거는 두 단계로 만든다.
+
+```text
+1. RETURNS trigger인 함수 작성
+2. CREATE TRIGGER로 이벤트와 함수 연결
+```
+
+---
+
+### 트리거 함수
+
+```sql
+CREATE FUNCTION fn_audit_orders()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    ...
+    RETURN NEW;
+END;
+$$;
+```
+
+트리거 함수에는 일반 매개변수 대신 PostgreSQL이 특별한 값을 제공한다.
+
+| 값                 | 의미                           |
+| ----------------- | ---------------------------- |
+| `OLD`             | 변경 전 행                       |
+| `NEW`             | 변경 후 행                       |
+| `TG_OP`           | `INSERT`, `UPDATE`, `DELETE` |
+| `TG_TABLE_NAME`   | 이벤트가 발생한 테이블                 |
+| `TG_TABLE_SCHEMA` | 테이블의 스키마                     |
+
+---
+
+### 실행 시점
+
+#### `BEFORE`
+
+원본 작업 전에 실행한다.
+
+```text
+입력값 수정
+유효성 검사
+작업 차단
+```
+
+#### `AFTER`
+
+원본 작업이 성공한 뒤 실행한다.
+
+```text
+감사 로그
+이력 저장
+연관 테이블 동기화
+```
+
+#### `INSTEAD OF`
+
+주로 뷰에서 원래 작업 대신 트리거 로직을 실행한다.
+
+---
+
+### 실행 단위
+
+#### `FOR EACH ROW`
+
+변경된 각 행마다 실행된다.
+
+```sql
+FOR EACH ROW
+```
+
+100행이 변경되면 트리거 함수도 최대 100번 호출된다.
+
+#### `FOR EACH STATEMENT`
+
+SQL 문 한 번당 한 번 실행된다.
+
+```sql
+FOR EACH STATEMENT
+```
+
+대량 작업에서 행마다 다른 판단이 필요 없다면 Statement 트리거나 집합 기반 처리를 검토한다.
+
+---
+
+### `OLD`와 `NEW`
+
+| 작업     | OLD    | NEW    |
+| ------ | ------ | ------ |
+| INSERT | 없음     | 새 행    |
+| UPDATE | 변경 전 행 | 변경 후 행 |
+| DELETE | 삭제 전 행 | 없음     |
+
+예를 들어 감사 로그에서는 다음처럼 사용할 수 있다.
+
+```sql
+INSERT INTO audit_log(
+    operation,
+    old_data,
+    new_data
+)
+VALUES (
+    TG_OP,
+    CASE WHEN TG_OP IN ('UPDATE', 'DELETE')
+         THEN to_jsonb(OLD) END,
+    CASE WHEN TG_OP IN ('INSERT', 'UPDATE')
+         THEN to_jsonb(NEW) END
+);
+```
+
+---
+
+### 대표 사용 사례
+
+#### 주문 감사 로그
+
+```text
+orders INSERT·UPDATE·DELETE
+→ OLD·NEW를 JSONB로 변환
+→ audit_log에 저장
+```
+
+#### 주문 총액 자동 동기화
+
+```text
+order_items INSERT·UPDATE·DELETE
+→ 해당 주문의 line_amount 합계 계산
+→ orders.total_amount 갱신
+```
+
+`UPDATE`로 주문 상세의 `order_id`가 바뀌었다면 이전 주문과 새 주문의 총액을 모두 다시 계산해야 한다.
+
+---
+
+## 성능과 보안
+
+### 성능
+
+루틴의 성능은 PL/pgSQL 문법보다 내부 SQL에서 대부분 결정된다.
+
+```text
+반복문보다 집합 SQL 우선
+WHERE 컬럼을 불필요한 함수로 감싸지 않기
+동적 SQL 최소화
+핵심 SQL을 밖으로 꺼내 EXPLAIN ANALYZE 확인
+변동성 속성 정확히 지정
+```
+
+---
+
+### 보안
+
+기본값은 호출자의 권한으로 실행하는 `SECURITY INVOKER`다.
+
+```text
+SECURITY INVOKER
+→ 호출자 권한
+
+SECURITY DEFINER
+→ 함수 소유자 권한
+```
+
+`SECURITY DEFINER`를 사용할 때는 `search_path`도 고정해야 한다.
+
+```sql
+SET search_path = pg_catalog, proc_lab, pg_temp;
+```
+> 이걸 통해 코드 수행 여부를 따질 스키마를 한정지어 위험으로부터 보호하고자 한다.
+
+그리고 불필요한 PUBLIC 실행 권한을 제거하고 필요한 사용자에게만 `GRANT EXECUTE`를 제공한다.
+
+---
+
+## 객체 선택 기준
+
+| 질문                   | 선택                       |
+| -------------------- | ------------------------ |
+| SELECT 안에서 값이 필요한가?  | Function                 |
+| 여러 SQL을 업무 흐름으로 묶는가? | Procedure                |
+| 테이블 변경에 자동 반응해야 하는가? | Trigger                  |
+| 단순 조회를 재사용하는가?       | View 검토                  |
+| 한 문장 SQL로 충분한가?      | 별도 루틴 불필요                |
+| 단순 무결성 규칙인가?         | CHECK·UNIQUE·NOT NULL 우선 |
+
+---
+
+## 정리
+
+```text
+PL/pgSQL
+→ 변수·조건·반복·예외를 작성하는 언어
+
+Function
+→ 값을 계산하거나 조회해 반환
+→ SELECT와 SQL 식 안에서 사용 가능
+
+Procedure
+→ 여러 SQL을 하나의 업무 절차로 묶음
+→ CALL로 실행하며 트랜잭션과 잠금이 중요
+
+Trigger
+→ 테이블 이벤트에 자동 반응
+→ OLD·NEW·TG_OP를 사용해 감사와 동기화 처리
+```
+
+> **함수는 값을 얻기 위한 도구, 프로시저는 업무 흐름을 실행하는 도구, 트리거는 데이터 변경에 자동으로 반응하는 도구다.**
+
+이 구성은 자료의 **PL/pgSQL 문법 → Function → Procedure → Trigger → 성능·보안·테스트** 흐름을 유지하면서 핵심 내용을 압축한 것이다.

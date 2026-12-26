@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 316" width="520" height="316" role="img" aria-label="매시간 실행되는 CronJob이 01:00, 02:00, 03:00에 Job을 하나씩 만들고 각 Job이 Pod를 실행하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="150" y="12" width="220" height="66" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="20" y="164" width="140" height="46" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="20" y="258" width="140" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="190" y="164" width="140" height="46" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="190" y="258" width="140" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="360" y="164" width="140" height="46" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="360" y="258" width="140" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M90 164L85.5 155L94.5 155Z" fill="#6b7280"/>
+<path d="M260 78 L260 98 L90 98 L90 157" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M90 258L85.5 249L94.5 249Z" fill="#6b7280"/>
+<path d="M90 210 L90 251" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M260 164L255.5 155L264.5 155Z" fill="#6b7280"/>
+<path d="M260 78 L260 157" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M260 258L255.5 249L264.5 249Z" fill="#6b7280"/>
+<path d="M260 210 L260 251" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M430 164L425.5 155L434.5 155Z" fill="#6b7280"/>
+<path d="M260 78 L260 98 L430 98 L430 157" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M430 258L425.5 249L434.5 249Z" fill="#6b7280"/>
+<path d="M430 210 L430 251" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="260" y="41.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">CronJob</text>
+<text x="260" y="60.18" font-size="13" fill="#3f5a9e" text-anchor="middle">0 * * * * (매시간 실행)</text>
+<text x="90" y="192.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Job</text>
+<text x="90" y="286.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<rect x="55.655" y="117" width="68.69" height="18" fill="#ffffff"/>
+<text x="90" y="130.5" font-size="13" fill="#4b5563" text-anchor="middle">01:00 생성</text>
+<text x="260" y="192.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Job</text>
+<text x="260" y="286.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<rect x="225.655" y="117" width="68.69" height="18" fill="#ffffff"/>
+<text x="260" y="130.5" font-size="13" fill="#4b5563" text-anchor="middle">02:00 생성</text>
+<text x="430" y="192.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Job</text>
+<text x="430" y="286.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Pod</text>
+<rect x="395.655" y="117" width="68.69" height="18" fill="#ffffff"/>
+<text x="430" y="130.5" font-size="13" fill="#4b5563" text-anchor="middle">03:00 생성</text>
+</svg>

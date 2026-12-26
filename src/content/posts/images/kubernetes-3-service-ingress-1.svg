@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 598" width="440" height="598" role="img" aria-label="서버 외부의 요청이 nodePort, 서비스의 port, 파드의 targetPort를 차례로 거쳐 Nginx의 컨테이너 포트에 닿는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="16" y="92" width="408" height="494" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="56" y="196" width="328" height="100" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="56" y="336" width="328" height="232" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="90" y="456" width="260" height="98" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="150" y="12" width="140" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<rect x="150" y="108" width="140" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="150" y="232" width="140" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="150" y="372" width="140" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="150" y="490" width="140" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M220 108L215.5 99L224.5 99Z" fill="#6b7280"/>
+<path d="M220 56 L220 101" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M220 232L215.5 223L224.5 223Z" fill="#6b7280"/>
+<path d="M220 158 L220 225" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M220 372L215.5 363L224.5 363Z" fill="#6b7280"/>
+<path d="M220 282 L220 365" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M220 490L215.5 481L224.5 481Z" fill="#6b7280"/>
+<path d="M220 422 L220 483" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="220" y="39.4" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">서버 외부</text>
+<text x="30" y="115" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">서버 내부</text>
+<text x="220" y="129.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">31100</text>
+<text x="220" y="148.18" font-size="13" fill="#4b5563" text-anchor="middle">nodePort</text>
+<text x="70" y="219" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">서비스</text>
+<text x="370" y="219" font-size="13" fill="#3f5a9e" text-anchor="end">type: NodePort</text>
+<text x="220" y="253.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">80</text>
+<text x="220" y="272.18" font-size="13" fill="#4b5563" text-anchor="middle">port</text>
+<text x="70" y="359" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">파드</text>
+<text x="220" y="393.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">80</text>
+<text x="220" y="412.18" font-size="13" fill="#4b5563" text-anchor="middle">targetPort</text>
+<text x="104" y="479" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Nginx</text>
+<text x="220" y="511.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">80</text>
+<text x="220" y="530.18" font-size="13" fill="#4b5563" text-anchor="middle">Container Port</text>
+</svg>

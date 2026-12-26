@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 264" width="480" height="264" role="img" aria-label="Cluster 안에서 Master 노드 하나와 Worker 노드 세 대가 서로 통신하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="456" height="240" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="36" y="146" width="408" height="92" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="150" y="44" width="180" height="54" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="50" y="180" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="180" y="180" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="180" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M240 146L235.5 137L244.5 137Z" fill="#6b7280"/>
+<path d="M240 98L244.5 107L235.5 107Z" fill="#6b7280"/>
+<path d="M240 105 L240 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Cluster</text>
+<text x="240" y="67.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Master</text>
+<text x="240" y="86.18" font-size="13" fill="#3f5a9e" text-anchor="middle">Node</text>
+<text x="240" y="169" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Worker</text>
+<text x="110" y="207.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Node</text>
+<text x="240" y="207.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Node</text>
+<text x="370" y="207.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Node</text>
+</svg>

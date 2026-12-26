@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 120" width="676" height="120" role="img" aria-label="Build, Test, Merge로 이루어진 CI 다음에 리포지토리로 자동 릴리스하는 Continuous Delivery와 운영 환경으로 자동 배포하는 Continuous Deployment가 이어지는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="268" height="96" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="24" y="48" width="72" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="110" y="48" width="72" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="196" y="48" width="72" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="306" y="24" width="166" height="84" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="498" y="24" width="166" height="84" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M110 69L101 73.5L101 64.5Z" fill="#6b7280"/>
+<path d="M96 69 L103 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M196 69L187 73.5L187 64.5Z" fill="#6b7280"/>
+<path d="M182 69 L189 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M306 69L297 73.5L297 64.5Z" fill="#6b7280"/>
+<path d="M268 69 L299 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M498 66L489 70.5L489 61.5Z" fill="#6b7280"/>
+<path d="M472 66 L491 66" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Continuous Integration</text>
+<text x="60" y="74.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Build</text>
+<text x="146" y="74.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Test</text>
+<text x="232" y="74.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Merge</text>
+<text x="389" y="52.14" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Continuous</text>
+<text x="389" y="71.74" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Delivery</text>
+<text x="389" y="90.28" font-size="13" fill="#4b5563" text-anchor="middle">리포지토리로 자동 릴리스</text>
+<text x="581" y="52.14" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Continuous</text>
+<text x="581" y="71.74" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Deployment</text>
+<text x="581" y="90.28" font-size="13" fill="#3f5a9e" text-anchor="middle">운영 환경으로 자동 배포</text>
+</svg>

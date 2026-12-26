@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 326" width="660" height="326" role="img" aria-label="RoleBinding이 네임스페이스 안의 Role을 ServiceAccount, user1, Group과 연결하고, ClusterRole은 네임스페이스 리소스에 한해 연결하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="430" y="12" width="216" height="104" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="14" y="190" width="632" height="124" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="50" y="48" width="140" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="446" y="48" width="84" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="546" y="48" width="84" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="50" y="238" width="140" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="256" y="238" width="140" height="52" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="490" y="238" width="140" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M190 264L199 259.5L199 268.5Z" fill="#6b7280"/>
+<path d="M256 264 L197 264" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M490 264L481 268.5L481 259.5Z" fill="#6b7280"/>
+<path d="M396 264 L483 264" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M190 72L199 67.5L199 76.5Z" fill="#6b7280"/>
+<path d="M277 238 L277 72 L197 72" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M446 72L437 76.5L437 67.5Z" fill="#6b7280"/>
+<path d="M354 238 L354 72 L439 72" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M538 116L542.5 125L533.5 125Z" fill="#6b7280"/>
+<path d="M382 238 L382 160 L538 160 L538 123" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="120" y="77.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">ClusterRole</text>
+<text x="444" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Group</text>
+<text x="488" y="77.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">user1</text>
+<text x="588" y="77.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">user2</text>
+<text x="28" y="213" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Namespace</text>
+<text x="120" y="269.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Role</text>
+<text x="326" y="269.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">RoleBinding</text>
+<text x="560" y="269.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">ServiceAccount</text>
+<rect x="210.27" y="137" width="133.46" height="18" fill="#ffffff"/>
+<text x="277" y="150.5" font-size="13" fill="#4b5563" text-anchor="middle">네임스페이스 리소스만</text>
+</svg>

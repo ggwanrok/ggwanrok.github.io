@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 501" width="676" height="501" role="img" aria-label="분석, 설계, 구현, 테스트 및 이행 단계별 태스크와 설계, 구현 단계의 점진적 반복 구간" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="110" y="142" width="436" height="236" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="12" y="14" width="84" height="112" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="150" width="84" height="88" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="258" width="84" height="114" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="396" width="84" height="56" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="120" y="14" width="132" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="120" y="70" width="132" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="262" y="70" width="132" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="120" y="178" width="132" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="262" y="178" width="132" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="404" y="178" width="132" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="120" y="262" width="132" height="54" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="262" y="262" width="132" height="54" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="404" y="262" width="132" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="120" y="328" width="274" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="404" y="328" width="132" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="554" y="150" width="110" height="48" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="554" y="212" width="110" height="84" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="120" y="396" width="132" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="262" y="396" width="132" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="404" y="396" width="132" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="554" y="396" width="110" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="120" y="472" width="28" height="18" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M54 150L49.5 141L58.5 141Z" fill="#6b7280"/>
+<path d="M54 126 L54 143" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M54 258L49.5 249L58.5 249Z" fill="#6b7280"/>
+<path d="M54 238 L54 251" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M54 396L49.5 387L58.5 387Z" fill="#6b7280"/>
+<path d="M54 372 L54 389" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="54" y="75.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">분석</text>
+<text x="54" y="199.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">설계</text>
+<text x="54" y="320.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">구현</text>
+<text x="54" y="418.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">테스트</text>
+<text x="54" y="439.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">및 이행</text>
+<text x="186" y="40.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">요구사항 분석</text>
+<text x="186" y="93.58" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">마이크로서비스</text>
+<text x="186" y="111.78" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">도출</text>
+<text x="328" y="93.58" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">클라우드 네이티브</text>
+<text x="328" y="111.78" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">아키텍처 설계</text>
+<text x="124" y="165" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">점진적 반복</text>
+<text x="186" y="201.58" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">마이크로서비스 설계</text>
+<text x="186" y="219.78" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">(도메인모델링)</text>
+<text x="328" y="201.58" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">마이크로서비스</text>
+<text x="328" y="219.78" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">아키텍처 설계</text>
+<text x="470" y="201.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">프런트엔드(UI)</text>
+<text x="470" y="219.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">설계</text>
+<text x="186" y="284.58" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">마이크로서비스</text>
+<text x="186" y="302.78" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">개발 및 테스트</text>
+<text x="328" y="284.58" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">마이크로서비스</text>
+<text x="328" y="302.78" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">아키텍처 구축</text>
+<text x="470" y="284.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">프런트엔드(UI)</text>
+<text x="470" y="302.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">개발 및 테스트</text>
+<text x="257" y="351.68" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">빌드, 배포</text>
+<text x="470" y="351.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">사용자 테스트</text>
+<text x="609" y="169.58" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">개발 원칙</text>
+<text x="609" y="187.78" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">수립</text>
+<text x="609" y="249.58" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">개발, 테스트,</text>
+<text x="609" y="267.78" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">운영환경 구축</text>
+<text x="186" y="428.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">통합테스트</text>
+<text x="328" y="428.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">데이터이행</text>
+<text x="470" y="419.58" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">릴리즈</text>
+<text x="470" y="437.78" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">(운영이관)</text>
+<text x="609" y="419.58" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">안정화 및</text>
+<text x="609" y="437.78" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">운영</text>
+<text x="156" y="486" font-size="13" fill="#4b5563" text-anchor="start">클라우드 네이티브 관련 태스크</text>
+</svg>

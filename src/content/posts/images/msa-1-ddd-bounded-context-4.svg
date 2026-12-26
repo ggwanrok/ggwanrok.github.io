@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 676 454" width="676" height="454" role="img" aria-label="현실 비즈니스의 Actor가 Command를 내리면 Aggregate에서 Domain Event가 발생하고, 외부 시스템이나 Read Model과 User Interface를 거쳐 다시 Command로 이어지는 이벤트 스토밍 구성요소 그림" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="652" height="430" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="340" y="150" width="166" height="120" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="180" y="88" width="130" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="60" y="186" width="120" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="26" y="304" width="110" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="372" y="54" width="130" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="350" y="160" width="146" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="350" y="220" width="146" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="548" y="176" width="106" height="68" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="420" y="356" width="120" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="180" y="356" width="150" height="48" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M245 12 L245 86" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M245 146 L245 354" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M245 406 L245 442" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M245 306 L664 306" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M81 236L85.5 245L76.5 245Z" fill="#6b7280"/>
+<path d="M81 304 L81 243" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 116L171 120.5L171 111.5Z" fill="#6b7280"/>
+<path d="M120 186 L120 116 L173 116" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M350 185L341 189.5L341 180.5Z" fill="#6b7280"/>
+<path d="M277.5 144 L277.5 185 L343 185" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M548 210L539 214.5L539 205.5Z" fill="#6b7280"/>
+<path d="M506 210 L541 210" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M502 81L511 76.5L511 85.5Z" fill="#6b7280"/>
+<path d="M601 176 L601 81 L509 81" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M277.5 88L273 79L282 79Z" fill="#6b7280"/>
+<path d="M372 70.2 L277.5 70.2 L277.5 81" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M540 380L549 375.5L549 384.5Z" fill="#6b7280"/>
+<path d="M601 244 L601 380 L547 380" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M330 380L339 375.5L339 384.5Z" fill="#6b7280"/>
+<path d="M420 380 L337 380" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M156 236L160.5 245L151.5 245Z" fill="#6b7280"/>
+<path d="M180 380 L156 380 L156 243" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="36" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">UI / UX</text>
+<text x="650" y="36" font-size="14" font-weight="600" fill="#14181f" text-anchor="end">전통적 SW 아키텍처</text>
+<text x="650" y="426" font-size="14" font-weight="600" fill="#14181f" text-anchor="end">데이터</text>
+<text x="245" y="121.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Command</text>
+<text x="120" y="216.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Actor</text>
+<text x="81" y="329.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Business</text>
+<text x="81" y="348.18" font-size="13" fill="#4b5563" text-anchor="middle">Real World</text>
+<text x="437" y="76.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">External</text>
+<text x="437" y="95.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">System</text>
+<text x="423" y="180.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Entity /</text>
+<text x="423" y="199.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Aggregate</text>
+<text x="423" y="245.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Policy</text>
+<text x="601" y="204.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Domain</text>
+<text x="601" y="225.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Event</text>
+<text x="480" y="385.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Read Model</text>
+<text x="255" y="385.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">User Interface</text>
+</svg>

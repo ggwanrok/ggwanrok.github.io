@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 260" width="660" height="260" role="img" aria-label="np-test-1 네임스페이스에서 나온 트래픽이 NetworkPolicy를 거쳐 np-test-2 네임스페이스로 들어가고, 각 네임스페이스 안에서는 Service가 envoy sidecar를 가진 Pod로 연결되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="12" width="210" height="236" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="30" y="144" width="178" height="88" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="436" y="12" width="210" height="236" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="452" y="144" width="178" height="88" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="30" y="50" width="178" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="46" y="180" width="146" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="452" y="50" width="178" height="54" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="468" y="180" width="146" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="264" y="102" width="132" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M119 144L114.5 135L123.5 135Z" fill="#6b7280"/>
+<path d="M119 104 L119 137" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M541 144L536.5 135L545.5 135Z" fill="#6b7280"/>
+<path d="M541 104 L541 137" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M264 130L255 134.5L255 125.5Z" fill="#6b7280"/>
+<path d="M224 130 L257 130" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M436 130L427 134.5L427 125.5Z" fill="#6b7280"/>
+<path d="M396 130 L429 130" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="28" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Namespace np-test-1</text>
+<text x="119" y="73.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">np-test-nginx-1</text>
+<text x="119" y="92.18" font-size="13" fill="#4b5563" text-anchor="middle">Service</text>
+<text x="44" y="167" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Pod np-test-nginx-1</text>
+<text x="119" y="203.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">envoy sidecar</text>
+<text x="450" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Namespace np-test-2</text>
+<text x="541" y="73.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">np-test-nginx-2</text>
+<text x="541" y="92.18" font-size="13" fill="#4b5563" text-anchor="middle">Service</text>
+<text x="466" y="167" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Pod np-test-nginx-2</text>
+<text x="541" y="203.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">envoy sidecar</text>
+<text x="330" y="125.24" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Kubernetes</text>
+<text x="330" y="144.84" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">NetworkPolicy</text>
+</svg>
