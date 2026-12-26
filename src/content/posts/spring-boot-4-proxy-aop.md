@@ -722,11 +722,7 @@ Target
 
 ## AOP
 
-AOP는
-
-**Aspect-Oriented Programming**
-
-즉 **관점 지향 프로그래밍**이다. AOP가 해결하려는 문제부터 보는 것이 이해하기 쉽다. 다음과 같은 Service들이 있다고 하자.
+AOP는 **Aspect-Oriented Programming**, 즉 **관점 지향 프로그래밍**이다. AOP가 해결하려는 문제부터 보는 것이 이해하기 쉽다. 다음과 같은 Service들이 있다고 하자.
 
 - UserService
 - OrderService
