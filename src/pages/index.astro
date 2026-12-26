@@ -3,7 +3,10 @@ import Base from '../layouts/Base.astro';
 import { inSeries, shortTitle } from '../posts';
 import { series } from '../series';
 
-const lines = Object.entries(series).map(([id, s]) => ({ id, name: s.name, posts: inSeries(id as keyof typeof series) }));
+const lines = Object.entries(series).map(([id, s], n) => ({ id, no: n + 1, ...s, posts: inSeries(id as keyof typeof series) }));
+const areas = [...Map.groupBy(lines, (line) => line.area)];
+// 접힌 노선은 모두 같은 간격으로 놓아, 글이 많은 노선일수록 길다.
+const max = Math.max(...lines.map((line) => line.posts.length));
 ---
 <Base description="백엔드와 클라우드를 공부하고, 서비스를 만들며 겪은 문제를 적습니다.">
   <label class="search" slot="search">
@@ -11,19 +14,34 @@ const lines = Object.entries(series).map(([id, s]) => ({ id, name: s.name, posts
     <input id="search" type="search" aria-label="글 제목 검색" placeholder="제목으로 찾기" autocomplete="off" />
   </label>
   <h1 class="sr">글 목록</h1>
-  <div class="lines" id="route">
-    {lines.map((line, n) => (
-      <section class:list={['rail', line.id]} id={line.id} style={`--span: ${Math.max(2, line.posts.length)}`}>
-        <h2 class="line-name" style={`--vt: line-${n + 1}`}><b aria-hidden="true">{n + 1}</b>{line.name}</h2>
-        <ol class="stops">
-          {line.posts.map((p, i) => (
-            <li class:list={{ start: i === 0, end: i === line.posts.length - 1 }} style={`--i: ${i}`}>
-              <a href={`/posts/${p.id}/`} data-title={p.data.title.toLowerCase()}><i></i><span class="pull">{shortTitle(p.data.title)}</span></a>
-            </li>
+  <div class="lines" id="route" style={`--max: ${max}`}>
+    {areas.map(([area, lines]) => (
+      <section class="area">
+        <h2>{area}</h2>
+        <div>
+          {lines.map((line) => (
+            <section class:list={['rail', line.id]} id={line.id}>
+              <h3 class="line-name" style={`--vt: line-${line.no}`}><button type="button" aria-expanded="false"><span class="pull">{line.name}</span></button></h3>
+              <ol class="stops">
+                {line.posts.map((p, i) => (
+                  <li class:list={{ start: i === 0, end: i === line.posts.length - 1, flip: i > max / 2 }} style={`--i: ${i}`}>
+                    <a href={`/posts/${p.id}/`} data-title={p.data.title.toLowerCase()}><i></i><span class="pull">{shortTitle(p.data.title)}</span></a>
+                  </li>
+                ))}
+              </ol>
+            </section>
           ))}
-        </ol>
+        </div>
       </section>
     ))}
+    <script is:inline>
+      // 글을 읽고 돌아오면 펼쳐 둔 노선을, 글의 노선 이름을 눌러 오면 그 노선을 화면이 그려지기 전에 펼친다.
+      for (const id of history.state?.open ?? [location.hash.slice(1)]) {
+        const rail = document.querySelector(`.rail[id="${CSS.escape(id)}"]`);
+        rail?.classList.add('open');
+        rail?.querySelector('button').setAttribute('aria-expanded', 'true');
+      }
+    </script>
   </div>
   <p id="empty" class="empty" hidden>찾는 글이 없습니다. 다른 제목으로 찾아보세요.</p>
 </Base>
@@ -31,33 +49,97 @@ const lines = Object.entries(series).map(([id, s]) => ({ id, name: s.name, posts
 <script>
   const search = document.getElementById('search') as HTMLInputElement;
   const rails = [...document.querySelectorAll<HTMLElement>('.rail')];
-  const stops = [...document.querySelectorAll<HTMLElement>('.rail li')];
+  const open = new Set(rails.filter((rail) => rail.classList.contains('open')).map((rail) => rail.id));
 
-  const filter = () => {
+  const show = () => {
     const word = search.value.trim().toLowerCase();
-    for (const li of stops) li.hidden = !li.querySelector('a')!.dataset.title!.includes(word);
     for (const rail of rails) {
-      const shown = [...rail.querySelectorAll<HTMLElement>('li:not([hidden])')];
-      rail.hidden = !shown.length;
-      // 걸러 낸 뒤에도 노선은 첫 역에서 시작해 마지막 역에서 끝난다.
-      rail.querySelectorAll('li').forEach((li) => {
+      const stops = [...rail.querySelectorAll('li')];
+      const shown = stops.filter((li) => li.querySelector('a')!.dataset.title!.includes(word));
+      for (const li of stops) {
+        li.hidden = !shown.includes(li);
+        // 걸러 낸 뒤에도 노선은 첫 역에서 시작해 마지막 역에서 끝난다.
         li.classList.toggle('start', li === shown[0]);
         li.classList.toggle('end', li === shown.at(-1));
-      });
+      }
+      rail.hidden = !shown.length;
+      // 찾는 동안에는 맞는 글이 있는 노선을 모두 펼치고, 검색어를 지우면 원래대로 접는다.
+      const on = !!word || open.has(rail.id);
+      const button = rail.querySelector('button')!;
+      rail.classList.toggle('open', on);
+      button.setAttribute('aria-expanded', String(on));
+      button.disabled = !!word;
     }
-    document.getElementById('empty')!.hidden = rails.some((rail) => !rail.hidden);
+    document.querySelectorAll<HTMLElement>('.area').forEach((area) => (area.hidden = !area.querySelector('.rail:not([hidden])')));
+    const none = rails.every((rail) => rail.hidden);
+    document.getElementById('route')!.hidden = none;
+    document.getElementById('empty')!.hidden = !none;
   };
 
-  // 역마다 이름을 붙여 두면, 걸러진 뒤의 새 자리로 미끄러지듯 옮겨 간다.
+  // 바뀌기 전 자리를 재어 두었다가 새 자리까지 미끄러지게 한다. 움직이는 도중에 또 눌러도 그 자리에서 이어진다.
+  const box = (el: Element) => el.getClientRects()[0] as DOMRect | undefined;
+  const glide = (change: () => void) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return change();
+    const blocks = [...document.querySelectorAll('.area h2, .line-name, .site-footer')];
+    const stops = rails.flatMap((rail) => [...rail.querySelectorAll('li')].map((li) => ({ rail, li, dot: li.querySelector('i')!, name: li.querySelector('span')! })));
+    const measure = () => ({
+      open: new Set(rails.filter((rail) => rail.classList.contains('open'))),
+      blocks: blocks.map(box),
+      stops: stops.map(({ li, dot }) => ({ li: box(li), dot: box(dot) })),
+    });
+    const was = measure();
+    document.getAnimations().forEach((a) => a.cancel());
+    change();
+    const now = measure();
+
+    const move = { duration: 520, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' };
+    const enter = { duration: 320, delay: 140, easing: 'ease-out', fill: 'backwards' } as const;
+    blocks.forEach((el, n) => {
+      const [a, b] = [was.blocks[n], now.blocks[n]];
+      if (!b) return;
+      if (!a) el.animate([{ opacity: 0 }, {}], enter);
+      else if (a.top !== b.top) el.animate([{ transform: `translateY(${a.top - b.top}px)` }, {}], move);
+    });
+    stops.forEach(({ rail, li, dot, name }, n) => {
+      const [a, b] = [was.stops[n], now.stops[n]];
+      if (!b.dot || !b.li) return;
+      if (!a.dot || !a.li) return void li.animate([{ opacity: 0 }, {}], enter);
+      const [x, y] = [a.dot.left - b.dot.left, a.dot.top - b.dot.top];
+      const turned = was.open.has(rail) !== now.open.has(rail);
+      if (!turned && !x && !y) return;
+      const from = `translate(${x}px, ${y}px)`;
+      dot.animate([{ transform: `${from} scale(${a.dot.width / b.dot.width})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], move);
+      // 첫 줄의 노선은 역을 따라 늘고 줄며, 나머지 줄은 역이 자리를 잡을 때 나타난다.
+      const first = rail.querySelector('li:not([hidden])')!;
+      const level = a.li.top === was.stops[stops.findIndex((s) => s.li === first)].li?.top && b.li.top === box(first)?.top;
+      li.animate([level ? { transform: `${from} scaleX(${a.li.width / b.li.width})` } : { opacity: 0 }, {}], { ...(level ? move : { ...enter, delay: 220 }), pseudoElement: '::before' });
+      // 접을 때는 이름을 바로 치워, 모여드는 역 위에 겹치지 않게 한다.
+      if (!now.open.has(rail)) name.getAnimations().forEach((a) => a.cancel());
+      else name.animate(turned ? [{ opacity: 0 }, {}] : [{ transform: from }, {}], turned ? enter : move);
+    });
+  };
+
+  for (const rail of rails) {
+    rail.querySelector('button')!.addEventListener('click', () => {
+      open.delete(rail.id) || open.add(rail.id);
+      history.replaceState({ open: [...open] }, '');
+      glide(show);
+    });
+  }
+  // 첫 화면에서 블로그 이름을 누르면 처음 모습으로 접는다.
+  document.querySelector('.brand')!.addEventListener('click', (e) => {
+    if ((e as MouseEvent).metaKey || (e as MouseEvent).ctrlKey || (e as MouseEvent).shiftKey) return;
+    e.preventDefault();
+    open.clear();
+    search.value = '';
+    history.replaceState(null, '', '/');
+    glide(() => (show(), scrollTo(0, 0)));
+  });
   let wait: number;
   search.addEventListener('input', () => {
     clearTimeout(wait);
-    wait = setTimeout(() => {
-      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return filter();
-      stops.forEach((li, i) => (li.style.viewTransitionName = `stop-${i}`));
-      document.startViewTransition(filter).finished.finally(() => stops.forEach((li) => (li.style.viewTransitionName = '')));
-    }, 120);
+    wait = setTimeout(() => glide(show), 120);
   });
   // 뒤로 가기로 돌아와 검색어가 남아 있으면 걸러진 상태도 맞춘다.
-  if (search.value) filter();
+  if (search.value) show();
 </script>

@@ -23,7 +23,7 @@ const from = Math.max(0, Math.min(at - 2, stops.length - shown));
 ---
 <Base title={post.data.title} description={post.data.description} type="article" ink={post.data.series}>
   <header class="sign" id="route" slot="band">
-    <a class="line-name" style={`--vt: line-${line}`} href={`/#${post.data.series}`}><b aria-hidden="true">{line}</b><span class="pull">{series[post.data.series].name}</span></a>
+    <a class="line-name" style={`--vt: line-${line}`} href={`/#${post.data.series}`}><span class="pull">{series[post.data.series].name}</span></a>
     <h1>{post.data.title}</h1>
     <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
     {last > 0 && (

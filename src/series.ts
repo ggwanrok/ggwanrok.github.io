@@ -1,7 +1,8 @@
-// 첫 화면의 노선 순서이자 노선 번호다. 색은 global.css에서 서울 지하철 1~8호선 색을 순서대로 쓴다.
+// 첫 화면의 갈래와 노선 순서다. 노선 색은 global.css에 있다.
 // 읽는 순서가 날짜순과 다른 시리즈만 order에 글 순서를 적는다.
 export const series = {
   'cloud-native': {
+    area: 'Infra',
     name: '클라우드 네이티브 이해와 실습',
     order: [
       'cloud-basics', 'cloud-services', 'cloud-native-basics', 'container-docker', 'container-internals',
@@ -13,22 +14,15 @@ export const series = {
       'kubernetes-8-networkpolicy-rbac',
     ],
   },
-  'spring-boot': { name: '스프링부트 실행 과정' },
-  rag: {
-    name: 'RAG',
-    order: [
-      'rag-pipeline', 'rag-chunking', 'rag-hybrid-search', 'rag-grounded-generation', 'rag-evaluation',
-      'self-corrective-agentic-rag', 'rag-production-architecture',
-    ],
+  cicd: {
+    area: 'Infra',
+    name: 'Spring Boot 프로젝트 CI/CD 구축',
+    order: ['cicd-4-ec2', 'cicd-3-github-actions', 'cicd-8-swap-memory'],
   },
-  ai: {
-    name: 'AI',
-    order: [
-      'statistics-for-ai', 'context-engineering', 'before-transformer', 'transformer', 'llm-training',
-      'data-analysis-pipeline', 'tool-calling-agent-mcp', 'ai-agent-mcp', 'spring-ai-advisor',
-    ],
-  },
+  'spring-boot': { area: 'Dev', name: '스프링부트 실행 과정' },
+  java: { area: 'Dev', name: 'Java' },
   database: {
+    area: 'CS',
     name: '관계형 데이터베이스',
     order: [
       'rdbms-concepts', 'sql-practice', 'database-index', 'postgresql-query-plan', 'query-plan-scan-join',
@@ -36,10 +30,21 @@ export const series = {
       'isolation-and-concurrency', 'lock-2pl-deadlock', 'mvcc-snapshot-isolation', 'plpgsql', 'pgvector',
     ],
   },
-  cicd: {
-    name: 'Spring Boot 프로젝트 CI/CD 구축',
-    order: ['cicd-4-ec2', 'cicd-3-github-actions', 'cicd-8-swap-memory'],
+  os: { area: 'CS', name: 'OS' },
+  rag: {
+    area: 'AI',
+    name: 'RAG',
+    order: [
+      'rag-pipeline', 'rag-chunking', 'rag-hybrid-search', 'rag-grounded-generation', 'rag-evaluation',
+      'self-corrective-agentic-rag', 'rag-production-architecture',
+    ],
   },
-  java: { name: 'Java' },
-  os: { name: 'OS' },
-} satisfies Record<string, { name: string; order?: string[] }>;
+  ai: {
+    area: 'AI',
+    name: 'AI',
+    order: [
+      'statistics-for-ai', 'context-engineering', 'before-transformer', 'transformer', 'llm-training',
+      'data-analysis-pipeline', 'tool-calling-agent-mcp', 'ai-agent-mcp', 'spring-ai-advisor',
+    ],
+  },
+} satisfies Record<string, { area: 'Infra' | 'Dev' | 'CS' | 'AI'; name: string; order?: string[] }>;
