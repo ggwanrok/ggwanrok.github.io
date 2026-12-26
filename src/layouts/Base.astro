@@ -21,7 +21,8 @@ const prerender = { prerender: [{ where: { href_matches: '/*' }, eagerness: 'mod
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:site_name" content="문관록 기술 블로그" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {/* 탭에 글자만 보이게 하는 투명 그림이다. 없애면 브라우저가 기본 아이콘을 띄운다. */}
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
