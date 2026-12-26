@@ -1,8 +1,9 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { posts, inSeries, formatDate } from '../../posts';
+import { posts, inSeries, formatDate, shortTitle } from '../../posts';
 import { series } from '../../series';
+import { cover } from '../../covers';
 
 export const getStaticPaths = () => posts.map((post) => ({ params: { id: post.id }, props: { post } }));
 
@@ -16,27 +17,28 @@ const siblings = inSeries(post.data.series);
 const at = siblings.findIndex((p) => p.id === post.id);
 const prev = siblings[at - 1];
 const next = siblings[at + 1];
-// 왼쪽 목록은 번호가 따로 있으니 "Kubernetes Resource 관리 5 - " 같은 되풀이되는 앞말을 뺀다.
-const short = (title: string) => title.replace(/^.+ \d+ - /, '');
 ---
-<Base title={post.data.title} description={post.data.description} type="article">
+<Base title={post.data.title} description={post.data.description} type="article" ink={post.data.series}>
+  <header class="band ink" slot="band">
+    <div>
+      <a class="post-series" href={`/#${post.data.series}`}>{name}</a>
+      <h1>{post.data.title}</h1>
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+    </div>
+    <Fragment set:html={cover(post.id, post.data.series)} />
+  </header>
   <div class:list={['post', { alone: siblings.length < 2 }]}>
     {siblings.length > 1 && (
       <nav class="side" aria-label="시리즈 글 목록">
-        <a class="side-name" href={`/?series=${post.data.series}`}>{name}</a>
+        <a class="side-name" href={`/#${post.data.series}`}>{name}</a>
         <ol>
           {siblings.map((p, i) => (
-            <li><a href={`/posts/${p.id}/`} aria-current={p.id === post.id ? 'page' : undefined}><span class="num">{i + 1}</span><span>{short(p.data.title)}</span></a></li>
+            <li><a href={`/posts/${p.id}/`} aria-current={p.id === post.id ? 'page' : undefined}><span class="num">{i + 1}</span><span>{shortTitle(p.data.title)}</span></a></li>
           ))}
         </ol>
       </nav>
       <script is:inline>{ const side = document.querySelector('.side'); side.scrollTop = side.querySelector('[aria-current]').offsetTop - side.clientHeight / 2; }</script>
     )}
-    <header class="post-head">
-      <a class="post-series" href={`/?series=${post.data.series}`}>{name}</a>
-      <h1>{post.data.title}</h1>
-      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-    </header>
     {toc.length > 1 && (
       <details class="toc">
         <summary>목차</summary>
@@ -56,8 +58,8 @@ const short = (title: string) => title.replace(/^.+ \d+ - /, '');
           </ol>
         </nav>
         <nav class="prev-next" aria-label="이전 글과 다음 글">
-          {prev && <a class="prev" href={`/posts/${prev.id}/`}><span>이전 글</span><b>{prev.data.title}</b></a>}
-          {next && <a class="next" href={`/posts/${next.id}/`}><span>다음 글</span><b>{next.data.title}</b></a>}
+          {prev && <a class="prev" href={`/posts/${prev.id}/`}><i class="ink"><Fragment set:html={cover(prev.id, prev.data.series)} /></i><span>이전 글</span><b>{prev.data.title}</b></a>}
+          {next && <a class="next" href={`/posts/${next.id}/`}><i class="ink"><Fragment set:html={cover(next.id, next.data.series)} /></i><span>다음 글</span><b>{next.data.title}</b></a>}
         </nav>
       )}
     </article>

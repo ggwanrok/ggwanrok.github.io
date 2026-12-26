@@ -1,134 +1,70 @@
 ---
 import Base from '../layouts/Base.astro';
-import { posts, inSeries, formatDate } from '../posts';
+import { inSeries, shortTitle } from '../posts';
 import { series } from '../series';
-
-const count = (id: string) => posts.filter((p) => p.data.series === id).length;
-const list = Object.entries(series).map(([id, s]) => ({ id, ...s, count: count(id) })).filter((s) => s.count);
-// 시리즈를 고르면 읽는 순서대로 번호를 붙여 보여 준다. 한 편뿐인 시리즈에는 번호가 없다.
-const number = (p: (typeof posts)[number]) => {
-  const siblings = inSeries(p.data.series);
-  return siblings.length > 1 ? siblings.findIndex((s) => s.id === p.id) + 1 : undefined;
-};
+import { covers, cover, seriesCover } from '../covers';
+const list = Object.entries(series).map(([id, s]) => ({ id, ...s, posts: inSeries(id as keyof typeof series) }));
 ---
 <Base description="백엔드와 클라우드를 공부하고, 서비스를 만들며 겪은 문제를 적습니다.">
-  <div class="board">
-    <nav aria-label="시리즈">
-      <p class="label">시리즈</p>
-      <ul class="series">
-        <li><a href="/" data-series="" data-name="전체 글" aria-current="true"><span>전체</span><span class="num">{posts.length}</span></a></li>
-        {list.map((s) => (
-          <li><a href={`/?series=${s.id}`} data-series={s.id} data-name={s.name}><span>{s.short}</span><span class="num">{s.count}</span></a></li>
-        ))}
-      </ul>
-    </nav>
-
-    <section aria-label="글 목록">
-      <div class="list-head">
-        <h1 id="heading" aria-live="polite">전체 글</h1>
-        <label class="search">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-          <input id="search" type="search" aria-label="글 제목 검색" placeholder="제목으로 찾기" autocomplete="off" />
-        </label>
-      </div>
-      <ul class="cards">
-        {posts.map((p) => (
-          <li data-series={p.data.series} data-title={p.data.title.toLowerCase()} data-no={number(p)}>
-            <span class="from">{series[p.data.series].short}</span>
-            {number(p) && <span class="no">{number(p)}</span>}
-            <h2><a href={`/posts/${p.id}/`}>{p.data.title}</a></h2>
-            <p>{p.data.description}</p>
-            <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
-          </li>
-        ))}
-      </ul>
-      <p id="empty" class="empty" hidden>찾는 글이 없습니다. 다른 제목으로 찾아보세요.</p>
-      <button id="more" class="more" type="button" hidden>글 더 보기</button>
-    </section>
+  <label class="search" slot="search">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+    <input id="search" type="search" aria-label="글 제목 검색" placeholder="제목으로 찾기" autocomplete="off" />
+  </label>
+  <h1 class="sr">글 목록</h1>
+  <div class="shelves">
+    {list.map((s) => (
+      <section class:list={['shelf', s.id]} id={s.id}>
+        <div class="ink">
+          <h2>{s.name}</h2>
+          <div class="art">
+            <Fragment set:html={seriesCover(s.id)} />
+            {s.posts.filter((p) => covers[p.id]).map((p) => <div data-art={p.id}><Fragment set:html={cover(p.id, s.id)} /></div>)}
+          </div>
+        </div>
+        <ol>
+          {s.posts.map((p, i) => (
+            <li><a href={`/posts/${p.id}/`} data-id={p.id} data-title={p.data.title.toLowerCase()}>{s.posts.length > 1 && <span class="num">{i + 1}</span>}<span>{shortTitle(p.data.title)}</span></a></li>
+          ))}
+        </ol>
+      </section>
+    ))}
   </div>
+  <p id="empty" class="empty" hidden>찾는 글이 없습니다. 다른 제목으로 찾아보세요.</p>
 </Base>
-
 <script>
-  const PAGE = 12;
-  const columns = () => getComputedStyle(list).gridTemplateColumns.split(' ').length;
-  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const list = document.querySelector('.cards')!;
-  const rows = [...document.querySelectorAll<HTMLElement>('.cards li')];
-  const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-series]')];
-  const search = $<HTMLInputElement>('search');
-  let current = '';
-  let limit = PAGE;
-  let cols = 0;
+  // 예전 주소(/?series=rag)로 들어오면 그 시리즈로 보낸다.
+  const old = new URLSearchParams(location.search).get('series');
+  if (old && document.getElementById(old)) location.replace(`/#${old}`);
 
-  function draw() {
-    const word = search.value.trim().toLowerCase();
-    const hits = rows.filter((r) => (!current || r.dataset.series === current) && r.dataset.title!.includes(word));
-    if (current) hits.sort((a, b) => +a.dataset.no! - +b.dataset.no!);
-    list.classList.toggle('in-series', !!current);
-    list.append(...hits);
-    // 마지막 줄이 비지 않게 한 줄 수의 배수로 맞춘다.
-    cols = columns();
-    const size = Math.ceil(limit / cols) * cols;
-    const shown = new Set(hits.slice(0, size));
-    rows.forEach((r) => (r.hidden = !shown.has(r)));
-    $('empty').hidden = hits.length > 0;
-    $('more').hidden = hits.length <= size;
-    links.forEach((a) => (a.dataset.series === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-    $('heading').textContent = links.find((a) => a.dataset.series === current)!.dataset.name!;
-  }
-  function fromUrl() {
-    const id = new URLSearchParams(location.search).get('series') ?? '';
-    current = links.some((a) => a.dataset.series === id) ? id : '';
-    limit = PAGE;
-    draw();
-  }
-
-  links.forEach((a) =>
-    a.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-      e.preventDefault();
-      history.pushState(null, '', a.dataset.series ? `/?series=${a.dataset.series}` : '/');
-      fromUrl();
-      list.getAnimations().forEach((m) => m.cancel());
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        list.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-    }),
-  );
-  search.addEventListener('input', () => ((limit = PAGE), draw()));
-  $('more').addEventListener('click', () => ((limit += PAGE), draw()));
-  addEventListener('popstate', fromUrl);
-  addEventListener('resize', () => columns() !== cols && draw());
-  fromUrl();
-
-  // 줄여서 보이는 제목이나 설명은 카드에 올리거나 키보드로 고르면 전체를 띄운다.
-  const tip = document.createElement('div');
-  tip.className = 'tip';
-  tip.setAttribute('aria-hidden', 'true'); // 화면 낭독기는 카드에서 이미 전체를 읽는다.
-  document.body.append(tip);
-  const hide = () => tip.classList.remove('on');
-  function show(card: HTMLElement) {
-    const cut = [...card.querySelectorAll<HTMLElement>('h2, p')].filter((e) => e.scrollHeight > e.clientHeight + 1);
-    if (!cut.length) return hide();
-    tip.replaceChildren(
-      ...cut.map((e) => {
-        const line = document.createElement(e.tagName === 'H2' ? 'b' : 'span');
-        line.textContent = e.textContent;
-        return line;
-      }),
-    );
-    const at = cut.at(-1)!.getBoundingClientRect();
-    tip.style.left = '0px';
-    const { offsetWidth: w, offsetHeight: h } = tip;
-    tip.style.left = `${Math.max(8, Math.min(at.left - 14, document.documentElement.clientWidth - w - 8))}px`;
-    tip.style.top = `${at.bottom + 6 + h > innerHeight ? cut[0].getBoundingClientRect().top - h - 6 : at.bottom + 6}px`;
-    tip.classList.add('on');
-  }
-  rows.forEach((card) => {
-    card.addEventListener('mouseenter', () => show(card));
-    card.addEventListener('mouseleave', hide);
-    card.addEventListener('focusin', () => card.querySelector('a:focus-visible') && show(card));
-    card.addEventListener('focusout', hide);
+  // 제목에 올리면 그 글의 그림이 시리즈 칸에 나타난다.
+  document.querySelectorAll<HTMLElement>('.shelf').forEach((shelf) => {
+    const box = shelf.querySelector('.art')!;
+    const show = (id?: string) => {
+      const art = id && box.querySelector(`[data-art="${id}"]`);
+      box.querySelector('.on')?.classList.remove('on');
+      if (art) art.classList.add('on');
+      box.classList.toggle('swap', !!art);
+    };
+    const at = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>('a[data-id]')?.dataset.id;
+    shelf.addEventListener('mouseover', (e) => show(at(e)));
+    shelf.addEventListener('focusin', (e) => show(at(e)));
+    shelf.addEventListener('mouseleave', () => show());
+    shelf.addEventListener('focusout', () => show());
   });
-  addEventListener('scroll', hide, { passive: true });
-  addEventListener('keydown', (e) => e.key === 'Escape' && hide());
+  const search = document.getElementById('search') as HTMLInputElement;
+  search.addEventListener('input', () => {
+    const word = search.value.trim().toLowerCase();
+    let any = false;
+    document.querySelectorAll<HTMLElement>('.shelf').forEach((shelf) => {
+      let hit = false;
+      shelf.querySelectorAll<HTMLElement>('a[data-title]').forEach((a) => {
+        const ok = a.dataset.title!.includes(word);
+        a.parentElement!.hidden = !ok;
+        hit ||= ok;
+      });
+      shelf.hidden = !hit;
+      any ||= hit;
+    });
+    document.getElementById('empty')!.hidden = any;
+  });
 </script>

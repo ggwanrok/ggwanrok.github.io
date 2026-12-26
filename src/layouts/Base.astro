@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
-const { title, description, type = 'website' } = Astro.props;
+// ink: 시리즈 색을 정하는 class (global.css)
+const { title, description, type = 'website', ink } = Astro.props;
 const fullTitle = title ? `${title} | 문관록 기술 블로그` : '문관록 기술 블로그';
 const url = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -20,19 +21,21 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&family=Noto+Sans+KR:wght@400..700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" />
   </head>
-  <body>
+  <body class={ink}>
     <a class="skip" href="#main">본문으로 가기</a>
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href="/">문관록 기술 블로그</a>
+        <slot name="search" />
         <nav aria-label="메뉴">
           <a href="https://moongr.vercel.app/">포트폴리오</a>
           <a href="https://github.com/ggwanrok">GitHub</a>
         </nav>
       </div>
     </header>
+    <slot name="band" />
     <main id="main" class="wrap"><slot /></main>
     <footer class="site-footer"><div class="wrap">문관록, 백엔드와 인프라 개발자</div></footer>
   </body>

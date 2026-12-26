@@ -11,6 +11,9 @@ export const inSeries = (id: keyof typeof series) => {
     .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id) || +a.data.date - +b.data.date);
 };
 
+// 번호가 따로 붙는 목록에서는 "Kubernetes Resource 관리 5 - " 같은 되풀이되는 앞말을 뺀다.
+export const shortTitle = (title: string) => title.replace(/^.+ \d+ - /, '');
+
 export const formatDate = (d: Date) =>
   d.toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }).replaceAll('-', '.');
 
