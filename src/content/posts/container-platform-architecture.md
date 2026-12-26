@@ -707,11 +707,7 @@ NFS(Network File System)는 1984년 Sun Microsystems가 개발한 분산 File Sy
 * 여러 Node에서 공통 Storage 접근
 * 비교적 단순한 Shared Storage 구성
 
-```text
-Node A ─┐
-Node B ─┼──▶ NFS Storage
-Node C ─┘
-```
+![Node A, B, C가 같은 NFS Storage를 함께 쓰는 구조](./images/container-platform-architecture-7.svg)
 
 ---
 
@@ -887,47 +883,7 @@ K-PaaS Container Platform에서는 Portal 등 Platform 구성 요소가 필요�
 
 지금까지 살펴본 Software들을 다시 합쳐보면 각각의 역할이 보인다.
 
-```text
-                     Container Platform
-
-┌─────────────────────────────────────────────────┐
-│ Infrastructure                                  │
-│                                                 │
-│ OpenTofu                                        │
-│    ↓                                            │
-│ Cloud Infrastructure                            │
-│    ↓                                            │
-│ Kubespray                                       │
-│    ↓                                            │
-│ Kubernetes Cluster                              │
-├─────────────────────────────────────────────────┤
-│ Cluster / Runtime                               │
-│                                                 │
-│ Kubernetes                                      │
-│ CRI-O                                           │
-├─────────────────────────────────────────────────┤
-│ Network / Traffic                               │
-│                                                 │
-│ Calico                                          │
-│ MetalLB                                         │
-│ Ingress NGINX Controller                        │
-│ Istio                                           │
-├─────────────────────────────────────────────────┤
-│ Storage                                         │
-│                                                 │
-│ NFS                                             │
-│ Rook / Ceph                                     │
-├─────────────────────────────────────────────────┤
-│ Application / Deployment                        │
-│                                                 │
-│ Podman                                          │
-│ Helm                                            │
-├─────────────────────────────────────────────────┤
-│ Platform Service                                │
-│                                                 │
-│ Harbor   Vault   Keycloak   MariaDB             │
-└─────────────────────────────────────────────────┘
-```
+![Container Platform을 인프라, 클러스터와 런타임, 네트워크와 트래픽, 스토리지, 애플리케이션과 배포, 플랫폼 서비스 여섯 층으로 나누고 층마다 쓰는 도구를 적은 구조](./images/container-platform-architecture-8.svg)
 
 각 Software를 따로 외우기보다는 다음 흐름으로 이해하는 것이 좋다.
 

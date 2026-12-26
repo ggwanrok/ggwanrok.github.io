@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 162" width="520" height="162" role="img" aria-label="Client의 요청을 DispatcherServlet이 받아 UserController, OrderController, ProductController로 나누어 보내는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="62" width="80" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="142" y="62" width="160" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="354" y="12" width="154" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="354" y="62" width="154" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="354" y="112" width="154" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M142 81L133 85.5L133 76.5Z" fill="#6b7280"/>
+<path d="M92 81 L135 81" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M302 81 L328 81 L328 31 L354 31" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M302 81 L354 81" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M302 81 L328 81 L328 131 L354 131" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="52" y="86.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Client</text>
+<text x="222" y="86.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">DispatcherServlet</text>
+<text x="431" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">UserController</text>
+<text x="431" y="86.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">OrderController</text>
+<text x="431" y="136.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">ProductController</text>
+</svg>

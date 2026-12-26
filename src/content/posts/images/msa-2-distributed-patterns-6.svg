@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 396" width="500" height="396" role="img" aria-label="서비스 간 통신을 동기와 비동기로 나누고, 동기에는 Timeout, Retry, Circuit Breaker, Fallback을, 비동기에는 Event와 Message Broker, Outbox, Idempotency, Eventual Consistency를 쓰는 전체 그림" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="140" y="12" width="220" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="35" y="84" width="180" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="285" y="84" width="180" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="35" y="152" width="180" height="96" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="285" y="152" width="180" height="54" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="285" y="232" width="180" height="74" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="155" y="346" width="190" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M250 50 L250 67 L125 67 L125 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M250 50 L250 67 L375 67 L375 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M125 152L120.5 143L129.5 143Z" fill="#6b7280"/>
+<path d="M125 122 L125 145" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M375 152L370.5 143L379.5 143Z" fill="#6b7280"/>
+<path d="M375 122 L375 145" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M375 206 L375 232" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M250 346L245.5 337L254.5 337Z" fill="#6b7280"/>
+<path d="M125 248 L125 326 L250 326 L250 339" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M250 346L245.5 337L254.5 337Z" fill="#6b7280"/>
+<path d="M375 306 L375 326 L250 326 L250 339" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="250" y="36.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Service Communication</text>
+<text x="125" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Synchronous</text>
+<text x="375" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Asynchronous</text>
+<text x="125" y="175.64" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Timeout</text>
+<text x="125" y="195.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Retry</text>
+<text x="125" y="214.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Circuit Breaker</text>
+<text x="125" y="234.44" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Fallback</text>
+<text x="375" y="174.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Event</text>
+<text x="375" y="193.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Message Broker</text>
+<text x="375" y="254.44" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Outbox</text>
+<text x="375" y="274.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Idempotency</text>
+<text x="375" y="293.64" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Eventual Consistency</text>
+<text x="250" y="370.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Distributed System</text>
+</svg>

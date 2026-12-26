@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 358" width="400" height="358" role="img" aria-label="EntityManager가 Persistence Context의 Entity를 관리하고 Database와 이어지며, Persistence Context가 1차 cache, 상태 추적, 변경 감지, 쓰기 지연을 맡는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="82" width="376" height="178" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="110" y="12" width="180" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="32" y="118" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="208" y="118" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="32" y="168" width="160" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="208" y="168" width="160" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="32" y="210" width="160" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="208" y="210" width="160" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M110 301v36a90 9 0 0 0 180 0v-36" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="200" cy="301" rx="90" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M200 82L195.5 73L204.5 73Z" fill="#6b7280"/>
+<path d="M200 50 L200 75" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M200 292L195.5 283L204.5 283Z" fill="#6b7280"/>
+<path d="M200 260 L200 285" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="200" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">EntityManager</text>
+<text x="26" y="105" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">Persistence Context</text>
+<text x="112" y="142.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">User Entity</text>
+<text x="288" y="142.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Product Entity</text>
+<text x="112" y="190.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">1차 cache</text>
+<text x="288" y="190.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">상태 추적</text>
+<text x="112" y="232.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">변경 감지</text>
+<text x="288" y="232.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">쓰기 지연</text>
+<text x="200" y="331.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Database</text>
+</svg>

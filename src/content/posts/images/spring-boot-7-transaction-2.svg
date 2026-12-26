@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 428" width="480" height="428" role="img" aria-label="REQUIRES_NEW에서 Outer의 Transaction A가 작업 1 뒤에 멈추고, Inner의 Transaction B가 따로 COMMIT한 다음, Transaction A가 작업 3을 하고 COMMIT 또는 ROLLBACK하는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="40" width="214" height="376" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="286" y="40" width="182" height="376" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="32" y="74" width="174" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="32" y="142" width="174" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="32" y="210" width="174" height="40" rx="8" fill="#ffffff" stroke="#9aa3b0" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="32" y="278" width="174" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="32" y="346" width="174" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="304" y="142" width="146" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="304" y="278" width="146" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M119 142L114.5 133L123.5 133Z" fill="#6b7280"/>
+<path d="M119 114 L119 135" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M119 210L114.5 201L123.5 201Z" fill="#6b7280"/>
+<path d="M119 182 L119 203" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M119 278L114.5 269L123.5 269Z" fill="#6b7280"/>
+<path d="M119 250 L119 271" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M119 346L114.5 337L123.5 337Z" fill="#6b7280"/>
+<path d="M119 318 L119 339" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M304 162L295 166.5L295 157.5Z" fill="#6b7280"/>
+<path d="M206 162 L297 162" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M377 278L372.5 269L381.5 269Z" fill="#6b7280"/>
+<path d="M377 182 L377 271" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M206 298L215 293.5L215 302.5Z" fill="#6b7280"/>
+<path d="M304 298 L213 298" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="12" y="24" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">REQUIRES_NEW</text>
+<text x="26" y="63" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Outer</text>
+<text x="119" y="99.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Transaction A</text>
+<text x="119" y="167.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">작업 1</text>
+<text x="119" y="235.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">suspend</text>
+<text x="119" y="303.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">작업 3</text>
+<text x="119" y="371.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">COMMIT / ROLLBACK</text>
+<text x="300" y="63" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Inner</text>
+<text x="377" y="167.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Transaction B</text>
+<text x="377" y="303.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">COMMIT</text>
+</svg>

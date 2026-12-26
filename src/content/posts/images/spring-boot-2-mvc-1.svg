@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 194" width="300" height="194" role="img" aria-label="Spring IoC Container가 UserService Bean을 UserController Bean에 주입하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="276" height="170" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="36" y="46" width="228" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="36" y="126" width="228" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M150 126L145.5 117L154.5 117Z" fill="#6b7280"/>
+<path d="M150 84 L150 119" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Spring IoC Container</text>
+<text x="150" y="70.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">UserService Bean</text>
+<text x="150" y="150.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">UserController Bean</text>
+<rect x="133.76" y="96" width="32.48" height="18" fill="#ffffff"/>
+<text x="150" y="109.5" font-size="13" fill="#4b5563" text-anchor="middle">주입</text>
+</svg>

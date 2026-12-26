@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 326" width="360" height="326" role="img" aria-label="Database per Service에서 Local Transaction, Distributed Transaction을 거쳐 Saga의 Choreography와 Orchestration으로 이어지는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="75" y="12" width="210" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="75" y="76" width="210" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="75" y="140" width="210" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="75" y="204" width="210" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="20" y="276" width="150" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="190" y="276" width="150" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M180 76L175.5 67L184.5 67Z" fill="#6b7280"/>
+<path d="M180 50 L180 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 140L175.5 131L184.5 131Z" fill="#6b7280"/>
+<path d="M180 114 L180 133" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 204L175.5 195L184.5 195Z" fill="#6b7280"/>
+<path d="M180 178 L180 197" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 242 L180 259 L95 259 L95 276" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 242 L180 259 L265 259 L265 276" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="180" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Database per Service</text>
+<text x="180" y="100.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Local Transaction</text>
+<text x="180" y="164.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Distributed Transaction</text>
+<text x="180" y="228.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Saga</text>
+<text x="95" y="300.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Choreography</text>
+<text x="265" y="300.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Orchestration</text>
+</svg>

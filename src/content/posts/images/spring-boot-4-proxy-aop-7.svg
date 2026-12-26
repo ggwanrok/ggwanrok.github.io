@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 134" width="480" height="134" role="img" aria-label="Logging Aspect 하나가 UserService, OrderService, PaymentService에 적용되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="165" y="12" width="150" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="15" y="84" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="170" y="84" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="325" y="84" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M85 84L80.5 75L89.5 75Z" fill="#6b7280"/>
+<path d="M240 50 L240 67 L85 67 L85 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M240 84L235.5 75L244.5 75Z" fill="#6b7280"/>
+<path d="M240 50 L240 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M395 84L390.5 75L399.5 75Z" fill="#6b7280"/>
+<path d="M240 50 L240 67 L395 67 L395 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="240" y="36.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Logging Aspect</text>
+<text x="85" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">UserService</text>
+<text x="240" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">OrderService</text>
+<text x="395" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PaymentService</text>
+</svg>

@@ -639,21 +639,7 @@ chatClient.prompt()
 
 Tool 실행 시점에는 두 종류의 입력이 합쳐진다.
 
-```text
-                  Tool 실행
-                      │
-          ┌───────────┴───────────┐
-          │                       │
-    Tool Argument             ToolContext
-          │                       │
-     모델이 결정               서버가 전달
-          │                       │
- orderId = 12345          userId = user1
-          │                       │
-          └───────────┬───────────┘
-                      ↓
-                 OrderService
-```
+![Tool을 실행할 때 모델이 정한 Tool Argument의 orderId와 서버가 전달한 ToolContext의 userId가 함께 OrderService로 들어가는 구조](./images/tool-calling-agent-mcp-1.svg)
 
 기준은 단순하다.
 
@@ -1439,19 +1425,7 @@ ChatClient mcpChatClient(
 
 앞에서 살펴본 `ToolCallback`이 여기서 다시 의미를 가진다.
 
-```text
-Local @Tool
-      │
-      ▼
- ToolCallback ───────┐
-                     │
-                     ├─→ ChatClient
-                     │
-MCP Tool             │
-      │              │
-      ▼              │
- ToolCallback ───────┘
-```
+![Local @Tool과 MCP Tool이 모두 ToolCallback을 거쳐 ChatClient에 연결되는 구조](./images/tool-calling-agent-mcp-2.svg)
 
 Tool이 어디서 왔든 `ChatClient`가 사용할 수 있는 공통 형태로 연결할 수 있다.
 
@@ -2022,47 +1996,7 @@ MCP를 붙이면 Tool의 구현 위치도 Application 밖으로 확장된다.
 
 Spring Application의 구조로 한 번에 보면 다음과 같다.
 
-```text
-                         User
-                          │
-                          ▼
-                      Controller
-                          │
-                          ▼
-                       Service
-                          │
-                          ▼
-                      ChatClient
-                          │
-                   Advisor Chain
-              ┌───────────┼───────────┐
-              │           │           │
-           Safety       Memory       RAG
-              │           │           │
-              └───────────┼───────────┘
-                          │
-                          ▼
-                         LLM
-                          │
-                   Tool이 필요한가?
-                          │
-              ┌───────────┼───────────┐
-              │           │           │
-          Local Tool   Search Tool   MCP Tool
-              │           │           │
-              └───────────┼───────────┘
-                          │
-                          ▼
-                     Tool Result
-                          │
-                          ▼
-                     LLM 재판단
-                          │
-                   필요하면 반복
-                          │
-                          ▼
-                     최종 Response
-```
+![사용자 요청이 Controller, Service, ChatClient와 Advisor Chain을 거쳐 LLM에 가고, Tool이 필요하면 Local, Search, MCP Tool을 실행한 뒤 LLM이 다시 판단해 최종 응답을 만드는 전체 흐름](./images/tool-calling-agent-mcp-3.svg)
 
 각 요소의 역할도 명확하게 나눌 수 있다.
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 176" width="300" height="176" role="img" aria-label="Transaction A 하나 안에서 OrderService.order()가 PaymentService.pay()를 부르는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="276" height="152" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="36" y="46" width="228" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="36" y="110" width="228" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M150 110L145.5 101L154.5 101Z" fill="#6b7280"/>
+<path d="M150 84 L150 103" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Transaction A</text>
+<text x="150" y="70.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">OrderService.order()</text>
+<text x="150" y="134.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">PaymentService.pay()</text>
+</svg>

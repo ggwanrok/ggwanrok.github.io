@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 254" width="320" height="254" role="img" aria-label="Spring IoC Container의 UserService Bean 자리에 UserServiceProxy가 있고 그 안에 실제 UserService Target이 들어 있는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="296" height="230" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="50" y="118" width="220" height="108" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="50" y="46" width="220" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="75" y="152" width="170" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M160 118L155.5 109L164.5 109Z" fill="#6b7280"/>
+<path d="M160 84 L160 111" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Spring IoC Container</text>
+<text x="160" y="70.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">UserService Bean</text>
+<text x="64" y="141" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">UserServiceProxy</text>
+<text x="160" y="177.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">UserService</text>
+<text x="160" y="196.18" font-size="13" fill="#4b5563" text-anchor="middle">Target</text>
+</svg>

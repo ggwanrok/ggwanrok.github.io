@@ -663,35 +663,7 @@ Service가 정확히 어떻게 Pod와 연결되는지는 이후 Kubernetes Netwo
 
 각 Component를 하나의 흐름으로 연결하면 다음과 같다.
 
-```text
-사용자
-   │
-   │ 원하는 상태 전달
-   ▼
-kube-apiserver
-   │
-   ├──────────▶ etcd
-   │             상태 저장
-   │
-   ├──────────▶ Scheduler
-   │             Pod 배치 결정
-   │
-   ├──────────▶ Controller
-   │             상태 비교 / 조정
-   │
-   └──────────▶ Worker Node
-                       │
-                     kubelet
-                       │
-                       ▼
-               Container Runtime
-                       │
-                       ▼
-                      Pod
-                       │
-                       ▼
-                   Container
-```
+![사용자가 원하는 상태를 kube-apiserver에 전달하면 etcd가 저장하고 Scheduler가 배치를 정하고 Controller가 상태를 맞추며, Worker Node의 kubelet이 Container Runtime으로 Pod와 Container를 실행하는 구조](./images/kubernetes-basics-8.svg)
 
 각 Component가 따로 움직이는 것처럼 보이지만 전체적으로는 하나의 흐름이다.
 

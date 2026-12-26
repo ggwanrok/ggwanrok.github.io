@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 306" width="340" height="306" role="img" aria-label="Container가 읽고 쓰는 Merged를 OverlayFS가 쓰기 가능한 UpperDir과 읽기 전용 LowerDir로 구성하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="95" y="12" width="150" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="95" y="92" width="150" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="95" y="156" width="150" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="15" y="238" width="145" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="180" y="238" width="145" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M170 92L165.5 83L174.5 83Z" fill="#6b7280"/>
+<path d="M170 50 L170 85" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M170 130 L170 156" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M170 194 L170 216 L87.5 216 L87.5 238" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M170 194 L170 216 L252.5 216 L252.5 238" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="170" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="170" y="116.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Merged</text>
+<rect x="130.428" y="62" width="79.145" height="18" fill="#ffffff"/>
+<text x="170" y="75.5" font-size="13" fill="#4b5563" text-anchor="middle">read / write</text>
+<text x="170" y="180.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">OverlayFS</text>
+<text x="87.5" y="262.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">UpperDir</text>
+<text x="87.5" y="281.18" font-size="13" fill="#4b5563" text-anchor="middle">RW</text>
+<text x="252.5" y="262.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">LowerDir</text>
+<text x="252.5" y="281.18" font-size="13" fill="#4b5563" text-anchor="middle">RO</text>
+</svg>

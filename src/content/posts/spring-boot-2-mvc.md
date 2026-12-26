@@ -194,19 +194,7 @@ UserController controller = new UserController(userService);
 
 대신 Spring이 관리하고 있는 `UserService Bean`을 `UserController`가 필요로 하는 위치에 연결해준다.
 
-```text
-Spring IoC Container
-
-┌────────────────────────────┐
-│                            │
-│  UserService Bean          │
-│         │                  │
-│         │ 주입             │
-│         ▼                  │
-│  UserController Bean       │
-│                            │
-└────────────────────────────┘
-```
+![Spring IoC Container가 UserService Bean을 UserController Bean에 주입하는 구조](./images/spring-boot-2-mvc-1.svg)
 
 이러한 의존성 연결이 이후 살펴볼 **DI(Dependency Injection)**다.
 
@@ -749,13 +737,7 @@ ProductController
 
 Spring MVC에서는 모든 요청을 먼저 DispatcherServlet이 받는다.
 
-```text
-                    ┌─ UserController
-                    │
-Client ──▶ DispatcherServlet ─── OrderController
-                    │
-                    └─ ProductController
-```
+![Client의 요청을 DispatcherServlet이 받아 UserController, OrderController, ProductController로 나누어 보내는 구조](./images/spring-boot-2-mvc-2.svg)
 
 즉 DispatcherServlet은
 
@@ -1764,13 +1746,7 @@ Order
 
 Service는 필요한 데이터 접근 객체들을 조합해서 하나의 업무를 완성한다.
 
-```text
-                  ┌─ UserRepository
-                  │
-Controller ──▶ Service ──┼─ ProductRepository
-                  │
-                  └─ OrderRepository
-```
+![Controller가 부른 Service가 UserRepository, ProductRepository, OrderRepository를 조합해 쓰는 구조](./images/spring-boot-2-mvc-3.svg)
 
 즉 Service는 단순히
 
@@ -2205,30 +2181,7 @@ UserController
 
 우리가 직접 구현하는 영역과 Spring이 대신 처리하는 영역이다.
 
-```text
-┌──────────── Framework 영역 ────────────┐
-
-Tomcat
-  │
-DispatcherServlet
-  │
-HandlerMapping
-  │
-HandlerAdapter
-
-└───────────────────────────────────────┘
-                 │
-                 ▼
-┌──────────── 개발자 영역 ───────────────┐
-
-Controller
-  │
-Service
-  │
-Repository
-
-└───────────────────────────────────────┘
-```
+![Tomcat, DispatcherServlet, HandlerMapping, HandlerAdapter까지는 Framework 영역이고 Controller, Service, Repository는 개발자 영역이라는 구분](./images/spring-boot-2-mvc-4.svg)
 
 물론 내부적으로는 훨씬 많은 Component들이 동작한다.
 

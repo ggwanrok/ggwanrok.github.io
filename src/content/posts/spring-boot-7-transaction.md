@@ -436,18 +436,7 @@ PaymentService.pay()
 
 `pay()`도 `REQUIRED`라면 새로운 Transaction을 만들지 않는다.
 
-```text
-Transaction A
-
-┌─────────────────────────────┐
-│                             │
-│ OrderService.order()        │
-│         │                   │
-│         ▼                   │
-│ PaymentService.pay()        │
-│                             │
-└─────────────────────────────┘
-```
+![Transaction A 하나 안에서 OrderService.order()가 PaymentService.pay()를 부르는 구조](./images/spring-boot-7-transaction-1.svg)
 
 둘은 같은 Transaction이다.
 
@@ -590,31 +579,7 @@ Transaction A
 
 반면
 
-```text
-REQUIRES_NEW
-
-Outer
-  │
-  ▼
-Transaction A
-  │
-  ├─ 작업 1
-  │
-  │   suspend
-  │
-  ├───────────────┐
-  │               ▼
-  │        Transaction B
-  │           Inner
-  │             │
-  │           COMMIT
-  │               │
-  ◀───────────────┘
-  │
-  ├─ 작업 3
-  ▼
-COMMIT / ROLLBACK
-```
+![REQUIRES_NEW에서 Outer의 Transaction A가 작업 1 뒤에 멈추고, Inner의 Transaction B가 따로 COMMIT한 다음, Transaction A가 작업 3을 하고 COMMIT 또는 ROLLBACK하는 순서](./images/spring-boot-7-transaction-2.svg)
 
 따라서 중요한 질문은
 
@@ -889,11 +854,7 @@ Transaction B
 
 문제는 두 Transaction 사이의 경쟁이다.
 
-```text
-Transaction A ─┐
-               ├─ 같은 데이터
-Transaction B ─┘
-```
+![Transaction A와 Transaction B가 같은 데이터에 접근하는 상황](./images/spring-boot-7-transaction-3.svg)
 
 따라서
 
@@ -1045,15 +1006,7 @@ version = 4
 
 낙관적 락은 처음부터 다른 Transaction의 접근을 막지 않는다.
 
-```text
-A 조회 ───────────────┐
-                     │
-B 조회 ───────────────┤
-                     │
-둘 다 작업 가능       │
-                     ▼
-                수정 시 충돌 확인
-```
+![A와 B가 모두 조회하고 둘 다 작업할 수 있으며, 수정할 때 충돌을 확인하는 낙관적 락의 흐름](./images/spring-boot-7-transaction-4.svg)
 
 즉 핵심은
 

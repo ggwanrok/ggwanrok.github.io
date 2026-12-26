@@ -647,11 +647,7 @@ String userName =
 
 한 User가 여러 Product를 등록할 수 있다고 하자.
 
-```text
-Product ─┐
-Product ─┼──▶ User
-Product ─┘
-```
+![Product 여러 개가 User 하나에 이어지는 다대일 관계](./images/spring-boot-6-jpa-1.svg)
 
 Product의 입장에서는 여러 Product가 하나의 User를 참조하므로 `ManyToOne` 관계다.
 
@@ -698,12 +694,7 @@ public class User {
 
 이제 `user.getProducts()`를 통해 반대 방향으로도 탐색할 수 있다.
 
-```text
-Product ─────▶ User
-   ▲            │
-   └────────────┘
-      products
-```
+![Product에서 User로, User에서 products로 다시 Product로 이어지는 양방향 참조](./images/spring-boot-6-jpa-2.svg)
 
 이처럼 같은 관계를 객체에서 양쪽 방향으로 탐색할 수 있도록 만든 것을 **양방향 연관관계**라고 한다.
 
@@ -933,12 +924,7 @@ public void addProduct(Product product) {
 
 그 결과
 
-```text
-Product ─────▶ User
-   ▲             │
-   └─────────────┘
-     products
-```
+![Product에서 User로, User에서 products로 다시 Product로 이어지는 양방향 참조](./images/spring-boot-6-jpa-3.svg)
 
 처럼 현재 Object Graph도 일관된 상태가 된다.
 
@@ -1151,27 +1137,7 @@ EntityManager는 Entity를 **Persistence Context**, 영속성 컨텍스트라는
 
 이다.
 
-```text
-EntityManager
-      │
-      ▼
-Persistence Context
-
-┌───────────────────────────┐
-│                           │
-│ User Entity               │
-│ Product Entity            │
-│                           │
-│ 1차 cache                 │
-│ 상태 추적                   │
-│ 변경 감지                   │
-│ 쓰기 지연                   │
-│                           │
-└───────────────────────────┘
-      │
-      ▼
-Database
-```
+![EntityManager가 Persistence Context의 Entity를 관리하고 Database와 이어지며, Persistence Context가 1차 cache, 상태 추적, 변경 감지, 쓰기 지연을 맡는 구조](./images/spring-boot-6-jpa-4.svg)
 
 이 구조 때문에 JPA는 단순한 SQL Mapper와 다르다.
 
@@ -1211,21 +1177,7 @@ Database와 동기화
 
 Entity와 Persistence Context의 관계에 따라 상태가 나뉜다.
 
-```text
-          persist / find
-
-Transient ─────────────▶ Managed
-비영속                    영속
-                           │
-                     detach / clear
-                           │
-                           ▼
-                        Detached
-                         준영속
-
-Managed ── remove ─────▶ Removed
-                         삭제
-```
+![Transient가 persist나 find로 Managed가 되고, detach나 clear로 Detached가, remove로 Removed가 되는 Entity 상태 변화](./images/spring-boot-6-jpa-6.svg)
 
 Java에서 객체만 생성한 상태는 **비영속**이다.
 
@@ -1255,13 +1207,7 @@ em.find(User.class, 1L);
 
 로 Database에서 조회하면 **영속 상태**가 된다.
 
-```text
-Persistence Context
-
-┌──────────────────┐
-│ User(id = 1)     │
-└──────────────────┘
-```
+![Persistence Context 안에 id가 1인 User가 들어 있는 모습](./images/spring-boot-6-jpa-5.svg)
 
 영속 상태가 중요한 이유는 **JPA가 이 Entity의 상태를 계속 관리하기 시작하기 때문**이다.
 

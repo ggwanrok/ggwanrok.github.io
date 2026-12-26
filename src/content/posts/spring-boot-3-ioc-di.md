@@ -612,21 +612,7 @@ IoC는 하나의 **원칙**이다.
 
 그것이 **Spring Container**, 정확히는 **IoC Container**다.
 
-```text
-Spring IoC Container
-
-┌───────────────────────────────┐
-│                               │
-│   UserController Bean         │
-│           │                   │
-│           ▼                   │
-│   UserService Bean            │
-│           │                   │
-│           ▼                   │
-│   UserRepository Bean         │
-│                               │
-└───────────────────────────────┘
-```
+![Spring IoC Container 안에서 UserController, UserService, UserRepository Bean이 차례로 의존하는 구조](./images/spring-boot-3-ioc-di-1.svg)
 
 Spring Container가 담당하는 일을 크게 보면 다음과 같다.
 
@@ -1226,14 +1212,7 @@ UserService #3
 
 Spring Container에서는 기본적으로 하나의 Bean을 만들어 여러 곳에서 사용한다.
 
-```text
-             UserService Bean
-                   ▲
-                   │
-        ┌──────────┼──────────┐
-        │          │          │
-UserController  Admin      Order
-```
+![UserController, Admin, Order가 UserService Bean 하나를 함께 쓰는 구조](./images/spring-boot-3-ioc-di-2.svg)
 
 즉 Container가 이미 만들어 놓은 Bean을 필요한 객체에 전달한다.
 
@@ -1265,15 +1244,7 @@ public class UserService {
 
 여러 Request가 동시에 같은 `UserService` Bean을 사용한다면
 
-```text
-Request A ──┐
-            │
-            ▼
-       UserService
-            ▲
-            │
-Request B ──┘
-```
+![Request A와 Request B가 같은 UserService를 함께 쓰는 구조](./images/spring-boot-3-ioc-di-3.svg)
 
 같은 Field를 공유하게 된다.
 

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 260" width="460" height="260" role="img" aria-label="Process A와 Process B가 저마다 Stack, Heap, Data, Text로 된 Virtual Address Space를 가진 모습" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="210" height="236" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="238" y="12" width="210" height="236" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="32" y="70" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="32" y="104" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="32" y="138" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="32" y="172" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="32" y="206" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="258" y="70" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="258" y="104" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="258" y="138" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="258" y="172" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="258" y="206" width="170" height="30" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Process A</text>
+<text x="117" y="58" font-size="13" fill="#4b5563" text-anchor="middle">Virtual Address Space</text>
+<text x="117" y="90.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Stack</text>
+<text x="117" y="124.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">...</text>
+<text x="117" y="158.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Heap</text>
+<text x="117" y="192.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Data</text>
+<text x="117" y="226.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Text</text>
+<text x="252" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Process B</text>
+<text x="343" y="58" font-size="13" fill="#4b5563" text-anchor="middle">Virtual Address Space</text>
+<text x="343" y="90.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Stack</text>
+<text x="343" y="124.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">...</text>
+<text x="343" y="158.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Heap</text>
+<text x="343" y="192.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Data</text>
+<text x="343" y="226.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Text</text>
+</svg>

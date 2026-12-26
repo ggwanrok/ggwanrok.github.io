@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 158" width="340" height="158" role="img" aria-label="Object A와 Object B가 Counter Class의 static total 하나를 함께 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="80" y="12" width="180" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="15" y="108" width="145" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="180" y="108" width="145" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M170 68L174.5 77L165.5 77Z" fill="#6b7280"/>
+<path d="M87.5 108 L87.5 88 L170 88 L170 75" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M170 68L174.5 77L165.5 77Z" fill="#6b7280"/>
+<path d="M252.5 108 L252.5 88 L170 88 L170 75" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="170" y="36.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Counter Class</text>
+<text x="170" y="55.18" font-size="13" fill="#3f5a9e" text-anchor="middle">static total</text>
+<text x="87.5" y="132.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Object A</text>
+<text x="252.5" y="132.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Object B</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 134" width="440" height="134" role="img" aria-label="UserController, Admin, Order가 UserService Bean 하나를 함께 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="15" y="84" width="126" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="157" y="84" width="126" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="299" y="84" width="126" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="125" y="12" width="190" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M220 50L224.5 59L215.5 59Z" fill="#6b7280"/>
+<path d="M78 84 L78 67 L220 67 L220 57" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M220 50L224.5 59L215.5 59Z" fill="#6b7280"/>
+<path d="M220 84 L220 57" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M220 50L224.5 59L215.5 59Z" fill="#6b7280"/>
+<path d="M362 84 L362 67 L220 67 L220 57" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="78" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">UserController</text>
+<text x="220" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Admin</text>
+<text x="362" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Order</text>
+<text x="220" y="36.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">UserService Bean</text>
+</svg>

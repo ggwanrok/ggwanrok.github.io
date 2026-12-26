@@ -63,19 +63,7 @@ Counter c2 = new Counter();
 
 `new Counter()`가 실행될 때마다 새로운 객체가 생성되고, 각 객체에 `count`가 존재한다.
 
-```text
-Heap
-
-Counter Object A
-┌────────────┐
-│ count = 10 │
-└────────────┘
-
-Counter Object B
-┌────────────┐
-│ count = 10 │
-└────────────┘
-```
+![Heap에 있는 Counter 객체 A와 B가 각자 count = 10을 가진 모습](./images/java-static-1.svg)
 
 인스턴스 변수의 초기화는 인스턴스가 생성될 때마다 수행된다.
 
@@ -93,14 +81,7 @@ class Counter {
 
 그래서 객체를 열 개 만들더라도 `total`이 열 개 만들어지는 것이 아니다.
 
-```text
-Counter Class
-└── static total
-
-     ↑      ↑
-     │      │
-Object A  Object B
-```
+![Object A와 Object B가 Counter Class의 static total 하나를 함께 쓰는 구조](./images/java-static-2.svg)
 
 그렇다면 실제 생성 시점을 확인해보자.
 
@@ -284,25 +265,7 @@ new A();
 
 `static`과 일반 필드의 차이는 결국 다음 흐름으로 정리된다.
 
-```text
-           Class
-             │
-     Loading / Linking
-             │
-       Preparation
-             │
-     static 기본값 준비
-             │
-      Initialization
-             │
-    static 초기화 수행
-             │
-       ┌─────┴─────┐
-       │           │
-   new Object   new Object
-       │           │
-   instance     instance
-```
+![Class가 로딩과 링킹, 준비, 초기화를 거치며 static 값이 정해지고 그 뒤 new로 만든 인스턴스가 각각 생기는 순서](./images/java-static-3.svg)
 
 `static`은 **클래스를 기준으로 한 번 준비되고 초기화된다.**
 

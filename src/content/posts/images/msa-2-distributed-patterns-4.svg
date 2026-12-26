@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 162" width="400" height="162" role="img" aria-label="Orchestrator가 Order, Inventory, Payment Service를 각각 호출하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="62" width="130" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="228" y="12" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="228" y="62" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="228" y="112" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M228 31L219 35.5L219 26.5Z" fill="#6b7280"/>
+<path d="M142 81 L185 81 L185 31 L221 31" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M228 81L219 85.5L219 76.5Z" fill="#6b7280"/>
+<path d="M142 81 L221 81" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M228 131L219 135.5L219 126.5Z" fill="#6b7280"/>
+<path d="M142 81 L185 81 L185 131 L221 131" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="77" y="86.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Orchestrator</text>
+<text x="308" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Order Service</text>
+<text x="308" y="86.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Inventory Service</text>
+<text x="308" y="136.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Payment Service</text>
+</svg>

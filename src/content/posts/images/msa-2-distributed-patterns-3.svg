@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 162" width="420" height="162" role="img" aria-label="Order, Payment, Inventory Service가 Shared Database 하나에 묶여 있는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="62" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="112" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M260 63v38a74 9 0 0 0 148 0v-38" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="334" cy="63" rx="74" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M172 31 L216 31 L216 82 L260 82" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M172 81 L216 81 L216 82 L260 82" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M172 131 L216 131 L216 82 L260 82" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="92" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Order Service</text>
+<text x="92" y="86.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Payment Service</text>
+<text x="92" y="136.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Inventory Service</text>
+<text x="334" y="94.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Shared Database</text>
+</svg>

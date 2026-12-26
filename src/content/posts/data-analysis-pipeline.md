@@ -1047,24 +1047,11 @@ Test
 
 이를 방지하기 위해 scikit-learn에서는 **전처리와 모델을 하나의 객체로 연결**할 수 있다.
 
-```text
-             ┌→ 수치형 처리 ─┐
-입력 데이터 ─┤               ├→ 모델 → 예측
-             └→ 범주형 처리 ─┘
-```
+![입력 데이터를 수치형과 범주형으로 나누어 처리한 뒤 모델에 합쳐 예측하는 흐름](./images/data-analysis-pipeline-4.svg)
 
 `ColumnTransformer`를 이용해 수치형과 범주형 컬럼의 전처리를 정의한 뒤 모델과 함께 `Pipeline`으로 묶는다.
 
-```text
-sklearn Pipeline
-┌────────────────────┐
-│ ColumnTransformer  │
-│        ↓           │
-│      Model         │
-└────────────────────┘
-        ↓
-   fit / predict
-```
+![ColumnTransformer와 Model을 하나로 묶은 sklearn Pipeline으로 fit과 predict를 실행하는 흐름](./images/data-analysis-pipeline-5.svg)
 
 #### sklearn Pipeline의 핵심
 

@@ -543,19 +543,7 @@ Spring AI에서는 `RewriteQueryTransformer`와 같은 구성 요소를 통해 �
 
 각 Query가 서로 다른 문서를 찾을 수 있으므로 하나의 표현에 의존하는 것보다 관련 근거를 놓칠 가능성이 줄어든다.
 
-```text
-            질문
-             ↓
-          MultiQuery
-       ┌─────┼─────┐
-       ↓     ↓     ↓
-     Query Query Query
-       ↓     ↓     ↓
-     검색   검색   검색
-       └─────┼─────┘
-             ↓
-          결과 통합
-```
+![질문을 MultiQuery가 Query 세 개로 만들어 각각 검색한 뒤 결과를 하나로 통합하는 흐름](./images/rag-basics-1.svg)
 
 Spring AI에서는 `MultiQueryExpander`를 통해 이러한 구조를 조립할 수 있다.
 
@@ -640,17 +628,7 @@ RFC-9457
 
 따라서 두 검색 방식을 결합할 수 있다.
 
-```text
-                 Query
-                  │
-       ┌──────────┴──────────┐
-       ↓                     ↓
- Keyword Search         Vector Search
-       │                     │
-       └──────────┬──────────┘
-                  ↓
-              결과 통합
-```
+![Query 하나로 Keyword Search와 Vector Search를 함께 실행하고 결과를 통합하는 흐름](./images/rag-basics-2.svg)
 
 예를 들어
 

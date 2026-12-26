@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 402" width="460" height="402" role="img" aria-label="Cloud에서 Cloud Native로, 다시 MSA, Container, DevOps와 CI/CD를 거쳐 빠른 개발, 배포, 확장, 복구로 이어지는 관계" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="112" y="12" width="236" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="112" y="76" width="236" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="112" y="140" width="236" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="20" y="216" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="165" y="216" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="216" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="280" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="110" y="352" width="240" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M230 76L225.5 67L234.5 67Z" fill="#6b7280"/>
+<path d="M230 50 L230 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 140L225.5 131L234.5 131Z" fill="#6b7280"/>
+<path d="M230 114 L230 133" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M85 216L80.5 207L89.5 207Z" fill="#6b7280"/>
+<path d="M230 178 L230 197 L85 197 L85 209" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 216L225.5 207L234.5 207Z" fill="#6b7280"/>
+<path d="M230 178 L230 209" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M375 216L370.5 207L379.5 207Z" fill="#6b7280"/>
+<path d="M230 178 L230 197 L375 197 L375 209" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M375 280L370.5 271L379.5 271Z" fill="#6b7280"/>
+<path d="M375 254 L375 273" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 352L225.5 343L234.5 343Z" fill="#6b7280"/>
+<path d="M85 254 L85 335 L230 335 L230 345" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 352L225.5 343L234.5 343Z" fill="#6b7280"/>
+<path d="M230 254 L230 345" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 352L225.5 343L234.5 343Z" fill="#6b7280"/>
+<path d="M375 318 L375 335 L230 335 L230 345" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="230" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Cloud</text>
+<text x="230" y="100.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">동적으로 변하는 Infrastructure</text>
+<text x="230" y="164.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Cloud Native</text>
+<text x="85" y="240.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">MSA</text>
+<text x="230" y="240.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
+<text x="375" y="240.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">DevOps</text>
+<text x="375" y="304.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">CI/CD</text>
+<text x="230" y="376.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">빠른 개발, 배포, 확장, 복구</text>
+</svg>

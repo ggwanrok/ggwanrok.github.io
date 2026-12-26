@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 244" width="560" height="244" role="img" aria-label="회원, 주문, 결제, 배송이 한 덩어리인 Monolith를 네 개의 Service로 나눈 Microservices로 바꾸는 모습" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="536" height="92" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="140" width="536" height="92" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="28" y="46" width="117" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="157" y="46" width="117" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="286" y="46" width="117" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="415" y="46" width="117" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="28" y="174" width="117" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="157" y="174" width="117" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="286" y="174" width="117" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="415" y="174" width="117" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M280 140L275.5 131L284.5 131Z" fill="#6b7280"/>
+<path d="M280 104 L280 133" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Monolith</text>
+<text x="86.5" y="72.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">회원</text>
+<text x="215.5" y="72.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">주문</text>
+<text x="344.5" y="72.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">결제</text>
+<text x="473.5" y="72.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">배송</text>
+<text x="26" y="163" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Microservices</text>
+<text x="86.5" y="200.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">회원 Service</text>
+<text x="215.5" y="200.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">주문 Service</text>
+<text x="344.5" y="200.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">결제 Service</text>
+<text x="473.5" y="200.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">배송 Service</text>
+</svg>

@@ -9,21 +9,7 @@ description: "프로세스가 보는 주소와 실제 RAM의 차이로 이해하
 
 흔히 프로세스의 메모리 구조를 다음과 같이 표현한다.
 
-```text
-높은 주소
-┌─────────────────────┐
-│        Stack        │
-│          ↓          │
-│                     │
-│          ↑          │
-│        Heap         │
-├─────────────────────┤
-│        Data         │
-├─────────────────────┤
-│     Text(Code)      │
-└─────────────────────┘
-낮은 주소
-```
+![높은 주소부터 Stack, Heap, Data, Text 순서로 놓이고 Stack은 아래로, Heap은 위로 자라는 메모리 구조](./images/virtual-memory-1.svg)
 
 처음 이 그림을 보면 실제 RAM이 `Code`, `Data`, `Heap`, `Stack`으로 나뉘어 있다고 생각하기 쉽다.
 
@@ -41,19 +27,7 @@ description: "프로세스가 보는 주소와 실제 RAM의 차이로 이해하
 
 이를 위해 프로세스에게 실제 물리 메모리를 그대로 보여주는 대신 **주소 공간이라는 추상화된 메모리 구조**를 제공한다.
 
-```text
-Process A                    Process B
-
-Virtual Address Space       Virtual Address Space
-
-┌─────────────┐             ┌─────────────┐
-│   Stack     │             │   Stack     │
-│     ...     │             │     ...     │
-│   Heap      │             │   Heap      │
-│   Data      │             │   Data      │
-│   Text      │             │   Text      │
-└─────────────┘             └─────────────┘
-```
+![Process A와 Process B가 저마다 Stack, Heap, Data, Text로 된 Virtual Address Space를 가진 모습](./images/virtual-memory-2.svg)
 
 각 프로세스는 자신의 주소 공간만 바라본다.
 
@@ -82,14 +56,7 @@ Physical Memory
 
 예를 들어 두 프로세스가 똑같이 `0x1000`이라는 가상 주소를 사용한다고 하더라도 실제로는 서로 다른 물리 메모리를 가리킬 수 있다.
 
-```text
-Process A                  Process B
-
-VA 0x1000                  VA 0x1000
-    │                          │
-    ▼                          ▼
-Frame 3                    Frame 8
-```
+![같은 가상 주소 0x1000이 Process A에서는 Frame 3, Process B에서는 Frame 8로 이어지는 모습](./images/virtual-memory-3.svg)
 
 따라서 `0x1000`이라는 가상 주소 자체만 가지고는 실제 RAM의 위치를 알 수 없다.
 
@@ -152,21 +119,7 @@ Page 3        →    Frame 3
 
 주소를 개념적으로 나누면 다음과 같이 생각할 수 있다.
 
-```text
-Virtual Address
-
-┌───────────────────────┬──────────────┐
-│ Virtual Page Number   │    Offset    │
-└───────────────────────┴──────────────┘
-             │
-             │ Page Table
-             ▼
-┌───────────────────────┬──────────────┐
-│ Physical Frame Number │    Offset    │
-└───────────────────────┴──────────────┘
-
-Physical Address
-```
+![Virtual Page Number가 Page Table을 거쳐 Physical Frame Number로 바뀌고 Offset은 그대로 유지되는 주소 변환](./images/virtual-memory-4.svg)
 
 페이지 자체의 위치는 바뀌지만 **페이지 내부에서의 위치인 Offset은 유지된다.**
 

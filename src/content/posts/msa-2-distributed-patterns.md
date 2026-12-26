@@ -897,11 +897,7 @@ Service가 자신의 Business 책임뿐 아니라 자신의 Data까지 독립적
 
 Microservice의 Application만 분리하고 모든 Service가 하나의 Database를 공유한다면 Service의 독립성이 제한될 수 있다.
 
-```text
-Order Service ─────┐
-Payment Service ───┼── Shared Database
-Inventory Service ─┘
-```
+![Order, Payment, Inventory Service가 Shared Database 하나에 묶여 있는 구조](./images/msa-2-distributed-patterns-3.svg)
 
 특정 Schema 변경이 여러 Service에 영향을 줄 수 있기 때문이다.
 
@@ -1085,13 +1081,7 @@ Service 간 직접적인 결합도가 낮다는 장점이 있지만 참여 Servi
 
 반대로 전체 Saga 흐름을 제어하는 Orchestrator를 둘 수도 있다.
 
-```text
-             ┌──> Order Service
-             │
-Orchestrator ├──> Inventory Service
-             │
-             └──> Payment Service
-```
+![Orchestrator가 Order, Inventory, Payment Service를 각각 호출하는 구조](./images/msa-2-distributed-patterns-4.svg)
 
 Orchestrator가 각 Service에 작업을 지시하고 결과에 따라 다음 작업이나 보상 작업을 결정한다.
 
@@ -1118,12 +1108,7 @@ Client가 각각의 Service 주소와 Port를 직접 알고 호출하는 구조�
 
 이때 외부 요청의 단일 진입점으로 API Gateway를 둘 수 있다.
 
-```text
-                 ┌─ Order Service
-Client ─ Gateway ├─ Inventory Service
-                 ├─ Payment Service
-                 └─ Member Service
-```
+![Client의 요청을 Gateway가 받아 Order, Inventory, Payment, Member Service로 나누어 보내는 구조](./images/msa-2-distributed-patterns-5.svg)
 
 Client는 Gateway 하나만 바라본다.
 
@@ -1264,41 +1249,11 @@ Service 간 통신 설계
 
 Service 사이의 통신을 설계하고 나면 사용하는 방식에 따라 서로 다른 문제가 나타난다.
 
-```text
-                 Service Communication
-                         │
-              ┌──────────┴──────────┐
-              │                     │
-         Synchronous           Asynchronous
-              │                     │
-              ▼                     ▼
-           Timeout                Event
-           Retry              Message Broker
-     Circuit Breaker              │
-          Fallback                 ├─ Outbox
-              │                    ├─ Idempotency
-              │                    └─ Eventual Consistency
-              │
-              └──────────┬─────────┘
-                         │
-                         ▼
-              Distributed System
-```
+![서비스 간 통신을 동기와 비동기로 나누고, 동기에는 Timeout, Retry, Circuit Breaker, Fallback을, 비동기에는 Event와 Message Broker, Outbox, Idempotency, Eventual Consistency를 쓰는 전체 그림](./images/msa-2-distributed-patterns-6.svg)
 
 Data 역시 Service별로 분리하면 별도의 설계 문제가 생긴다.
 
-```text
-Database per Service
-        ↓
-Local Transaction
-        ↓
-Distributed Transaction
-        ↓
-Saga
-   ┌──────────────┐
-   │              │
-Choreography  Orchestration
-```
+![Database per Service에서 Local Transaction, Distributed Transaction을 거쳐 Saga의 Choreography와 Orchestration으로 이어지는 흐름](./images/msa-2-distributed-patterns-7.svg)
 
 그리고 이 구조 전체를 실제 시스템으로 운영하려면 별도의 관점도 함께 필요하다.
 

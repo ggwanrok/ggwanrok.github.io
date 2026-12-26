@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 620" width="640" height="620" role="img" aria-label="Container Platform을 인프라, 클러스터와 런타임, 네트워크와 트래픽, 스토리지, 애플리케이션과 배포, 플랫폼 서비스 여섯 층으로 나누고 층마다 쓰는 도구를 적은 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="40" width="616" height="82" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="134" width="616" height="82" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="228" width="616" height="98" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="338" width="616" height="82" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="432" width="616" height="82" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="526" width="616" height="82" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="28" y="74" width="108" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="164" y="74" width="160" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="352" y="74" width="100" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="476" y="74" width="140" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="28" y="168" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="178" y="168" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="28" y="262" width="134" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="178" y="262" width="134" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="328" y="262" width="134" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="478" y="262" width="134" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="28" y="372" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="178" y="372" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="28" y="466" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="178" y="466" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="28" y="560" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="178" y="560" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="328" y="560" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="478" y="560" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M164 92L155 96.5L155 87.5Z" fill="#6b7280"/>
+<path d="M136 92 L157 92" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M352 92L343 96.5L343 87.5Z" fill="#6b7280"/>
+<path d="M324 92 L345 92" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M476 92L467 96.5L467 87.5Z" fill="#6b7280"/>
+<path d="M452 92 L469 92" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="320" y="26" font-size="16" font-weight="600" fill="#14181f" text-anchor="middle">Container Platform</text>
+<text x="26" y="63" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Infrastructure</text>
+<text x="82" y="97.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">OpenTofu</text>
+<text x="244" y="97.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Cloud Infrastructure</text>
+<text x="402" y="97.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Kubespray</text>
+<text x="546" y="96.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Kubernetes Cluster</text>
+<text x="26" y="157" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Cluster / Runtime</text>
+<text x="95" y="191.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Kubernetes</text>
+<text x="245" y="191.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">CRI-O</text>
+<text x="26" y="251" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Network / Traffic</text>
+<text x="95" y="293.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Calico</text>
+<text x="245" y="293.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">MetalLB</text>
+<text x="395" y="282.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Ingress NGINX</text>
+<text x="395" y="303.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Controller</text>
+<text x="545" y="293.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Istio</text>
+<text x="26" y="361" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Storage</text>
+<text x="95" y="395.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">NFS</text>
+<text x="245" y="395.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Rook / Ceph</text>
+<text x="26" y="455" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Application / Deployment</text>
+<text x="95" y="489.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Podman</text>
+<text x="245" y="489.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Helm</text>
+<text x="26" y="549" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Platform Service</text>
+<text x="95" y="583.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Harbor</text>
+<text x="245" y="583.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Vault</text>
+<text x="395" y="583.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Keycloak</text>
+<text x="545" y="583.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">MariaDB</text>
+</svg>

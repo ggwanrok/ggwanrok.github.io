@@ -847,28 +847,7 @@ CI/CD 외에도
 
 하지만 Cloud Native 환경에서는 서로 자연스럽게 연결된다.
 
-```text
-                Cloud
-                  │
-                  ▼
-        동적으로 변하는 Infrastructure
-                  │
-                  ▼
-            Cloud Native
-                  │
-       ┌──────────┼──────────┐
-       │          │          │
-       ▼          ▼          ▼
-      MSA     Container    DevOps
-       │          │          │
-       │          │          ▼
-       │          │        CI/CD
-       │          │
-       └──────────┴──────────┘
-                  │
-                  ▼
-       빠른 개발 · 배포 · 확장 · 복구
-```
+![Cloud에서 Cloud Native로, 다시 MSA, Container, DevOps와 CI/CD를 거쳐 빠른 개발, 배포, 확장, 복구로 이어지는 관계](./images/cloud-native-basics-13.svg)
 
 각각의 역할을 한 문장으로 정리하면 다음과 같다.
 

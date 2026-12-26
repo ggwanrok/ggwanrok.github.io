@@ -9,21 +9,7 @@ description: "Proxy Pattern과 AOP, Spring이 Bean 앞에 Proxy를 세우는 구
 
 Spring에서는 개발자가 객체를 직접 생성하고 연결하는 것이 아니라 IoC Container가 Bean을 생성하고 의존 관계를 구성한다.
 
-```text
-Spring IoC Container
-
-┌──────────────────────────────┐
-│                              │
-│  UserController Bean         │
-│          │                   │
-│          ▼                   │
-│  UserService Bean            │
-│          │                   │
-│          ▼                   │
-│  UserRepository Bean         │
-│                              │
-└──────────────────────────────┘
-```
+![Spring IoC Container 안에서 UserController, UserService, UserRepository Bean이 차례로 의존하는 구조](./images/spring-boot-4-proxy-aop-1.svg)
 
 그런데 Spring은 Bean을 단순히 생성하고 보관하는 것에서 끝나지 않는다.
 
@@ -166,13 +152,7 @@ RealSubject
 
 그래서 전형적인 Proxy Pattern에서는 같은 Interface를 구현한다.
 
-```text
-             Subject
-                ▲
-        ┌───────┴───────┐
-        │               │
-      Proxy         RealSubject
-```
+![Proxy와 RealSubject가 같은 Subject를 따르는 구조](./images/spring-boot-4-proxy-aop-2.svg)
 
 코드로 보면 다음과 같다.
 
@@ -446,22 +426,7 @@ public UserController(
 
 실제로 Container에서 전달받는 객체는 우리가 등록한 Proxy일 수 있다.
 
-```text
-Spring IoC Container
-
-UserService Bean
-       │
-       ▼
-┌─────────────────────┐
-│ UserServiceProxy    │
-│                     │
-│   ┌─────────────┐   │
-│   │ UserService │   │
-│   │   Target    │   │
-│   └─────────────┘   │
-│                     │
-└─────────────────────┘
-```
+![Spring IoC Container의 UserService Bean 자리에 UserServiceProxy가 있고 그 안에 실제 UserService Target이 들어 있는 구조](./images/spring-boot-4-proxy-aop-3.svg)
 
 
 **Container에서 다른 객체에게 제공되는 Bean Reference가 Proxy일 수 있다.**
@@ -594,15 +559,7 @@ JDK Dynamic Proxy는 **Interface를 기준으로 Proxy 객체를 생성하는 �
 
 다음 구조를 보자.
 
-```text
-              UserService
-              Interface
-              ▲       ▲
-              │       │
-              │       │
-UserServiceImpl      JDK Proxy
-    Target
-```
+![UserServiceImpl인 Target과 JDK Proxy가 같은 UserService Interface를 구현하는 구조](./images/spring-boot-4-proxy-aop-4.svg)
 
 Target과 Proxy가 서로 상속 관계인 것은 아니다.
 
@@ -783,16 +740,7 @@ UserService Proxy
 
 JDK Dynamic Proxy와 비교하면 차이가 분명해진다.
 
-```text
-JDK Dynamic Proxy
-
-Interface
-   ▲       ▲
-   │       │
-Target   Proxy
-
-→ 같은 Interface 구현
-```
+![JDK Dynamic Proxy에서 Target과 Proxy가 같은 Interface를 구현하는 구조](./images/spring-boot-4-proxy-aop-5.svg)
 
 ```text
 CGLIB Proxy
@@ -1048,19 +996,7 @@ Performance Measurement
 
 이러한 기능은 한 Class에만 속하지 않고 여러 비즈니스 영역을 가로질러 등장한다.
 
-```text
-                Logging
-                   │
-       ┌───────────┼───────────┐
-       ▼           ▼           ▼
-
-UserService   OrderService   PaymentService
-
-       ▲           ▲           ▲
-       └───────────┼───────────┘
-                   │
-              Transaction
-```
+![Logging과 Transaction이 UserService, OrderService, PaymentService 모두에 걸쳐 적용되는 구조](./images/spring-boot-4-proxy-aop-6.svg)
 
 이를 **횡단 관심사(Cross-Cutting Concern)**라고 한다. AOP는 이런 공통 관심사를 별도의 모듈로 분리하여 핵심 비즈니스 코드와 분리하는 방식이다.
 
@@ -1100,14 +1036,7 @@ OOP만으로도 해결할 수는 있지만 공통 코드가 여러 객체에 흩
 
 AOP는 이 횡단 관심사를 별도로 분리한다.
 
-```text
-          Logging Aspect
-                │
-      ┌─────────┼─────────┐
-      ▼         ▼         ▼
-
- UserService OrderService PaymentService
-```
+![Logging Aspect 하나가 UserService, OrderService, PaymentService에 적용되는 구조](./images/spring-boot-4-proxy-aop-7.svg)
 
 따라서
 
@@ -1802,11 +1731,7 @@ public void after(
 
 `@After`는 정상적으로 Return했든 예외가 발생했든 최종적으로 실행되는 성격이다.
 
-```text
-Target 성공 ──┐
-              ├─▶ @After
-Target 예외 ──┘
-```
+![Target이 성공하든 예외가 나든 @After가 실행되는 흐름](./images/spring-boot-4-proxy-aop-8.svg)
 
 `finally`와 비슷한 느낌으로 이해할 수 있다.
 
@@ -2081,18 +2006,7 @@ UserService Bean
 
 AOP가 적용되면 호출 구조는
 
-```text
-Spring IoC Container
-
-┌───────────────────────────────┐
-│                               │
-│   UserService Proxy           │
-│          │                    │
-│          ▼                    │
-│   UserService Target          │
-│                               │
-└───────────────────────────────┘
-```
+![Spring IoC Container 안에서 UserService Proxy가 UserService Target을 부르는 구조](./images/spring-boot-4-proxy-aop-9.svg)
 
 가 된다.
 
@@ -2387,26 +2301,7 @@ Proxy
 
 지금까지 배운 Spring의 흐름에 Proxy까지 추가하면 다음과 같이 볼 수 있다.
 
-```text
-                 Spring IoC Container
-
-┌────────────────────────────────────────┐
-│                                        │
-│  Controller Bean                       │
-│       │                                │
-│       ▼                                │
-│  Service Proxy                         │
-│       │                                │
-│       ├─ Advice                        │
-│       │                                │
-│       ▼                                │
-│  Service Target                        │
-│       │                                │
-│       ▼                                │
-│  Repository Bean                       │
-│                                        │
-└────────────────────────────────────────┘
-```
+![Spring IoC Container 안에서 Controller Bean, Service Proxy, Service Target, Repository Bean 순서로 호출되고 Service Proxy가 Advice를 실행하는 구조](./images/spring-boot-4-proxy-aop-10.svg)
 
 HTTP Request 흐름으로 보면
 

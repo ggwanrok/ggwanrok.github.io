@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 120" width="360" height="120" role="img" aria-label="Transaction A와 Transaction B가 같은 데이터에 접근하는 상황" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="70" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="238" y="41" width="110" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M152 31 L195 31 L195 60 L238 60" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M152 89 L195 89 L195 60 L238 60" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="82" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Transaction A</text>
+<text x="82" y="94.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Transaction B</text>
+<text x="293" y="65.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">같은 데이터</text>
+</svg>

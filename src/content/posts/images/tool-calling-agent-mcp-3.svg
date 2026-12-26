@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 472" width="600" height="472" role="img" aria-label="사용자 요청이 Controller, Service, ChatClient와 Advisor Chain을 거쳐 LLM에 가고, Tool이 필요하면 Local, Search, MCP Tool을 실행한 뒤 LLM이 다시 판단해 최종 응답을 만드는 전체 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="86" width="576" height="88" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="280" width="576" height="88" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="12" width="90" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="146" y="12" width="120" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="12" width="110" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="464" y="12" width="124" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="30" y="120" width="170" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="215" y="120" width="170" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="400" y="120" width="170" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="220" y="206" width="160" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="30" y="314" width="170" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="215" y="314" width="170" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="400" y="314" width="170" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="404" width="150" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="212" y="404" width="176" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="438" y="404" width="150" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M146 31L137 35.5L137 26.5Z" fill="#6b7280"/>
+<path d="M102 31 L139 31" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M310 31L301 35.5L301 26.5Z" fill="#6b7280"/>
+<path d="M266 31 L303 31" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M464 31L455 35.5L455 26.5Z" fill="#6b7280"/>
+<path d="M420 31 L457 31" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M526 86L521.5 77L530.5 77Z" fill="#6b7280"/>
+<path d="M526 50 L526 79" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M300 206L295.5 197L304.5 197Z" fill="#6b7280"/>
+<path d="M300 174 L300 199" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M300 280L295.5 271L304.5 271Z" fill="#6b7280"/>
+<path d="M300 244 L300 273" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M87 404L82.5 395L91.5 395Z" fill="#6b7280"/>
+<path d="M87 368 L87 397" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M212 432L203 436.5L203 427.5Z" fill="#6b7280"/>
+<path d="M162 432 L205 432" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M438 432L429 436.5L429 427.5Z" fill="#6b7280"/>
+<path d="M388 432 L431 432" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="57" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">User</text>
+<text x="206" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Controller</text>
+<text x="365" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Service</text>
+<text x="526" y="36.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">ChatClient</text>
+<text x="26" y="109" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Advisor Chain</text>
+<text x="115" y="144.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Safety</text>
+<text x="300" y="144.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Memory</text>
+<text x="485" y="144.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">RAG</text>
+<text x="300" y="230.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">LLM</text>
+<text x="26" y="303" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Tool이 필요한가?</text>
+<text x="115" y="338.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Local Tool</text>
+<text x="300" y="338.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Search Tool</text>
+<text x="485" y="338.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">MCP Tool</text>
+<text x="87" y="437.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Tool Result</text>
+<text x="300" y="428.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">LLM 재판단</text>
+<text x="300" y="447.18" font-size="13" fill="#3f5a9e" text-anchor="middle">필요하면 반복</text>
+<text x="513" y="437.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">최종 Response</text>
+</svg>

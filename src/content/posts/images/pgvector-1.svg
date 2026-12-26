@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 238" width="340" height="238" role="img" aria-label="전체 벡터 공간을 구역 A, B, C, D로 나누고 벡터가 각 구역에 흩어져 있는 모습" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="316" height="214" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="28" y="46" width="138" height="78" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="174" y="46" width="138" height="78" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="28" y="132" width="138" height="78" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="174" y="132" width="138" height="78" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<circle cx="67" cy="98" r="5" fill="#8fa7dd"/>
+<circle cx="97" cy="98" r="5" fill="#8fa7dd"/>
+<circle cx="127" cy="98" r="5" fill="#8fa7dd"/>
+<circle cx="213" cy="98" r="5" fill="#8fa7dd"/>
+<circle cx="273" cy="98" r="5" fill="#8fa7dd"/>
+<circle cx="67" cy="184" r="5" fill="#8fa7dd"/>
+<circle cx="127" cy="184" r="5" fill="#8fa7dd"/>
+<circle cx="213" cy="184" r="5" fill="#8fa7dd"/>
+<circle cx="243" cy="184" r="5" fill="#8fa7dd"/>
+<circle cx="273" cy="184" r="5" fill="#8fa7dd"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">전체 벡터 공간</text>
+<text x="97" y="69" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">구역 A</text>
+<text x="243" y="69" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">구역 B</text>
+<text x="97" y="155" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">구역 C</text>
+<text x="243" y="155" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">구역 D</text>
+</svg>

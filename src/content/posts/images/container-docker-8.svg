@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 190" width="330" height="190" role="img" aria-label="물리 서버 위의 Hypervisor가 VM 세 대를 나누어 실행하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="85" y="12" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="85" y="76" width="160" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="15" y="140" width="90" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="120" y="140" width="90" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="225" y="140" width="90" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M165 76L160.5 67L169.5 67Z" fill="#6b7280"/>
+<path d="M165 50 L165 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M165 114 L165 127 L60 127 L60 140" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M165 114 L165 140" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M165 114 L165 127 L270 127 L270 140" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="165" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Physical Server</text>
+<text x="165" y="100.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Hypervisor</text>
+<text x="60" y="164.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">VM 1</text>
+<text x="165" y="164.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">VM 2</text>
+<text x="270" y="164.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">VM 3</text>
+</svg>

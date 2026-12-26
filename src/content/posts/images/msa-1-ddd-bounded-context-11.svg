@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 246" width="560" height="246" role="img" aria-label="Order Context의 Customer는 주문을 생성한 사용자이고 Delivery Context의 Customer는 상품을 전달받는 대상인 모습" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="256" height="222" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="292" y="12" width="256" height="222" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="30" y="46" width="220" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="30" y="88" width="220" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="30" y="174" width="220" height="50" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="310" y="46" width="220" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="88" width="220" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="130" width="220" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="310" y="174" width="220" height="50" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Order Context</text>
+<text x="140" y="68.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Order</text>
+<text x="140" y="110.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">OrderItem</text>
+<text x="140" y="195.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Customer</text>
+<text x="140" y="214.18" font-size="13" fill="#3f5a9e" text-anchor="middle">주문을 생성한 사용자</text>
+<text x="306" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Delivery Context</text>
+<text x="420" y="68.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Delivery</text>
+<text x="420" y="110.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Receiver</text>
+<text x="420" y="152.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Address</text>
+<text x="420" y="195.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Customer</text>
+<text x="420" y="214.18" font-size="13" fill="#3f5a9e" text-anchor="middle">상품을 전달받는 대상</text>
+</svg>

@@ -49,14 +49,7 @@ Container는 애플리케이션과 실행에 필요한 환경을 **격리된 하
 
 Hypervisor 기반 VM은 하나의 물리 서버를 여러 개의 가상 서버처럼 사용할 수 있도록 만든다.
 
-```text
-Physical Server
-      ↓
-Hypervisor
-      ↓
- ┌────┼────┐
-VM 1  VM 2  VM 3
-```
+![물리 서버 위의 Hypervisor가 VM 세 대를 나누어 실행하는 구조](./images/container-docker-8.svg)
 
 즉,
 
@@ -434,11 +427,7 @@ Container
 
 하나의 Image에서는 여러 개의 Container를 만들 수도 있다.
 
-```text
-               ┌─ Container A
-Docker Image ──┼─ Container B
-               └─ Container C
-```
+![Docker Image 하나로 Container A, B, C를 만드는 관계](./images/container-docker-9.svg)
 
 그런데 여기서 중요한 질문이 하나 생긴다.
 
@@ -452,19 +441,7 @@ Docker Image ──┼─ Container B
 
 Docker Image는 하나의 거대한 덩어리라기보다 여러 개의 **Read Only Layer**가 쌓여 만들어진 구조에 가깝다.
 
-```text
-Docker Image
-
-┌─────────────────┐
-│ Application     │
-├─────────────────┤
-│ Runtime / Lib   │
-├─────────────────┤
-│ Base Image      │
-└─────────────────┘
-
-      Read Only
-```
+![Application, Runtime과 Lib, Base Image가 쌓인 읽기 전용 Docker Image](./images/container-docker-10.svg)
 
 예를 들어
 
@@ -480,15 +457,7 @@ COPY index.html /var/www/html/
 
 개념적으로
 
-```text
-┌────────────────────┐
-│ index.html         │ ← COPY
-├────────────────────┤
-│ nginx 관련 변경      │ ← RUN
-├────────────────────┤
-│ Ubuntu Base Layer  │ ← FROM
-└────────────────────┘
-```
+![Dockerfile의 FROM, RUN, COPY가 각각 만든 Layer가 아래에서부터 쌓인 모습](./images/container-docker-11.svg)
 
 와 같이 변경 내용이 Layer 형태로 쌓인다.
 
@@ -514,20 +483,7 @@ Image 자체의 Layer는 기본적으로 Read Only다.
 
 하지만 Image로 Container를 만들면 가장 위에 **Container만의 Writable Layer**가 추가된다.
 
-```text
-Container
-
-┌─────────────────────┐
-│ Writable Layer      │ ← Container 변경사항
-├─────────────────────┤
-│ Application Layer   │
-├─────────────────────┤
-│ Library Layer       │
-├─────────────────────┤
-│ Base Image Layer    │
-└─────────────────────┘
-        Read Only
-```
+![읽기 전용 Image Layer 세 개 위에 Container의 쓰기 가능한 Layer가 하나 올라간 모습](./images/container-docker-12.svg)
 
 그래서 Container 안에서
 

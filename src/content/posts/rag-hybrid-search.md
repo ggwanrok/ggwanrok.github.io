@@ -140,17 +140,7 @@ Keyword Search
 
 Vector Search와 Keyword Search를 함께 사용하는 방식이 Hybrid Search다.
 
-```text
-                 Query
-                   │
-        ┌──────────┴──────────┐
-        ↓                     ↓
-  Keyword Search        Vector Search
-        │                     │
-        └──────────┬──────────┘
-                   ↓
-                결과 통합
-```
+![Query 하나로 Keyword Search와 Vector Search를 함께 실행하고 결과를 통합하는 흐름](./images/rag-hybrid-search-1.svg)
 
 예를 들어 다음 질문은 두 가지 특성을 모두 포함한다.
 
@@ -407,19 +397,7 @@ Rewrite는 검색 성능을 높일 수 있지만 원래 질문의 의미를 바�
 
 각 Query가 서로 다른 문서를 찾을 수 있으므로 하나의 표현에 의존하는 것보다 관련 근거를 놓칠 가능성이 줄어든다.
 
-```text
-              질문
-               ↓
-            MultiQuery
-          ┌─────┼─────┐
-          ↓     ↓     ↓
-        Query  Query  Query
-          ↓     ↓     ↓
-        검색   검색   검색
-          └─────┼─────┘
-                ↓
-             결과 통합
-```
+![질문을 MultiQuery가 Query 세 개로 만들어 각각 검색한 뒤 결과를 하나로 통합하는 흐름](./images/rag-hybrid-search-2.svg)
 
 Multi-Query는 Recall을 높일 수 있지만 검색 횟수가 늘어난다.
 

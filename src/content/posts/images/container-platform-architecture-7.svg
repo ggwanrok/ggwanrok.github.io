@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 162" width="360" height="162" role="img" aria-label="Node A, B, C가 같은 NFS Storage를 함께 쓰는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="110" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="62" width="110" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="12" y="112" width="110" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M210 63v38a69 9 0 0 0 138 0v-38" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/><ellipse cx="279" cy="63" rx="69" ry="9" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M210 82L201 86.5L201 77.5Z" fill="#6b7280"/>
+<path d="M122 31 L166 31 L166 82 L203 82" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M210 82L201 86.5L201 77.5Z" fill="#6b7280"/>
+<path d="M122 81 L166 81 L166 82 L203 82" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M210 82L201 86.5L201 77.5Z" fill="#6b7280"/>
+<path d="M122 131 L166 131 L166 82 L203 82" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="67" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Node A</text>
+<text x="67" y="86.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Node B</text>
+<text x="67" y="136.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Node C</text>
+<text x="279" y="94.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">NFS Storage</text>
+</svg>

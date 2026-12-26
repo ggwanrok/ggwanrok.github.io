@@ -134,18 +134,7 @@ Docker가 Linux에서 사용하는 대표적인 Storage 구조 중 하나가 `ov
 
 OverlayFS의 핵심은 여러 File System Layer를 하나의 File System처럼 보여주는 것이다.
 
-```text
-                Container
-                    │
-                read / write
-                    ▼
-                 Merged
-                    │
-                OverlayFS
-               /         \
-          UpperDir       LowerDir
-             RW             RO
-```
+![Container가 읽고 쓰는 Merged를 OverlayFS가 쓰기 가능한 UpperDir과 읽기 전용 LowerDir로 구성하는 구조](./images/container-internals-1.svg)
 
 `LowerDir`에는 Image의 Read-Only Layer가 놓이고, `UpperDir`에는 Container가 실행된 이후 발생한 변경 결과가 저장된다.
 
@@ -350,16 +339,7 @@ Container의 Network가 Host와 분리되었으니 **Host나 다른 Container와
 
 Docker는 한쪽을 Container의 Network Namespace 안으로 넣어 `eth0`로 사용하고, 반대쪽은 Host Network Namespace에 남긴다.
 
-```text
-┌─────────────────────────┐        ┌─────────────────────────┐
-│ Container Network NS    │        │ Host Network NS         │
-│                         │        │                         │
-│        eth0             │◀══════▶│       vethXXXX          │
-│   172.18.0.2            │ veth   │           │             │
-│                         │ pair   │           ▼             │
-└─────────────────────────┘        │      Linux Bridge       │
-                                   └─────────────────────────┘
-```
+![Container Network Namespace의 eth0과 Host Network Namespace의 vethXXXX가 veth pair로 이어지고 Linux Bridge에 연결되는 구조](./images/container-internals-2.svg)
 
 Container가 `eth0`를 통해 Packet을 보내면 veth pair의 반대편인 Host의 veth로 전달된다.
 
@@ -474,21 +454,7 @@ Container A NS                  Container B NS
 
 Linux Bridge는 여러 Network Interface를 연결하는 가상의 Switch와 비슷하다.
 
-```text
-┌─────────────────┐                  ┌─────────────────┐
-│ Container A NS  │                  │ Container B NS  │
-│                 │                  │                 │
-│ 172.18.0.2      │                  │ 172.18.0.3      │
-│     eth0        │                  │     eth0        │
-└──────┬──────────┘                  └──────┬──────────┘
-       ║                                    ║
-       ║ veth pair                          ║ veth pair
-       ║                                    ║
-     vethA                                vethB
-       │                                    │
-       └────────── Linux Bridge ────────────┘
-                     Host NS
-```
+![Container A와 B의 eth0이 각각 veth pair로 Host의 vethA, vethB에 이어지고 둘이 Linux Bridge로 연결되는 구조](./images/container-internals-3.svg)
 
 Container A가 Container B로 Packet을 보내면 다음 경로를 거친다.
 
@@ -879,18 +845,7 @@ Network 관점에서는 독립된 Network Namespace를 만들고 veth와 Bridge�
 
 하지만 내부까지 내려가보면 Container마다 Kernel이 하나씩 존재하는 것이 아니다.
 
-```text
-                    Linux Kernel
-                         │
-          ┌──────────────┼──────────────┐
-          │              │              │
-       Process         Process         Process
-          │              │              │
-       RootFS          RootFS          RootFS
-       Namespace       Namespace       Namespace
-       Cgroup          Cgroup          Cgroup
-       Network         Network         Network
-```
+![하나의 Linux Kernel 위에서 세 Process가 저마다 RootFS, Namespace, Cgroup, Network로 격리되는 구조](./images/container-internals-4.svg)
 
 하나의 Linux Kernel이 각각의 Process에게 서로 다른 File System과 Process View, Network, Resource 경계를 제공한다.
 

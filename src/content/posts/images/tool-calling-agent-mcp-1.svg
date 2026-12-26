@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 288" width="460" height="288" role="img" aria-label="Tool을 실행할 때 모델이 정한 Tool Argument의 orderId와 서버가 전달한 ToolContext의 userId가 함께 OrderService로 들어가는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="150" y="12" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="84" width="200" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="240" y="84" width="200" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="20" y="166" width="200" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="240" y="166" width="200" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="150" y="238" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M230 50 L230 67 L120 67 L120 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 50 L230 67 L340 67 L340 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M120 140 L120 166" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M340 140 L340 166" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 238L225.5 229L234.5 229Z" fill="#6b7280"/>
+<path d="M120 204 L120 221 L230 221 L230 231" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 238L225.5 229L234.5 229Z" fill="#6b7280"/>
+<path d="M340 204 L340 221 L230 221 L230 231" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="230" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Tool 실행</text>
+<text x="120" y="108.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Tool Argument</text>
+<text x="120" y="127.18" font-size="13" fill="#3f5a9e" text-anchor="middle">모델이 결정</text>
+<text x="340" y="108.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">ToolContext</text>
+<text x="340" y="127.18" font-size="13" fill="#3f5a9e" text-anchor="middle">서버가 전달</text>
+<text x="120" y="190.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">orderId = 12345</text>
+<text x="340" y="190.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">userId = user1</text>
+<text x="230" y="262.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">OrderService</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 250" width="460" height="250" role="img" aria-label="하나의 Linux Kernel 위에서 세 Process가 저마다 RootFS, Namespace, Cgroup, Network로 격리되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="140" y="12" width="180" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="15" y="84" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="165" y="84" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="315" y="84" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="15" y="146" width="130" height="92" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="165" y="146" width="130" height="92" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="315" y="146" width="130" height="92" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<path d="M230 50 L230 67 L80 67 L80 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 50 L230 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 50 L230 67 L380 67 L380 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M80 122 L80 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M230 122 L230 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M380 122 L380 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="230" y="36.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Linux Kernel</text>
+<text x="80" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Process</text>
+<text x="230" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Process</text>
+<text x="380" y="108.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Process</text>
+<text x="80" y="167.64" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">RootFS</text>
+<text x="80" y="187.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Namespace</text>
+<text x="80" y="206.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Cgroup</text>
+<text x="80" y="226.44" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Network</text>
+<text x="230" y="167.64" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">RootFS</text>
+<text x="230" y="187.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Namespace</text>
+<text x="230" y="206.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Cgroup</text>
+<text x="230" y="226.44" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Network</text>
+<text x="380" y="167.64" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">RootFS</text>
+<text x="380" y="187.24" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Namespace</text>
+<text x="380" y="206.84" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Cgroup</text>
+<text x="380" y="226.44" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Network</text>
+</svg>

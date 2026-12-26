@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 308" width="520" height="308" role="img" aria-label="Container A와 B의 eth0이 각각 veth pair로 Host의 vethA, vethB에 이어지고 둘이 Linux Bridge로 연결되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="12" width="200" height="100" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="308" y="12" width="200" height="100" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="12" y="166" width="496" height="130" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<rect x="42" y="44" width="140" height="54" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="338" y="44" width="140" height="54" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="42" y="184" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="338" y="184" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="190" y="240" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M112 98 L112 184" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M408 98 L408 184" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M112 222 L112 259 L190 259" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M408 222 L408 259 L330 259" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="26" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Container A NS</text>
+<text x="112" y="67.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">eth0</text>
+<text x="112" y="86.18" font-size="13" fill="#3f5a9e" text-anchor="middle">172.18.0.2</text>
+<text x="322" y="35" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Container B NS</text>
+<text x="408" y="67.3" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">eth0</text>
+<text x="408" y="86.18" font-size="13" fill="#3f5a9e" text-anchor="middle">172.18.0.3</text>
+<text x="112" y="208.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">vethA</text>
+<text x="408" y="208.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">vethB</text>
+<rect x="80.5875" y="130" width="62.825" height="18" fill="#ffffff"/>
+<text x="112" y="143.5" font-size="13" fill="#4b5563" text-anchor="middle">veth pair</text>
+<rect x="376.587" y="130" width="62.825" height="18" fill="#ffffff"/>
+<text x="408" y="143.5" font-size="13" fill="#4b5563" text-anchor="middle">veth pair</text>
+<text x="260" y="264.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Linux Bridge</text>
+<text x="260" y="206" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Host NS</text>
+</svg>

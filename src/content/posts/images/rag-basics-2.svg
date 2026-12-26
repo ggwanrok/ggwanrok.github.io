@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 206" width="360" height="206" role="img" aria-label="Query 하나로 Keyword Search와 Vector Search를 함께 실행하고 결과를 통합하는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="115" y="12" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="20" y="84" width="150" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="190" y="84" width="150" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="115" y="156" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M95 84L90.5 75L99.5 75Z" fill="#6b7280"/>
+<path d="M180 50 L180 67 L95 67 L95 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M265 84L260.5 75L269.5 75Z" fill="#6b7280"/>
+<path d="M180 50 L180 67 L265 67 L265 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 156L175.5 147L184.5 147Z" fill="#6b7280"/>
+<path d="M95 122 L95 139 L180 139 L180 149" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 156L175.5 147L184.5 147Z" fill="#6b7280"/>
+<path d="M265 122 L265 139 L180 139 L180 149" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="180" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Query</text>
+<text x="95" y="108.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Keyword Search</text>
+<text x="265" y="108.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Vector Search</text>
+<text x="180" y="180.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">결과 통합</text>
+</svg>

@@ -675,11 +675,7 @@ T₂ → T₁
 
 전체 그래프는 다음과 같다.
 
-```text
-T₁ → T₂
-↑     ↓
-└─────┘
-```
+![T1에서 T2로, T2에서 다시 T1로 이어지는 순환](./images/isolation-and-concurrency-1.svg)
 
 사이클이 존재한다.
 

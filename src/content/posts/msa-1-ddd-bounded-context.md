@@ -9,22 +9,7 @@ description: "Domain을 나누고 Bounded Context를 찾아 Microservice 후보�
 
 Microservice Architecture를 처음 접하면 하나의 Application을 여러 Service로 나누는 모습을 먼저 떠올리게 된다.
 
-```text
-Monolith
-
-┌─────────────────────────────┐
-│ 회원 │ 주문 │ 결제 │ 배송 │
-└─────────────────────────────┘
-
-            ↓
-
-Microservices
-
-회원 Service
-주문 Service
-결제 Service
-배송 Service
-```
+![회원, 주문, 결제, 배송이 한 덩어리인 Monolith를 네 개의 Service로 나눈 Microservices로 바꾸는 모습](./images/msa-1-ddd-bounded-context-10.svg)
 
 문제는 **무엇을 기준으로 나눌 것인가**다.
 
@@ -194,30 +179,7 @@ Ubiquitous Language의 목적은 단순한 용어 통일이 아니다.
 
 이 경계가 **Bounded Context**다.
 
-```text
-┌──────── Order Context ────────┐
-
-Order
-Customer
-OrderItem
-
-Customer
-→ 주문을 생성한 사용자
-
-└──────────────────────────────┘
-
-
-┌────── Delivery Context ───────┐
-
-Delivery
-Receiver
-Address
-
-Customer
-→ 상품을 전달받는 대상
-
-└──────────────────────────────┘
-```
+![Order Context의 Customer는 주문을 생성한 사용자이고 Delivery Context의 Customer는 상품을 전달받는 대상인 모습](./images/msa-1-ddd-bounded-context-11.svg)
 
 Bounded Context는 단순한 Package나 Directory 경계가 아니다.
 

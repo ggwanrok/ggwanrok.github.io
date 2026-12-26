@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 118" width="560" height="118" role="img" aria-label="입력 데이터를 수치형과 범주형으로 나누어 처리한 뒤 모델에 합쳐 예측하는 흐름" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="12" y="40" width="110" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="170" y="12" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="170" y="68" width="130" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<rect x="348" y="40" width="80" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="468" y="40" width="80" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<path d="M170 31L161 35.5L161 26.5Z" fill="#6b7280"/>
+<path d="M122 59 L146 59 L146 31 L163 31" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M170 87L161 91.5L161 82.5Z" fill="#6b7280"/>
+<path d="M122 59 L146 59 L146 87 L163 87" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M348 59L339 63.5L339 54.5Z" fill="#6b7280"/>
+<path d="M300 31 L324 31 L324 59 L341 59" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M348 59L339 63.5L339 54.5Z" fill="#6b7280"/>
+<path d="M300 87 L324 87 L324 59 L341 59" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M468 59L459 63.5L459 54.5Z" fill="#6b7280"/>
+<path d="M428 59 L461 59" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="67" y="64.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">입력 데이터</text>
+<text x="235" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">수치형 처리</text>
+<text x="235" y="92.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">범주형 처리</text>
+<text x="388" y="64.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">모델</text>
+<text x="508" y="64.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">예측</text>
+</svg>
