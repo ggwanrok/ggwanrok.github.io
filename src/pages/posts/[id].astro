@@ -16,6 +16,8 @@ const siblings = inSeries(post.data.series);
 const at = siblings.findIndex((p) => p.id === post.id);
 const prev = siblings[at - 1];
 const next = siblings[at + 1];
+// 왼쪽 목록은 번호가 따로 있으니 "Kubernetes Resource 관리 5 - " 같은 되풀이되는 앞말을 뺀다.
+const short = (title: string) => title.replace(/^.+ \d+ - /, '');
 ---
 <Base title={post.data.title} description={post.data.description} type="article">
   <div class:list={['post', { alone: siblings.length < 2 }]}>
@@ -24,7 +26,7 @@ const next = siblings[at + 1];
         <a class="side-name" href={`/?series=${post.data.series}`}>{name}</a>
         <ol>
           {siblings.map((p, i) => (
-            <li><a href={`/posts/${p.id}/`} aria-current={p.id === post.id ? 'page' : undefined}><span class="num">{i + 1}</span><span>{p.data.title}</span></a></li>
+            <li><a href={`/posts/${p.id}/`} aria-current={p.id === post.id ? 'page' : undefined}><span class="num">{i + 1}</span><span>{short(p.data.title)}</span></a></li>
           ))}
         </ol>
       </nav>
