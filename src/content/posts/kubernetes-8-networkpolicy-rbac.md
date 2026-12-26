@@ -42,6 +42,16 @@ spec:
   - **namespace**에 **purpose: production 의 label**이 부여되어 있는 상태일 때,
   - tcp 연결을 통해서 80 포트로 접근할 수 있다.
 
+먼저 접근을 받을 파드를 `app=web` 라벨로 만들고 IP를 확인해 둔다. 앞의 편에서 만든 `secloudit-pod`가 남아 있다면 이름이 겹치므로 지우고 시작한다.
+
+```bash
+$ kubectl delete pod secloudit-pod --ignore-not-found --namespace default
+$ kubectl run secloudit-pod --image=nginx --port=80 --labels=app=web --namespace default
+$ kubectl get pod secloudit-pod -o wide --namespace default
+```
+
+그다음 접근할 쪽의 네임스페이스를 두 개 만든다.
+
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl create ns dev
 namespace/dev created
@@ -53,7 +63,7 @@ ubuntu@mgr-cluster1:~/20251202$ kubectl label ns dev purpose=development
 namespace/dev labeled
 ```
 
-네임스페이스를 만들어준 뒤에 각 네임스페이스에 pair 형태의 label을 부여해주고 위의 yaml 파일을 배포해준다.
+네임스페이스를 만들어준 뒤에 각 네임스페이스에 pair 형태의 label을 부여해주고 위의 yaml 파일을 배포해준다. 아래에서 요청을 보내는 `10.233.71.30`은 앞에서 만든 `app=web` 파드의 IP다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl run secloudit-pod-test-web --rm -it  --image centos:7  -n dev -- /bin/bash

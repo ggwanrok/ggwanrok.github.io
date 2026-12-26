@@ -117,7 +117,7 @@ Generation
 
 ## Spring AI로 구현하는 기본 RAG
 
-Spring AI는 RAG를 구성하는 요소들을 Spring 애플리케이션에서 사용할 수 있도록 추상화한다.
+Spring AI는 RAG를 구성하는 요소들을 Spring 애플리케이션에서 사용할 수 있도록 추상화한다. 이 글의 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이다.
 
 ```text
 문서 읽기       	→ DocumentReader

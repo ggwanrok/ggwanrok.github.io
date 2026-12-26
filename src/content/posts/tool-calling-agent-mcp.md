@@ -99,7 +99,7 @@ Application
 
 ### Tool 정의
 
-Spring AI에서는 일반 Java Method에 `@Tool`을 붙여 모델이 사용할 수 있는 기능으로 노출할 수 있다.
+Spring AI에서는 일반 Java Method에 `@Tool`을 붙여 모델이 사용할 수 있는 기능으로 노출할 수 있다. 이 글의 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이다.
 
 ```java
 @Component
@@ -1031,10 +1031,12 @@ ChatClient mcpChatClient(
 ) {
 
     return builder
-        .defaultToolCallbacks(mcpTools)
+        .defaultTools(mcpTools)
         .build();
 }
 ```
+
+1.x에서는 `defaultToolCallbacks()`로 넘겼다. 이 메서드는 2.0.0에서 더 이상 권장되지 않으며 `defaultTools()`가 그 역할을 맡는다.
 
 앞에서 살펴본 `ToolCallback`이 여기서 다시 의미를 가진다.
 
@@ -1324,7 +1326,7 @@ Memory
 
 순서라면 위험한 요청을 먼저 걸러낼 수 있다. 반대로 Memory → Safety라면 이후 요청을 차단하더라도 이미 Memory에 기록된 뒤일 수 있다. Spring AI에서는 `order` 값으로 Advisor의 순서를 정할 수 있다. 코드에 적은 차례가 아니라 `order`가 순서를 정한다.
 
-`order`를 정하지 않으면 Advisor마다 정해진 기본값을 쓴다. Spring AI 1.0.0과 2.1.1 소스 기준으로 `MessageChatMemoryAdvisor`의 기본값은 가장 앞 순서인 `Ordered.HIGHEST_PRECEDENCE`에 가깝고(각각 `+ 1000`, `+ 200`), `QuestionAnswerAdvisor`와 `SafeGuardAdvisor`의 기본값은 0이다. 따라서 Memory를 기본값으로 두고 Safety에 0이나 100을 주면 Memory가 먼저 실행된다. Safety를 앞에 두려면 Memory의 기본값보다 작은 값을 준다.
+`order`를 정하지 않으면 Advisor마다 정해진 기본값을 쓴다. Spring AI 2.0.0 소스 기준으로 `MessageChatMemoryAdvisor`의 기본값은 가장 앞 순서에 가까운 `Ordered.HIGHEST_PRECEDENCE + 200`이고, `QuestionAnswerAdvisor`와 `SafeGuardAdvisor`의 기본값은 0이다. 따라서 Memory를 기본값으로 두고 Safety에 0이나 100을 주면 Memory가 먼저 실행된다. Safety를 앞에 두려면 Memory의 기본값보다 작은 값을 준다.
 
 | Advisor | order |
 | --- | --- |

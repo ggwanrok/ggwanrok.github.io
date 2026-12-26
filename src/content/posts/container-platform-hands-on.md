@@ -220,6 +220,8 @@ ENV JAVA_OPTS="org.springframework.boot.loader.WarLauncher -Xms512m -Xmx1024m -X
 ENTRYPOINT ["java","-jar","$buildFile"]
 ```
 
+이 화면에는 베이스 이미지를 정하는 `FROM` 줄이 없다. 도커파일은 `FROM`으로 시작해야 빌드되므로 맨 위에 넣는다. 파이프라인이 기본으로 쓰던 `openjdk:8-jdk-alpine`은 도커 허브에서 더 받을 수 없어 `FROM eclipse-temurin:8-jdk-alpine`으로 적는다.
+
 그 아래에는 소스 저장소 정보를 입력한다.
 
 | 항목 | 입력값 |
