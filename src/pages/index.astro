@@ -50,6 +50,7 @@ const number = (p: (typeof posts)[number]) => {
 
 <script>
   const PAGE = 12;
+  const columns = () => getComputedStyle(list).gridTemplateColumns.split(' ').length;
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
   const list = document.querySelector('.cards')!;
   const rows = [...document.querySelectorAll<HTMLElement>('.cards li')];
@@ -57,6 +58,7 @@ const number = (p: (typeof posts)[number]) => {
   const search = $<HTMLInputElement>('search');
   let current = '';
   let limit = PAGE;
+  let cols = 0;
 
   function draw() {
     const word = search.value.trim().toLowerCase();
@@ -64,10 +66,13 @@ const number = (p: (typeof posts)[number]) => {
     if (current) hits.sort((a, b) => +a.dataset.no! - +b.dataset.no!);
     list.classList.toggle('in-series', !!current);
     list.append(...hits);
-    const shown = new Set(hits.slice(0, limit));
+    // 마지막 줄이 비지 않게 한 줄 수의 배수로 맞춘다.
+    cols = columns();
+    const size = Math.ceil(limit / cols) * cols;
+    const shown = new Set(hits.slice(0, size));
     rows.forEach((r) => (r.hidden = !shown.has(r)));
     $('empty').hidden = hits.length > 0;
-    $('more').hidden = hits.length <= limit;
+    $('more').hidden = hits.length <= size;
     links.forEach((a) => (a.dataset.series === current ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
     $('heading').textContent = links.find((a) => a.dataset.series === current)!.dataset.name!;
   }
@@ -92,5 +97,38 @@ const number = (p: (typeof posts)[number]) => {
   search.addEventListener('input', () => ((limit = PAGE), draw()));
   $('more').addEventListener('click', () => ((limit += PAGE), draw()));
   addEventListener('popstate', fromUrl);
+  addEventListener('resize', () => columns() !== cols && draw());
   fromUrl();
+
+  // 줄여서 보이는 제목이나 설명은 카드에 올리거나 키보드로 고르면 전체를 띄운다.
+  const tip = document.createElement('div');
+  tip.className = 'tip';
+  tip.setAttribute('aria-hidden', 'true'); // 화면 낭독기는 카드에서 이미 전체를 읽는다.
+  document.body.append(tip);
+  const hide = () => tip.classList.remove('on');
+  function show(card: HTMLElement) {
+    const cut = [...card.querySelectorAll<HTMLElement>('h2, p')].filter((e) => e.scrollHeight > e.clientHeight + 1);
+    if (!cut.length) return hide();
+    tip.replaceChildren(
+      ...cut.map((e) => {
+        const line = document.createElement(e.tagName === 'H2' ? 'b' : 'span');
+        line.textContent = e.textContent;
+        return line;
+      }),
+    );
+    const at = cut.at(-1)!.getBoundingClientRect();
+    tip.style.left = '0px';
+    const { offsetWidth: w, offsetHeight: h } = tip;
+    tip.style.left = `${Math.max(8, Math.min(at.left - 14, document.documentElement.clientWidth - w - 8))}px`;
+    tip.style.top = `${at.bottom + 6 + h > innerHeight ? cut[0].getBoundingClientRect().top - h - 6 : at.bottom + 6}px`;
+    tip.classList.add('on');
+  }
+  rows.forEach((card) => {
+    card.addEventListener('mouseenter', () => show(card));
+    card.addEventListener('mouseleave', hide);
+    card.addEventListener('focusin', () => card.querySelector('a:focus-visible') && show(card));
+    card.addEventListener('focusout', hide);
+  });
+  addEventListener('scroll', hide, { passive: true });
+  addEventListener('keydown', (e) => e.key === 'Escape' && hide());
 </script>

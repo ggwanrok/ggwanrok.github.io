@@ -4,6 +4,7 @@ import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
 import remarkBreaks from 'remark-breaks';
 import remarkCjkFriendly from 'remark-cjk-friendly';
+import { textFigures } from './src/text-figures.mjs';
 
 // 도식(.svg)은 본문 글꼴로 보이도록 그림 파일 대신 HTML 안에 바로 넣는다.
 const inlineSvg = () => (tree, file) => {
@@ -21,7 +22,7 @@ export default defineConfig({
   site: 'https://ggwanrok.github.io',
   devToolbar: { enabled: false },
   markdown: {
-    processor: unified({ remarkPlugins: [inlineSvg, remarkBreaks, remarkCjkFriendly] }),
+    processor: unified({ remarkPlugins: [inlineSvg, textFigures, remarkBreaks, remarkCjkFriendly] }),
     shikiConfig: { theme: 'github-light', langAlias: { pseudo: 'text', env: 'dotenv' } },
   },
 });
