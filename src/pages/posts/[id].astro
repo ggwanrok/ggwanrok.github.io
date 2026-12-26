@@ -18,17 +18,29 @@ const prev = siblings[at - 1];
 const next = siblings[at + 1];
 ---
 <Base title={post.data.title} description={post.data.description} type="article">
-  <a class="post-series" href={`/?series=${post.data.series}`}>{name}</a>
-  <h1 class="post-title">{post.data.title}</h1>
-  <time class="post-date" datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-
-  <div class="post">
+  <div class:list={['post', { alone: siblings.length < 2 }]}>
+    {siblings.length > 1 && (
+      <nav class="side" aria-label="시리즈 글 목록">
+        <a class="side-name" href={`/?series=${post.data.series}`}>{name}</a>
+        <ol>
+          {siblings.map((p, i) => (
+            <li><a href={`/posts/${p.id}/`} aria-current={p.id === post.id ? 'page' : undefined}><span class="num">{i + 1}</span><span>{p.data.title}</span></a></li>
+          ))}
+        </ol>
+      </nav>
+      <script is:inline>{ const side = document.querySelector('.side'); side.scrollTop = side.querySelector('[aria-current]').offsetTop - side.clientHeight / 2; }</script>
+    )}
+    <header class="post-head">
+      <a class="post-series" href={`/?series=${post.data.series}`}>{name}</a>
+      <h1>{post.data.title}</h1>
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+    </header>
     {toc.length > 1 && (
       <details class="toc">
         <summary>목차</summary>
         <nav aria-label="목차">{toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}</nav>
       </details>
-      <script is:inline>if (matchMedia('(min-width: 960px)').matches) document.querySelector('.toc').open = true;</script>
+      <script is:inline>if (matchMedia('(min-width: 1000px)').matches) document.querySelector('.toc').open = true;</script>
     )}
     <article>
       <div class="prose"><Content /></div>
@@ -49,3 +61,19 @@ const next = siblings[at + 1];
     </article>
   </div>
 </Base>
+
+<script>
+  // 지금 읽는 절을 목차에서 표시한다.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc nav a')];
+  const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
+  const toc = document.querySelector<HTMLElement>('.toc');
+  let now = -1;
+  const mark = () => {
+    const at = heads.findLastIndex((h) => h.getBoundingClientRect().top < 140);
+    if (at === now) return;
+    links[now]?.removeAttribute('aria-current');
+    links[(now = at)]?.setAttribute('aria-current', 'true');
+    if (toc && links[at] && getComputedStyle(toc).position === 'sticky') toc.scrollTop = links[at].offsetTop - toc.clientHeight / 2;
+  };
+  if (links.length) (addEventListener('scroll', mark, { passive: true }), mark());
+</script>

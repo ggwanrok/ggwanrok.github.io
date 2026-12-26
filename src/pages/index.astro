@@ -31,14 +31,14 @@ const number = (p: (typeof posts)[number]) => {
           <input id="search" type="search" aria-label="글 제목 검색" placeholder="제목으로 찾기" autocomplete="off" />
         </label>
       </div>
-      <ul class="rows">
+      <ul class="cards">
         {posts.map((p) => (
           <li data-series={p.data.series} data-title={p.data.title.toLowerCase()} data-no={number(p)}>
+            <span class="from">{series[p.data.series].short}</span>
+            {number(p) && <span class="no">{number(p)}</span>}
+            <h2><a href={`/posts/${p.id}/`}>{p.data.title}</a></h2>
+            <p>{p.data.description}</p>
             <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
-            <div>
-              <h2>{number(p) && <span class="no">{number(p)}. </span>}<a href={`/posts/${p.id}/`}>{p.data.title}</a></h2>
-              <p>{p.data.description}</p>
-            </div>
           </li>
         ))}
       </ul>
@@ -49,10 +49,10 @@ const number = (p: (typeof posts)[number]) => {
 </Base>
 
 <script>
-  const PAGE = 10;
+  const PAGE = 12;
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-  const list = document.querySelector('.rows')!;
-  const rows = [...document.querySelectorAll<HTMLElement>('.rows li')];
+  const list = document.querySelector('.cards')!;
+  const rows = [...document.querySelectorAll<HTMLElement>('.cards li')];
   const links = [...document.querySelectorAll<HTMLAnchorElement>('a[data-series]')];
   const search = $<HTMLInputElement>('search');
   let current = '';
@@ -84,6 +84,9 @@ const number = (p: (typeof posts)[number]) => {
       e.preventDefault();
       history.pushState(null, '', a.dataset.series ? `/?series=${a.dataset.series}` : '/');
       fromUrl();
+      list.getAnimations().forEach((m) => m.cancel());
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        list.animate({ opacity: [0, 1], transform: ['translateY(8px)', 'none'] }, { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
     }),
   );
   search.addEventListener('input', () => ((limit = PAGE), draw()));
