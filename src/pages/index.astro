@@ -2,28 +2,24 @@
 import Base from '../layouts/Base.astro';
 import { inSeries, shortTitle } from '../posts';
 import { series } from '../series';
-import { covers, cover, seriesCover } from '../covers';
-const list = Object.entries(series).map(([id, s]) => ({ id, ...s, posts: inSeries(id as keyof typeof series) }));
+
+const lines = Object.entries(series).map(([id, s]) => ({ id, name: s.name, posts: inSeries(id as keyof typeof series) }));
 ---
 <Base description="백엔드와 클라우드를 공부하고, 서비스를 만들며 겪은 문제를 적습니다.">
   <label class="search" slot="search">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
     <input id="search" type="search" aria-label="글 제목 검색" placeholder="제목으로 찾기" autocomplete="off" />
   </label>
   <h1 class="sr">글 목록</h1>
-  <div class="shelves">
-    {list.map((s) => (
-      <section class:list={['shelf', s.id]} id={s.id}>
-        <div class="ink">
-          <h2>{s.name}</h2>
-          <div class="art">
-            <Fragment set:html={seriesCover(s.id)} />
-            {s.posts.filter((p) => covers[p.id]).map((p) => <div data-art={p.id}><Fragment set:html={cover(p.id, s.id)} /></div>)}
-          </div>
-        </div>
-        <ol>
-          {s.posts.map((p, i) => (
-            <li><a href={`/posts/${p.id}/`} data-id={p.id} data-title={p.data.title.toLowerCase()}>{s.posts.length > 1 && <span class="num">{i + 1}</span>}<span>{shortTitle(p.data.title)}</span></a></li>
+  <div class="lines" id="route">
+    {lines.map((line, n) => (
+      <section class:list={['rail', line.id]} id={line.id} style={`--span: ${Math.max(2, line.posts.length)}`}>
+        <h2 class="line-name" style={`--vt: line-${n + 1}`}><b aria-hidden="true">{n + 1}</b>{line.name}</h2>
+        <ol class="stops">
+          {line.posts.map((p, i) => (
+            <li class:list={{ start: i === 0, end: i === line.posts.length - 1 }} style={`--i: ${i}`}>
+              <a href={`/posts/${p.id}/`} data-title={p.data.title.toLowerCase()}><i></i><span class="pull">{shortTitle(p.data.title)}</span></a>
+            </li>
           ))}
         </ol>
       </section>
@@ -31,40 +27,37 @@ const list = Object.entries(series).map(([id, s]) => ({ id, ...s, posts: inSerie
   </div>
   <p id="empty" class="empty" hidden>찾는 글이 없습니다. 다른 제목으로 찾아보세요.</p>
 </Base>
-<script>
-  // 예전 주소(/?series=rag)로 들어오면 그 시리즈로 보낸다.
-  const old = new URLSearchParams(location.search).get('series');
-  if (old && document.getElementById(old)) location.replace(`/#${old}`);
 
-  // 제목에 올리면 그 글의 그림이 시리즈 칸에 나타난다.
-  document.querySelectorAll<HTMLElement>('.shelf').forEach((shelf) => {
-    const box = shelf.querySelector('.art')!;
-    const show = (id?: string) => {
-      const art = id && box.querySelector(`[data-art="${id}"]`);
-      box.querySelector('.on')?.classList.remove('on');
-      if (art) art.classList.add('on');
-      box.classList.toggle('swap', !!art);
-    };
-    const at = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>('a[data-id]')?.dataset.id;
-    shelf.addEventListener('mouseover', (e) => show(at(e)));
-    shelf.addEventListener('focusin', (e) => show(at(e)));
-    shelf.addEventListener('mouseleave', () => show());
-    shelf.addEventListener('focusout', () => show());
-  });
+<script>
   const search = document.getElementById('search') as HTMLInputElement;
-  search.addEventListener('input', () => {
+  const rails = [...document.querySelectorAll<HTMLElement>('.rail')];
+  const stops = [...document.querySelectorAll<HTMLElement>('.rail li')];
+
+  const filter = () => {
     const word = search.value.trim().toLowerCase();
-    let any = false;
-    document.querySelectorAll<HTMLElement>('.shelf').forEach((shelf) => {
-      let hit = false;
-      shelf.querySelectorAll<HTMLElement>('a[data-title]').forEach((a) => {
-        const ok = a.dataset.title!.includes(word);
-        a.parentElement!.hidden = !ok;
-        hit ||= ok;
+    for (const li of stops) li.hidden = !li.querySelector('a')!.dataset.title!.includes(word);
+    for (const rail of rails) {
+      const shown = [...rail.querySelectorAll<HTMLElement>('li:not([hidden])')];
+      rail.hidden = !shown.length;
+      // 걸러 낸 뒤에도 노선은 첫 역에서 시작해 마지막 역에서 끝난다.
+      rail.querySelectorAll('li').forEach((li) => {
+        li.classList.toggle('start', li === shown[0]);
+        li.classList.toggle('end', li === shown.at(-1));
       });
-      shelf.hidden = !hit;
-      any ||= hit;
-    });
-    document.getElementById('empty')!.hidden = any;
+    }
+    document.getElementById('empty')!.hidden = rails.some((rail) => !rail.hidden);
+  };
+
+  // 역마다 이름을 붙여 두면, 걸러진 뒤의 새 자리로 미끄러지듯 옮겨 간다.
+  let wait: number;
+  search.addEventListener('input', () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => {
+      if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return filter();
+      stops.forEach((li, i) => (li.style.viewTransitionName = `stop-${i}`));
+      document.startViewTransition(filter).finished.finally(() => stops.forEach((li) => (li.style.viewTransitionName = '')));
+    }, 120);
   });
+  // 뒤로 가기로 돌아와 검색어가 남아 있으면 걸러진 상태도 맞춘다.
+  if (search.value) filter();
 </script>

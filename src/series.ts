@@ -1,9 +1,8 @@
-// 첫 화면의 시리즈 목록은 이 순서대로 나온다.
+// 첫 화면의 노선 순서이자 노선 번호다. 색은 global.css에서 서울 지하철 1~8호선 색을 순서대로 쓴다.
 // 읽는 순서가 날짜순과 다른 시리즈만 order에 글 순서를 적는다.
 export const series = {
   'cloud-native': {
     name: '클라우드 네이티브 이해와 실습',
-    short: '클라우드 네이티브',
     order: [
       'cloud-basics', 'cloud-services', 'cloud-native-basics', 'container-docker', 'container-internals',
       'kubernetes-basics', 'container-platform-architecture', 'iaas-kubernetes-install',
@@ -14,15 +13,9 @@ export const series = {
       'kubernetes-8-networkpolicy-rbac',
     ],
   },
-  cicd: {
-    name: 'Spring Boot 프로젝트 CI/CD 구축',
-    short: 'CI/CD 구축',
-    order: ['cicd-4-ec2', 'cicd-3-github-actions', 'cicd-8-swap-memory'],
-  },
-  'spring-boot': { name: '스프링부트 실행 과정', short: '스프링부트 실행 과정' },
+  'spring-boot': { name: '스프링부트 실행 과정' },
   rag: {
     name: 'RAG',
-    short: 'RAG',
     order: [
       'rag-pipeline', 'rag-chunking', 'rag-hybrid-search', 'rag-grounded-generation', 'rag-evaluation',
       'self-corrective-agentic-rag', 'rag-production-architecture',
@@ -30,7 +23,6 @@ export const series = {
   },
   ai: {
     name: 'AI',
-    short: 'AI',
     order: [
       'statistics-for-ai', 'context-engineering', 'before-transformer', 'transformer', 'llm-training',
       'data-analysis-pipeline', 'tool-calling-agent-mcp', 'ai-agent-mcp', 'spring-ai-advisor',
@@ -38,13 +30,16 @@ export const series = {
   },
   database: {
     name: '관계형 데이터베이스',
-    short: '관계형 데이터베이스',
     order: [
       'rdbms-concepts', 'sql-practice', 'database-index', 'postgresql-query-plan', 'query-plan-scan-join',
       'query-plan-sort-aggregate', 'query-plan-slow-query', 'transaction-serializability',
       'isolation-and-concurrency', 'lock-2pl-deadlock', 'mvcc-snapshot-isolation', 'plpgsql', 'pgvector',
     ],
   },
-  java: { name: 'Java', short: 'Java' },
-  os: { name: 'OS', short: 'OS' },
-} satisfies Record<string, { name: string; short: string; order?: string[] }>;
+  cicd: {
+    name: 'Spring Boot 프로젝트 CI/CD 구축',
+    order: ['cicd-4-ec2', 'cicd-3-github-actions', 'cicd-8-swap-memory'],
+  },
+  java: { name: 'Java' },
+  os: { name: 'OS' },
+} satisfies Record<string, { name: string; order?: string[] }>;

@@ -1,9 +1,12 @@
 ---
 import '../styles/global.css';
-// ink: 시리즈 색을 정하는 class (global.css)
+import headingFont from '../styles/fonts/line-seed-kr-used.woff2?url';
+// ink: 노선 색을 정하는 class (global.css)
 const { title, description, type = 'website', ink } = Astro.props;
 const fullTitle = title ? `${title} | 문관록 기술 블로그` : '문관록 기술 블로그';
 const url = new URL(Astro.url.pathname, Astro.site);
+// 링크에 마우스를 올리면 다음 화면을 미리 그려 둔다. 지원하지 않는 브라우저는 무시한다.
+const prerender = { prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] };
 ---
 <!doctype html>
 <html lang="ko">
@@ -19,9 +22,43 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:url" content={url} />
     <meta property="og:site_name" content="문관록 기술 블로그" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" />
+    <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <!-- 화면이 바뀔 때 노선이 이어지려면 노선이 있는 곳까지는 읽은 뒤에 그려야 한다. -->
+    <link rel="expect" href="#route" blocking="render" />
+    <script type="speculationrules" is:inline set:html={JSON.stringify(prerender)} />
+    <script is:inline>
+      // 새로 들어온 때만이다. 블로그 안에서 넘어오거나 뒤로 가기로 돌아온 때는 아니다.
+      const { type } = performance.getEntriesByType('navigation')[0];
+      if (type === 'navigate' && !document.referrer.startsWith(location.origin)) document.documentElement.classList.add('first');
+
+      // 고른 역의 점에 here라는 이름을 붙여, 다음 화면의 지금 역 자리로 옮겨 가게 한다. 돌아올 때는 반대로 한다.
+      // 화면 밖에 있는 것은 이름을 떼어, 멀리서 날아오지 않게 한다.
+      const ride = (transition, url) => {
+        const seen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+        const named = new Map([...document.querySelectorAll('.line-name, .track, .here')].filter((el) => !seen(el)).map((el) => [el, 'none']));
+        const path = url && new URL(url).pathname;
+        const stop = [...document.querySelectorAll('.rail a, .around a')].find((a) => a.pathname === path)?.querySelector('i');
+        if (stop && seen(stop)) {
+          const here = document.querySelector('.here');
+          if (here) named.set(here, 'none');
+          named.set(stop, 'here');
+        }
+        named.forEach((name, el) => (el.style.viewTransitionName = name));
+        transition.finished.finally(() => named.forEach((_, el) => (el.style.viewTransitionName = '')));
+      };
+      addEventListener('pageswap', (e) => e.viewTransition && ride(e.viewTransition, e.activation?.entry.url));
+      addEventListener('pagereveal', (e) => {
+        if (!e.viewTransition) return;
+        const from = window.navigation?.activation?.from?.url;
+        ride(e.viewTransition, from);
+        const stops = [...document.querySelectorAll('.track a')];
+        const was = stops.findIndex((a) => a.href === from?.split('#')[0]);
+        const is = stops.findIndex((a) => a.ariaCurrent);
+        if (was >= 0) e.viewTransition.types.add(was < is ? 'next' : 'prev');
+      });
+    </script>
   </head>
   <body class={ink}>
     <a class="skip" href="#main">본문으로 가기</a>
@@ -30,10 +67,11 @@ const url = new URL(Astro.url.pathname, Astro.site);
         <a class="brand" href="/">문관록 기술 블로그</a>
         <slot name="search" />
         <nav aria-label="메뉴">
-          <a href="https://moongr.vercel.app/">포트폴리오</a>
-          <a href="https://github.com/ggwanrok">GitHub</a>
+          <a href="https://moongr.vercel.app/"><span class="pull">포트폴리오</span></a>
+          <a href="https://github.com/ggwanrok"><span class="pull">GitHub</span></a>
         </nav>
       </div>
+      {ink && <div class="ride" aria-hidden="true"><i></i></div>}
     </header>
     <slot name="band" />
     <main id="main" class="wrap"><slot /></main>

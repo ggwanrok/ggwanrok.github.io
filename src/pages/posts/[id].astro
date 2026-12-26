@@ -3,7 +3,6 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { posts, inSeries, formatDate, shortTitle } from '../../posts';
 import { series } from '../../series';
-import { cover } from '../../covers';
 
 export const getStaticPaths = () => posts.map((post) => ({ params: { id: post.id }, props: { post } }));
 
@@ -12,33 +11,34 @@ const { Content, headings } = await render(post);
 // 큰 제목이 거의 없는 글은 작은 제목까지 목차에 넣는다.
 const h2 = headings.filter((h) => h.depth === 2);
 const toc = h2.length > 2 ? h2 : headings.filter((h) => h.depth <= 3);
-const { name } = series[post.data.series];
-const siblings = inSeries(post.data.series);
-const at = siblings.findIndex((p) => p.id === post.id);
-const prev = siblings[at - 1];
-const next = siblings[at + 1];
+const line = Object.keys(series).indexOf(post.data.series) + 1;
+const stops = inSeries(post.data.series);
+const last = stops.length - 1;
+const at = stops.findIndex((p) => p.id === post.id);
+const prev = stops[at - 1];
+const next = stops[at + 1];
+// 좁은 화면에서는 지금 글을 가운데 두고 다섯 역만 보인다.
+const shown = Math.min(5, stops.length);
+const from = Math.max(0, Math.min(at - 2, stops.length - shown));
 ---
 <Base title={post.data.title} description={post.data.description} type="article" ink={post.data.series}>
-  <header class="band ink" slot="band">
-    <div>
-      <a class="post-series" href={`/#${post.data.series}`}>{name}</a>
-      <h1>{post.data.title}</h1>
-      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
-    </div>
-    <Fragment set:html={cover(post.id, post.data.series)} />
-  </header>
-  <div class:list={['post', { alone: siblings.length < 2 }]}>
-    {siblings.length > 1 && (
-      <nav class="side" aria-label="시리즈 글 목록">
-        <a class="side-name" href={`/#${post.data.series}`}>{name}</a>
-        <ol>
-          {siblings.map((p, i) => (
-            <li><a href={`/posts/${p.id}/`} aria-current={p.id === post.id ? 'page' : undefined}><span class="num">{i + 1}</span><span>{shortTitle(p.data.title)}</span></a></li>
+  <header class="sign" id="route" slot="band">
+    <a class="line-name" style={`--vt: line-${line}`} href={`/#${post.data.series}`}><b aria-hidden="true">{line}</b><span class="pull">{series[post.data.series].name}</span></a>
+    <h1>{post.data.title}</h1>
+    <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+    {last > 0 && (
+      <nav class="track" aria-label="시리즈 글 목록">
+        <ol class="stops" style={`--n: ${last}; --m: ${shown - 1}`}>
+          {stops.map((p, i) => (
+            <li class:list={{ start: i === 0, end: i === last, flip: i > last / 2, far: i < from || i >= from + shown, 'cut-left': i === from && i > 0, 'cut-right': i === from + shown - 1 && i < last }}>
+              <a href={`/posts/${p.id}/`} aria-current={i === at ? 'page' : undefined}><i class:list={{ here: i === at }}></i><span>{shortTitle(p.data.title)}</span></a>
+            </li>
           ))}
         </ol>
       </nav>
-      <script is:inline>{ const side = document.querySelector('.side'); side.scrollTop = side.querySelector('[aria-current]').offsetTop - side.clientHeight / 2; }</script>
     )}
+  </header>
+  <div class="post">
     {toc.length > 1 && (
       <details class="toc">
         <summary>목차</summary>
@@ -46,38 +46,36 @@ const next = siblings[at + 1];
       </details>
       <script is:inline>if (matchMedia('(min-width: 1000px)').matches) document.querySelector('.toc').open = true;</script>
     )}
-    <article>
-      <div class="prose"><Content /></div>
-      {siblings.length > 1 && (
-        <nav class="siblings" aria-label="같은 시리즈">
-          <h2>{name}</h2>
-          <ol>
-            {siblings.map((p) => (
-              <li>{p.id === post.id ? <span aria-current="page">{p.data.title}</span> : <a href={`/posts/${p.id}/`}>{p.data.title}</a>}</li>
-            ))}
-          </ol>
-        </nav>
-        <nav class="prev-next" aria-label="이전 글과 다음 글">
-          {prev && <a class="prev" href={`/posts/${prev.id}/`}><i class="ink"><Fragment set:html={cover(prev.id, prev.data.series)} /></i><span>이전 글</span><b>{prev.data.title}</b></a>}
-          {next && <a class="next" href={`/posts/${next.id}/`}><i class="ink"><Fragment set:html={cover(next.id, next.data.series)} /></i><span>다음 글</span><b>{next.data.title}</b></a>}
-        </nav>
-      )}
-    </article>
+    <article class="prose"><Content /></article>
   </div>
+  {last > 0 && (
+    <nav class="around" aria-label="이전 글과 다음 글">
+      <ol class="stops">
+        {prev && <li class:list={['prev', { start: at === 1 }]}><a href={`/posts/${prev.id}/`}><i></i><span>이전 글</span><b class="pull">{prev.data.title}</b></a></li>}
+        <li class="now" aria-hidden="true"><i></i></li>
+        {next && <li class:list={['next', { end: at + 1 === last }]}><a href={`/posts/${next.id}/`}><i></i><span>다음 글</span><b class="pull">{next.data.title}</b></a></li>}
+      </ol>
+    </nav>
+  )}
 </Base>
 
 <script>
   // 지금 읽는 절을 목차에서 표시한다.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc nav a')];
   const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
-  const toc = document.querySelector<HTMLElement>('.toc');
+  const toc = document.querySelector<HTMLElement>('.toc')!;
   let now = -1;
   const mark = () => {
-    const at = heads.findLastIndex((h) => h.getBoundingClientRect().top < 140);
+    // 글 끝에 가까워지면 기준선을 화면 아래로 내려, 짧은 마지막 절도 차례로 표시된다.
+    const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+    const line = Math.max(140, innerHeight - left);
+    const at = heads.findLastIndex((h) => h.getBoundingClientRect().top < line);
     if (at === now) return;
     links[now]?.removeAttribute('aria-current');
     links[(now = at)]?.setAttribute('aria-current', 'true');
-    if (toc && links[at] && getComputedStyle(toc).position === 'sticky') toc.scrollTop = links[at].offsetTop - toc.clientHeight / 2;
+    if (at < 0) return;
+    links[at].parentElement!.style.setProperty('--y', `${links[at].offsetTop}px`);
+    toc.scrollTop = links[at].offsetTop - toc.clientHeight / 2;
   };
   if (links.length) (addEventListener('scroll', mark, { passive: true }), mark());
 </script>
