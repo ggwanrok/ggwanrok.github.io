@@ -36,8 +36,7 @@ body {
   font-family: var(--sans);
   word-break: keep-all; overflow-wrap: anywhere;
 }
-/* 목차를 누를 때만 부드럽게 움직이고, 다른 화면에서 넘어올 때는 바로 그 자리에서 연다. */
-html:focus-within, .toc { scroll-behavior: smooth; }
+.toc { scroll-behavior: smooth; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
 ::selection { background: color-mix(in srgb, var(--ink) 22%, #fff); }
@@ -50,20 +49,18 @@ main { flex: 1; }
 .skip:focus { left: 16px; top: 12px; z-index: 3; background: #fff; padding: 6px 10px; }
 
 /* 맨 위 줄. 글 화면에서는 읽은 만큼 노선이 이어진다. */
-.site-header { position: sticky; top: 0; z-index: 2; background: #fff; }
-/* 지나가는 글이 머리글 밑에서 뚝 잘리지 않고 옅어지며 들어간다. */
-.site-header::after { content: ''; position: absolute; inset: 100% 0 auto; height: 20px; background: linear-gradient(#fff, transparent); pointer-events: none; }
+.site-header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid var(--line); }
 .site-header .wrap { height: var(--header); display: flex; align-items: center; justify-content: space-between; gap: 32px; }
 .brand { font: 700 21px/1.3 var(--disp); letter-spacing: -0.04em; white-space: nowrap; }
 .site-header nav { display: flex; gap: 32px; font-size: 16px; font-weight: 600; white-space: nowrap; }
 .site-header nav a { padding: 10px 0; }
-.search { flex: 0 1 340px; min-width: 0; display: flex; align-items: center; gap: 10px; height: 44px; margin-left: auto; padding: 0 14px; background: var(--soft); color: var(--muted); transition: background 0.2s; }
-.search:focus-within { background: #fff; outline: 3px solid var(--fg); }
+.search { flex: 0 1 340px; min-width: 0; display: flex; align-items: center; gap: 10px; height: 44px; margin-left: auto; padding: 0 14px; background: var(--soft); color: var(--muted); outline: 3px solid transparent; transition: background 0.25s, outline-color 0.25s; }
+.search:focus-within { background: #fff; outline-color: var(--fg); }
 .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; color: var(--fg); }
 .search input::-webkit-search-cancel-button { filter: grayscale(1) brightness(0); }
 .ride { display: none; }
 @supports (animation-timeline: scroll()) {
-  .ride { display: block; position: absolute; z-index: 1; inset: auto 0 0; height: 4px; container-type: inline-size; }
+  .ride { display: block; position: absolute; z-index: 1; inset: auto 0 -1px; height: 4px; container-type: inline-size; }
   .ride::before { content: ''; position: absolute; inset: 0; background: var(--ink); transform-origin: left; animation: draw linear both; }
   .ride i { position: absolute; left: -14px; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: var(--fg); animation: ride linear both; }
   /* 빌드가 animation 한 줄로 합치면 브라우저가 버리므로 따로 둔다. */
@@ -93,10 +90,10 @@ a:is(:hover, :focus-visible) .pull, a.pull:is(:hover, :focus-visible) { backgrou
 .stops a:active i { transform: scale(0.86); }
 
 /* 첫 화면. 갈래마다 노선이 접혀 있고, 노선을 누르면 역이 자리를 벌리며 이름이 펼쳐진다. */
-.lines { --side: clamp(110px, 13vw, 250px); display: grid; row-gap: 48px; padding: 24px 0 112px; }
+.lines { --side: clamp(110px, 13vw, 250px); display: grid; row-gap: 48px; padding: 72px 0 112px; }
 .area { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); }
 .area h2 { font: 700 clamp(30px, 2.8vw, 50px)/60px var(--disp); letter-spacing: -0.045em; }
-.rail { position: relative; }
+.rail { position: relative; scroll-margin-top: 48px; }
 .rail .line-name { height: 60px; font-size: clamp(20px, 1.55vw, 26px); white-space: nowrap; }
 .rail button { display: flex; align-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; cursor: pointer; }
 /* 이름뿐 아니라 줄 전체를 눌러도 펼쳐진다. */
@@ -131,10 +128,12 @@ a:is(:hover, :focus-visible) .pull, a.pull:is(:hover, :focus-visible) { backgrou
 /* 블로그에 처음 들어왔을 때 한 번만, 노선이 첫 역부터 그어지며 역에 불이 들어온다. */
 .first .rail li::before { animation: draw 36ms linear calc(var(--i) * 36ms + 0.1s) backwards; }
 .first .rail li i { animation: light 0.4s var(--ease) calc(var(--i) * 36ms + 0.1s) backwards; }
+/* 검색으로 글에 바로 들어왔을 때도 노선이 한 번 그어진다. */
+.first .track { animation: unroll 0.8s var(--ease) 0.1s backwards; }
 @keyframes light { from { box-shadow: inset 0 0 0 var(--ring) var(--line); } }
 
 /* 글 머리 */
-.sign { padding: 34px var(--pad) 0; }
+.sign { padding: 60px var(--pad) 0; }
 .sign .line-name { font-size: 20px; }
 .sign h1 { margin-top: 18px; font: 700 clamp(32px, 3.5vw, 62px)/1.2 var(--disp); letter-spacing: -0.04em; text-wrap: balance; }
 .sign time { display: block; margin-top: 14px; font-size: 16px; color: var(--quiet); font-variant-numeric: tabular-nums; }
@@ -298,7 +297,7 @@ summary::after, .rail button::after { content: ''; display: inline-block; width:
   .search { order: 1; flex: 1 1 100%; }
 
   /* 첫 화면에서 접힌 노선은 가로로 눕고, 펼치면 세로로 선다. 접힌 점은 작아서 누르지 않고 줄 전체를 누른다. */
-  .lines { row-gap: 40px; padding: 12px 0 88px; }
+  .lines { row-gap: 40px; padding: 36px 0 88px; }
   .area { display: block; }
   .area h2 { font-size: 28px; line-height: 44px; }
   .rail .line-name { height: 44px; font-size: clamp(16px, 5vw, 18px); }
@@ -313,7 +312,7 @@ summary::after, .rail button::after { content: ''; display: inline-block; width:
   .rail.open li.end::before { right: auto; bottom: auto; height: 22px; }
   .rail.open li.start.end::before { display: none; }
 
-  .sign { padding-top: 20px; }
+  .sign { padding-top: 36px; }
   .sign .line-name { font-size: 17px; }
   .sign h1 { font-size: 30px; }
   /* 글 머리의 노선은 지금 역과 앞뒤 역 다섯 곳만 보인다. */
@@ -341,27 +340,47 @@ summary::after, .rail button::after { content: ''; display: inline-block; width:
 .site-header { view-transition-name: header; }
 .track { view-transition-name: track; }
 .track .here { view-transition-name: here; }
-.line-name { view-transition-name: var(--vt); }
+.line-name .pull { view-transition-name: var(--vt); view-transition-class: name; }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--ease); }
 ::view-transition-group(here) { z-index: 1; }
 ::view-transition-group(header) { z-index: 2; }
 ::view-transition-old(header), ::view-transition-new(header) { animation-duration: 0.2s; }
 /* 떠나는 것은 빨리 비켜 주고, 점과 노선 이름이 자리를 잡을 즈음 새 글이 들어온다. */
-::view-transition-old(root), ::view-transition-old(*):only-child { animation: 0.14s linear both leave; }
-::view-transition-new(root), ::view-transition-new(*):only-child { animation: 0.4s var(--ease) 0.13s both arrive; }
+::view-transition-old(root), ::view-transition-old(*):only-child { animation: 0.18s ease-in both leave; }
+::view-transition-new(root), ::view-transition-new(*):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
+/* 노선 이름은 두 글자가 겹쳐 보이지 않게 새 글자만 자리를 옮긴다. */
+::view-transition-old(*.name) { animation: none; opacity: 0; }
+::view-transition-new(*.name) { animation: none; }
+::view-transition-old(*.name):only-child { animation: 0.18s ease-in both leave; opacity: 1; }
+::view-transition-new(*.name):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
 /* 노선은 새로 나타날 때 첫 역부터 그어진다. */
 ::view-transition-new(track):only-child { animation: 0.6s var(--ease) 0.06s both unroll; }
-@keyframes leave { to { opacity: 0; transform: translateX(var(--out, 0)); } }
-@keyframes arrive { from { opacity: 0; transform: translateX(var(--in, 0)); } }
-@keyframes unroll { from { clip-path: inset(0 100% 0 0); } }
+@keyframes leave { to { opacity: 0; translate: var(--out, 0); } }
+@keyframes arrive { from { opacity: 0; translate: var(--in, 0); } }
+/* 끝 모양까지 적어야 이어서 그어진다. 비워 두면 중간에 한꺼번에 나타난다. */
+@keyframes unroll { from { clip-path: inset(-40px 100% -40px -40px); } to { clip-path: inset(-40px); } }
+/* 글로 들어가면 아래에서 올라오고, 목록으로 돌아가면 위에서 내려온다. */
+html:active-view-transition-type(enter) { --out: 0 -16px; --in: 0 36px; }
+html:active-view-transition-type(back) { --out: 0 16px; --in: 0 -28px; }
 /* 같은 노선에서 다음 글로 가면 본문도 노선이 가는 쪽으로 움직인다. */
 html:active-view-transition-type(next) { --out: -20px; --in: 32px; }
 html:active-view-transition-type(prev) { --out: 20px; --in: -32px; }
 
+/* 읽어 내려가면 그림은 떠오르고, 글 끝의 노선은 왼쪽부터 그어진다. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .prose :is(img, .diagram, .flow, .map, .tree) { animation: rise linear both; }
+    .around .stops::before { animation: unroll linear both; }
+    /* 위의 .ride처럼 빌드가 합치지 못하게 따로 둔다. */
+    .prose :is(img, .diagram, .flow, .map, .tree), .around .stops::before { animation-timeline: view(); animation-range: entry 0px entry 190px; }
+  }
+}
+@keyframes rise { from { opacity: 0; translate: 0 32px; } }
+
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
-  html:focus-within, .toc { scroll-behavior: auto; }
+  .toc { scroll-behavior: auto; }
   *, ::before, ::after, ::details-content { transition-duration: 0s !important; }
-  .first .rail :is(li::before, i) { animation: none; }
+  .first :is(.rail li::before, .rail i, .track) { animation: none; }
 }

@@ -38,7 +38,7 @@ const prerender = { prerender: [{ where: { href_matches: '/*' }, eagerness: 'mod
       // 화면 밖에 있는 것은 이름을 떼어, 멀리서 날아오지 않게 한다.
       const ride = (transition, url) => {
         const seen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-        const named = new Map([...document.querySelectorAll('.line-name, .track, .here')].filter((el) => !seen(el)).map((el) => [el, 'none']));
+        const named = new Map([...document.querySelectorAll('.line-name .pull, .track, .here')].filter((el) => !seen(el)).map((el) => [el, 'none']));
         const path = url && new URL(url).pathname;
         const stop = [...document.querySelectorAll('.rail a, .around a')].find((a) => a.pathname === path)?.querySelector('i');
         if (stop && seen(stop)) {
@@ -57,7 +57,7 @@ const prerender = { prerender: [{ where: { href_matches: '/*' }, eagerness: 'mod
         const stops = [...document.querySelectorAll('.track a')];
         const was = stops.findIndex((a) => a.href === from?.split('#')[0]);
         const is = stops.findIndex((a) => a.ariaCurrent);
-        if (was >= 0) e.viewTransition.types.add(was < is ? 'next' : 'prev');
+        e.viewTransition.types.add(was >= 0 ? (was < is ? 'next' : 'prev') : document.querySelector('.sign') ? 'enter' : 'back');
       });
     </script>
   </head>

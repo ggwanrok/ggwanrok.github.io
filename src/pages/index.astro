@@ -115,7 +115,7 @@ const max = Math.max(...lines.map((line) => line.posts.length));
       li.animate([level ? { transform: `${from} scaleX(${a.li.width / b.li.width})` } : { opacity: 0 }, {}], { ...(level ? move : { ...enter, delay: 220 }), pseudoElement: '::before' });
       // 접을 때는 이름을 바로 치워, 모여드는 역 위에 겹치지 않게 한다.
       if (!now.open.has(rail)) name.getAnimations().forEach((a) => a.cancel());
-      else name.animate(turned ? [{ opacity: 0 }, {}] : [{ transform: from }, {}], turned ? enter : move);
+      else name.animate(turned ? [{ opacity: 0, transform: 'translateY(10px)' }, {}] : [{ transform: from }, {}], turned ? { ...enter, delay: 120 + 18 * [...li.parentElement!.children].indexOf(li) } : move);
     });
   };
 

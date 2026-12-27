@@ -63,7 +63,7 @@ const from = Math.max(0, Math.min(at - 2, stops.length - shown));
   // 지금 읽는 절을 목차에서 표시한다.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc nav a')];
   const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);
-  const toc = document.querySelector<HTMLElement>('.toc')!;
+  const toc = document.querySelector<HTMLElement>('.toc');
   let now = -1;
   const mark = () => {
     // 글 끝에 가까워지면 기준선을 화면 아래로 내려, 짧은 마지막 절도 차례로 표시된다.
@@ -75,7 +75,36 @@ const from = Math.max(0, Math.min(at - 2, stops.length - shown));
     links[(now = at)]?.setAttribute('aria-current', 'true');
     if (at < 0) return;
     links[at].parentElement!.style.setProperty('--y', `${links[at].offsetTop}px`);
-    toc.scrollTop = links[at].offsetTop - toc.clientHeight / 2;
+    toc!.scrollTop = links[at].offsetTop - toc!.clientHeight / 2;
   };
   if (links.length) (addEventListener('scroll', mark, { passive: true }), mark());
+
+  // 목차를 누르면 그 절까지 미끄러져 간다. 브라우저의 부드러운 이동은 먼 절까지 2초가 걸려 직접 움직인다.
+  let ride = 0;
+  const stop = () => cancelAnimationFrame(ride);
+  for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown', 'popstate']) addEventListener(type, stop, { passive: true });
+  toc?.addEventListener('click', (e) => {
+    const at = links.indexOf((e.target as Element).closest('a')!);
+    if (at < 0 || e.metaKey || e.ctrlKey || e.shiftKey || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    e.preventDefault();
+    stop();
+    if (links[at].hash !== location.hash) history.pushState(null, '', links[at].hash);
+    const head = heads[at];
+    // 키보드로 눌렀다면 다음 Tab이 그 절부터 이어진다.
+    head.tabIndex = -1;
+    head.focus({ preventScroll: true });
+    const root = document.documentElement;
+    const gap = parseFloat(getComputedStyle(root).scrollPaddingTop);
+    // 가는 동안 그림이 늦게 떠서 자리가 밀려도 맞도록 매번 다시 잰다.
+    const goal = () => Math.min(scrollY + head.getBoundingClientRect().top - gap, root.scrollHeight - innerHeight);
+    const [from, begin] = [scrollY, performance.now()];
+    const time = Math.min(900, 420 + Math.sqrt(Math.abs(goal() - from)) * 6);
+    const step = (t: number) => {
+      const p = Math.min(1, Math.max(0, (t - begin) / time));
+      const eased = p < 0.5 ? 4 * p ** 3 : 1 - (2 - 2 * p) ** 3 / 2;
+      scrollTo(0, from + (goal() - from) * eased);
+      if (p < 1) ride = requestAnimationFrame(step);
+    };
+    ride = requestAnimationFrame(step);
+  });
 </script>
