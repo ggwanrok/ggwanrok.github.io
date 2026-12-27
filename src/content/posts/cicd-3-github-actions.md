@@ -145,7 +145,7 @@ GitHub Actions 자동 배포 실행
 
 ### 수동 실행
 
-`workflow_dispatch`는 GitHub Actions 화면에서 수동으로 workflow를 실행할 수 있게 해준다. 수동 실행 기능을 넣어두면, 서버에서 문제가 발생해 `dev`의 최신 커밋을 다시 배포하고 싶을 때 유용하다. Run workflow는 고른 브랜치의 마지막 커밋을 실행하므로, 그 사이 `dev`가 바뀌었다면 이전에 배포한 커밋과 다르다. 같은 커밋을 다시 배포하려면 실행 기록에서 Re-run을 사용한다. Re-run은 처음 실행과 같은 커밋으로 동작하고, 처음 실행한 뒤 30일까지 할 수 있다.
+`workflow_dispatch`는 GitHub Actions 화면에서 수동으로 workflow를 실행할 수 있게 해준다. workflow 파일이 저장소의 기본 브랜치에 있어야 쓸 수 있으며, 이 프로젝트의 기본 브랜치는 `dev`다. 수동 실행 기능을 넣어두면, 서버에서 문제가 발생해 `dev`의 최신 커밋을 다시 배포하고 싶을 때 유용하다. Run workflow는 고른 브랜치의 마지막 커밋을 실행하므로, 그 사이 `dev`가 바뀌었다면 이전에 배포한 커밋과 다르다. 같은 커밋을 다시 배포하려면 실행 기록에서 Re-run을 사용한다. Re-run은 처음 실행과 같은 커밋으로 동작하고, 처음 실행한 뒤 30일까지 할 수 있다.
 
 수동 실행에서는 `dev`가 아닌 브랜치도 고를 수 있어, 그 브랜치의 이미지가 `latest`로 배포될 수 있다. 위 workflow에는 이를 막는 조건이 없다. 막으려면 job에 다음 조건을 넣는다.
 
@@ -210,7 +210,7 @@ bootJar
 
 ### GitHub Secrets 등록
 
-민감한 값들은 코드에 직접 작성하지 않고 GitHub Secrets에 저장했다. 특히 다음 값들은 절대 Repository에 올리면 안 된다.
+민감한 값들은 코드에 직접 작성하지 않는다. 특히 다음 값들은 절대 Repository에 올리면 안 된다.
 
 - EC2 private key
 - GHCR PAT
@@ -218,6 +218,8 @@ bootJar
 - JWT secret
 - OAuth client secret
 - OpenAI API key
+
+이 가운데 배포에 쓰는 EC2 private key와 GHCR PAT은 GitHub Secrets에 저장했다. DB password처럼 애플리케이션이 쓰는 값은 EC2의 `.env`와 `application.yml`에서 관리한다.
 
 Repository에서 Secrets를 등록하는 경로는 다음과 같다.
 
@@ -273,7 +275,7 @@ GHCR_PAT
 
 Runner에서 GHCR에 로그인하는 단계는 `docker/login-action`이다. `registry`에는 GitHub Container Registry 주소인 `ghcr.io`를, `password`에는 `GITHUB_TOKEN`을 지정했다. `username`의 `github.actor`는 현재 workflow를 실행한 GitHub 사용자 또는 주체를 의미한다. 예를 들어 내가 `dev` 브랜치에 push해서 workflow가 실행되었다면, 내 GitHub 계정명이 들어간다.
 
-EC2는 GitHub Actions 내부 환경이 아니기 때문에 `GITHUB_TOKEN`을 사용할 수 없다. 따라서 EC2가 GHCR에서 private image를 pull하기 위해 별도의 Personal Access Token을 발급하고, 이를 `GHCR_PAT`로 등록했다. GHCR은 PAT 가운데 classic만 받는다. 이미지를 내려받는 데는 `read:packages` 권한이면 충분하다.
+`GITHUB_TOKEN`은 EC2에는 자동으로 제공되지 않고, job이 끝나면 만료된다. 따라서 EC2가 GHCR에서 private image를 pull하기 위해 별도의 Personal Access Token을 발급하고, 이를 `GHCR_PAT`로 등록했다. GHCR은 PAT 가운데 classic만 받는다. 이미지를 내려받는 데는 `read:packages` 권한이면 충분하다.
 
 ## 이미지 빌드와 push
 
@@ -286,7 +288,7 @@ Docker Buildx는 Docker 이미지를 빌드하기 위한 확장 빌드 도구다
 - 고급 빌드 옵션 지원
 - GitHub Actions와의 자연스러운 통합
 
-이번 프로젝트에서는 복잡한 멀티 플랫폼 빌드를 사용하지는 않았지만, `docker/build-push-action`을 사용하기 위한 표준적인 구성으로 Buildx를 설정했다.
+이번 프로젝트에서는 복잡한 멀티 플랫폼 빌드를 사용하지는 않았지만, `docker/build-push-action`을 사용하기 위한 표준적인 구성으로 Buildx를 설정했다. 위 workflow에 쓴 `docker/setup-buildx-action@v3`은 Node 20용으로 만들어진 버전이다. GitHub은 2026년 9월에 Runner에서 Node 20을 없앴으므로, 새로 작성한다면 Node 24용인 `@v4`를 사용한다.
 
 ### 빌드 컨텍스트와 push
 
@@ -323,7 +325,7 @@ ghcr.io/solvesyncproject/solve_sync_spring_server:abc123
 - 문제가 생긴 버전의 커밋은 무엇인가?
 - 이전 커밋 이미지로 롤백할 수 있는가?
 
-따라서 `latest`는 운영 편의성을 위한 태그이고, `github.sha`는 추적성과 롤백 가능성을 높이기 위한 태그다.
+따라서 `latest`는 운영 편의성을 위한 태그이고, `github.sha`는 추적성과 롤백 가능성을 높이기 위한 태그다. 이전 버전으로 되돌리려면 EC2의 `docker-compose.yml`에서 `latest`를 해당 커밋의 SHA로 바꾸고 `docker compose up -d`를 다시 실행한다.
 
 ## EC2 배포
 
@@ -360,7 +362,7 @@ docker compose pull app &&
 docker compose up -d
 ```
 
-중요한 점은 이 명령들이 GitHub Actions Runner가 아니라 EC2 서버 안에서 실행된다는 것이다. 다만 `$GHCR_PAT`과 `$GHCR_USERNAME`은 EC2로 전달되기 전에 Runner에서 실제 값으로 바뀐다.
+중요한 점은 이 명령들이 GitHub Actions Runner가 아니라 EC2 서버 안에서 실행된다는 것이다. 다만 명령 전체가 `ssh`의 큰따옴표 안에 있어서, `$GHCR_PAT`과 `$GHCR_USERNAME`은 EC2로 전달되기 전에 Runner에서 실제 값으로 바뀐다.
 
 `cd ~/solvesync`는 EC2 내부의 배포 디렉토리로 이동한다. 이 디렉토리에는 `docker-compose.yml`, `application.yml`, `.env` 파일이 있어야 한다.
 
@@ -368,7 +370,7 @@ docker compose up -d
 
 GHCR 이미지가 private이면 인증 없이 pull할 수 없다. 따라서 EC2가 이미지를 pull하기 전에 GHCR 로그인이 필요하다. `--password-stdin`을 사용한 이유는 토큰을 `docker login`의 인자로 넘기지 않기 위해서다.
 
-다만 이 명령은 `ssh`의 큰따옴표 안에 있어서, `$GHCR_PAT`은 Runner에서 실제 값으로 바뀐 뒤 `ssh`의 인자로 넘어간다. 그래서 명령이 실행되는 동안 Runner와 EC2의 프로세스 목록에 토큰이 보일 수 있다.
+다만 `$GHCR_PAT`은 앞에서 본 것처럼 실제 값으로 바뀐 뒤 `ssh`의 인자로 넘어간다. 그래서 명령이 실행되는 동안 Runner와 EC2의 프로세스 목록에 토큰이 보일 수 있다.
 
 로그인한 뒤에도 토큰은 서버에 남는다. credential store를 따로 설정하지 않으면 `docker login`은 토큰을 EC2의 `~/.docker/config.json`에 base64로 저장한다. base64는 암호화가 아니므로 이 토큰에는 `read:packages` 권한만 주는 것이 안전하다.
 
@@ -405,6 +407,6 @@ Spring Boot 애플리케이션 재시작
 소규모 프로젝트의 초기 운영 환경으로는 쓸 수 있지만, 아직 개선할 부분이 남아 있다.
 
 - 무중단 배포: `docker compose up -d`가 기존 `app` 컨테이너를 중지한 뒤 새로 만들기 때문에, 그동안 애플리케이션이 멈춘다.
-- healthcheck: `app`과 MySQL에 healthcheck가 없다. 애플리케이션이 시작하다가 종료되어도 workflow는 성공으로 표시되고, `app`은 MySQL이 준비될 때까지 기다리지 않는다.
+- healthcheck: `app`과 MySQL에 healthcheck가 없다. 그래서 배포가 성공으로 끝나도 애플리케이션이 정상인지는 알 수 없고, `app`은 MySQL이 준비될 때까지 기다리지 않는다.
 - SSH 보안 강화: `StrictHostKeyChecking=no`를 쓰고 있어 배포할 때마다 서버가 맞는지 확인하지 않는다.
 - DB 마이그레이션: JPA의 `ddl-auto: update`로 스키마를 갱신한다. Flyway나 Liquibase 같은 마이그레이션 도구를 사용하는 것이 더 안전하다.

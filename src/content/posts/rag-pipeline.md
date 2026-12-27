@@ -112,7 +112,7 @@ Document
 
 ### Chunk로 나누고 Vector로 바꾸기
 
-읽은 문서는 검색에 적합한 크기의 Chunk로 나눈다. 문서 전체를 하나의 Vector로 만들면 문서 안에 포함된 여러 주제가 하나의 의미로 섞일 수 있다. 반대로 너무 작게 나누면 질문에 필요한 문맥이 사라진다. 그래서 Chunk의 크기는 검색 단위를 기준으로 정한다.
+읽은 문서는 검색에 적합한 크기의 Chunk로 나눈다. 너무 크게 나누면 여러 주제가 하나의 Vector에 섞이고, 너무 작게 나누면 질문에 필요한 문맥이 사라진다. 나누는 기준은 [문서를 어떻게 나눌 것인가](/posts/rag-chunking/)에서 다룬다.
 
 각 Chunk는 Embedding Model을 통해 Vector로 변환된다.
 
@@ -296,7 +296,7 @@ RAG의 답변 결과에는 답변 내용뿐 아니라 상태와 출처도 함께
 }
 ```
 
-출처는 LLM이 생성한 문장을 그대로 사용하는 것이 아니라, 실제 검색 결과의 Metadata에서 만드는 것이 안전하다.
+출처는 LLM이 생성한 문장을 그대로 사용하는 것이 아니라, Context에 실제로 넣은 문서의 Metadata에서 만드는 것이 안전하다.
 
 ## 단계 사이의 계약
 
@@ -430,17 +430,19 @@ EmbeddingModel
 VectorStore
 ```
 
-`vectorStore.add()`를 호출하면 연결되어 있는 Embedding Model을 통해 Document를 Vector로 변환하고 저장하는 과정이 수행된다. 필요하다면 이 과정에서 Metadata를 함께 저장할 수 있다.
+`vectorStore.add()`를 호출하면 연결되어 있는 Embedding Model을 통해 Document를 Vector로 변환하고 저장하는 과정이 수행된다. 문서 ID나 부서 같은 Metadata를 함께 저장하려면 `ingest()`가 그 값을 인자로 받아, `add()`를 호출하기 전에 각 Chunk에 넣는다.
 
 ```java
-metadata.put("source", file.getFilename());
-metadata.put("documentId", documentId);
-metadata.put("department", department);
-metadata.put("version", version);
-metadata.put("chunkIndex", chunkIndex);
+for (Document chunk : chunks) {
+    chunk.getMetadata().put("documentId", documentId);
+    chunk.getMetadata().put("department", department);
+    chunk.getMetadata().put("version", version);
+}
+
+vectorStore.add(chunks);
 ```
 
-Metadata는 나중에 특정 문서나 부서, 버전 등으로 검색 범위를 제한하거나 출처를 표시하는 데 활용할 수 있다.
+문서 이름인 `source`는 `TikaDocumentReader`가, Chunk 순서인 `chunk_index`는 `TokenTextSplitter`가 넣어 준다. Metadata는 나중에 특정 문서나 부서, 버전 등으로 검색 범위를 제한하거나 출처를 표시하는 데 활용할 수 있다.
 
 ### 질문을 RAG로 처리하기
 

@@ -336,6 +336,8 @@ method.invoke(target, args);
 
 지난 글에서 살펴본 **Reflection**이 여기서 다시 등장한다. JDK Dynamic Proxy는 Interface, InvocationHandler, Reflection을 이용해 호출을 중간에서 가로채고 Target에게 위임할 수 있는 것이다. 즉 **Target과 Proxy가 같은 Interface를 구현하고, Runtime에 만들어진 Proxy가 Method 호출을 가로챈다.**
 
+위 코드에는 예외 처리가 빠져 있다. `method.invoke()`는 Target이 던진 예외를 `InvocationTargetException`으로 감싸므로, 실제로 사용할 때는 `getCause()`로 원래 예외를 꺼내 다시 던져야 한다.
+
 #### CGLIB Proxy
 
 CGLIB는 접근 방식이 다르다. Interface를 기준으로 별도의 Proxy 객체를 만드는 대신 **Target Class를 상속한 Subclass를 Runtime에 생성한다.** 이번에는 Interface 없이 Class로만 만든 `UserService`를 보자. 이 뒤의 예시에서도 `UserService`는 Interface가 없는 Class다.
@@ -629,7 +631,7 @@ LoggingAspect
 └─ 예외 Logging
 ```
 
-여기서 `@Aspect`는 "이 Class는 AOP 설정을 담고 있다."는 의미다. 그리고 Spring AOP가 해당 Aspect를 사용하려면 Spring이 관리할 수 있는 Bean이어야 한다. 그래서 흔히 `@Aspect`, `@Component`를 함께 사용한다. `@Aspect` 자체만으로 Component Scan의 대상이 되는 것은 아니기 때문에 Aspect를 일반 Bean처럼 등록하려면 `@Component` 또는 별도의 `@Bean` 등록이 필요하다.
+여기서 `@Aspect`는 "이 Class는 AOP 설정을 담고 있다."는 의미다. 그리고 Spring AOP가 해당 Aspect를 사용하려면 Spring이 관리할 수 있는 Bean이어야 한다. 그래서 흔히 `@Aspect`, `@Component`를 함께 사용한다. `@Aspect` 자체만으로 Component Scan의 대상이 되는 것은 아니기 때문에 Aspect를 일반 Bean처럼 등록하려면 `@Component` 또는 별도의 `@Bean` 등록이 필요하다. `@Aspect`를 사용하려면 `spring-boot-starter-aspectj` 의존성도 추가한다. Spring Boot 3까지는 이름이 `spring-boot-starter-aop`였다.
 
 ### Target
 
@@ -822,7 +824,7 @@ bean
 
 ### @annotation
 
-개인적으로 Spring AOP에서 굉장히 직관적인 방식이 Annotation 기반 Pointcut이다. 예를 들어 직접 Annotation을 만든다.
+특정 Annotation이 붙은 Method만 선택할 수도 있다. 예를 들어 직접 Annotation을 만든다.
 
 ```java
 @Retention(RetentionPolicy.RUNTIME)
@@ -1009,61 +1011,9 @@ public User getUser(Long id) {
 }
 ```
 
-이게 AOP를 사용하는 이유를 아주 잘 보여주는 예다.
-
 ### @Around와 @Before의 실행 순서
 
-한 Aspect 안에 `@Before`와 `@Around`가 함께 있다고 하자.
-
-```java
-@Aspect
-@Component
-public class LoggingAspect {
-
-    @Pointcut(
-        "execution(* com.example.service.*.*(..))"
-    )
-    public void serviceMethods() {
-    }
-
-    @Before("serviceMethods()")
-    public void before(
-            JoinPoint joinPoint
-    ) {
-
-        System.out.println(
-            "Method 시작"
-        );
-    }
-
-    @Around("serviceMethods()")
-    public Object around(
-            ProceedingJoinPoint joinPoint
-    ) throws Throwable {
-
-        long start =
-                System.currentTimeMillis();
-
-        try {
-
-            return joinPoint.proceed();
-
-        } finally {
-
-            long elapsed =
-                    System.currentTimeMillis()
-                    - start;
-
-            System.out.println(
-                "실행 시간: "
-                + elapsed
-            );
-        }
-    }
-}
-```
-
-Controller에서 `userService.getUser(10L);`을 호출하면 전체 흐름은 다음처럼 이해할 수 있다.
+한 Aspect 안에 `@Before`와 `@Around`가 함께 있으면 `@Around`가 먼저 시작한다. 앞에서 본 `LoggingAspect`에 실행 시간을 측정하는 `@Around`를 추가했다고 하자. Controller에서 `userService.getUser(10L);`을 호출하면 전체 흐름은 다음처럼 이해할 수 있다.
 
 ```text
 Controller
@@ -1119,27 +1069,7 @@ public class UserService {
 
 ### @Transactional
 
-`@Transactional`도 Proxy로 동작한다. 다음 Method가 있다고 하자.
-
-```java
-@Transactional
-public void order() {
-
-    ...
-}
-```
-
-호출을 받은 Proxy가 Transaction을 시작하고, Target의 `order()`가 끝나면 Commit하거나 Rollback한다. 핵심 비즈니스 Method 안에는 Transaction 관리 코드가 없다.
-
-```java
-public void order() {
-
-    decreaseStock();
-    createOrder();
-}
-```
-
-Transaction이라는 횡단 관심사가 Proxy 영역으로 분리된 것이다. `@Async`, Method Validation, Cache도 Spring이 Bean 호출을 가로채 부가기능을 적용한다. 다만 모든 기능이 항상 같은 Proxy 하나에서 동일하게 처리되는 것은 아니다.
+앞에서 본 `@Transactional`도 이 구조로 동작한다. 호출을 받은 Proxy가 Transaction을 시작하고, Target의 `order()`가 끝나면 Commit하거나 Rollback한다. Transaction이라는 횡단 관심사가 Proxy 영역으로 분리된 것이다. `@Async`, Method Validation, Cache도 Spring이 Bean 호출을 가로채 부가기능을 적용한다. 다만 모든 기능이 항상 같은 Proxy 하나에서 동일하게 처리되는 것은 아니다.
 
 `@Transactional`의 전파와 Rollback은 [Transaction과 동시성 제어](/posts/spring-boot-7-transaction/)에서 다룬다.
 
@@ -1184,3 +1114,5 @@ UserService Target
 `outer()`에서 `inner()`로 가는 호출은 다시 Proxy 밖으로 나갔다 들어오는 것이 아니다. Target 내부에서 `this.inner()`에 가까운 직접 호출이 발생한다. 따라서 Proxy를 우회하게 된다. Spring 공식 문서 역시 Proxy 기반 Spring AOP에서는 Target 내부에서 발생한 자기 호출이 Proxy에 의해 다시 intercept되지 않는다고 설명한다.
 
 그래서 `@Transactional`, AOP Advice와 같은 Proxy 기반 기능을 사용할 때 **“Annotation이 붙어 있는가?”** 뿐만 아니라 **“이 호출이 Proxy를 통과하는가?”**를 함께 생각해야 한다.
+
+Proxy를 통과하게 하려면 자기 호출이 생기지 않도록 구조를 바꾼다. `inner()`를 다른 Bean으로 옮기고 `UserService`가 그 Bean을 주입받아 호출하면, 호출이 그 Bean의 Proxy를 거치므로 `@Transactional`이 적용된다.

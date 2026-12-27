@@ -339,6 +339,8 @@ GROUP BY CUBE(
 );
 ```
 
+두 방식 모두 소계와 전체 합계 행에서는 묶지 않은 컬럼이 `NULL`로 나온다. 부서가 배정되지 않은 직원의 `NULL`과 구분해야 한다면 `GROUPING(department_id)`가 1인지 확인한다.
+
 정리하면 다음과 같다.
 
 ```text
@@ -564,20 +566,20 @@ NATURAL JOIN majors
 
 ```text
 employees
-├─ id
-├─ name
+├─ employee_id
+├─ first_name
 └─ manager_id
 ```
 
-`manager_id`는 같은 테이블의 `id`를 참조한다.
+`manager_id`는 같은 테이블의 `employee_id`를 참조한다.
 
 ```sql
 SELECT
-    employee.name AS 직원명,
-    manager.name AS 상사명
+    employee.first_name AS 직원명,
+    manager.first_name AS 상사명
 FROM employees employee
 LEFT JOIN employees manager
-    ON employee.manager_id = manager.id;
+    ON employee.manager_id = manager.employee_id;
 ```
 
 같은 `employees` 테이블을 두 역할로 사용한다.
@@ -612,7 +614,7 @@ ON students.major_id = majors.id
 
 ```sql
 SELECT
-    employees.name,
+    employees.first_name,
     salary_grade.grade
 FROM employees
 JOIN salary_grade
@@ -627,17 +629,7 @@ JOIN salary_grade
 
 ### JOIN 종류와 실행 알고리즘
 
-`INNER JOIN`, `LEFT JOIN`은 어떤 데이터를 결과에 포함할지를 결정한다. DBMS 내부에서는 이 결과를 만들기 위해 별도의 실행 알고리즘을 선택한다.
-
-```text
-INNER JOIN, LEFT JOIN
-→ 어떤 행을 결과에 포함할 것인가
-
-Nested Loop Join, Hash Join, Merge Join
-→ 두 테이블을 내부적으로 어떻게 비교할 것인가
-```
-
-동일한 `INNER JOIN` SQL도 데이터 크기, 인덱스, 통계 정보 등에 따라 서로 다른 알고리즘으로 실행될 수 있고, 어떤 알고리즘을 쓸지는 DBMS의 옵티마이저가 정한다. 알고리즘별 동작과 실행계획에서 확인하는 방법은 [실행계획의 스캔과 조인 노드](/posts/query-plan-scan-join/)에서 다룬다.
+`INNER JOIN`, `LEFT JOIN`은 어떤 데이터를 결과에 포함할지를 결정한다. DBMS 내부에서는 이 결과를 만들기 위해 Nested Loop Join, Hash Join, Merge Join 같은 별도의 실행 알고리즘을 선택한다. 동일한 `INNER JOIN` SQL도 데이터 크기, 인덱스, 통계 정보 등에 따라 서로 다른 알고리즘으로 실행될 수 있고, 어떤 알고리즘을 쓸지는 DBMS의 옵티마이저가 정한다. 알고리즘별 동작과 실행계획에서 확인하는 방법은 [실행계획의 스캔과 조인 노드](/posts/query-plan-scan-join/)에서 다룬다.
 
 ## 서브쿼리와 집합 연산자
 
@@ -837,11 +829,14 @@ UNKNOWN
 | `INTERSECT` | 양쪽 결과에 모두 존재하는 행  |
 | `EXCEPT`    | 첫 번째 결과에만 존재하는 행  |
 
+`INTERSECT`와 `EXCEPT`도 `UNION`처럼 중복 행을 제거하며, 중복을 남기려면 `ALL`을 붙인다.
+
 집합 연산자를 사용하려면 일반적으로 다음 조건을 만족해야 한다.
 
 * 각 `SELECT`가 반환하는 컬럼 수가 같아야 한다.
 * 같은 위치의 컬럼 자료형이 서로 호환되어야 한다.
-* 최종 컬럼명은 첫 번째 `SELECT`의 컬럼명을 따른다.
+
+결과의 컬럼명은 첫 번째 `SELECT`의 컬럼명을 따른다.
 
 #### UNION
 
@@ -1096,6 +1091,8 @@ ORDER BY depth, employee_id;
 → 이전 결과와 연결되는 다음 데이터 탐색
 ```
 
+재귀 쿼리가 새로운 행을 더 만들지 않으면 반복이 끝난다. 상사 관계가 서로를 가리키는 순환이 있으면 끝나지 않으므로, PostgreSQL에서는 `CYCLE` 절을 붙여 이미 지나온 행에서 멈추게 할 수 있다.
+
 재귀 CTE는 다음과 같은 데이터에 활용할 수 있다.
 
 * 조직도
@@ -1162,7 +1159,7 @@ FROM employees;
 
 #### 일반 VIEW와 Materialized View
 
-일반 VIEW는 쿼리 정의를 저장하고 조회할 때마다 기반 테이블을 이용해 결과를 계산한다. Materialized View는 조회 결과를 실제로 저장한다.
+Materialized View는 일반 VIEW와 달리 조회 결과를 실제로 저장한다.
 
 ```sql
 CREATE MATERIALIZED VIEW department_salary_summary AS
@@ -1198,8 +1195,6 @@ REFRESH MATERIALIZED VIEW department_salary_summary;
 | 주요 목적 | 쿼리 단계 구조화   | 반복 쿼리 재사용      |
 | 저장 방식 | 쿼리 내부 정의    | DB 객체로 저장      |
 | 재사용성  | 해당 SQL 안에서만 | 여러 SQL과 사용자 가능 |
-
-복잡한 쿼리 하나를 이해하기 쉽게 나누려면 CTE가 적합하다. 여러 곳에서 동일한 조회 로직을 반복 사용한다면 VIEW가 적합하다.
 
 ## 윈도우 함수
 
@@ -1380,7 +1375,7 @@ salary | DENSE_RANK
 
 #### [예시] 부서별 급여 상위 3명 조회
 
-윈도우 함수의 결과를 조건으로 필터링하려면 서브쿼리나 CTE를 사용할 수 있다.
+윈도우 함수는 `WHERE`, `GROUP BY`, `HAVING`이 끝난 뒤에 계산되므로 `WHERE`의 조건으로 바로 쓸 수 없다. 결과를 조건으로 필터링하려면 서브쿼리나 CTE로 한 번 감싸야 한다.
 
 ```sql
 WITH ranked_employees AS (
@@ -1404,7 +1399,7 @@ FROM ranked_employees
 WHERE salary_rank <= 3;
 ```
 
-이 쿼리는 부서별 급여 상위 3명을 조회한다.
+이 쿼리는 부서별 급여 상위 3명을 조회한다. 세 번째와 급여가 같은 직원이 더 있으면 그중 누가 남을지는 정해져 있지 않다. 동점자를 모두 포함하려면 `ROW_NUMBER()` 대신 `RANK()`를 사용한다.
 
 ### LAG와 LEAD
 
@@ -1421,7 +1416,7 @@ SELECT
 FROM employees;
 ```
 
-이전 행과 현재 행의 차이도 계산할 수 있다.
+이전 행과 현재 행의 차이도 계산할 수 있다. 다음은 바로 앞에 입사한 직원과의 급여 차이를 구하는 예다.
 
 ```sql
 SELECT

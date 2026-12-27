@@ -37,27 +37,7 @@ Event Storming과 Bounded Context를 통해 Microservice 후보를 만들었다�
 
 ![레벨 1 기능영역 하나가 업무기능 넷으로, 그중 하나가 업무프로세스 셋으로, 다시 그중 하나가 단위프로세스 넷으로 나뉘는 업무 기능 분해 계층](./images/msa-2-distributed-patterns-1.svg)
 
-예를 들어 `주문`이라는 기능은 다음과 같이 나눌 수 있다.
-
-```text
-주문
-├─ 주문 생성
-│   ├─ 상품 확인
-│   ├─ 재고 확인
-│   └─ 주문 정보 저장
-│
-├─ 주문 결제
-│   ├─ 결제 요청
-│   └─ 결제 결과 반영
-│
-└─ 주문 취소
-    ├─ 결제 취소
-    └─ 재고 복구
-```
-
-상위 수준에서는 `주문` 하나로 보이던 기능도 실제 Use Case까지 내려가면 상품, 재고, 결제와 같은 다른 영역과 연결되어 있다.
-
-주문 영역을 업무 기능 분해의 레벨 1에서 레벨 3까지 나누면 다음과 같다.
+예를 들어 `주문` 영역을 레벨 1에서 레벨 3까지 나누면 다음과 같다.
 
 ```text
 주문                    ← 레벨 1
@@ -85,6 +65,10 @@ Event Storming과 Bounded Context를 통해 Microservice 후보를 만들었다�
 └─ 포인트관리
     └─ 포인트적립
 ```
+
+자료: 행정안전부, 한국지능정보사회진흥원, 「클라우드 네이티브 정보시스템 구축을 위한 개발자 안내서」(2021년 12월)의 업무기능 분해와 주문 서비스 예시
+
+상위 수준에서는 `주문` 하나로 보이던 기능도 아래 레벨까지 내려가면 상품, 결제, 배송처럼 앞 글에서 따로 나눈 영역과 연결되어 있다.
 
 기능을 구체화하면 처음에 나눈 Bounded Context도 다시 검증할 수 있다. 하나의 Service가 서로 다른 변경 이유를 가진 기능을 지나치게 많이 가지고 있지는 않은지, 반대로 서로 다른 Service로 나눴지만 실제 업무에서는 대부분의 기능이 항상 함께 동작하고 있지는 않은지 확인할 수 있다. 이 글에서는 업무 기능 분해를 정형화된 MSA 설계 기법이 아니라, 도출한 Service Boundary가 실제 업무 기능을 기준으로 봐도 적절한지 다시 검증하는 과정으로 다룬다.
 
@@ -118,7 +102,7 @@ Microservice
 | 외부 서비스 | 인증, 간편결제 등 Open API 형태의 외부 연계 Service |
 | 내부 서비스 | Cloud Platform에서 제공하는 Service |
 
-여기까지가 행정안전부의 MSA 패턴 설계 방법이다.
+자료: 위 개발자 안내서의 백엔드 서비스 구조와 종류
 
 Redis, Kafka, 외부 API를 사용하기로 결정하기 전에 하나의 Service를 중심으로 어떤 Dependency가 만들어지는지 먼저 본다. 특정 Service가 지나치게 많은 외부 시스템이나 다른 Microservice에 의존하고 있다면 해당 Service가 시스템 전체의 병목이나 장애 전파 지점이 될 수도 있다.
 
@@ -196,9 +180,6 @@ Order Service
       │ OrderCompleted
       ▼
      Kafka
-      │
-      ▼
-   Consumer
       ├─ Notification Service
       └─ Analytics Service
 ```
@@ -219,6 +200,10 @@ Asynchronous
 → 처리 순서
 → Eventual Consistency
 ```
+
+문제가 다르므로 쓰는 Pattern도 다음과 같이 나뉜다.
+
+![서비스 간 통신을 동기와 비동기로 나누고, 동기에는 Timeout, Retry, Circuit Breaker, Fallback을, 비동기에는 Event와 Message Broker, Outbox, Idempotency, Eventual Consistency를 쓰는 전체 그림](./images/msa-2-distributed-patterns-6.svg)
 
 ## 동기 통신의 장애 대응
 
@@ -303,11 +288,11 @@ HALF_OPEN
 
 #### CLOSED
 
-정상 상태다. 요청을 대상 Service에 그대로 전달한다.
+정상 상태다. 요청을 대상 Service에 그대로 전달하면서 호출 결과를 기록하고, 실패율이 기준 이상이면 Circuit을 Open한다.
 
 #### OPEN
 
-호출 실패를 기록하다가 실패율이 기준 이상이면 Circuit을 Open한다. 이 상태에서는 대상 Service에 실제 요청을 보내지 않는다. 이미 장애가 발생한 Service에 계속 요청을 보내며 Resource를 낭비하는 것을 막는다.
+Circuit이 열려 호출을 차단한 상태다. 대상 Service에 실제 요청을 보내지 않고 바로 실패로 처리한다. 이미 장애가 발생한 Service에 계속 요청을 보내며 Resource를 낭비하는 것을 막는다.
 
 #### HALF_OPEN
 
@@ -323,7 +308,7 @@ Circuit Breaker와 Fallback을 적용하는 대표적인 경우는 다음과 같
 
 | 상황 | 적용하지 않으면 | 적용하면 |
 | --- | --- | --- |
-| 결제 Service(Payment)에서 외부 PG(VAN) 연동 | PG사에 장애가 나면 응답이 수 초 이상 지연되고, 모든 결제 API가 Timeout되며 장애가 퍼진다 | 실패율이 기준 이상이면 호출을 차단(OPEN)하고 Fallback으로 "결제 대기 상태" 처리를 한다. 전체 쇼핑몰과 API는 중단되지 않는다 |
+| 결제 Service(Payment)에서 외부 PG사 연동 | PG사에 장애가 나면 응답이 수 초 이상 지연되고, 모든 결제 API가 Timeout되며 장애가 퍼진다 | 실패율이 기준 이상이면 호출을 차단(OPEN)하고 Fallback으로 "결제 대기 상태" 처리를 한다. 전체 쇼핑몰과 API는 중단되지 않는다 |
 | 주문 Service(Order)에서 재고 Service 호출(내부가 내부를 호출) | 재고 Service가 느려지면 주문 생성 API 전체가 대기한다 | 재고 조회에 실패하면 즉시 실패로 처리한다. Message Queue에 넣어 "재고 확인 후 처리"하는 비동기 방식도 쓸 수 있다. Service 간 연쇄 장애를 막는다 |
 | 검색 Service(Search)에서 추천 Service(Recommendation) 호출 | 추천 Service는 ML Model이나 AI Engine을 쓰기 때문에 종종 느려지고, 그 응답을 기다리는 검색도 함께 늦어진다 | 느린 호출의 비율이 기준 이상이면 차단하고 "추천 없음" Fallback으로 대체한다. 검색 기능은 정상으로 유지된다 |
 | 외부 지도, 주소, 인증 API 등 Third-party 연동 | 외부 API 장애는 내부에서 제어할 수 없고, 내부 Service에 연쇄적으로 Timeout이 발생한다 | 문제가 있는 외부 API 호출을 차단하고 Cache Data나 기본 응답을 제공해 전체 시스템을 보호한다 |
@@ -341,15 +326,13 @@ Java / Spring 환경에서는 Resilience4j 같은 Library를 이용해 이러한
 
 Circuit Breaker에서는 Failure Rate, OPEN 상태 유지 시간, HALF_OPEN 상태에서 허용할 요청 수 등을 설정할 수 있다.
 
-전자정부 표준프레임워크의 MSA 템플릿은 다음 환경에서 실행되고, 전자정부 클라우드 플랫폼에서 실행이 확인되어 있다.
+Spring Cloud에서 Circuit Breaker를 맡던 Hystrix는 Ribbon, Zuul과 함께 유지보수 모드(Maintenance Mode)를 거쳐 Spring Cloud 2020.0부터 제거됐다. 전자정부 표준프레임워크 4.0의 MSA 템플릿도 이 셋을 다른 구성 요소로 바꿨다. 템플릿은 다음 환경에서 실행되고, 전자정부 클라우드 플랫폼에서 실행이 확인되어 있다.
 
 | 구성 | 내용 |
 | --- | --- |
 | 표준프레임워크 4.0 | Spring Boot 2.4.5, OpenJDK 1.8+, Gradle 6.8 |
 | Spring Cloud 2020.0.3 | Hystrix → Resilience4j, Ribbon → Spring Cloud LoadBalancer, Zuul → Spring Cloud Gateway로 대체 |
 | Docker Engine 20.10.7 | 로컬, Kubernetes, Cloud Foundry 환경에 배포 |
-
-Hystrix, Ribbon, Zuul은 유지보수 모드(Maintenance Mode)를 거쳐 Spring Cloud 2020.0부터 제거됐다.
 
 ## 비동기 Event 처리
 
@@ -385,15 +368,12 @@ Order Service
       │ OrderCompleted
       ▼
      Kafka
-      │
-      ▼
-   Consumer
       ├─ Notification Service
       ├─ Analytics Service
       └─ Recommendation Service
 ```
 
-Order Service는 자신에게 발생한 Event를 발행한다. 어떤 Service가 해당 Event를 소비하는지는 직접 알 필요가 없다. 새로운 Consumer가 추가되더라도 Producer를 수정하지 않고 확장할 수도 있다. 이런 방식으로 Service 사이의 직접적인 Dependency를 줄일 수 있다. 대신 Event 유실, 중복, 순서, 재처리 같은 새로운 문제를 다뤄야 한다.
+Order Service는 자신에게 발생한 Event를 발행한다. 어떤 Service가 해당 Event를 소비하는지는 직접 알 필요가 없다. Event를 받는 쪽(Consumer)은 Service마다 Consumer Group을 따로 두고 같은 Event를 각자 읽어 간다. 새로운 Consumer가 추가되더라도 Producer를 수정하지 않고 확장할 수도 있다. 이런 방식으로 Service 사이의 직접적인 Dependency를 줄일 수 있다. 대신 Event 유실, 중복, 순서, 재처리 같은 새로운 문제를 다뤄야 한다.
 
 ### Event 발행과 Data 정합성
 
@@ -499,6 +479,10 @@ Inventory Service
 이를 **Eventual Consistency**라고 한다. 어떤 Data에 즉시 일관성이 필요하고 어떤 Data는 일정 시간이 지난 뒤 일치해도 되는지는 Business 요구사항에 따라 판단한다.
 
 ## 분산 Data와 Transaction
+
+Data를 Service별로 나누면 Transaction도 Service 단위로 나뉜다. 이 절에서는 다음 순서로 살펴본다.
+
+![Database per Service에서 Local Transaction, Distributed Transaction을 거쳐 Saga의 Choreography와 Orchestration으로 이어지는 흐름](./images/msa-2-distributed-patterns-7.svg)
 
 ### Database per Service
 
@@ -658,7 +642,7 @@ Client는 Gateway 하나만 바라본다.
 /api/members
 ```
 
-Gateway는 요청을 적절한 Service로 Routing한다. 필요에 따라 Authentication, Authorization, Rate Limiting, Logging, Routing 같이 여러 Service에 공통적으로 필요한 처리도 담당할 수 있다. API Gateway는 외부 Client와 여러 Microservice 사이의 Interface를 정리하는 역할이고, Service 간 장애나 Data Consistency를 직접 해결하지는 않는다.
+Gateway는 요청을 적절한 Service로 Routing한다. 필요에 따라 Authentication, Authorization, Rate Limiting, Logging 같이 여러 Service에 공통적으로 필요한 처리도 담당할 수 있다. API Gateway는 외부 Client와 여러 Microservice 사이의 Interface를 정리하는 역할이고, Service 간 장애나 Data Consistency를 직접 해결하지는 않는다.
 
 ## Observability
 
@@ -700,10 +684,10 @@ CPU, Memory 같은 Resource뿐 아니라 Request Rate, Error Rate, Latency 등 �
 
 ### Distributed Tracing
 
-하나의 요청이 여러 Service를 어떤 순서로 이동했고 각 구간에서 얼마의 시간이 걸렸는지를 추적한다.
+하나의 요청이 여러 Service를 어떤 순서로 이동했고 각 구간에서 얼마의 시간이 걸렸는지를 추적한다. 한 요청의 기록은 같은 Trace ID로 묶이고, Service마다 처리한 구간은 Span으로 남는다.
 
 ```text
-Request ID: abc123
+Trace ID: abc123
 
 Gateway           10ms
    ↓
@@ -714,14 +698,4 @@ Inventory        800ms
 Payment           50ms
 ```
 
-위 예에서는 Inventory Service 구간에서 대부분의 시간이 소비됐다는 것까지 병목을 좁힐 수 있다.
-
-## 문제별 구조와 Pattern
-
-Service 사이의 통신은 동기인지 비동기인지에 따라 쓰는 Pattern이 다르다.
-
-![서비스 간 통신을 동기와 비동기로 나누고, 동기에는 Timeout, Retry, Circuit Breaker, Fallback을, 비동기에는 Event와 Message Broker, Outbox, Idempotency, Eventual Consistency를 쓰는 전체 그림](./images/msa-2-distributed-patterns-6.svg)
-
-Data를 Service별로 나누면 Transaction도 Service 단위로 나뉜다.
-
-![Database per Service에서 Local Transaction, Distributed Transaction을 거쳐 Saga의 Choreography와 Orchestration으로 이어지는 흐름](./images/msa-2-distributed-patterns-7.svg)
+위 숫자는 다른 Service를 기다린 시간을 뺀 처리 시간이다. 전체 890ms 가운데 800ms를 Inventory Service가 썼으므로 병목을 이 구간으로 좁힐 수 있다.

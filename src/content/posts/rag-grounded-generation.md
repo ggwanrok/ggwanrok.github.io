@@ -152,12 +152,12 @@ Context
 
 문서의 제목과 경로를 함께 표시하면 Chunk만으로는 알기 어려운 문맥을 보완할 수 있다.
 
-중복된 Chunk는 제거하고, 필요한 경우 검색된 Chunk의 앞뒤 문맥을 확장할 수 있다.
+필요한 경우 검색된 Chunk의 앞뒤 문맥을 확장할 수 있다. 확장하면 이웃한 Chunk끼리 내용이 겹칠 수 있으므로 중복은 확장한 뒤에 제거한다.
 
 ```pseudo
-documents = remove_duplicates(documents)
 documents = sort_by_relevance(documents)
 documents = expand_neighbors(documents)
+documents = remove_duplicates(documents)
 context_documents = fit_to_token_limit(documents)
 context = build_context(context_documents)
 ```
@@ -348,8 +348,8 @@ CONFLICTED
 
 같은 주제의 문서가 여러 버전으로 검색될 수 있다.
 
-- 2024 정책: 팀 리더 승인
-- 2025 정책: 부서장 승인
+- 2024 정책: 부서장 승인
+- 2025 정책: 팀 리더 승인
 
 이때 모델에게 최신 문서를 우선하라고만 지시하면 충분하지 않을 수 있다. 작성일과 시행일과 폐기일이 서로 다를 수 있기 때문이다.
 
@@ -369,8 +369,8 @@ CONFLICTED
 
 최종 답변은 다음과 같이 표현할 수 있다.
 
-> 현재 시행 중인 2025년 정책에서는 부서장 승인이 필요합니다.
-> 2024년 문서에는 팀 리더 승인으로 안내되어 있어,
+> 현재 시행 중인 2025년 정책에서는 팀 리더 승인이 필요합니다.
+> 2024년 문서에는 부서장 승인으로 안내되어 있어,
 > 두 버전의 기준이 다릅니다.
 
 문서가 충돌하는데 하나를 임의로 선택해 단정하는 것보다, 충돌을 알려주는 편이 안전하다. 버전과 적용 기간을 저장하는 방법은 [RAG 문서 버전 관리와 인덱스 교체](/posts/rag-production-architecture/)에서 다룬다.

@@ -18,7 +18,7 @@ MSA라고 해서 모든 서비스가 상태가 없는(Stateless) 것은 아니�
   - StatefulSet: `mysql-0`, `mysql-1`, `mysql-2`처럼 순서대로 고정된 번호가 붙는다. 죽었다가 다시 만들어져도 여전히 `mysql-0`이다.
   - MSA 활용: DB를 이중화(Primary-Replica)할 때 0번은 Primary, 1번과 2번은 Replica로 역할을 나눌 수 있다. 역할은 StatefulSet이 정해 주는 것이 아니라, 고정된 번호를 보고 애플리케이션 설정에서 나눈다.
 - **고정된 스토리지**
-  - Deployment: 파드가 죽어서 다른 노드에 다시 뜨면, 볼륨 설정에 따라 빈 디스크를 새로 받거나 기존 디스크와 연결이 끊길 수 있다.
+  - Deployment: 파드가 죽어서 새로 만들어지면 `emptyDir`는 빈 디스크로 시작한다. PVC를 쓰면 데이터는 남지만, 모든 파드가 같은 PVC를 써서 파드마다 따로 줄 수 없다.
   - StatefulSet: `mysql-0`이 쓰던 디스크(PVC)는 `mysql-0`이 다시 만들어져도 그대로 다시 연결된다.
   - MSA 활용: 데이터가 사라지면 안 되는 DB나 메시지 큐(Kafka)의 데이터를 유지하는 데 사용한다.
 - **순차적 배포**
@@ -33,7 +33,6 @@ MSA라고 해서 모든 서비스가 상태가 없는(Stateless) 것은 아니�
 | 서비스 이름을 DNS로 조회한 결과 | 대표 IP | 연결된 파드들의 개별 IP 주소 목록 |
 | 연결 | `10.10.10.1`로 요청하면 `pod-A`나 `pod-B` 중 하나로 연결된다(로드밸런싱) | 파드를 골라 직접 연결한다 |
 | 특정 파드 지목 | `mysql-0`에만 연결하고 싶어도 지목할 수 없다 | `mysql-0`을 지목해서 통신할 수 있다 |
-| 비유 | 상담원 누구든 연결되는 고객센터 대표번호 | 담당자 자리로 바로 연결되는 회사 내선번호 |
 
 StatefulSet과 함께 사용하면 DNS에 `파드이름.서비스이름` 형식의 주소가 파드마다 등록된다. 예를 들면 `mysql-0.secloudit-service`, `mysql-1.secloudit-service`다. 이 짧은 주소는 같은 네임스페이스 안에서 쓰고, 전체 주소는 `파드이름.서비스이름.네임스페이스.svc.cluster.local` 형식이다.
 
@@ -59,12 +58,9 @@ spec:
       containers:
       - name: nginx
         image: nginx:1.21
-      volumes:
-      - name: secloudit-volume
-        emptyDir: {}
 ```
 
-`serviceName` 필드에는 Headless Service의 이름을 적는다.
+`serviceName` 필드에는 Headless Service의 이름을 적는다. 이 예제에서는 Service를 아직 만들지 않아 파드별 DNS 주소는 생기지 않는다. `updateStrategy`의 `OnDelete`는 템플릿을 바꿔도 파드를 직접 지울 때까지 교체하지 않는 방식이다.
 
 **CLI를 이용한 생성**
 
@@ -387,4 +383,14 @@ secloudit-daemonset-jghlj   1/1     Running   0          8s    10.233.122.16    
 secloudit-daemonset-tmrr4   1/1     Running   0          8s    10.233.88.12     secloudit-master-4   <none>           <none>
 ```
 
-DaemonSet이라서 전체 노드에 파드가 하나씩 배포됐다. 이 예제는 로그 수집기라서 kube-system 네임스페이스에 배포했다.
+DaemonSet이라서 전체 노드에 파드가 하나씩 배포됐다. Taint가 걸린 컨트롤 플레인 노드는 위 예제처럼 톨러레이션을 적어야 포함된다.
+
+실습이 끝나면 만든 리소스를 지운다. StatefulSet을 지워도 PVC는 남으므로 함께 지운다.
+
+```bash
+$ kubectl delete daemonset secloudit-daemonset --namespace kube-system
+$ kubectl delete statefulset/seclouditsts service/secloudit-service --namespace secloudit-namespace
+$ kubectl delete pvc seclouditvolume-seclouditsts-0 seclouditvolume-seclouditsts-1 seclouditvolume-seclouditsts-2 --namespace secloudit-namespace
+$ kubectl delete pv secloudit-pv-0 secloudit-pv-1 secloudit-pv-2
+$ kubectl delete storageclass secloudit-storageclass
+```

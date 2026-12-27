@@ -231,6 +231,8 @@ Audit
 Response
 ```
 
+`ChatClient`에는 Tool 실행을 맡는 `ToolCallingAdvisor`도 자동으로 들어간다. 기본값이 `Ordered.HIGHEST_PRECEDENCE + 300`이라 위 표에서는 Memory와 RAG 사이에 놓이고, Tool Call이 있을 때마다 뒤에 있는 RAG와 Logger를 다시 실행한다. 검색을 요청마다 한 번만 하려면 RAG의 `order`를 `Ordered.HIGHEST_PRECEDENCE + 250`처럼 Memory와 `ToolCallingAdvisor` 사이의 값으로 준다.
+
 따라서 Advisor의 `order`는 단순한 실행 순번이 아니다. **AI 요청 Pipeline이 어떤 의미를 가지는지를 결정하는 정책**이다.
 
 ## RAG와 Memory
@@ -288,7 +290,19 @@ ChatClient supportClient(
 }
 ```
 
-구조적으로 보면 다음과 같다.
+Memory Advisor는 어느 대화의 이력을 읽을지 알아야 하므로 호출할 때마다 대화 ID를 넘긴다. Spring AI 2.0.0에는 기본 대화 ID가 없어서 넘기지 않으면 예외가 발생한다.
+
+```java
+String answer = supportClient.prompt()
+    .user(question)
+    .advisors(advisor -> advisor.param(
+        ChatMemory.CONVERSATION_ID, conversationId
+    ))
+    .call()
+    .content();
+```
+
+요청이 Advisor를 지나는 과정을 구조적으로 보면 다음과 같다.
 
 ```text
 사용자 질문

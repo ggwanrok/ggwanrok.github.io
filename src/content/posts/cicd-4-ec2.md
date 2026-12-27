@@ -44,14 +44,7 @@ Docker Containers
   └─ solvesync-dozzle
 ```
 
-배포 서버는 EC2 한 대를 기준으로 구성했고, Docker Compose를 사용해 Spring Boot 애플리케이션, MySQL, RabbitMQ, Dozzle을 함께 실행하도록 했다.
-
-```text
-solvesync-app       Spring Boot 애플리케이션
-solvesync-mysql     MySQL 8.0
-solvesync-rabbitmq  RabbitMQ
-solvesync-dozzle    컨테이너 로그 모니터링 도구
-```
+배포 서버는 EC2 한 대를 기준으로 구성했고, Docker Compose를 사용해 Spring Boot 애플리케이션, MySQL 8.0, RabbitMQ와 컨테이너 로그 모니터링 도구인 Dozzle을 함께 실행하도록 했다.
 
 이 구조에 필요한 파일은 다음과 같다.
 
@@ -155,19 +148,11 @@ GitHub Actions 파일만 작성한다고 자동 배포가 되는 것은 아니�
 
 443
 → HTTPS 서비스 제공 시 사용
-
-8080
-→ Spring Boot 직접 접근 시 사용
-→ Nginx를 앞에 둘 경우 외부에 열지 않아도 된다.
-
-9999
-→ Dozzle 접근 포트
-→ 외부 공개는 권장하지 않는다.
 ```
 
 GitHub이 제공하는 기본 Runner는 고정 IP가 없다. GitHub은 Runner의 IP 범위를 공개하지만, 다른 서비스와 함께 쓰는 넓은 범위라서 허용 목록에 넣는 것을 권하지 않는다. 22번 포트의 출발지를 제한하려면 고정 IP를 쓸 수 있는 larger runner나 self-hosted runner가 필요하다.
 
-이번 Compose 설정에서는 Spring Boot 애플리케이션을 다음처럼 바인딩했다.
+Spring Boot의 8080과 Dozzle의 9999는 보안 그룹에서 열지 않는다. 이번 Compose 설정에서는 두 포트를 모두 `127.0.0.1`에만 바인딩했다. Spring Boot 애플리케이션의 설정은 다음과 같다.
 
 ```yaml
 ports:
@@ -188,11 +173,11 @@ Nginx
 Spring Boot app
 ```
 
-따라서 Nginx를 사용할 경우 8080 포트는 외부에 열 필요가 없다.
+따라서 8080 포트는 외부에 열 필요가 없다. 이 글의 구성에는 Nginx가 들어 있지 않으므로, 외부에서 접속하려면 EC2에 Nginx를 따로 설치하고 80과 443으로 들어온 요청을 `127.0.0.1:8080`으로 넘기도록 설정해야 한다.
 
 ### Docker 설치
 
-EC2에서 Docker를 설치했다. 설치 후 다음 명령으로 정상 설치 여부를 확인할 수 있다.
+EC2에서 Docker를 설치했다. Ubuntu에서는 [Docker 공식 문서](https://docs.docker.com/engine/install/ubuntu/)의 방법으로 설치하면 Docker Compose도 함께 설치된다. 설치 후 다음 명령으로 정상 설치 여부를 확인할 수 있다.
 
 ```bash
 docker --version
@@ -299,6 +284,8 @@ volumes:
 docker compose pull app
 ```
 
+서버를 준비할 때도 이 명령으로 pull이 되는지 확인할 수 있다. 이미지가 private이면 먼저 `docker login ghcr.io`로 로그인해야 하며, 로그인에 쓰는 토큰은 [GitHub Actions와 GHCR 자동 배포](/posts/cicd-3-github-actions/)에서 다룬다.
+
 ### application.yml 마운트
 
 ```yaml
@@ -366,7 +353,7 @@ DB 데이터는 컨테이너 내부에만 저장하면 안 된다. 컨테이너�
 
 volume만으로는 부족하고 `hostname`도 고정해야 한다. RabbitMQ는 node 이름별로 데이터를 저장하고, node 이름은 기본으로 호스트 이름을 따른다. `hostname`을 정하지 않으면 컨테이너를 새로 만들 때마다 호스트 이름이 바뀌어, volume이 남아 있어도 이전 큐와 메시지를 읽지 못한다. `container_name`은 호스트 이름을 정하지 않는다.
 
-이 글의 처음 예시에는 `hostname`이 빠져 있어 나중에 추가했다. `hostname` 없이 쓰던 volume이 있다면, `hostname`을 넣을 때도 node 이름이 바뀌어 이전 데이터가 이어지지 않는다.
+`hostname` 없이 쓰던 volume이 있다면, `hostname`을 넣을 때도 node 이름이 바뀌어 이전 데이터가 이어지지 않는다.
 
 ### Dozzle 서비스
 
@@ -425,7 +412,7 @@ spring:
       ddl-auto: create
 ```
 
-하지만 운영 환경에서 `create`를 사용하면 애플리케이션 재시작 시 테이블을 다시 생성하면서 데이터가 삭제될 수 있다. 따라서 배포 환경에서는 최소한 다음처럼 설정했다.
+하지만 `create`는 애플리케이션이 시작할 때마다 테이블을 지우고 다시 생성하므로, 운영 환경에서 사용하면 재시작할 때 데이터가 삭제된다. 따라서 배포 환경에서는 최소한 다음처럼 설정했다.
 
 ```yaml
 spring:
@@ -434,22 +421,4 @@ spring:
       ddl-auto: update
 ```
 
-다만 `update`도 완전한 운영용 스키마 관리 방식은 아니다. 실제 운영 단계에서는 Flyway나 Liquibase 같은 DB 마이그레이션 도구를 사용하는 것이 더 안전하다.
-
-정리하면 다음과 같다.
-
-```text
-create
-→ 애플리케이션 시작 시 스키마 재생성
-→ 데이터 손실 위험
-→ 운영 환경 사용 부적절
-
-update
-→ 엔티티 변경사항을 기반으로 스키마 일부 갱신
-→ 초기 운영이나 개발 서버에서는 편리
-→ 실제 운영에서는 예측 어려운 변경 가능성 있음
-
-Flyway / Liquibase
-→ SQL migration 파일 기반으로 명시적 스키마 변경
-→ 운영 환경에 더 적합
-```
+`update`는 엔티티 변경사항을 기반으로 스키마를 일부 갱신하므로 초기 운영이나 개발 서버에서는 편리하다. 다만 예측하기 어려운 변경이 생길 수 있어 완전한 운영용 스키마 관리 방식은 아니다. 실제 운영 단계에서는 스키마 변경을 migration 파일로 명시하는 Flyway나 Liquibase 같은 DB 마이그레이션 도구를 사용하는 것이 더 안전하다.

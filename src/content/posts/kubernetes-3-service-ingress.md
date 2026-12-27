@@ -29,14 +29,11 @@ $ kubectl create deployment secloudit-deployment --image=nginx:1.26 --port=80 --
 **Deployment 조회**
 
 ```bash
-# 목록 조회
 # kubectl get deployment --namespace {NAMESPACE_NAME}
 $ kubectl get deployment --namespace secloudit-namespace
-
-# 상세 조회
-# kubectl describe deployment {DEPLOYMENT_NAME} --namespace {NAMESPACE_NAME}
-$ kubectl describe deployment secloudit-deployment --namespace secloudit-namespace
 ```
+
+상세 조회 명령은 [Kubernetes Resource 관리 2 - Pod, ReplicaSet, Deployment](/posts/kubernetes-2-pod-deployment/)와 같다.
 
 **Service 생성**
 
@@ -185,7 +182,7 @@ URI: /
 Request ID: abaec589d74371351f174551bd29585d
 ```
 
-Service 이름 대신 Service IP로 요청해도 된다. 내 클러스터에서 Service IP로 접속한 결과는 다음과 같다.
+Service 이름 대신 Service IP로 요청해도 된다. 내 클러스터에서 Service IP로 접속한 결과는 다음과 같다. 출력의 `Warning`은 파드가 Pod Security 기준에 맞지 않는다는 경고이고, 파드는 그대로 만들어진다. 자세한 뜻은 [Kubernetes Resource 관리 1 - Node와 Namespace](/posts/kubernetes-1-node-namespace/)에 있다.
 
 ```console
 ubuntu@mgr-cluster1:~/202511$ kubectl run -it secloudit-pod-test --image=posquit0/doraemon bash
@@ -277,7 +274,7 @@ ClusterIP 타입과 달리 **EXTERNAL-IP**에 값이 있다. 로드밸런서 서
 
 > 쿠버네티스에는 로드밸런서 구현이 들어 있지 않다. 클라우드가 제공하는 로드밸런서나 MetalLB 같은 구현체가 있어야 External-IP가 생성된다.
 
-외부에서 접속하려면 이 IP로 네트워크 인터페이스를 만들고, 그 인터페이스에 플로팅 IP를 할당한다.
+외부에서 접속하려면 이 IP로 네트워크 인터페이스를 만들어 마스터 노드에 연결하고, 그 인터페이스에 플로팅 IP를 할당한다.
 
 **실습 자료**
 
@@ -349,8 +346,8 @@ $ kubectl create ingress secloudit-ingress --class=nginx --rule="secloudit.ingre
 ```
 
 - 사용할 도메인 주소는 `--rule`에 적는다.
-  - `/*={@@}` : 루트 주소와 그 아래 경로 전체를 뜻한다. `*`를 빼면 pathType이 Exact가 되어 `/` 하나만 맞는다.
-  - @@ : 연계될 서비스와 접근 포트번호
+  - `/*` : 루트 주소와 그 아래 경로 전체를 뜻한다. `*`를 빼면 pathType이 Exact가 되어 `/` 하나만 맞는다.
+  - `=` 뒤 : 연계될 서비스와 접근 포트번호
 
 #### 접속
 
@@ -521,7 +518,7 @@ spec:
 ```
 
 - ingressClassName을 nginx로 한다면 어노테이션(`nginx.ingress.kubernetes.io/rewrite-target`)은 ingress-nginx 컨트롤러가, 스펙은 쿠버네티스가 정한 형식이므로 이름을 그대로 쓴다.
-  - `rewrite-target`의 값 `/`는 서비스로 넘길 때의 경로다. `/hello`로 들어온 요청이 서비스에는 `/`로 전달된다. 경로가 이미 `/`인 grafana 규칙은 바뀌지 않고 들어온 경로 그대로 전달된다.
+  - `rewrite-target`의 값 `/`는 서비스로 넘길 때의 경로다. `/hello`로 들어온 요청은 `/hello/abc` 같은 하위 경로까지 모두 서비스에 `/`로 전달된다. 경로가 이미 `/`인 grafana 규칙은 바뀌지 않고 들어온 경로 그대로 전달된다.
 - `rules`의 하위 필드로 접근 URL마다 연결할 서비스를 정한다.
   - grafana는 기본적으로 루트로 요청을 받아 `/login`으로 리다이렉트하는 구조라서 루트에 배치했다.
 
@@ -590,7 +587,7 @@ spec:
               name: http
 ```
 
-`host`에 적은 grafana 주소로 접속하면 `/login`으로 넘어가면서 Grafana 로그인 화면이 나온다.
+`host`에 적은 grafana 주소로 접속하면 `/login`으로 넘어가면서 Grafana 로그인 화면이 나온다. 주소에 노드의 공인 IP를 적었다면 실습 2처럼 노드포트 `:31080`을 붙이고, ingress-nginx의 External-IP에 연결한 공인 IP를 적었다면 포트 없이 접속한다.
 
 ![Welcome to Grafana 문구 아래 사용자 이름과 비밀번호 입력칸이 있는 Grafana 로그인 화면](./images/kubernetes-3-service-ingress-4.png)
 
@@ -637,7 +634,11 @@ spec:
 
 ### 실습 5 : 서비스 추가하기
 
-추가할 서비스를 배포한 뒤 Ingress 경로에 그 service.name을 적어 적용한다. 여기서는 Nginx를 추가한다.
+추가할 서비스를 배포한 뒤 Ingress 경로에 그 service.name을 적어 적용한다. 여기서는 Nginx를 추가한다. 실습 1에서 만든 Service와 이름이 같으므로, 실습 1을 했다면 그때 만든 것을 먼저 지운다.
+
+```bash
+$ kubectl delete deployment/secloudit-deployment service/secloudit-service ingress/secloudit-ingress --namespace default
+```
 
 - Deployment & Service
 
@@ -675,7 +676,7 @@ spec:
   selector:
     app: nginx              # Deployment의 라벨과 일치해야 함
   ports:
-  - name: http              # 중요: Ingress에서 port name: http를 찾으므로 꼭 넣어줘야 함!
+  - name: http              # Ingress가 찾는 port name과 일치해야 함
     protocol: TCP
     port: 80
     targetPort: 80
@@ -697,9 +698,11 @@ spec:
 
 ![Welcome to nginx! 제목과 설치 안내 문구가 나온 nginx 기본 화면](./images/kubernetes-3-service-ingress-5.png)
 
-[Kubernetes Resource 관리 4 - Volume](/posts/kubernetes-4-volume/)에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
+[Kubernetes Resource 관리 4 - Volume](/posts/kubernetes-4-volume/)에서 같은 이름을 다시 쓰고, Grafana는 초기 관리자 계정 그대로 외부에 열려 있으므로 실습이 끝나면 지운다.
 
 ```bash
 $ kubectl delete deployment/secloudit-deployment service/secloudit-service --namespace secloudit-namespace
 $ kubectl delete deployment/secloudit-deployment service/secloudit-service ingress/secloudit-ingress --ignore-not-found --namespace default
+$ kubectl delete ingress/path ingress/host deployment/grafana deployment/hello deployment/httpd deployment/nginx-deployment --ignore-not-found --namespace default
+$ kubectl delete service/grafana service/hello service/httpd pod/secloudit-pod-test --ignore-not-found --namespace default
 ```

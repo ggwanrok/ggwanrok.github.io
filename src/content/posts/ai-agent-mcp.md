@@ -173,6 +173,8 @@ search("환불 규정")
 - 최대 실행 시간
 - 동일 Tool + 동일 Argument 반복 제한
 
+Spring AI 2.0.0은 Tool Call이 없어질 때까지 반복하고 횟수 상한을 두지 않으므로, 이런 제한은 Application에서 직접 정해야 한다.
+
 Agent Loop의 상한은 단순한 성능 최적화가 아니다. **비용과 안정성을 통제하기 위한 실행 정책**이다.
 
 Tool 실패도 고려해야 한다.
@@ -225,7 +227,7 @@ IDE Agent
  └─ Ticket 연동
 ```
 
-각 Application마다 외부 시스템 연동을 다시 구현한다면 Tool을 재사용하기 어렵다. 여기서 MCP가 등장한다. **MCP(Model Context Protocol)**는 AI Application과 외부 Tool이나 Resource가 통신하는 방식을 표준화한다.
+각 Application마다 외부 시스템 연동을 다시 구현한다면 Tool을 재사용하기 어렵다. 여기서 MCP가 등장한다. **MCP(Model Context Protocol)**는 AI Application이 외부의 Tool, Resource, Prompt를 사용하는 방식을 표준화한다. Tool은 실행할 기능, Resource는 읽을 데이터, Prompt는 미리 만들어 둔 메시지 틀이다.
 
 ```text
 AI Application
@@ -236,7 +238,7 @@ MCP Client
       ↓
 MCP Server
       ↓
-Tool / Resource
+Tool / Resource / Prompt
 ```
 
 MCP가 새로운 주문 조회나 파일 읽기 기능을 만드는 것은 아니다. 이미 존재하는 기능을 AI Application이 어떻게 발견하고, 어떤 형식으로 호출하고, 어떤 형식으로 결과를 받을 것인가에 대한 연결 규칙을 맞추는 것이다.

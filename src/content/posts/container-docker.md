@@ -47,13 +47,13 @@ Container Image에 들어가는 것은 Application, Runtime, Library, Binary, �
 
 ### 항목별 비교
 
-![Hypervisor는 OS까지 묶어 가상화하고, Container는 호스트 OS 하나 위에서 Application과 실행 환경만 묶는다](./images/cloud-services-4.svg)
+![Hypervisor는 하드웨어를 가상화해 OS와 애플리케이션을 함께 올리고, Container는 호스트 OS 하나 위에서 Application과 실행 환경만 묶는다](./images/cloud-services-4.svg)
 
 앞에서 VM과 Container를 비교한 그림은 호스트 OS 위에 Hypervisor를 설치하는 방식(Type 2)이고, 이 그림은 하드웨어 위에 Hypervisor를 바로 올리는 방식(Type 1)이다.
 
 | 구분 | Hypervisor | Container |
 |---|---|---|
-| 방식 | OS 환경 전체를 가상화한다 | 호스트 OS 하나의 커널을 공유하면서 실행 환경만 나눈다 |
+| 방식 | 하드웨어를 가상화해 가상 서버마다 OS를 따로 둔다 | 호스트 OS 하나의 커널을 공유하면서 실행 환경만 나눈다 |
 | 장점 | 가상 서버마다 OS를 고를 수 있다. 가상 서버들이 OS 단위로 완전히 분리된다 | 호스트 하나에서 여러 리눅스 배포판 기반의 이미지를 동시에 쓸 수 있다. 복제하고 옮기기 쉽다 |
 | 단점 | 가상 서버마다 OS가 필요해 하드웨어 리소스를 많이 쓴다. 부팅에 시간이 걸린다 | 커널을 공유하므로 각 운영체제의 이미지는 그 운영체제에서만 실행된다. Container 하나가 공격을 받으면 같은 호스트의 다른 Container도 위험해질 수 있다 |
 
@@ -103,11 +103,13 @@ Container가 반드시 VM을 요구하는 것은 아니다. Linux Container에 �
 
 Container를 사용할 때 얻는 장점으로는 다음과 같은 것도 있다.
 
-* 개발과 운영의 관심사 분리 : Image를 빌드 시점에 만들어 Application을 Infrastructure와 분리한다.
-* 가시성(observability) : OS 수준의 정보뿐 아니라 Application의 상태까지 볼 수 있다.
-* 클라우드 및 OS 배포판 간 이식성 : 여러 OS 배포판과 클라우드 환경에서 실행할 수 있다.
-* Application 중심 관리 : 가상 하드웨어 위의 OS가 아니라 OS 위의 Application을 기준으로 관리한다.
-* 느슨하게 연결되고, 분산되고, 유연한 구성 : Application을 작고 독립적인 단위로 나누어 배포하고 관리할 수 있다.
+* 개발과 운영의 관심사 분리 : 개발자는 Image를 빌드해 넘기고, 운영자는 그 Image를 어떤 Infrastructure에서 실행할지만 정하면 된다.
+* 가시성(observability) : OS 지표와 함께 Application이 정상인지도 확인할 수 있다.
+* 클라우드 및 OS 배포판 간 이식성 : Linux 배포판이나 클라우드가 달라도 같은 Image를 실행한다.
+* Application 중심 관리 : 서버와 OS를 한 대씩 관리하는 대신 그 위에서 실행할 Application을 단위로 관리한다.
+* 느슨하게 연결되고, 분산되고, 유연한 구성 : Application을 작은 단위로 나눠 두면 필요한 부분만 따로 배포하고 교체할 수 있다.
+
+자료: [Kubernetes 문서, 쿠버네티스 개요](https://kubernetes.io/ko/docs/concepts/overview/)의 컨테이너 장점 가운데 일부를 정리
 
 ## Container Engine과 Container Runtime
 
@@ -244,10 +246,12 @@ CMD ["python3", "webserver.py"]
 * `FROM` : Image의 기반이 되는 Base Image 지정
 * `WORKDIR` : 이후 명령을 수행할 작업 Directory 설정
 * `COPY` : Build Context의 File을 Image로 복사
+* `ADD` : `COPY`처럼 복사하면서, URL의 File을 내려받거나 Local tar File을 풀어 넣을 수도 있음
 * `RUN` : Image Build 과정에서 명령 실행
 * `ARG` : Build 시점에 사용할 변수
 * `ENV` : Image/Container에서 사용할 환경 변수
 * `EXPOSE` : Container가 사용할 Port에 대한 정보를 Image에 기록
+* `USER` : 이후의 `RUN`과 Container를 실행할 사용자 지정
 * `CMD` : Container 실행 시 사용할 기본 명령 또는 인자
 * `ENTRYPOINT` : Container가 기본적으로 실행할 프로그램 지정
 
@@ -571,11 +575,10 @@ $ docker rm -f [Container ID]
 
 ## 부록 2. Podman
 
-Podman은 Docker와 유사하게 Container와 Image를 관리할 수 있는 Container Engine이며, 대표적인 특징 중 하나로 **Daemonless 구조**를 가진다.
+Podman은 Docker와 유사하게 Container와 Image를 관리할 수 있는 Container Engine이며, 대표적인 특징 중 하나로 **Daemonless 구조**를 가진다. 서비스 요청에 응답하기 위해 백그라운드에서 오랫동안(long-running) 실행되는 프로세스인 Daemon을 두지 않고 동작한다.
 
 * Podman이라는 이름은 POD MANager에서 왔다.
 * 리눅스 시스템에서 Container와 Container 이미지를 실행, 관리, 배포할 수 있도록 설계되었다.
-* Daemon은 서비스 요청에 응답하기 위해 오랫동안(long-running) 실행되는 백그라운드 프로세스다. Podman은 이런 Daemon 없이 동작한다.
 * root 권한이 없는(Rootless) 사용자도 Container와 Pod를 실행할 수 있어 Container 환경에 접근하기 쉽고 보안 리스크를 줄일 수 있다.
 * OCI(Open Container Initiative) 표준을 준수하며, 거의 대부분의 CLI 명령이 Docker와 동일하다.
 * Container를 관리하기 위한 RESTful API도 제공한다.

@@ -449,7 +449,7 @@ public class MyappApplication {
 
 `@SpringBootApplication`은 Spring Boot 실행에 필요한 여러 기능을 묶은 Meta Annotation이다. 큰 틀에서 보면 다음 역할들이 포함되어 있다.
 
-- `@Configuration`: Spring 설정 정보를 정의하는 클래스임을 나타낸다. Java 코드 기반으로 Bean을 구성할 수 있다.
+- `@SpringBootConfiguration`: Spring 설정 정보를 정의하는 클래스임을 나타낸다. `@Configuration`을 Spring Boot에 맞게 감싼 Annotation으로, Java 코드 기반으로 Bean을 구성할 수 있다.
 - `@EnableAutoConfiguration`: 프로젝트에 포함된 Library와 환경을 기반으로 필요한 Spring 설정을 자동으로 구성한다. 예를 들어 Spring Web 관련 Dependency가 있다면 Web Application을 실행하기 위한 여러 설정을 Spring Boot가 자동으로 준비한다.
 - `@ComponentScan`: 개발자가 작성한 Spring Component를 탐색하고 Bean 대상으로 등록한다.
 
@@ -748,21 +748,7 @@ Bean 정의 등록
 Application 준비 완료
 ```
 
-즉 HTTP Request가 들어온 뒤에 `UserController`와 `UserService`를 만드는 것이 아니다. Request가 들어오기 전에 이미 Application의 주요 Bean들이 준비되어 있다.
-
-```text
-Application 시작
-
-UserRepository Bean 생성
-        │
-        ▼
-UserService Bean 생성
-        │
-        ▼
-UserController Bean 생성
-```
-
-그 이후 HTTP Request가 들어오면 이미 만들어진 Bean들이 사용된다.
+즉 HTTP Request가 들어온 뒤에 `UserController`와 `UserService`를 만드는 것이 아니다. Application이 시작할 때 `UserRepository`, `UserService`, `UserController` 순서로 Bean이 만들어지고, 그 이후 HTTP Request가 들어오면 이미 만들어진 Bean들이 사용된다.
 
 ### Singleton Bean
 
@@ -774,7 +760,7 @@ Spring Container는 기본적으로 Bean을 **Singleton 방식으로 관리**한
 
 각각 UserService를 새로 생성한다면 UserService #1, UserService #2, UserService #3처럼 여러 객체가 필요하다. Spring Container에서는 기본적으로 하나의 Bean을 만들어 여러 곳에서 사용한다.
 
-![UserController, Admin, Order가 UserService Bean 하나를 함께 쓰는 구조](./images/spring-boot-3-ioc-di-2.svg)
+![UserController, AdminController, OrderController가 UserService Bean 하나를 함께 쓰는 구조](./images/spring-boot-3-ioc-di-2.svg)
 
 즉 Container가 이미 만들어 놓은 Bean을 필요한 객체에 전달한다. 이 구조 덕분에 객체를 반복해서 생성하지 않고 재사용할 수 있다.
 
@@ -847,11 +833,11 @@ public class BService {
 }
 ```
 
-Spring이 `AService`를 만들려면 `BService`가 필요하다. 그래서 `BService`를 만들려고 하면 다시 `AService`가 필요하다. 그런데 `AService`는 아직 만들어지지 않았으므로 객체를 정상적으로 조립할 수 없다. 이것을 **Circular Dependency, 순환 참조**라고 한다.
+Spring이 `AService`를 만들려면 `BService`가 필요하다. 그래서 `BService`를 만들려고 하면 다시 `AService`가 필요하다. 그런데 `AService`는 아직 만들어지지 않았으므로 객체를 정상적으로 조립할 수 없다. 이것을 **Circular Dependency, 순환 참조**라고 한다. Spring은 이 상황을 감지하면 `BeanCurrentlyInCreationException`을 내고, Application은 시작에 실패한다.
 
 ### 순환 참조와 객체 설계
 
-순환 참조가 발생하면 **`@Autowired`를 다른 곳에 붙여볼까?**, **Setter로 바꿀까?**부터 생각하기 쉽다. 하지만 더 중요한 질문이 있다.
+순환 참조가 발생하면 **`@Autowired`를 다른 곳에 붙여볼까?**, **Setter로 바꿀까?**부터 생각하기 쉽다. 하지만 Spring Boot는 2.6부터 순환 참조를 기본으로 막기 때문에 Setter 주입으로 바꿔도 시작하지 못한다. 그보다 더 중요한 질문이 있다.
 
 > **왜 A와 B가 서로 없으면 존재할 수 없는 구조가 되었을까?**
 
@@ -938,7 +924,7 @@ com.example.service.UserService
 
 #### Annotation 확인하기
 
-먼저 Spring 입장에서 생각해보자. 모든 Class를 Bean으로 만들 필요는 없으므로 Spring은 관리해야 할 대상을 구분해야 한다. Component Scan은 `MetadataReader`로 `.class` 파일의 Annotation 정보를 읽어 후보를 고른다. 후보를 고르려고 Class를 모두 로딩하지는 않는다. Reflection은 그 뒤에 Constructor를 확인하고 객체를 만드는 단계에서 쓰인다. 예를 들어 다음 Class는 `@Service`가 붙어 있으므로 후보가 된다.
+먼저 Spring 입장에서 생각해보자. 모든 Class를 Bean으로 만들 필요는 없으므로 Spring은 관리해야 할 대상을 구분해야 한다. 앞에서 말한 Component Scan이 `MetadataReader`로 `.class` 파일의 Annotation 정보를 읽어 후보를 고른다. 후보를 고르려고 Class를 모두 로딩하지는 않는다. 예를 들어 다음 Class는 `@Service`가 붙어 있으므로 후보가 된다.
 
 ```java
 @Service

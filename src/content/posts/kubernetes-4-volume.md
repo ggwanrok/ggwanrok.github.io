@@ -367,7 +367,7 @@ Tue Dec  2 06:38:30 UTC 2025
 
 #### 알아둘 점
 
-정적 프로비저닝은 볼륨을 자동으로 만들지 않는다. 그래도 PV와 PVC는 `storageClassName`이 같아야 서로 묶이므로 **스토리지 클래스**를 만들어 그 이름을 양쪽에 적는다. 이때 provisioner 필드에는 **no-provisioner**를 적는다.
+정적 프로비저닝은 볼륨을 자동으로 만들지 않는다. 그래도 PV와 PVC는 `storageClassName`이 같아야 서로 묶인다. 이름만 같으면 스토리지 클래스 리소스가 없어도 묶이지만, 리소스를 만들어 두면 바인딩 시점(`volumeBindingMode`)까지 정할 수 있다. 실습에서는 **스토리지 클래스**를 만들어 그 이름을 양쪽에 적고, provisioner 필드에는 **no-provisioner**를 적는다.
 
 #### 전처리 작업
 
@@ -417,7 +417,7 @@ volumeBindingMode: Immediate
 
 ```bash
 # kubectl create --filename {FILE_NAME}
-$ kubectl create --filename storageclass.yaml
+$ kubectl create --filename sc.yaml
 ```
 
 **CLI를 이용한 조회**
@@ -523,7 +523,7 @@ spec:
 
 ```bash
 # kubectl create --filename {FILE_NAME}
-$ kubectl create --filename persistentvolume1.yaml
+$ kubectl create --filename pv.yaml
 ```
 
 **CLI를 이용한 조회**
@@ -596,7 +596,7 @@ spec:
 
 ```bash
 # kubectl create --filename {FILE_NAME}
-$ kubectl create --filename persistentvolumeclaim1.yaml
+$ kubectl create --filename pvc.yaml
 ```
 
 **CLI를 이용한 조회**
@@ -627,7 +627,7 @@ NAME             STATUS   VOLUME          CAPACITY   ACCESS MODES   STORAGECLASS
 secloudit-pvc1   Bound    secloudit-pv1   1G         RWO            secloudit-storageclass   <unset>                 2s
 ```
 
-PVC 용량을 1G로 설정했고 StorageClass 이름이 같아서, 세 개의 PV 가운데 1G로 배포된 `secloudit-pv1`과 Bound됐다.
+`secloudit-pvc1`만 있을 때의 출력이다. PVC 용량을 1G로 설정했고 StorageClass 이름과 접근 모드가 같아서, 세 개의 PV 가운데 1G로 배포된 `secloudit-pv1`과 Bound됐다.
 
 
 #### Pod 배포
@@ -711,7 +711,7 @@ spec:
 
 ```bash
 # kubectl create --filename {FILE_NAME}
-$ kubectl create --filename pod3.yaml
+$ kubectl create --filename pod.yaml
 ```
 
 **CLI를 이용한 조회**
@@ -810,15 +810,6 @@ Platform as a service!
 
 볼륨을 파드 안의 `/mnt`에 마운트했으므로 로그 파일도 `/mnt`에 있다.
 
-**노드에서 로그 파일 확인**
-
-```console
-$ cat /data/volumes/pv1/secloudit-1.log
-Platform as a service!
-```
-
-Bound된 PV의 디렉터리가 있는 노드에서도 같은 파일이 보인다.
-
 
 ### 실습 4 : 정적 프로비저닝 (NFS)
 
@@ -867,7 +858,7 @@ NAME            STATUS   VOLUME         CAPACITY   ACCESS MODES   STORAGECLASS  
 secloudit-pvc   Bound    secloudit-pv   1Gi        RWX            secloudit-storageclass   <unset>                 2s
 ```
 
-PVC 용량을 1Gi로 설정했고 StorageClass 이름이 같아서, 1Gi로 배포된 PV인 `secloudit-pv`와 Bound된다. 아래는 PV와 PVC 이름 뒤에 `-nfs`를 붙여 배포한 결과다. 파드도 같은 방식으로 이름을 붙였다.
+PVC 용량을 1Gi로 설정했고 StorageClass 이름과 접근 모드가 같아서, 1Gi로 배포된 PV인 `secloudit-pv`와 Bound된다. 아래는 PV와 PVC 이름 뒤에 `-nfs`를 붙여 배포한 결과다. 파드도 같은 방식으로 이름을 붙였다.
 
 ```console
 secloudit-pv-nfs   1Gi   RWX   Retain   Bound   default/secloudit-pvc-nfs   secloudit-storageclass   <unset>   66s
@@ -930,13 +921,6 @@ $ kubectl exec -it secloudit-pod -- /bin/sh
 Platform as a service!
 ```
 
-**NFS 서버에서 로그 파일 확인**
-
-```console
-$ cat /home/share/nfs/secloudit-nfs.log
-Platform as a service!
-```
-
 ### 실습 5 : 동적 프로비저닝
 
 동적 프로비저닝에는 no-provisioner가 아니라 볼륨을 실제로 만들어 주는 프로비저너가 적힌 스토리지클래스가 필요하다. 실습에서는 **Helm Chart**가 제공하는 스토리지클래스를 쓴다.
@@ -967,6 +951,8 @@ storageClass:
 
 ##### Helm CLI 설치 및 SC 배포
 
+Helm CLI가 없다면 [Helm 설치 문서](https://helm.sh/docs/intro/install/)를 따라 먼저 설치한다.
+
 실습 3, 4에서 `kubectl`로 만든 `secloudit-storageclass`를 먼저 지운다. Helm은 자기가 만들지 않은 같은 이름의 리소스가 있으면 설치를 멈춘다. StorageClass를 지워도 이미 묶인 PV와 PVC는 그대로 남는다.
 
 ```bash
@@ -994,16 +980,15 @@ NAME                               PROVISIONER                 RECLAIMPOLICY   V
 secloudit-storageclass (default)   secloudit-nfs-provisioner   Retain          Immediate           false                  15d
 ```
 
-> 실습을 반복하면 StorageClass, PVC를 지우고 다시 진행해도 앞의 작업이 완전히 삭제되지 않아 PVC가 Pending에 머물 수 있다. 그럴 때는 다음 명령으로 정리한다.
+> 실습을 반복하다 보면 실습 3에서 만든 StorageClass가 남아 PVC가 Pending에 머물 수 있다. 그럴 때는 다음 명령으로 정리하고 다시 설치한다.
 
 ```bash
 # 1. 기존에 설치된 릴리스 삭제
-helm uninstall secloudit-nfs-provisioner
-# 2. 혹시 남아있을지 모르는 StorageClass 확인 및 삭제
-# (헬름 삭제 시 같이 지워졌을 수도 있지만, 확실하게 하기 위함)
-kubectl get sc
-# 만약 secloudit-storageclass가 보인다면 아래 명령어로 삭제:
-kubectl delete sc secloudit-storageclass
+$ helm uninstall secloudit-nfs-provisioner
+# 2. 남아 있는 StorageClass 확인
+$ kubectl get sc
+# 3. secloudit-storageclass가 남아 있으면 삭제
+$ kubectl delete sc secloudit-storageclass
 ```
 
 
@@ -1113,21 +1098,13 @@ $ kubectl exec -it secloudit-pod -- /bin/sh
 Platform as a service!
 ```
 
-**NFS 서버에서 로그 파일 확인**
-
-이 출력도 PVC 이름이 `secloudit-pvc`일 때의 것이다. 위 YAML대로 만들었다면 디렉터리 이름은 `default-secloudit-pvc-dynamic-pvc-`로 시작한다.
-
-```console
-$ cd /home/share/nfs/
-$ ls
-default-secloudit-pvc-pvc-83b5f01d-5f60-497c-a35e-2de30e5baaa1
-$ cd default-secloudit-pvc-pvc-83b5f01d-5f60-497c-a35e-2de30e5baaa1
-$ cat secloudit.log
-Platform as a service!
-```
-
-실습이 끝나면 릴리스를 지운다. `secloudit-storageclass`도 함께 지워져 기본 StorageClass가 `cp-storageclass` 하나로 돌아간다.
+실습이 끝나면 만든 리소스와 릴리스를 지운다. `secloudit-storageclass`도 함께 지워져 기본 StorageClass가 `cp-storageclass` 하나로 돌아간다.
 
 ```bash
+$ kubectl delete pod/secloudit-pod pod/secloudit-pod1 pod/secloudit-pod2 pod/secloudit-pod3 deployment/secloudit-deployment
+$ kubectl delete pvc secloudit-pvc secloudit-pvc1 secloudit-pvc2 secloudit-pvc3 secloudit-pvc-dynamic
+$ kubectl delete pv secloudit-pv secloudit-pv1 secloudit-pv2 secloudit-pv3
 $ helm uninstall secloudit-nfs-provisioner
 ```
+
+프로비저너가 만든 PV는 회수 정책이 `Retain`이라 PVC를 지워도 `Released` 상태로 남는다. `kubectl get pv`로 이름을 확인해 지우고, NFS 서버에 남은 디렉터리도 직접 지운다.

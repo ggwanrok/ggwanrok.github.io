@@ -46,11 +46,11 @@ Container Runtime은 Container 자체를 실행하고, Kubernetes는 **많은 Co
 
 ## K-PaaS Container Platform
 
-Container Platform은 목적과 운영 환경에 따라 다양한 구성으로 만들어질 수 있다. 이번 과정에서는 그중 **K-PaaS Container Platform**을 이용하여 실제 Container Platform 환경을 구성하고 사용한다.
+Container Platform은 목적과 운영 환경에 따라 다양한 구성으로 만들어질 수 있다. 이 시리즈에서는 그중 **K-PaaS Container Platform**을 이용하여 실제 Container Platform 환경을 구성하고 사용한다.
 
 **K-PaaS(Korean PaaS)** 는 Cloud Infrastructure 위에서 Software나 Service를 개발하고 실행하고 운영하고 관리하는 기반 Software 환경이다. Cloud Native Application을 위한 Platform Service의 주요 기능을 담고 있고, 여러 상용 PaaS 사이의 호환성을 보장하기 위해 공통된 기능을 Open Source로 개발해 공개한다.
 
-클라우드 모델은 오픈소스의 영향력이 지배적이다. 점유율이 높은 상용 서비스들도 오픈소스를 조합해 만든 경우가 많다. 한국 정부도 공공 부문에 클라우드를 도입하려 하지만, 법률과 보안 문제 등으로 외국 기업의 서비스를 제한 없이 쓰기는 어렵다. 그래서 오픈소스를 조합해 상용 서비스처럼 쓸 수 있도록 만든 PaaS가 K-PaaS다. 범용성을 높이고 데이터 주권을 확보하려는 목적도 있다.
+클라우드에서는 오픈소스가 널리 쓰이고, 상용 서비스도 오픈소스를 조합해 만든 경우가 많다. 한국 정부도 공공 부문에 클라우드를 도입하고 있지만, 공공기관이 민간 클라우드를 쓰려면 클라우드 보안인증(CSAP) 같은 조건을 맞춰야 해서 외국 기업의 서비스를 그대로 쓰기 어려운 경우가 있다. 이런 환경에서 오픈소스를 조합해 상용 서비스처럼 쓸 수 있도록 만든 PaaS가 K-PaaS다. 범용성을 높이고 데이터 주권을 확보하려는 목적도 있다.
 
 K-PaaS Container Platform 역시 Kubernetes를 중심으로 여러 Open Source Software를 결합하여 구성된다. 구성을 보면 Kubernetes Cluster 위에 Portal, Pipeline, Harbor 같은 구성 요소가 올라가고, Storage는 NFS나 Ceph를 Storage Class로 연결한다.
 
@@ -103,7 +103,7 @@ K-PaaS Container Platform에는 다양한 Open Source Software가 사용된다.
 | 클러스터 구성 | Istio | Service Mesh | Apache License 2.0 |
 | 클러스터 구성 | Podman | Container Image Build와 관리 | Apache License 2.0 |
 | 클러스터 구성 | OpenTofu | Infrastructure 생성 | Mozilla Public License 2.0 |
-| 클러스터 구성 | Kubeflow | 이 글에서는 다루지 않는다 | Apache License 2.0 |
+| 클러스터 구성 | Kubeflow | Machine Learning 작업 환경 (이 글에서는 다루지 않는다) | Apache License 2.0 |
 | 클러스터 구성 | NFS | Persistent Storage | Apache License 2.0 |
 | 클러스터 구성 | Rook Ceph | Persistent Storage | Apache License 2.0 |
 | 포털 구성 | Vault | Secret | Business Source License 1.1 |
@@ -111,7 +111,7 @@ K-PaaS Container Platform에는 다양한 Open Source Software가 사용된다.
 | 포털 구성 | MariaDB | Portal Data | General Public License 2.0 |
 | 포털 구성 | Keycloak | Identity / Access | Apache License 2.0 |
 
-* Vault의 Business Source License 1.1은 Source를 공개하지만 Open Source License로 분류되지는 않는다.
+* Vault의 Business Source License 1.1은 Source를 공개하지만 Open Source License로 분류되지는 않는다. K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 Open Source인 OpenBao를 쓴다.
 * NFS는 Protocol 이름이고, 표의 라이선스는 Kubernetes에 NFS를 연결하는 `nfs-subdir-external-provisioner`의 것이다.
 * Rook Ceph의 Apache License 2.0은 Rook의 라이선스이고, Ceph 자체는 LGPL 2.1 또는 3.0을 따른다.
 
@@ -123,7 +123,7 @@ Container Platform을 만들기 위해서는 먼저 Kubernetes가 올라갈 Infr
 
 > 클라우드 환경의 Infrastructure를 Code로 생성하고 관리하기 위한 Open Source Provisioning Tool
 
-Terraform의 라이선스가 Open Source에서 Business Source License로 바뀌자 그 대안으로 나온 Open Source다.
+Terraform의 라이선스가 Open Source에서 Business Source License로 바뀌자 그 대안으로 나온 Open Source다. 앞의 배포 방식 그림에 Terraform으로 적힌 자리를 지금은 OpenTofu가 맡는다.
 
 사람이 읽을 수 있는 구성 파일로 Cloud와 On-Premise Resource를 정의하므로 버전 관리, 재사용, 공유가 가능하다. Compute, Storage, Network 같은 하위 수준 구성 요소뿐 아니라 DNS 항목이나 SaaS 기능 같은 상위 수준 구성 요소도 다루고, 생성부터 폐기까지 같은 Workflow로 관리한다.
 
@@ -152,7 +152,7 @@ Infrastructure와 Cluster가 준비되었다면 실제 Workload를 관리하고 
 
 > Container 기반 Application을 자동으로 배포하고 확장하며 관리하는 Container Orchestration Platform
 
-여러 서버에 나뉘어 배포되는 Container를 Scheduling하고 확장하면서 상태를 계속 관리하는, Container Platform의 중심이다. 보안을 강화하는 데에도 활용할 수 있다. 구조와 동작은 앞 글에서 다뤘다.
+여러 서버에 나뉘어 배포되는 Container를 Scheduling하고 확장하면서 상태를 계속 관리하는, Container Platform의 중심이다. Namespace와 RBAC, NetworkPolicy로 접근 범위를 나눠 보안을 강화할 수도 있다. 구조와 동작은 앞 글에서 다뤘다.
 
 ### CRI-O
 
@@ -160,7 +160,7 @@ Infrastructure와 Cluster가 준비되었다면 실제 Workload를 관리하고 
 
 CRI-O라는 이름은 CRI와 OCI에서 왔다. CRI를 최소한의 Runtime으로 구현하고, OCI와 호환되는 Runtime과 Container Image를 모두 지원하는 데 중점을 둔다.
 
-Container를 실행하고 Lifecycle을 관리하는 데 필요한 기능만 남겨 가볍게 만들었기 때문에 Docker가 제공하는 Image Build나 Push, 사용자용 CLI는 없다. CRI-O를 쓰면 Kubernetes가 Container를 실행할 때 Docker가 필요 없고, Image Build처럼 Docker가 맡던 나머지 일은 Buildah, Podman, Skopeo 같은 도구가 역할별로 나눠 맡는다.
+Container를 실행하고 Lifecycle을 관리하는 데 필요한 기능만 남겨 가볍게 만들었기 때문에 Docker가 제공하는 Image Build나 Push, 사용자용 CLI는 없다. Kubernetes는 1.24부터 Docker Engine을 직접 연결하던 dockershim을 없앴고, CRI-O나 containerd처럼 CRI를 구현한 Runtime으로 Container를 실행한다. 그래서 Cluster에 Docker가 필요 없고, Image Build처럼 Docker가 맡던 나머지 일은 Buildah, Podman, Skopeo 같은 도구가 역할별로 나눠 맡는다.
 
 Kubernetes가 Workload를 어디에 배치할지 결정하더라도 실제 Container를 실행할 Runtime은 별도로 필요하다.
 
@@ -173,6 +173,9 @@ Kubernetes
      │ CRI
      ▼
    CRI-O
+     │
+     ▼
+OCI Runtime (runc, crun)
      │
      ▼
 Container
@@ -200,7 +203,7 @@ Kubernetes는 Pod 사이의 통신에 **CNI(Container Network Interface)** 를 �
 
 > Kubernetes 환경에서 `LoadBalancer` Type Service를 사용할 수 있도록 지원하는 Load Balancer 구현체
 
-MetalLB를 구축하면 Cluster의 Service를 Node IP 대신 LoadBalancer IP로 외부에 노출할 수 있어 운영 환경에서 유용하다. 특별한 Network 구성을 새로 만들지 않고 기존 L2 방식(ARP/NDP)과 L3 방식(BGP)으로 구현하기 때문에, 새로 배울 부담이 적고 연동하기 쉽다. 다만 BGP 방식은 각 Node와 BGP 세션을 맺을 수 있는 Router가 있어야 한다.
+MetalLB를 구축하면 Cluster의 Service를 Node IP 대신 LoadBalancer IP로 외부에 노출할 수 있어 운영 환경에서 유용하다. 특별한 Network 구성을 새로 만들지 않고 기존 L2 방식(ARP/NDP)과 L3 방식(BGP)으로 구현하기 때문에, 새로 배울 부담이 적고 연동하기 쉽다. 다만 L2 방식은 IP 하나로 들어오는 Traffic을 Node 한 대가 모두 받고 그 Node가 멈추면 다른 Node가 이어받는 구조라, 들어오는 Traffic을 여러 Node로 나누지는 못한다. BGP 방식은 각 Node와 BGP 세션을 맺을 수 있는 Router가 있어야 한다.
 
 Cloud Provider에서는 LoadBalancer Service를 생성하면 Cloud의 Load Balancer와 연결되는 경우가 많다. 반면 자체 구축 환경이나 Bare Metal 환경에서는 이러한 기능을 별도로 제공해야 할 수 있다.
 
@@ -285,7 +288,7 @@ Application 배포
 
 > Linux 환경에서 Container Image와 Container를 개발·관리·실행하기 위한 Container Tool
 
-`libpod` Library로 Container, Pod, Image, Volume을 관리한다. Docker와 다른 점은 Daemon이 없다는 것이고, 이 구조 덕분에 Container를 더 안전하고 손쉽게 관리할 수 있다.
+`libpod` Library로 Container, Pod, Image, Volume을 관리한다. Docker와 다른 점은 Daemon이 없다는 것이고, 자세한 차이는 [Container와 Docker 이해하기](/posts/container-docker/)의 부록에서 다룬다.
 
 Docker가 하나로 묶인 도구라면 Podman은 Container 생성, 실행, 관리와 Image Build를 맡고, Buildah와 Skopeo 같은 관련 도구를 함께 써서 환경을 필요에 맞게 구성한다. Buildah는 Image Build에, Skopeo는 Registry 사이의 Image 복사와 검사에 쓴다.
 
@@ -355,7 +358,7 @@ Kubernetes Pull
 
 UI, CLI, HTTP API를 제공하고, Password, Token, API Key, Certificate, Encryption Key처럼 접근을 엄격하게 제어해야 하는 모든 정보를 Secret으로 묶어 하나의 Interface로 다룬다. 사용자, System, Application 같은 Client가 Secret이나 저장된 민감한 Data에 접근하려고 하면, 권한을 주기 전에 먼저 검증하고 승인한다.
 
-Container Platform에서는 여러 Component가 필요한 Secret을 중앙에서 안전하게 관리하는 데 쓸 수 있다.
+Container Platform에서는 여러 Component가 필요한 Secret을 중앙에서 안전하게 관리하는 데 쓸 수 있다. [Container Platform 설치와 애플리케이션 배포](/posts/container-platform-hands-on/)의 실습 환경에서는 OpenBao가 같은 일을 맡는다.
 
 ### Keycloak
 
@@ -382,7 +385,7 @@ Platform
 
 MySQL에서 갈라져 나온 Database다. MySQL의 Data File과 Table 정의 File을 받아들이고 Client Protocol, Client API, Port, Socket도 같아서 MySQL 사용자가 옮겨 오기 쉽다. 다만 그대로 바꿔 끼울 수 있던 것은 5.5까지이고, 10.0부터는 버전별로 호환 범위를 확인해야 한다.
 
-MySQL보다 확장성이 좋고 Query가 빨라 대용량 Data 관리에 유용하다고 소개된다. `SEQUENCE` Storage Engine처럼 MySQL에 없는 기능이 있고, Table마다 다른 Storage Engine을 고를 수 있다. K-PaaS Container Platform에서는 Portal 등 Platform 구성 요소가 필요한 관계형 Data를 저장하기 위한 Database로 사용된다.
+MySQL처럼 Table마다 다른 Storage Engine을 고를 수 있고, `SEQUENCE` Storage Engine처럼 MySQL에 없는 것도 있다. K-PaaS Container Platform에서는 Portal 등 Platform 구성 요소가 필요한 관계형 Data를 저장하기 위한 Database로 사용된다.
 
 ## Container Platform 전체 구성
 

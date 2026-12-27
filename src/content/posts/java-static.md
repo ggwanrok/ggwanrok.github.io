@@ -181,19 +181,11 @@ instance 초기화
 
 `static` 초기화는 클래스 초기화 과정에서 한 번 실행된다. 반면 instance 초기화는 객체를 생성할 때마다 실행된다.
 
-```text
-Class
- └── static   → 클래스 단위
-
-new
- ├── Object A → instance
- ├── Object B → instance
- └── Object C → instance
-```
+![Class가 로딩, 링킹(Preparation에서 static 기본값 준비), 초기화를 거치며 static 값이 정해지고 그 뒤 new로 만든 인스턴스가 각각 생기는 순서](./images/java-static-3.svg)
 
 ## 초기화 시점
 
-여기서 흔히 하는 오해가 하나 있다. 프로그램을 실행하면 모든 static이 즉시 초기화된다는 생각이다. 하지만 그렇지 않다. 클래스 초기화는 해당 클래스가 처음 **적극적으로 사용(active use)** 될 때 발생한다. 대표적으로 객체를 생성하거나, static 메서드를 호출하거나, non-constant static field를 읽거나 쓰는 경우가 이에 해당한다. JVM 수준에서는 `new`, `getstatic`, `putstatic`, `invokestatic` 등의 실행이 클래스 초기화를 유발할 수 있다.
+여기서 흔히 하는 오해가 하나 있다. 프로그램을 실행하면 모든 static이 즉시 초기화된다는 생각이다. 하지만 그렇지 않다. 클래스 초기화는 해당 클래스가 처음 **적극적으로 사용(active use)** 될 때 발생한다. 대표적으로 객체를 생성하거나, static 메서드를 호출하거나, 상수가 아닌 static field를 읽거나 쓰는 경우가 이에 해당한다. `static final int X = 10`처럼 컴파일할 때 값이 정해지는 상수는 읽어도 클래스가 초기화되지 않는다. JVM 수준에서는 `new`, `getstatic`, `putstatic`, `invokestatic` 등의 실행이 클래스 초기화를 유발할 수 있다.
 
 ```java
 class A {
@@ -204,9 +196,3 @@ class A {
 ```
 
 `A`가 프로그램에 존재한다고 해서 반드시 프로그램 시작 즉시 위 코드가 실행되는 것은 아니다. `new A();`처럼 실제 사용이 발생하면 클래스 초기화가 필요해진다. 그래서 `static`을 **프로그램 시작부터 끝까지 존재하는 변수**라고 외우는 것보다는 **클래스의 생명주기에 귀속된 변수**라고 이해하는 편이 정확하다.
-
-## static과 인스턴스 필드가 준비되는 순서
-
-![Class가 로딩, 링킹(Preparation에서 static 기본값 준비), 초기화를 거치며 static 값이 정해지고 그 뒤 new로 만든 인스턴스가 각각 생기는 순서](./images/java-static-3.svg)
-
-`static`은 클래스를 기준으로 한 번 준비되고 초기화된다. 인스턴스 필드는 객체가 생성될 때마다 만들어지고 초기화된다. 객체 없이 쓸 수 있고 모든 객체가 공유하는 것도 `static`이 객체가 아니라 클래스에 속하기 때문이다.

@@ -43,11 +43,14 @@ description: "실행계획의 경고 신호와 문제 사례, 행 수 추정 오
 
 ## 사례: 행 수 추정이 틀린 Nested Loop
 
+예를 들어 조건에 맞는 `orders`를 `order_items`와 조인하는 실행계획이 다음과 같다고 하자.
+
 ```text
 Nested Loop
   → Seq Scan on orders
        (cost=0.00..100.00 rows=10)
        (actual rows=100000 loops=1)
+       Filter: (status = 'PENDING')
 
   → Index Scan on order_items
        (cost=0.30..5.00 rows=2)
@@ -184,13 +187,7 @@ Limit
 
 ## 행 수 추정 오류
 
-실행계획 분석에서 가장 중요한 항목 중 하나는 예상 행 수(estimated rows)와 실제 행 수(actual rows)의 비교다. 다음은 옵티마이저가 10행만 처리할 것으로 예상했지만 실제로는 10만 행을 처리한 경우다.
-
-| 예상 rows | 실제 rows |
-| --- | --- |
-| 10 | 100,000 |
-
-이러한 추정 오류는 앞의 Nested Loop 사례처럼 잘못된 실행계획 선택으로 이어질 수 있다. 대표적인 원인은 다음과 같다.
+실행계획 분석에서 가장 중요한 항목 중 하나는 예상 행 수(estimated rows)와 실제 행 수(actual rows)의 비교다. 추정이 크게 틀리면 앞의 Nested Loop 사례처럼 잘못된 실행계획 선택으로 이어질 수 있다. 대표적인 원인은 다음과 같다.
 
 - 통계정보가 오래됨
 - 데이터가 특정 값에 집중됨
@@ -200,7 +197,7 @@ Limit
 - OR 조건
 - 복잡한 서브쿼리
 - 조인 컬럼의 분포 차이
-- 준비된 문장의 일반 계획
+- 준비된 문장에서 파라미터 값을 모른 채 세운 일반 계획(generic plan)
 - 테이블 값이 급격히 변경됨
 
 ## 통계정보
@@ -342,7 +339,7 @@ PostgreSQL에는 다음과 같은 Planner 설정이 있다.
 - `enable_mergejoin`
 - `enable_nestloop`
 
-예를 들어 다음 설정은 특정 실행 방법의 비용을 매우 불리하게 만들어 다른 계획을 시험하는 데 사용할 수 있다.
+예를 들어 다음 설정은 옵티마이저가 특정 실행 방법을 되도록 고르지 않게 해서 다른 계획을 시험하는 데 사용할 수 있다. 다른 방법이 없으면 꺼 두어도 사용되고, PostgreSQL 18부터는 그 노드에 `Disabled: true`가 표시된다.
 
 ```sql
 SET enable_seqscan = off;
@@ -360,7 +357,7 @@ SET enable_seqscan = off;
 
 ### JIT
 
-복잡한 표현식 계산이나 대량 집계에서는 JIT 컴파일이 사용될 수 있다. 실행계획에 다음과 같은 정보가 나타날 수 있다.
+복잡한 표현식 계산이나 대량 집계에서는 JIT 컴파일이 사용될 수 있다. PostgreSQL 18까지는 `jit` 설정이 기본으로 켜져 있고, 19부터는 꺼져 있다. JIT를 사용하면 실행계획에 다음과 같은 정보가 나타난다.
 
 ```text
 JIT:
@@ -414,19 +411,7 @@ EXPLAIN (
 SELECT ...;
 ```
 
-다음 정보를 기록한다.
-
-- Planning Time
-- Execution Time
-- estimated rows
-- actual rows
-- loops
-- Buffers
-- Rows Removed by Filter
-- Heap Fetches
-- Sort Method
-- Hash Batches
-- Disk Usage
+Planning Time, Execution Time, Buffers와 앞의 경고 신호에 나온 값을 함께 기록한다.
 
 ### 4단계: 데이터 흐름 확인
 

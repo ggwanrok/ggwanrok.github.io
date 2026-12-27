@@ -15,7 +15,7 @@ The Art of Scalability는 마이클 T. 피셔와 마틴 L. 애보트가 쓴 책�
 
 **X축 확장: 수평 복제**
 
-- 복제본을 생성하여 부하에 대한 처리를 하고자 함.
+- 같은 Application의 복제본을 여러 개 두고 로드밸런서로 부하를 나눈다.
 
 **Y축 확장: 서비스 분할**
 
@@ -25,8 +25,8 @@ The Art of Scalability는 마이클 T. 피셔와 마틴 L. 애보트가 쓴 책�
 
 **Z축 확장: 데이터 분할**
 
-- 엣지 시스템을 떠올리면 이해하기 쉽다.
-- 데이터 자체를 여러 조각으로 나눠서 처리하는 방식이다.
+- 데이터 자체를 여러 조각으로 나눠서 처리하는 방식이다. 데이터베이스의 샤딩을 떠올리면 이해하기 쉽다.
+- 서버마다 같은 코드를 실행하지만 맡는 데이터가 다르고, 고객 ID나 지역 같은 값을 보고 요청을 보낼 서버를 정한다.
 - 데이터가 중심이므로 데이터를 어떻게 나누는지가 중요하다.
 
 세 축은 하나만 골라 쓰는 것이 아니라 상황에 맞게 조합해서 확장한다. MSA를 구축할 때는 단계에 따라 세 축을 다음과 같이 적용한다.
@@ -41,18 +41,20 @@ The Art of Scalability는 마이클 T. 피셔와 마틴 L. 애보트가 쓴 책�
 
 잘 만들어진 MSA는 다음 네 가지 특성을 만족한다.
 
-| 특성 | 뜻 | 함께 나오는 말 |
-| --- | --- | --- |
-| 무상태(Stateless) | 어떤 Instance가 요청을 받아도 결과가 같다. | Container 단위 |
-| 느슨한 결합 | Service는 HTTP / REST API나 메시지처럼 공개된 Interface로만 연결된다. | HTTP, REST, 메시지 |
-| 독립적 / 자율적 | 각 Service가 자신의 Data와 배포 단위를 가진다. | Bind, 분산 DB 지향(하나의 DB를 함께 쓰지 않고 Service마다 자기 DB를 갖는다) |
-| CI/CD | Build부터 배포까지 자동화되어 있다. | DevOps, 자동화 |
+| 특성 | 뜻 |
+| --- | --- |
+| 무상태(Stateless) | 어떤 Instance가 요청을 받아도 결과가 같다. 그래서 Container 단위로 늘리거나 교체할 수 있다. |
+| 느슨한 결합 | Service는 HTTP / REST API나 메시지처럼 공개된 Interface로만 연결된다. |
+| 독립적 / 자율적 | 각 Service가 자신의 Data와 배포 단위를 가진다. 하나의 DB를 함께 쓰지 않고 Service마다 자기 DB를 갖는다. |
+| CI/CD | DevOps 방식에 맞춰 Build부터 배포까지 자동화되어 있다. |
 
 실제 Application이 이 특성을 갖췄는지 점검할 때 기준으로 삼을 수 있는 것이 12 Factors다.
 
 ## 12 Factors
 
 12 Factors는 Heroku가 Cloud 환경에서 수많은 Application을 운영한 경험을 바탕으로 정리한 12가지 원칙이다. 서비스로 제공하는 Application(SaaS)을 만들기 위한 설계 원칙이고, MSA만을 위한 규칙은 아니다. Cloud 위에서 실행되는 Application이라면 공통적으로 적용할 수 있어서, 클라우드 네이티브 MSA를 설계할 때도 기준으로 많이 쓴다.
+
+자료: [The Twelve-Factor App](https://12factor.net/ko/). 아래 항목의 그림 가운데 일부는 이 사이트의 그림을 다시 그린 것이다.
 
 ### 1. 코드베이스 (Codebase)
 
@@ -66,36 +68,20 @@ The Art of Scalability는 마이클 T. 피셔와 마틴 L. 애보트가 쓴 책�
 
 ### 2. 종속성 (Dependencies)
 
+다음은 필요한 Library를 `build.gradle`에 선언한 예로, Cloud Foundry의 예제 Application인 [spring-music](https://github.com/cloudfoundry-samples/spring-music)에서 일부만 옮겼다.
+
 ```groovy
 dependencies {
     // Spring Boot
     implementation "org.springframework.boot:spring-boot-starter-web"
     implementation "org.springframework.boot:spring-boot-starter-actuator"
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
-    implementation "org.springframework.boot:spring-boot-starter-data-mongodb"
-    implementation "org.springframework.boot:spring-boot-starter-data-redis"
     implementation "org.springframework.boot:spring-boot-starter-validation"
 
-    // Java CfEnv
-    implementation "io.pivotal.cfenv:java-cfenv-boot:${javaCfEnvVersion}"
-
     // JPA Persistence
-    runtimeOnly "org.apache.commons:commons-pool2:2.6.0"
     runtimeOnly "com.h2database:h2"
     runtimeOnly "mysql:mysql-connector-java"
     runtimeOnly "org.postgresql:postgresql"
-    runtimeOnly "com.microsoft.sqlserver:mssql-jdbc"
-
-    // Webjars
-    implementation "org.webjars:bootstrap:3.1.1"
-    implementation "org.webjars:angularjs:1.2.16"
-    implementation "org.webjars:angular-ui:0.4.0-2"
-    implementation "org.webjars:angular-ui-bootstrap:0.10.0-1"
-    implementation "org.webjars:jquery:2.1.0-2"
-
-    // Oracle - uncomment one of the following after placing driver in ./libs
-    // compile files('libs/ojdbc8.jar')
-    // compile files('libs/ojdbc7.jar')
 
     // Testing
     testImplementation "junit:junit"
@@ -180,8 +166,9 @@ dependencies {
 - Process는 언제든 빠르게 시작되고 안전하게 종료될 수 있어야 한다.
 - 시작이 빨라야 배포와 확장이 민첩해진다.
 - 종료 신호(SIGTERM)를 받으면 새로운 요청을 받지 않고, 처리 중인 작업을 마무리한 뒤 종료한다. (**Graceful Shutdown**)
+  - 작업을 받아 처리하는 worker라면 처리 중이던 작업을 Queue로 되돌려, 다른 Process가 이어받을 수 있게 한다.
 - 갑작스럽게 종료되더라도 작업이 유실되지 않도록 설계해야 한다.
-  - 작업을 받아 처리하는 worker가 종료할 때 처리 중이던 작업을 Queue로 되돌려, 다른 Process가 이어받을 수 있게 하는 구조가 그 예다.
+  - 종료 신호 없이 멈춘 worker는 작업을 스스로 되돌릴 수 없으므로, worker와 연결이 끊기거나 시간이 초과되면 작업을 다시 넣어 주는 Queue를 쓴다.
 
 ### 10. dev/prod 일치 (Dev/prod parity)
 
@@ -203,6 +190,7 @@ dependencies {
 - Application은 로그를 표준 출력(stdout)으로 내보내기만 한다.
   - 로그 파일을 어디에 저장하고, 어떻게 나누고, 어디로 보낼지는 Application이 관여하지 않는다.
 - 수집과 저장, 분석은 실행 환경이 담당한다. 로그 스트림은 로그 분석 시스템이나 범용 데이터 보관소로 보내서 처리할 수 있다.
+  - 위 그림은 Cloud Foundry가 로그를 Apache Kafka로 모은 뒤 저장(LeoFS), 검색(Elasticsearch), 분석(Hadoop) 시스템으로 보내는 예다.
   - Container가 사라지면 내부의 로그 파일도 함께 사라지기 때문에, Container 환경에서는 특히 중요한 원칙이다.
   - `kubectl logs`로 로그를 볼 수 있는 것도 Application이 stdout으로 출력하기 때문이다.
 

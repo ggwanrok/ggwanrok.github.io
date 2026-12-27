@@ -314,7 +314,7 @@ Parameters ↑, Data ↑, Compute ↑
 
 ### Chinchilla Scaling Law
 
-Scaling Law의 대표적인 사례가 Google DeepMind의 **Chinchilla**다. 기존에는 모델의 파라미터를 크게 늘리는 방식이 중요하게 여겨졌다. 하지만 Chinchilla 연구에서는 다음과 같은 관찰을 제시했다.
+Scaling Law의 대표적인 사례가 DeepMind(현재 Google DeepMind)의 **Chinchilla**다. 기존에는 모델의 파라미터를 크게 늘리는 방식이 중요하게 여겨졌다. 하지만 Chinchilla 연구에서는 다음과 같은 관찰을 제시했다.
 
 > 매우 큰 모델을 적은 데이터로 학습하는 것보다, 적절한 크기의 모델을 훨씬 많은 데이터로 학습하는 편이 더 나을 수 있다.
 
@@ -374,7 +374,7 @@ Scaling 단계부터 학습 성능뿐 아니라 최종 배포 환경도 고려�
 
 높은 성능의 거대 모델은 강력하지만 비용도 크다.
 
-- 높은 추론 성능
+- 많은 추론 연산량
 - 긴 응답 시간
 - 높은 GPU 메모리 사용량
 - 큰 운영 비용
@@ -599,7 +599,7 @@ Router는 입력 토큰이 어떤 Expert로 이동할지를 결정하는 작은 
 | Expert 3 | 0.10 |
 | Expert 4 | 0.15 |
 
-이 가운데 확률이 높은 `Top-k` 또는 `Top-n` Expert만 활성화한다.
+이 가운데 확률이 높은 `Top-k` Expert만 활성화한다.
 
 **Top-2 선택**
 
@@ -607,12 +607,12 @@ Router는 입력 토큰이 어떤 Expert로 이동할지를 결정하는 작은 
 - Expert 4 활성화
 - 나머지 Expert 비활성화
 
-선택된 Expert의 출력은 Router가 계산한 비중에 따라 결합된다.
+선택된 Expert의 출력은 Router가 계산한 비중에 따라 결합된다. Mixtral은 선택된 Expert의 점수에만 Softmax를 적용해 비중의 합을 1로 맞춘다([Jiang et al., 2024](https://arxiv.org/abs/2401.04088)). 이 방식이라면 0.70과 0.15는 0.82와 0.18이 된다.
 
 ```text
 Output
-= Expert 2 결과 × 0.70
-+ Expert 4 결과 × 0.15
+= Expert 2 결과 × 0.82
++ Expert 4 결과 × 0.18
 ```
 
 Router도 학습 가능한 작은 신경망이므로, 학습 과정에서 입력 토큰을 어떤 Expert로 보낼지 함께 학습한다.

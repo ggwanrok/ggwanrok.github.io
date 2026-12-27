@@ -55,7 +55,7 @@ COPY webserver.py /app/
 
 ### OverlayFS와 RootFS
 
-Docker가 Linux에서 사용하는 대표적인 Storage 구조 중 하나가 `overlay2`이고, 그 기반에 **OverlayFS**가 있다. OverlayFS는 여러 File System Layer를 하나의 File System처럼 보여준다.
+Docker가 Linux에서 사용하는 대표적인 Storage 구조 중 하나가 `overlay2`이고, 그 기반에 **OverlayFS**가 있다. OverlayFS는 여러 File System Layer를 하나의 File System처럼 보여준다. Docker Engine 29.0부터 새로 설치하면 `overlay2` 대신 containerd의 `overlayfs` Snapshotter를 쓰지만, 바탕이 OverlayFS인 것은 같다.
 
 ![Container가 읽고 쓰는 Merged를 OverlayFS가 쓰기 가능한 UpperDir과 읽기 전용 LowerDir로 구성하는 구조](./images/container-internals-1.svg)
 
@@ -97,14 +97,14 @@ File System만 나누면 Host의 Process 목록이 그대로 보이고 Hostname�
 
 ### Namespace
 
-Namespace는 Process가 바라볼 수 있는 Kernel Resource의 범위를 분리한다.
+Namespace는 Process가 바라볼 수 있는 Kernel Resource의 범위를 분리한다. 대표적인 것은 다음 여섯 가지이고, Linux에는 이 밖에 Cgroup Namespace와 Time Namespace도 있다.
 
 | Namespace | 격리하는 대상 |
 | --- | --- |
 | PID | Process ID와 Process 목록 |
 | MNT | Mount Point와 File System View |
 | NET | Network Interface, IP, Port, Routing |
-| UTS | Hostname |
+| UTS | Hostname, NIS Domain Name |
 | IPC | Shared Memory, Message Queue |
 | USER | UID / GID |
 
@@ -112,7 +112,9 @@ Kernel은 하나지만, Process마다 서로 다른 View를 제공한다. 예를
 
 Mount Namespace 역시 같은 방식으로 Process마다 서로 다른 Mount 구성을 보여주고, UTS Namespace는 Hostname을 분리한다. Network Namespace는 뒤의 Container Network에서 다룬다.
 
-필요하다면 특정 Namespace를 Host와 공유하도록 구성할 수도 있다. Docker의 여러 격리 옵션은 어떤 Namespace를 분리하고 어떤 Namespace를 공유할지를 정한다.
+필요하다면 특정 Namespace를 Host와 공유하도록 구성할 수도 있다. Docker의 여러 격리 옵션은 어떤 Namespace를 분리하고 어떤 Namespace를 공유할지를 정한다. USER Namespace는 기본으로는 분리하지 않고, Docker daemon에 `userns-remap`을 설정했을 때 분리한다.
+
+실행 중인 Container의 Namespace에 새 Process를 넣을 수도 있다. `docker exec -it container /bin/bash`는 기존 Container의 Namespace 안에서 새로운 Shell Process를 실행하고 현재 Terminal의 STDIN/STDOUT을 연결한다.
 
 ### Cgroup
 
@@ -270,9 +272,7 @@ CMD ["/bin/sh", "-c", "exec python3 webserver.py"]
 
 Application이 SIGTERM을 정상적으로 처리하면 새로운 요청을 중단하고, 처리 중인 작업과 Network/DB 연결을 정리한 뒤 종료할 수 있다. 이것이 **Graceful Shutdown**이다.
 
-반대로 Shell이 PID 1이고 Application이 Child Process로 실행되고 있다면 Signal이 Application까지 기대한 방식으로 전달되지 않을 수 있다.
-
-`docker exec -it container /bin/bash`는 기존 Container의 Namespace 안에서 새로운 Shell Process를 실행하고 현재 Terminal의 STDIN/STDOUT을 연결한다.
+반대로 Shell이 PID 1이고 Application이 Child Process로 실행되고 있다면 SIGTERM은 Shell만 받고 Application까지 전달되지 않는다. PID 1은 처리기를 등록하지 않은 Signal을 무시하므로 Shell도 종료되지 않고, 기본 대기 시간인 10초가 지나면 Docker가 SIGKILL로 Container를 강제 종료한다. 앞에서 본 `exec`로 Application을 PID 1로 만들면 이 문제를 피할 수 있다.
 
 ## Container Runtime
 
@@ -314,7 +314,7 @@ Docker Engine은 Docker CLI의 요청을 받아 Image, Container, Network, Volum
 
 > Docker Engine에서 containerd가 Image와 Snapshot까지 맡는 것은 containerd image store를 쓸 때다. Docker Engine 29.0부터 새로 설치하면 이 방식이 기본값이고, 이전 버전에서 올려 쓰는 환경이라면 Docker Engine이 `overlay2` 같은 Storage Driver로 Image Layer를 직접 관리할 수 있다.
 
-그 다음 `containerd-shim`이 Container Process와 Runtime 사이에 남아 Process의 PID, Exit Status, STDOUT/STDERR, I/O 같은 실행 상태를 관리한다. 마지막으로 `runc`가 실제 Linux Kernel과 가까운 곳에서 Container Process의 실행 환경을 구성한다.
+그 다음 `containerd-shim`이 `runc`를 실행하고, Container가 시작된 뒤에도 남아 Process의 PID, Exit Status, STDOUT/STDERR, I/O 같은 실행 상태를 관리한다. `runc`는 실제 Linux Kernel과 가까운 곳에서 Container Process의 실행 환경을 구성하고, Process를 시작하면 종료된다.
 
 ```text
 runc
@@ -326,22 +326,6 @@ runc
 ```
 
 `runc`는 Container가 사용할 **Network Namespace라는 격리 기반**을 구성할 수 있지만, Docker에서 사용하는 veth, Linux Bridge, IPAM, Port Publishing 같은 Network 구성 전체를 runc가 혼자 담당하는 것은 아니다. 이런 Docker Network 구성은 Docker의 Network 관리 계층이 맡고, runc가 Container를 만든 뒤 Application Process가 시작되기 전에 연결한다.
-
-Container 실행은 다음과 같이 여러 계층이 나누어 맡는다.
-
-```text
-Docker Engine
-→ Docker 기능과 전체 실행 요청 관리
-
-containerd
-→ Container 실행 준비와 Lifecycle 관리
-
-containerd-shim
-→ 실행 중인 Container Process 관리
-
-runc
-→ Linux Kernel 기능을 이용해 실제 Process 실행
-```
 
 ### OCI
 

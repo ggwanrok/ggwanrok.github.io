@@ -307,7 +307,7 @@ Controller B
 → 숫자 검사
 ```
 
-그리고 실제 비즈니스 로직보다 입력 검사 코드가 더 많이 보이기 시작한다. Bean Validation은 이런 **일반적인 값 검증 규칙을 Annotation으로 선언할 수 있도록 하는 방식**이다. 대표적인 Constraint는 다음과 같다.
+그리고 실제 비즈니스 로직보다 입력 검사 코드가 더 많이 보이기 시작한다. Bean Validation은 이런 **일반적인 값 검증 규칙을 Annotation으로 선언할 수 있도록 하는 방식**이다. Spring Boot에서는 `spring-boot-starter-validation` 의존성을 추가해 사용한다. 대표적인 Constraint는 다음과 같다.
 
 | Annotation        | 의미                       |
 | ----------------- | ------------------------ |
@@ -478,7 +478,7 @@ Validation
 Controller
 ```
 
-검증을 통과하지 못했기 때문에 Controller의 비즈니스 처리까지 진행하지 않는다. 일반적인 DTO 검증 실패에서는 `MethodArgumentNotValidException`과 같은 Validation 관련 예외가 발생할 수 있고, 결과적으로 Client에게 잘못된 요청임을 알릴 수 있다. 즉 잘못된 데이터가 Controller → Service → Repository 안쪽으로 흘러가기 전에 막는 것이다.
+검증을 통과하지 못했기 때문에 Controller의 비즈니스 처리까지 진행하지 않는다. 이때 `MethodArgumentNotValidException`이 발생하고, Spring MVC는 기본으로 `400 Bad Request`를 응답해 Client에게 잘못된 요청임을 알린다. 즉 잘못된 데이터가 Controller → Service → Repository 안쪽으로 흘러가기 전에 막는 것이다.
 
 #### @Valid가 검증 규칙을 만드는 것은 아니다
 
@@ -567,6 +567,8 @@ Service의 @Validated
 → AOP Proxy
 ```
 
+검증에 실패했을 때의 결과도 다르다. Service에서는 `ConstraintViolationException`이 발생하고, 이 예외를 따로 처리하지 않으면 Client는 `400`이 아니라 `500 Internal Server Error`를 받는다.
+
 #### Service에서 DTO 검증 방법
 
 Service Parameter가 단순한 `Long`이 아니라 DTO일 수도 있다.
@@ -621,6 +623,8 @@ UserService Target
 둘이 이름도 비슷하고 Validation에 함께 등장하다 보니 `@Valid`는 Controller, `@Validated`는 Service라고 외우기 쉽다. 처음 방향을 잡을 때는 크게 틀린 접근은 아니지만, 조금 더 정확하게 구분할 필요가 있다. `@Valid`는 **Jakarta Validation**에서 제공한다. 주요 역할은 객체의 Validation을 수행하고, 필요하다면 내부 객체까지 Validation을 이어가는 것이다.
 
 반면 `@Validated`는 **Spring에서 제공하는 Annotation**이다. Spring의 Method Validation과 연결하거나 Validation Group 같은 추가 기능을 사용할 때 활용된다.
+
+Controller라고 해서 항상 `@Valid`만 쓰는 것도 아니다. `@RequestParam @Min(1) int page`처럼 Parameter에 Constraint를 직접 붙일 수 있고, Spring Framework 6.1부터는 `@Validated` 없이도 Spring MVC가 이를 검증한다.
 
 DTO 자체를 Service Method에서도 검증하고 싶다면 `@Validated`와 `@Valid DTO`를 함께 사용할 수 있다.
 
@@ -688,6 +692,8 @@ public UserResponse createUser(
 
 즉 Bean Validation은 **Service의 비즈니스 검증을 없애주는 기술이 아니다.** 서로 다른 종류의 검증을 서로 다른 책임에 배치하는 것이다.
 
+Email 중복 검사를 통과하면 Service는 DTO의 데이터로 Entity를 만들어 Repository로 저장한다. 두 요청이 동시에 검사를 통과할 수도 있으므로 `email` 컬럼에는 UNIQUE 제약조건도 함께 둔다.
+
 ### 생성과 수정 DTO 나누기
 
 앞에서 본 사용자 생성 조건은 `User`라는 Entity 자체의 모든 상황에서 지켜야 할 규칙이라기보다 **사용자 생성 API가 Client에게 요구하는 입력 계약**에 가깝다. 따라서 Entity가 아니라 Request DTO인 `UserCreateRequest`에 두는 것이 자연스럽다.
@@ -695,52 +701,3 @@ public UserResponse createUser(
 생성과 수정 API를 생각하면 더 명확해진다. 사용자 생성은 name과 email이 모두 필수일 수 있다. 하지만 수정에서는 name과 email이 모두 선택일 수도 있다. 그러면 `UserCreateRequest`와 `UserUpdateRequest`가 서로 다른 Validation 규칙을 가지게 된다.
 
 Entity 하나에 모든 외부 API Validation 규칙을 몰아넣으면 Create 요구사항, Update 요구사항, Entity 내부 규칙이 하나의 객체 안에 섞일 수 있다. DTO를 나누는 이유가 여기서 다시 드러난다.
-
-## 사용자 생성 요청의 흐름
-
-사용자 생성 요청 하나는 다음 순서로 처리된다.
-
-```text
-Client
-  │
-  │ JSON
-  ▼
-Request DTO
-  │
-  ├─ Bean Validation
-  ▼
-Controller
-  │
-  ▼
-Service
-  │
-  ├─ Business Validation
-  ▼
-Entity
-  │
-  ▼
-Repository
-  │
-  ▼
-DB
-```
-
-DTO의 Constraint 검증에 실패하면 Controller까지 들어오지 않는다. Email 형식은 이미 DTO에서 검사했으므로 Service는 이미 가입된 Email인지처럼 실제 비즈니스 규칙을 확인하고, DTO의 데이터를 이용해 Entity를 만들어 Repository로 저장한다.
-
-응답할 때는 Entity를 그대로 반환하지 않고 Client에게 필요한 데이터만 Response DTO로 만든다.
-
-```text
-DB
- │
- ▼
-Entity
- │
- ▼
-Response DTO
- │
- ▼
-Controller
- │
- ▼
-Client
-```

@@ -27,7 +27,7 @@ Context 구성
 
 | 이름 | 무엇을 판단하나 | 누가 정하나 | 논문 |
 | --- | --- | --- | --- |
-| Self-RAG | 검색 필요성, 근거 충분성, 답변 근거성 | 논문에서는 학습된 모델, 이 글에서는 실행 흐름의 조건 | Asai 외, 2023 |
+| Self-RAG | 검색 필요성, 문서 관련성, 답변 근거성 | 논문에서는 학습된 모델, 이 글에서는 실행 흐름의 조건 | Asai 외, 2023 |
 | Corrective RAG | 검색 결과가 질문에 답하기에 충분한지 | 검색 결과를 평가하는 단계 | Yan 외, 2024 |
 | Adaptive RAG | 질문의 성격에 맞는 경로와 비용 | 질문을 분류하는 Router | Jeong 외, 2024 |
 | Agentic RAG | 다음 행동(다시 검색, 도구 호출, 종료) | 현재 State를 보는 모델 | - |
@@ -180,7 +180,7 @@ gradeDocuments
 
 ## Self-RAG
 
-Self-RAG는 RAG 과정의 필요성과 결과를 스스로 확인하는 방식이다. 논문(Asai 외, 2023)의 Self-RAG는 언어 모델이 이 판단을 특수 토큰(reflection token)으로 내도록 학습시키는 방법이다. 이 글에서는 모델을 학습시키지 않고 같은 판단을 실행 흐름의 조건으로 구현한다.
+Self-RAG는 RAG 과정의 필요성과 결과를 스스로 확인하는 방식이다. 논문(Asai 외, 2023)의 Self-RAG는 언어 모델이 검색 필요성, 문서 관련성, 답변 근거성, 답변 유용성을 특수 토큰(reflection token)으로 판단하도록 학습시키는 방법이다. 이 글에서는 모델을 학습시키지 않고 앞의 세 판단을 실행 흐름의 조건으로 구현한다.
 
 대표적으로 다음 질문을 확인한다.
 
@@ -199,9 +199,9 @@ Self-RAG는 RAG 과정의 필요성과 결과를 스스로 확인하는 방식�
   ├─ 불필요 → 일반 응답
   └─ 필요 → 검색
               ↓
-          근거 충분성 판단
-              ├─ 부족 → 재검색 또는 보류
-              └─ 충분 → 생성
+          문서 관련성 판단
+              ├─ 없음 → 재검색 또는 보류
+              └─ 있음 → 생성
                          ↓
                     답변 근거성 확인
                          ├─ 통과 → 응답
@@ -304,7 +304,7 @@ def rewrite_query(state):
 
 종료 이유가 기록되면 다시 검색하지 않고 답변을 보류한다.
 
-재작성할 때 원래 질문에 없는 정보를 추가하면 안 된다. 날짜와 버전과 고유명사와 숫자와 사용자가 지정한 조건은 보존해야 한다.
+재작성할 때 원래 질문에 없는 정보를 추가하면 안 된다. 날짜나 버전처럼 보존해야 할 조건은 [벡터 검색만으로 충분하지 않다면](/posts/rag-hybrid-search/)의 Query Rewrite에서 다뤘다.
 
 ## Adaptive RAG
 
@@ -371,19 +371,26 @@ Agentic RAG는 모델이 현재 State를 보고 다시 검색할지, 도구를 �
         "사내 문서에서 질문과 관련된 근거를 검색한다."
 )
 public List<Document> searchDocuments(
-        String query
+        String query,
+        ToolContext context
 ) {
+
+    Filter.Expression tenantFilter =
+        new FilterExpressionBuilder()
+            .eq("tenantId", context.getContext().get("tenantId"))
+            .build();
 
     return vectorStore.similaritySearch(
         SearchRequest.builder()
             .query(query)
             .topK(5)
+            .filterExpression(tenantFilter)
             .build()
     );
 }
 ```
 
-이제 검색 여부도 모델의 행동 선택에 포함된다.
+검색 범위는 모델이 정하지 않고, 서버가 `ToolContext`로 넘긴 `tenantId`로 제한한다. 이제 검색 여부도 모델의 행동 선택에 포함된다.
 
 ```text
 사용자 질문

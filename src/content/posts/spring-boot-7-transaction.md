@@ -180,7 +180,7 @@ public class UserService {
 }
 ```
 
-기본적으로는 `UserService`가 `readOnly = true`로 동작하고, 변경이 필요한 Method만 `@Transactional`로 다시 지정하는 방식이다. 다만 `readOnly = true`를 **"INSERT / UPDATE를 절대 실행할 수 없게 Database를 잠가버리는 설정"**처럼 이해해서는 안 된다. Framework와 Persistence Provider에 조회 Transaction이라는 의도를 전달하고 최적화에 활용될 수 있는 설정에 가깝다.
+기본적으로는 `UserService`가 `readOnly = true`로 동작하고, 변경이 필요한 Method만 `@Transactional`로 다시 지정하는 방식이다. 다만 `readOnly = true`를 **"INSERT / UPDATE를 절대 실행할 수 없게 Database를 잠가버리는 설정"**처럼 이해해서는 안 된다. Framework와 Persistence Provider에 조회 Transaction이라는 의도를 전달하고 최적화에 활용될 수 있는 설정에 가깝다. Hibernate는 이 설정에서 자동으로 flush하지 않으므로, 위 코드의 `changeName`에서 `@Transactional`을 빠뜨리면 예외도 없이 변경이 Database에 반영되지 않는다.
 
 ### Transaction 안에서 다른 Transaction을 호출
 
@@ -393,9 +393,9 @@ public void inner() {
 }
 ```
 
-외부에서 `outer()`를 호출할 때는 Transaction Proxy를 통과하지만, `outer()` 안의 `inner();`는 같은 객체 안에서 직접 호출되므로 Proxy를 다시 통과하지 않는다. 그러면 Proxy가 `inner()`에 선언된 `Propagation.REQUIRES_NEW`를 확인하고 새로운 Transaction을 시작할 기회가 없다. [Proxy와 AOP](/posts/spring-boot-4-proxy-aop/)에서 본 **Self Invocation 문제**가 Transaction 설정에서도 그대로 나타난다.
+외부에서 `outer()`를 호출할 때는 Transaction Proxy를 통과하지만, `outer()` 안의 `inner();`는 같은 객체 안에서 직접 호출되므로 Proxy를 다시 통과하지 않는다. 그러면 Proxy가 `inner()`에 선언된 `Propagation.REQUIRES_NEW`를 확인하고 새로운 Transaction을 시작할 기회가 없고, `inner()`는 `outer()`의 Transaction 안에서 그대로 실행된다. [Proxy와 AOP](/posts/spring-boot-4-proxy-aop/)에서 본 **Self Invocation 문제**가 Transaction 설정에서도 그대로 나타난다.
 
-따라서 `@Transactional`에서는 Annotation이 붙어 있다는 사실만 보는 것이 아니라 **해당 Method 호출이 실제 Transaction Proxy를 통과하는가?**도 함께 봐야 한다.
+해결 방법도 같다. `inner()`를 다른 Bean으로 옮기고 주입받아 호출하면 Proxy를 통과하므로 새로운 Transaction이 시작된다.
 
 ### Exception과 Rollback
 
@@ -464,9 +464,7 @@ public void process() {
 
 Transaction으로 묶었다고 Database의 정합성이 모두 지켜지는 것은 아니다. 여러 Transaction이 동시에 같은 데이터를 수정하면 문제가 생긴다.
 
-예를 들어 상품 재고가 10개다. Transaction A가 `stock = 10`을 조회하고, 거의 동시에 Transaction B도 `stock = 10`을 조회한다. 두 Transaction 모두 재고를 하나 감소시켜 각자 `10 → 9`로 계산한다.
-
-두 번 감소했으므로 우리가 원하는 결과는 `stock = 8`이다. 하지만 두 Transaction이 각각 자신이 읽었던 `10`을 기준으로 계산한 뒤 저장한다면 최종 결과가 `stock = 9`가 될 수 있다. 하나의 변경 결과가 다른 변경을 덮어버린 것이다. 이를 Lost Update라고 한다.
+예를 들어 재고가 10개인 상품을 Transaction A와 B가 거의 동시에 조회하고, 각자 하나씩 줄여 `9`로 저장한다고 하자. 우리가 원하는 결과는 `stock = 8`이지만 최종 결과는 `stock = 9`가 될 수 있다. 하나의 변경 결과가 다른 변경을 덮어버린 것이다. 이를 Lost Update라고 한다.
 
 ### Transaction과 동시성 제어의 차이
 
@@ -476,7 +474,7 @@ Transaction으로 묶었다고 Database의 정합성이 모두 지켜지는 것�
 
 따라서 `@Transactional`을 붙였다고 해서 모든 동시성 문제가 자동으로 해결되는 것은 아니다. Transaction은 **이 업무를 어디까지 하나의 성공/실패로 묶을 것인가?**를 해결한다. 동시성 제어는 **여러 Transaction이 같은 데이터에 접근할 때 어떻게 충돌을 제어할 것인가?**를 해결한다. 서로 관련되어 있지만 다른 문제다.
 
-동시성 상황에서는 Lost Update뿐 아니라 Non-Repeatable Read, Phantom Read와 같은 여러 이상 현상이 발생할 수 있다. Database의 **Isolation Level**은 이러한 현상을 제어하는 중요한 수단이다. 자세한 내용은 [이상 현상과 격리수준](/posts/isolation-and-concurrency/)에 있다.
+동시성 상황에서는 Lost Update뿐 아니라 Non-Repeatable Read, Phantom Read와 같은 여러 이상 현상이 발생할 수 있다. Database의 **Isolation Level**은 이러한 현상을 제어하는 중요한 수단이다. 현상별 예시와 격리수준, Lost Update를 `UPDATE` 한 문장으로 막는 방법은 [이상 현상과 격리수준](/posts/isolation-and-concurrency/)에 있다.
 
 이번 글에서 집중할 문제는 앞에서 살펴본 것처럼 **여러 Transaction이 같은 데이터를 동시에 수정할 때 발생하는 충돌**이다. 누가 먼저 수정했는지 감지해야 할 때가 있고, 내가 수정하는 동안 다른 Transaction이 그 Row를 건드리면 안 될 때가 있다. 이때 JPA에서는 대표적으로 **Optimistic Lock**과 **Pessimistic Lock**을 사용할 수 있다.
 
@@ -539,7 +537,7 @@ version = 4
 누군가 먼저 수정했다.
 ```
 
-이 차이를 통해 충돌을 감지할 수 있다.
+이 차이를 통해 충돌을 감지할 수 있다. Hibernate는 `UPDATE ... WHERE id = ? AND version = ?`처럼 읽었던 Version을 UPDATE의 조건에 넣고, 바뀐 Row가 없으면 충돌로 판단한다. 같은 방법을 SQL로 직접 작성한 예는 [MVCC, Snapshot Isolation, 낙관적 잠금](/posts/mvcc-snapshot-isolation/)에 있다.
 
 #### 낙관적 락의 충돌 감지
 
@@ -547,7 +545,7 @@ version = 4
 
 ![A와 B가 모두 조회하고 둘 다 작업할 수 있으며, 수정할 때 충돌을 확인하는 낙관적 락의 흐름](./images/spring-boot-7-transaction-4.svg)
 
-Lock을 먼저 획득하는 대신 **Version을 이용해 내가 읽은 뒤 다른 Transaction이 먼저 수정했는지 확인한다.** 충돌이 발견되면 해당 작업은 실패하게 되고 Application에서 다시 시도할지, 사용자에게 실패를 알릴지 결정해야 한다. 재시도는 `@Version`이 자동으로 해주는 것이 아니다. 필요하다면 별도의 Retry 정책을 만들어야 한다.
+Lock을 먼저 획득하는 대신 **Version을 이용해 내가 읽은 뒤 다른 Transaction이 먼저 수정했는지 확인한다.** 충돌이 발견되면 해당 작업은 `ObjectOptimisticLockingFailureException`으로 실패하게 되고 Application에서 다시 시도할지, 사용자에게 실패를 알릴지 결정해야 한다. 재시도는 `@Version`이 자동으로 해주는 것이 아니다. 필요하다면 별도의 Retry 정책을 만들어야 한다.
 
 #### Optimistic Lock이 맞는 상황
 
@@ -661,7 +659,7 @@ Lock 유지 시간 증가
 처리량 감소
 ```
 
-여러 Row를 서로 다른 순서로 Lock하면 Deadlock 가능성도 생긴다. 따라서 **"정합성이 중요하니까 무조건 `PESSIMISTIC_WRITE`"**라고 접근해서는 안 된다. 충돌 빈도와 업무 특성을 보고 선택해야 한다.
+여러 Row를 서로 다른 순서로 Lock하면 Deadlock 가능성도 생긴다. 따라서 **"정합성이 중요하니까 무조건 `PESSIMISTIC_WRITE`"**라고 접근해서는 안 된다. 충돌 빈도와 업무 특성을 보고 선택해야 한다. Deadlock이 생기는 과정과 줄이는 방법은 [Lock, 2PL, 데드락](/posts/lock-2pl-deadlock/)에서 다룬다.
 
 ### Optimistic Lock과 Pessimistic Lock 비교
 
@@ -699,69 +697,6 @@ DB 수정
 COMMIT
 ```
 
-이처럼 Database와 직접 관계없는 긴 작업이 Transaction 안에 들어가면 Transaction이 필요 이상으로 오래 유지될 수 있다. 특히 Lock까지 사용하고 있다면 더욱 문제가 커질 수 있다.
+이처럼 Database와 직접 관계없는 긴 작업이 Transaction 안에 들어가면 Transaction이 필요 이상으로 오래 유지되고, 그동안 Database Connection도 돌려주지 못한다. 요청이 몰리면 다른 요청이 Connection을 기다리게 된다. 긴 Transaction이 Lock과 MVCC에 주는 영향은 [MVCC, Snapshot Isolation, 낙관적 잠금](/posts/mvcc-snapshot-isolation/)에서 다룬다.
 
-```text
-긴 Transaction
-      ↓
-Connection 점유 증가
-      ↓
-Lock 유지 증가
-      ↓
-다른 Transaction 대기
-```
-
-그래서 Transaction의 범위는 **같이 성공하고 실패해야 하는 Business Logic**만큼만 잡는다.
-
-## 요청 하나가 지나가는 경로
-
-이 시리즈에서 다룬 기능은 요청 하나 안에서 다음 순서로 동작한다.
-
-```text
-Client
-  │
-  ▼
-HTTP Request
-  │
-  ▼
-DispatcherServlet
-  │
-  ├─ DTO 변환
-  └─ Validation
-  │
-  ▼
-Controller
-  │
-  ▼
-Service Proxy
-  │
-  ├─ AOP
-  └─ @Transactional
-  │
-  ▼
-Service
-  │
-  ▼
-Repository
-  │
-  ▼
-Spring Data JPA
-  │
-  ▼
-EntityManager, Persistence Context
-JPA API, 구현은 Hibernate
-  │
-  ├─ Entity 관리
-  ├─ 연관관계
-  ├─ Dirty Checking
-  └─ Flush
-  │
-  ▼
-JDBC
-  │
-  ▼
-Database
-  │
-  ├─ Transaction
-  └─ Concurrency Control
-```
+그래서 외부 API 호출이나 파일 작업은 가능하면 Transaction 밖에서 처리하고, Transaction의 범위는 **같이 성공하고 실패해야 하는 Business Logic**만큼만 잡는다.

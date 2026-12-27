@@ -35,14 +35,14 @@
 <path d="M343 326 L343 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M431 326 L431 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M519 326 L519 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<text x="26" y="61" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 1  Custom Tenant</text>
+<text x="26" y="61" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 1  Custom</text>
 <text x="61" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
 <text x="149" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
 <text x="237" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
 <text x="61" y="168.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Instance 1</text>
 <text x="149" y="168.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Instance 2</text>
 <text x="237" y="168.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Instance 3</text>
-<text x="308" y="61" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 2  Single Tenant</text>
+<text x="308" y="61" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">레벨 2  Configurable</text>
 <text x="343" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
 <text x="431" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>
 <text x="519" y="102.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">고객</text>

@@ -28,11 +28,11 @@ Cloud에서는 필요에 따라 컴퓨팅 자원을 추가하거나 제거할 �
 
 **Cloud Native Application**이란 Cloud가 제공하는 **확장성, 탄력성, 자동화 등의 특성을 적극적으로 활용할 수 있도록 설계되고 개발·배포·운영되는 Application**이다. Application의 설계와 실행 환경, 배포 방법, 운영 방법 전체를 Cloud 환경에 적합하게 구성한다.
 
-CNCF는 Cloud Native를 다음과 같이 정의한다. CNCF(Cloud Native Computing Foundation)는 Kubernetes를 비롯한 Cloud Native 생태계의 여러 오픈소스 프로젝트를 지원하고 관리하는 재단이다.
+CNCF의 [Cloud Native 정의 v1.1](https://github.com/cncf/toc/blob/main/DEFINITION.md)(2024년 2월)을 정리하면 다음과 같다. CNCF(Cloud Native Computing Foundation)는 Kubernetes를 비롯한 Cloud Native 생태계의 여러 오픈소스 프로젝트를 지원하고 관리하는 재단이다.
 
 * 퍼블릭, 프라이빗, 하이브리드 클라우드와 같은 환경에서 확장성 있는 Application을 만들고 운영할 수 있다.
-* Container, Service Mesh, Microservice, Immutable Infrastructure, Declarative API 등이 대표적인 접근 방식에 해당한다.
-* 회복성이 있고, 관리 및 관찰이 용이한 느슨하게 결합된 시스템을 지향한다.
+* Container, Service Mesh, Multi-Tenancy, Microservice, Immutable Infrastructure, Serverless, Declarative API 등이 대표적인 접근 방식에 해당한다.
+* 안전하고, 회복성과 지속 가능성이 있고, 관리 및 관찰이 용이하며, 서로 잘 연동되는 느슨하게 결합된 시스템을 지향한다.
 * 강력한 자동화를 통해 적은 운영 부담으로도 빈번하고 예측 가능한 변경을 수행할 수 있도록 한다.
 
 K-PaaS 역시 이러한 Cloud Native 생태계의 여러 기술과 오픈소스를 활용하여 구성된다.
@@ -71,7 +71,7 @@ Cloud에서는 자원을 필요한 만큼 늘리거나 줄이고, 장애가 발�
 | 확장성 | 정책을 정해 두고, 트래픽이나 상황에 따라 필요한 서비스의 실행 단위를 유연하게 확장할 수 있다. | 시스템 폭주 |
 | 표준성 | 소스, OS, DB 등을 플랫폼으로 표준화한다. | 복잡한 환경 |
 | 협력성 | 서로 소통하는 조직(Agile)을 지향하고, 서비스가 작은 책임 단위로 분리되면서 여러 팀이 병렬적으로 개발하기 쉬워진다. | 소통 어려움 |
-| 경제성 | 서비스별로 신기술(C/JAVA, DB 등)을 적용할 수 있다. | 높은 비용 |
+| 경제성 | 부하가 큰 서비스만 골라 확장할 수 있어 자원 비용을 줄이기 쉽다. | 높은 비용 |
 | 회복성 | 일부 구성 요소의 장애가 전체 서비스 장애로 확대되지 않도록 설계할 수 있다. | - |
 | 자동화 | 빌드, 테스트, 배포, 확장 등의 운영 과정을 자동화하기 좋다. | - |
 
@@ -105,6 +105,10 @@ Cloud Native를 구현하는 방법은 하나로 정해져 있지 않다. 대표
 | DevOps | 개발과 운영이 빠르게 협업하고 피드백하며 Application의 전체 생명주기를 관리 | App 서비스의 개선 속도 증가 |
 | CI/CD | 변경된 코드를 지속적으로 빌드·검증·배포 | 개발-운영 간 업무 속도 증가 |
 
+네 가지 요소는 다음과 같이 이어진다.
+
+![Cloud에서 Cloud Native로, 다시 MSA, Container, DevOps와 CI/CD를 거쳐 빠른 개발, 배포, 확장, 복구로 이어지는 관계](./images/cloud-native-basics-13.svg)
+
 ### 1. MSA (Micro Service Architecture)
 
 MSA는 하나의 거대한 Application을 **독립적으로 개발하고 배포할 수 있는 작은 서비스 단위**로 분리하는 아키텍처이다.
@@ -131,7 +135,7 @@ MSA에서는 각 서비스가 비교적 독립적인 개발·배포 단위가 �
 * 출시 시간이 단축된다.
 * 복구 능력이 뛰어나다.
 * 개발자 생산성이 높아진다.
-* 신기술을 받아들이기 쉽다.
+* 서비스마다 언어(C, Java 등)와 DB를 다르게 고를 수 있어 신기술을 받아들이기 쉽다.
 
 #### 단점
 
@@ -187,7 +191,7 @@ Container는 운영체제 수준의 가상화 위에서 Application을 독립적
 
 > 그림의 Host OS에 Windows와 Mac도 있지만 Linux Container에는 Linux Kernel이 필요하다. 그래서 Windows와 macOS에서는 Docker Desktop이 Linux VM을 띄우고 그 안에서 Container를 실행한다.
 
-클라우드 서비스 글의 IaaS 부분에서 살펴봤듯 Container는 VM처럼 실행 단위마다 별도의 Guest Kernel을 가지지 않는다. Host의 Kernel을 공유하면서 Container Image에 담긴 Runtime, Library, Binary, Application Code로 Application을 실행한다.
+[클라우드 서비스 이해하기](/posts/cloud-services/)의 IaaS 부분에서 살펴봤듯 Container는 VM처럼 실행 단위마다 별도의 Guest Kernel을 가지지 않는다. Host의 Kernel을 공유하면서 Container Image에 담긴 Runtime, Library, Binary, Application Code로 Application을 실행한다. VM과의 자세한 비교는 [Container와 Docker 이해하기](/posts/container-docker/)에서 다룬다.
 
 #### 특징
 
@@ -207,7 +211,7 @@ VM보다 상대적으로 가볍고 빠르게 생성·종료할 수 있기 때문
 
 Container가 몇 개 정도라면 직접 관리할 수도 있다. 하지만 서비스 규모가 커져 Container가 수십, 수백 개가 되면 Container 생성과 배포, 장애 복구, 개수 확장, Network 연결, Version Update 등을 사람이 직접 관리하기 어렵다.
 
-이러한 Container의 **프로비저닝, 배포, 네트워킹, 확장, 가용성 및 생명주기 관리 등을 자동화하는 것**을 **Container Orchestration**이라고 한다. 대표적인 Platform이 **Kubernetes**이고, Docker Swarm이나 Apache Mesos와 같은 기술 역시 이 영역에서 사용되어 왔다.
+이러한 Container의 **프로비저닝, 배포, 네트워킹, 확장, 가용성 및 생명주기 관리 등을 자동화하는 것**을 **Container Orchestration**이라고 한다. 대표적인 Platform이 **Kubernetes**이고, Docker Swarm이나 Apache Mesos(2025년 8월 은퇴)와 같은 기술 역시 이 영역에서 사용되어 왔다.
 
 ![DevOps 팀이 설정 파일을 만들어 오케스트레이션 플랫폼에 전달하면 스케줄, 호스트 구별, 배포, 라이프사이클 관리가 반복되는 흐름](./images/cloud-native-basics-6.svg)
 
@@ -241,7 +245,7 @@ Container나 CI/CD와 같은 기술은 DevOps 자체가 아니라, 이러한 빠
 
 #### 단계별 도구와 조직
 
-단계마다 쓰는 도구와 참여하는 조직은 다음과 같다. 릴리즈는 개발 단계와 운영 단계에 걸쳐 있고, 빌드부터 배포까지가 CI/CD 영역이다.
+단계마다 쓰는 도구와 참여하는 조직은 예를 들어 다음과 같다. 도구와 심의위원회 같은 조직은 회사마다 다르다. 릴리즈는 개발 단계와 운영 단계에 걸쳐 있고, 빌드부터 배포까지가 CI/CD 영역이다.
 
 | 프로세스 | 구분 | 도구(툴체인) | 조직 |
 |---|---|---|---|
@@ -258,10 +262,12 @@ Container나 CI/CD와 같은 기술은 DevOps 자체가 아니라, 이러한 빠
 
 | 효과 | 내용 |
 |---|---|
-| 속도와 신속한 제공 | 작업 속도가 빨라져 시장 변화에 잘 적응하고 효율적으로 비즈니스 성과를 낸다. 릴리스의 빈도와 속도를 높여 제품을 더 빠르게 혁신하고 개선한다. |
-| 안정성 | 지속적 통합과 지속적 전달 같은 방식으로 변경 사항이 제대로, 안전하게 작동하는지 테스트해 Application 업데이트와 인프라 변경의 품질을 보장한다. |
-| 확장과 보안 | 규모에 따라 인프라와 개발 프로세스를 운영하고 관리한다. 자동화된 규정 준수 정책, 세분화된 제어, 구성 관리 기술을 사용해 보안을 유지한다. |
-| 협업 강화 | 개발자와 운영 부서가 긴밀하게 협력하고 책임과 업무 절차를 공유해 효과적인 팀을 구축한다. |
+| 속도와 신속한 제공 | 작은 변경을 자주 릴리즈할 수 있어, 시장의 요구가 바뀌어도 제품을 빨리 고쳐 내놓는다. |
+| 안정성 | 변경할 때마다 CI/CD로 빌드와 테스트를 거치므로, Application이나 인프라를 바꿔도 품질을 유지하기 쉽다. |
+| 확장과 보안 | 인프라와 개발 프로세스를 자동화해 규모가 커져도 같은 방식으로 관리한다. 보안 정책과 구성도 자동으로 점검해, 빠르게 배포하면서 규정을 지킨다. |
+| 협업 강화 | 개발자와 운영 부서가 책임과 업무 절차를 나눠 가져, 결과물을 넘겨주고 기다리는 일이 줄어든다. |
+
+자료: [AWS, DevOps란 무엇인가요?](https://aws.amazon.com/ko/devops/what-is-devops/)의 이점 항목을 정리
 
 DevOps가 제대로 자리 잡으면 개발한 기능을 운영 환경까지 전달하는 시간이 줄어들고, 실제 서비스의 상태를 빠르게 확인하여 다시 개발에 반영할 수 있다.
 
@@ -286,7 +292,7 @@ CD는 일반적으로 **Continuous Delivery** 또는 **Continuous Deployment**�
 
 #### CI/CD Pipeline
 
-CI/CD Pipeline은 새 버전의 소프트웨어를 제공하기 위해 수행해야 할 일련의 단계를 자동화한 것이다. DevOps 또는 SRE 방식으로 소프트웨어를 더 효과적으로 제공하는 데 초점을 맞춘다. 통합과 테스트 단계, 제공과 배포 단계에 모니터링과 자동화를 도입해 개발 프로세스를 개선하고, 더 짧은 주기로 고객에게 Application을 제공한다.
+CI/CD Pipeline은 코드 변경을 빌드하고 테스트해서 배포하기까지의 단계를 하나로 이어 자동으로 실행하는 것이다. DevOps나 SRE 방식으로 일하는 팀이 변경 사항을 더 짧은 주기로 고객에게 제공할 때 쓰고, 단계마다 결과를 모니터링해 문제를 일찍 찾는다.
 
 CI Pipeline은 빌드, 테스트, 통합 과정을 자동화하고, CD Pipeline은 테스트/검증계로 전달하고 운영계로 배포하는 과정을 자동화한다. 단계마다 하는 일은 다음과 같다.
 
@@ -310,7 +316,7 @@ CI Pipeline은 빌드, 테스트, 통합 과정을 자동화하고, CD Pipeline�
 | CI | Build | 소스 코드를 실행 가능한 형태로 변환한다. Application이 문제없이 빌드되는지 확인한다. |
 | CI | Unit Test | 소프트웨어의 개별 모듈(메서드 등)이 원하는 동작을 수행하는지 확인한다. 낮은 수준의 버그를 빠르게 발견하고, 코드 변경으로 기존 기능이 깨지지 않았는지 검증한다. |
 | CI | Integration Test | 여러 모듈이 통합되어 올바르게 동작하는지 테스트해 모듈 간 인터페이스와 데이터 흐름의 결함을 발견한다. 서비스 간 API 호출, 데이터베이스나 외부 서비스와의 상호작용을 확인한다. |
-| CD | Review | 변경된 코드가 코드 스타일, 로직, 성능 면에서 적합한지 검토한다. 동료나 QA 팀의 피드백을 받아 개선점을 파악한다. |
+| CD | Review | 변경 사항을 브랜치나 Merge Request마다 만든 임시 환경에 배포해 실제로 동작하는 모습을 확인한다. 동료나 QA 팀의 피드백을 받아 개선점을 파악한다. |
 | CD | Staging | 실제 프로덕션 환경과 동일하거나 유사한 환경에서 Application을 테스트한다. 실제 사용자 또는 QA 팀이 기대한 대로 동작하는지 전체 시스템을 확인한다. |
 | CD | Production | 최종 결과물을 운영 환경에 배포해 사용자에게 제공한다. 블루그린 배포, 롤링 업데이트 등을 통해 새 버전으로 바꾼다. |
 
@@ -338,9 +344,3 @@ PaaS 기반에서 CI/CD를 자동화하면 다음과 같은 흐름이 된다.
 DevOps는 개발과 운영이 함께 서비스의 전체 생명주기를 관리하는 문화와 방식이고, CI/CD는 DevOps가 지향하는 빠른 협업과 Feedback Loop를 위해 Build, Test, Deploy 등의 반복 작업을 자동화하는 방법이다.
 
 CI/CD 외에도 Infrastructure as Code, Monitoring, Logging, Observability, Container, Orchestration 등 여러 기술과 운영 방식이 DevOps 환경에서 함께 활용될 수 있다. CI/CD를 직접 구성하는 과정은 [GitHub Actions와 GHCR 자동 배포](/posts/cicd-3-github-actions/)에서 다룬다.
-
-## 핵심 요소의 관계
-
-네 가지 요소는 다음과 같이 이어진다.
-
-![Cloud에서 Cloud Native로, 다시 MSA, Container, DevOps와 CI/CD를 거쳐 빠른 개발, 배포, 확장, 복구로 이어지는 관계](./images/cloud-native-basics-13.svg)

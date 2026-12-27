@@ -113,7 +113,7 @@ URI로 Resource를 지정했다면 이제 그 Resource에 어떤 행동을 할�
 | 생성    | POST        | `POST /users`      |
 | 목록 조회 | GET         | `GET /users`       |
 | 한 건 조회 | GET         | `GET /users/10`    |
-| 전체 수정 | PUT         | `PUT /users/10`    |
+| 전체 교체 | PUT         | `PUT /users/10`    |
 | 일부 수정 | PATCH       | `PATCH /users/10`  |
 | 삭제    | DELETE      | `DELETE /users/10` |
 
@@ -137,7 +137,7 @@ Content-Type: application/json
 
 ```text
 PUT
-→ Resource 전체 수정
+→ Resource 전체 교체
 
 PATCH
 → Resource 일부 수정
@@ -165,7 +165,18 @@ PATCH /users/10
 }
 ```
 
-반대로 Resource 전체를 새로운 표현으로 교체하는 의미라면 PUT을 사용한다.
+반대로 Resource 전체를 새로운 표현으로 교체하는 의미라면 PUT을 사용한다. 그래서 이름만 바꾸더라도 `email`까지 함께 보낸다.
+
+```http
+PUT /users/10
+```
+
+```json
+{
+  "name": "Bob",
+  "email": "alice@example.com"
+}
+```
 
 ### Representation
 
@@ -195,22 +206,7 @@ User user = new User(10L, "Alice");
 - Binary
 - PDF
 
-Spring Boot REST API에서는 일반적으로 JSON을 가장 많이 사용한다. 나중에 Spring MVC를 살펴보면 이 과정 역시 Spring이 대신 처리해준다는 것을 알 수 있다.
-
-```text
-Java Object
-     │
-     ▼
-HttpMessageConverter
-     │
-     ▼
-JSON
-     │
-     ▼
-HTTP Response
-```
-
-개발자는 Controller에서 Java 객체를 반환하지만 실제 HTTP Response에서는 JSON Representation이 전달되는 것이다.
+Spring Boot REST API에서는 일반적으로 JSON을 가장 많이 사용한다. 개발자는 Controller에서 Java 객체를 반환하지만 실제 HTTP Response에서는 JSON Representation이 전달된다. 이 변환은 다음 글에서 살펴볼 Spring MVC가 대신 처리해준다.
 
 ## REST의 6가지 제약 조건
 
@@ -349,7 +345,7 @@ Resource 사이 관계도 URI로 표현할 수 있다.
 
 #### Query Parameter
 
-Resource 자체가 달라지는 것이 아니라 **조회 조건만 달라진다면 Query Parameter**를 사용할 수 있다. 예를 들어 `GET /users?age=20`은 새로운 종류의 Resource를 의미하는 것이 아니라 users라는 동일한 Resource 집합 중 age가 20인 데이터를 조회한다는 의미다. 정렬 역시 마찬가지다.
+같은 Resource 집합에서 **조회 조건만 달라진다면 Query Parameter**를 사용할 수 있다. 예를 들어 `GET /users?age=20`은 users라는 Resource 집합 중 age가 20인 데이터를 조회한다는 의미다. 정렬 역시 마찬가지다.
 
 ```http
 GET /users?sort=name
@@ -361,7 +357,7 @@ GET /users?sort=name
 GET /users?age=20&sort=name
 ```
 
-일반적으로 다음과 같이 생각하면 이해하기 쉽다.
+URI 표준에서는 Query도 Path와 함께 Resource를 식별하는 값이지만, REST API에서는 일반적으로 다음과 같이 나누어 쓴다.
 
 ```text
 Path

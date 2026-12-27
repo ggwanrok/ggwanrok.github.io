@@ -234,10 +234,21 @@ public class User {
     private String name;
 
     private String email;
+
+    protected User() {
+    }
+
+    public User(String name) {
+        this.name = name;
+    }
+
+    public void changeName(String name) {
+        this.name = name;
+    }
 }
 ```
 
-이 Entity는 Database의 `users` Table과 연결된다. `@Entity`는 해당 Class를 JPA Entity로 사용한다는 의미다. `@Id`는 Entity를 식별할 값을 지정하고, `@GeneratedValue`는 ID 생성 전략을 지정한다.
+이 Entity는 Database의 `users` Table과 연결된다. `@Entity`는 해당 Class를 JPA Entity로 사용한다는 의미다. `@Id`는 Entity를 식별할 값을 지정하고, `@GeneratedValue`는 ID 생성 전략을 지정한다. JPA는 조회한 Entity를 만들 때 Parameter가 없는 생성자를 사용하므로, 다른 생성자를 추가했다면 기본 생성자도 `protected`로 남겨 둔다.
 
 Column의 세부 조건도 표현할 수 있다.
 
@@ -293,6 +304,7 @@ Database에서는 아주 자연스럽다. 그런데 Java Entity에서도 이 관
 
 ```java
 @Entity
+@Table(name = "products")
 public class Product {
 
     @Id
@@ -340,6 +352,7 @@ Product를 다음과 같이 만들 수 있다.
 
 ```java
 @Entity
+@Table(name = "products")
 public class Product {
 
     @Id
@@ -392,6 +405,7 @@ Product ─────▶ User
 
 ```java
 @Entity
+@Table(name = "users")
 public class User {
 
     @Id
@@ -521,7 +535,7 @@ Product product = productRepository
 System.out.println(product.getName());
 ```
 
-여기에서는 Product의 이름만 필요하다. 연관관계가 있다는 이유만으로 User까지 항상 조회하면 불필요한 Database 접근이 발생할 수 있다. 그래서 JPA에서는 **연관 Entity를 언제 가져올 것인지**도 결정할 수 있다.
+여기에서는 Product의 이름만 필요하다. 연관관계가 있다는 이유만으로 User까지 항상 조회하면 불필요한 Database 접근이 발생할 수 있다. 그래서 JPA에서는 **연관 Entity를 언제 가져올 것인지**도 결정할 수 있다. `@ManyToOne`의 기본값은 User까지 함께 가져오는 `EAGER`이므로 `LAZY`를 직접 지정한다.
 
 ```java
 @ManyToOne(fetch = FetchType.LAZY)
@@ -551,6 +565,8 @@ Spring AOP Proxy
 JPA Lazy Proxy
 → 연관 Entity의 실제 조회 시점을 지연
 ```
+
+`LAZY`는 필요할 때마다 조회하는 방식이므로 Product 목록을 돌면서 `getUser().getName()`을 부르면 User를 조회하는 Query가 User마다 하나씩 더 나갈 수 있다. 이를 **N+1 문제**라고 하며, User가 함께 필요한 목록은 JPA의 Query 언어인 JPQL에서 fetch join을 사용해 한 번에 조회한다.
 
 ## EntityManager와 Persistence Context
 
@@ -722,7 +738,7 @@ flush
 Database
 ```
 
-이런 구조를 **쓰기 지연, Write-Behind**와 연결해서 이해할 수 있다. 다만 실제 SQL 실행 시점은 ID 생성 전략이나 Query 실행 등의 상황에 따라 달라질 수 있다. Java Object를 변경했다고 바로 SQL이 실행되는 것이 아니라, **JPA가 Entity 상태와 Database 동기화 시점을 관리한다.** Persistence Context의 변경 내용을 Database에 동기화하는 과정이 **Flush**다.
+이런 구조를 **쓰기 지연, Write-Behind**와 연결해서 이해할 수 있다. 다만 이 글의 `User`처럼 ID를 `IDENTITY`로 만들면 Database가 ID를 정하므로 INSERT는 `persist()`할 때 바로 실행된다. Java Object를 변경했다고 바로 SQL이 실행되는 것이 아니라, **JPA가 Entity 상태와 Database 동기화 시점을 관리한다.** Persistence Context의 변경 내용을 Database에 동기화하는 과정이 **Flush**다. Flush는 보통 Commit 직전에 일어나고, JPQL을 실행하기 직전에도 일어날 수 있다.
 
 Dirty Checking은 Flush가 시작될 때 일어난다. JPA는 이때 처음 상태와 현재 상태를 비교해 바뀐 Entity를 찾고 UPDATE SQL을 만든다.
 
@@ -798,28 +814,7 @@ Database
 
 즉 Spring Data JPA가 EntityManager나 Persistence Context를 없앤 것이 아니다. 개발자가 편하게 사용할 수 있도록 그 위에 Repository라는 추상화를 제공한 것이다. Hibernate는 EntityManager 아래에 따로 있는 단계가 아니라 EntityManager와 Persistence Context를 구현한 것이다.
 
-```text
-JpaRepository
-→ 개발자가 사용하는 고수준 API
-
-EntityManager
-→ JPA의 Entity 관리 API
-
-Persistence Context
-→ Entity가 실제로 관리되는 공간
-```
-
 ## Persistence Context와 Transaction
-
-Persistence Context 안에서는 다음 일이 일어난다.
-
-- Entity 조회
-- Entity 관계 탐색
-- 1차 Cache
-- 상태 변경
-- Dirty Checking
-- Write-Behind
-- Lazy Loading
 
 JPA의 Persistence Context는 **Transaction과 강하게 연결된다.**
 
@@ -845,4 +840,8 @@ COMMIT
 
 Spring에서는 처음의 `changeName`처럼 주로 `@Transactional`을 통해 이 Transaction 경계를 만든다. `@Transactional`의 동작 방식 역시 [Proxy와 AOP](/posts/spring-boot-4-proxy-aop/)에서 본 Proxy와 연결된다. 호출을 먼저 받은 Transaction Proxy가 Transaction을 시작하고, Service Method가 끝나면 flush와 COMMIT을 한다.
 
-JPA에서 `@Transactional`은 Persistence Context가 Entity를 하나의 업무 단위 안에서 관리하는 경계이기도 하다. 그래서 `changeName`에서는 UPDATE SQL을 작성하지 않아도 Transaction이 끝날 때 변경이 Database에 반영된다. Transaction의 전파 방식이나 Rollback 규칙, 동시성 제어는 다음 글 [Transaction과 동시성 제어](/posts/spring-boot-7-transaction/)에서 다룬다.
+JPA에서 `@Transactional`은 Persistence Context가 Entity를 하나의 업무 단위 안에서 관리하는 경계이기도 하다. 그래서 `changeName`에서는 UPDATE SQL을 작성하지 않아도 Transaction이 끝날 때 변경이 Database에 반영된다.
+
+Spring Boot 웹 애플리케이션에서는 Open EntityManager in View가 기본으로 켜져 있어, Transaction이 끝난 뒤에도 요청이 끝날 때까지 Persistence Context가 열려 있다. `spring.jpa.open-in-view=false`로 끄면 Transaction이 끝난 뒤의 Lazy Loading은 `LazyInitializationException`으로 실패한다.
+
+Transaction의 전파 방식이나 Rollback 규칙, 동시성 제어는 다음 글 [Transaction과 동시성 제어](/posts/spring-boot-7-transaction/)에서 다룬다.

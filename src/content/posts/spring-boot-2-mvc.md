@@ -220,7 +220,7 @@ Client
 Tomcat :8080
 ```
 
-HTTP는 TCP 위에서 전달된다. 따라서 Tomcat은 TCP Connection을 통해 전달된 데이터를 HTTP Protocol에 맞게 해석한다.
+HTTP/1.1과 HTTP/2는 보통 TCP 위에서 전달된다. 따라서 Tomcat은 TCP Connection을 통해 전달된 데이터를 HTTP Protocol에 맞게 해석한다.
 
 ```text
 TCP Data
@@ -302,27 +302,13 @@ Client
 
 즉 DispatcherServlet은 **Spring MVC의 모든 HTTP Request를 받아 적절한 Controller로 연결해주는 중앙 진입점**이다.
 
+DispatcherServlet 앞에는 Servlet Filter를 둘 수 있다. Tomcat이 받은 Request는 Filter를 먼저 거친 뒤 DispatcherServlet에 도착하며, Spring Security의 인증 같은 공통 처리가 여기서 실행된다.
+
 ### HandlerMapping
 
 DispatcherServlet이 `GET /api/users/10`을 받은 시점에는 아직 어떤 Controller Method를 실행해야 하는지 모른다. 이를 찾는 역할이 **HandlerMapping**이다.
 
-HandlerMapping은 현재 Request를 처리할 **Handler**를 찾는다. Spring MVC에서 일반적인 Handler는 Controller Method다. 다음 Controller가 있다고 하자.
-
-```java
-@RestController
-@RequestMapping("/api")
-public class UserController {
-
-    @GetMapping("/users/{id}")
-    public UserResponse getUser(
-            @PathVariable Long id
-    ) {
-        ...
-    }
-}
-```
-
-Spring 입장에서는 다음 Mapping 관계가 존재한다.
+HandlerMapping은 현재 Request를 처리할 **Handler**를 찾는다. Spring MVC에서 일반적인 Handler는 Controller Method다. 처음에 본 `UserController`라면 Spring 입장에서는 다음 Mapping 관계가 존재한다.
 
 ```text
 GET /api/users/{id}
@@ -655,7 +641,7 @@ public UserResponse getMe(
 }
 ```
 
-`Authorization: Bearer abc123`이라는 Header가 `String token`에 전달된다. Cookie 역시 `@CookieValue`를 이용해 받을 수 있다. 즉 Spring MVC가 제공하는 Binding 기능 덕분에 개발자가 매번 다음 작업을 할 필요가 없다.
+`Authorization: Bearer abc123`이라는 Header를 보내면 `String token`에는 `Bearer`를 포함한 값 전체인 `Bearer abc123`이 전달된다. Cookie 역시 `@CookieValue`를 이용해 받을 수 있다. 즉 Spring MVC가 제공하는 Binding 기능 덕분에 개발자가 매번 다음 작업을 할 필요가 없다.
 
 ```text
 HttpServletRequest
@@ -893,25 +879,6 @@ Controller, Service, Repository는 저마다 다른 책임을 맡는다.
 - **Service**: Application의 업무를 이해한다. HTTP나 데이터 저장 방법에는 최대한 의존하지 않는다.
 - **Repository**: 데이터 접근을 이해한다. HTTP 요청 처리나 비즈니스 규칙을 담당하지 않는다.
 
-그림으로 보면 다음과 같다.
-
-```text
-Client
-HTTP 영역
-  ▼
-Controller
-HTTP 영역
-  ▼
-Service
-Application 영역
-  ▼
-Repository
-Data Access 영역
-  ▼
-DB
-Data Access 영역
-```
-
 따라서 어느 한 영역이 바뀌더라도 다른 영역에 미치는 영향을 줄일 수 있다. 예를 들어 HTTP API 형식이 변경되어도 Service의 핵심 업무 로직은 그대로 유지할 수 있고, 데이터 저장 방식이 변경되어도 Controller가 직접 영향을 받을 필요는 없다.
 
 ### 사용자 조회 코드로 보는 세 계층
@@ -951,21 +918,3 @@ public class UserNotFoundException
 ```
 
 Entity인 `User`를 그대로 반환하지 않고 `UserResponse`로 바꾼다. User가 없으면 `UserNotFoundException`이 발생하고, Spring MVC는 `@ResponseStatus`를 보고 `404 Not Found`로 응답한다. `null`을 그대로 반환하면 없는 User를 조회해도 `200 OK`가 나간다.
-
-흐름은 다음과 같다.
-
-```text
-Controller
-
-"10번 User 조회"
-       │
-       ▼
-Service
-
-"User 조회 업무 처리"
-       │
-       ▼
-Repository
-
-"10번 데이터를 가져온다."
-```

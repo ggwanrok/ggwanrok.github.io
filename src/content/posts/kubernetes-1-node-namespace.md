@@ -13,7 +13,7 @@ kubectl로 Node와 Namespace를 다룬다. Cordon, Drain, Toleration으로 파�
 
 - **Cluster**: 컨테이너화된 애플리케이션을 실행하기 위한 노드 머신들의 집합이다.
 - **Master**: 클러스터 전체를 제어하며, 안에 있는 모든 노드를 관리하는 머신이다. 지금은 컨트롤 플레인(control plane)이라고 부른다.
-- **Worker**: 마스터의 명령을 받아 실제 컨테이너들이 만들어지고 일하는 머신이다.
+- **Worker**: 자기 노드에 배정된 파드를 확인해 실제 컨테이너들이 만들어지고 일하는 머신이다.
 
 노드 머신은 클러스터에 따라 가상 머신일 수도 있고 물리 머신일 수도 있다.
 
@@ -123,6 +123,8 @@ spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          2
 
 cordon한 mgr-cluster2에는 새 파드가 하나도 배치되지 않았다.
 
+출력에 나온 `would violate PodSecurity` 경고는 파드가 `restricted` 보안 기준에 맞지 않는다는 뜻이다. 경고만 하고 막지는 않으므로 파드는 그대로 만들어진다. 이어지는 실습에서 나오는 같은 경고도 마찬가지다.
+
 #### Uncordon
 
 - Cordon이 적용된 노드에 다시 파드가 스케줄되도록 한다.
@@ -142,9 +144,11 @@ mgr-cluster4   Ready    <none>          42d   v1.32.5
 
 #### Drain
 
-- 특정 노드를 유지보수하거나 점검하기 위해, 실행 중인 파드를 내보내고 다른 노드에서 새로 뜨게 한다.
+- 특정 노드를 유지보수하거나 점검하기 위해 실행 중인 파드를 내보낸다. Deployment처럼 컨트롤러가 관리하는 파드는 다른 노드에 새로 만들어진다.
 - Drain을 실행하면 해당 노드는 자동으로 Cordon되어 새로운 파드가 스케줄되지 않는다.
 - DaemonSet 파드는 모든 노드에서 실행을 보장해야 하므로 Drain으로 삭제되지 않는다. 그래서 `--ignore-daemonsets`로 무시해야 한다.
+- emptyDir을 쓰는 파드가 있으면 `--delete-emptydir-data`를 붙여야 한다. 이때 emptyDir의 데이터는 지워진다.
+- 컨트롤러 없이 직접 만든 파드가 있으면 `--force`를 붙여야 Drain이 진행된다. 이 파드는 삭제된 뒤 다시 만들어지지 않는다.
 
 앞의 배포에서 파드가 가장 많이 배치된 mgr-cluster3를 drain한다.
 
@@ -226,7 +230,7 @@ $ kubectl delete deployment secloudit-deployment nginx-toleration --namespace de
 
 ![Cluster 하나를 monitoring과 test 네임스페이스로 나누고, 네임스페이스 안의 Service마다 Pod 세 개가 연결되는 구조](./images/kubernetes-1-node-namespace-2.svg)
 
-- 클러스터의 리소스를 논리적으로 나눈다. 논리적으로만 구분하므로, 기본적으로는 다른 네임스페이스에 있는 Pod끼리도 통신할 수 있다.
+- 클러스터의 리소스를 논리적으로 나눈다. 논리적으로만 구분하므로, 기본적으로는 다른 네임스페이스에 있는 Pod끼리도 통신할 수 있다. [K-PaaS로 클러스터를 설치](/posts/iaas-kubernetes-install/)하면서 Kyverno를 함께 설치했다면, 새 네임스페이스마다 격리 정책이 생겨 다른 네임스페이스의 Pod에서 오는 요청이 막힌다.
 - 네임스페이스를 지정하지 않으면 현재 context에 정해 둔 네임스페이스에 할당되고, context에도 정해 두지 않았다면 default 네임스페이스에 할당된다.
 - 네임스페이스 단위로 권한을 관리하고 CPU, 메모리 같은 리소스를 제한할 수 있다.
 - kube-system 네임스페이스에는 쿠버네티스 시스템이 동작하는 데 필요한 리소스가 모여 있다.
@@ -398,7 +402,7 @@ spec:
 ```
 
 
-먼저 만든 파드가 할당량의 requests와 limits를 모두 쓰고 있다. 그대로 두면 다음 LimitRange 예시의 파드도 할당량 초과로 거부되므로 지우고 넘어간다.
+먼저 만든 파드는 할당량을 통과하지만, 노드 하나에 4 vCPU와 8Gi의 여유가 없으면 `Pending`으로 남는다. `Pending`이어도 할당량의 requests와 limits는 모두 차지한다. 그대로 두면 다음 LimitRange 예시의 파드도 할당량 초과로 거부되므로 지우고 넘어간다.
 
 ```bash
 $ kubectl delete pod secloudit-resourcequota-pod --namespace secloudit-namespace
@@ -408,7 +412,7 @@ $ kubectl delete pod secloudit-resourcequota-pod --namespace secloudit-namespace
 
 위 도식의 Container #2처럼 requests와 limits를 적지 않은 컨테이너에는 LimitRange에 정해 둔 기본 requests와 기본 limits가 들어간다.
 
-- 특정 Namespace에서 사용할 수 있는 리소스의 최소값, 최대값, 기본값을 파드나 컨테이너 하나 단위로 정한다.
+- 특정 Namespace에서 사용할 수 있는 리소스의 최소값과 최대값을 파드나 컨테이너 하나 단위로 정한다. 기본값은 컨테이너에만 정할 수 있다.
 
 
 **예시 yaml코드**

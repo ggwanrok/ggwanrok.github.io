@@ -311,7 +311,7 @@ $ kubectl get pod --namespace=secloudit-namespace
 $ kubectl get pod secloudit-pod --namespace=secloudit-namespace
 ```
 
-파드의 로그에 Secret의 값이 출력된다.
+파드의 로그에 Secret의 값이 출력된다. 값이 들어왔는지 보는 예제이며, 실제 애플리케이션에서는 Secret 값을 로그에 남기지 않는다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl logs -f mgr-scr-pod
@@ -395,10 +395,12 @@ spec:
     - secretRef:
         name: secloudit-secret
     command: ["/bin/sh"]
-    args: ["-c", "while true; do echo \"User: $(SECLOUDIT)\"; echo \"Password: $(MOON)\"; echo \"이런 형태로 의도한 그대로 텍스트를 출력하도록 한다.\"; sleep 10; done"]
+    args: ["-c", "while true; do echo \"User: $(SECLOUDIT)\"; echo \"Password: $(MOON)\"; sleep 10; done"]
 ```
 
 #### ConfigMap과 Secret 함께 사용하기
+
+한 컨테이너에 Secret의 값과 ConfigMap의 값을 각각 환경변수로 넣을 수도 있다.
 
 ```yaml
 apiVersion: apps/v1
@@ -411,7 +413,7 @@ spec:
   selector:
     matchLabels:
       app: secloudit-app
-  # [여기서부터 Pod의 스펙이 들어갑니다]
+  # 여기부터 Pod의 템플릿
   template:
     metadata:
       labels:
@@ -452,7 +454,7 @@ $ kubectl delete secret secloudit-secret --namespace secloudit-namespace
 $ kubectl create secret generic secloudit-secret --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
 ```
 
-그 secret을 볼륨으로 마운트하는 파드를 배포한다.
+그 secret을 볼륨으로 마운트하는 파드를 배포한다. redis가 `/secrets`를 설정으로 읽지는 않으므로, 파일로 들어오는지만 확인한다.
 
 ```yaml
 apiVersion: v1
@@ -477,6 +479,8 @@ spec:
 - volumes 필드에서 볼륨의 이름과, 그 볼륨의 내용으로 사용할 secret을 지정한다.
 - volumeMounts 필드에서 그 볼륨을 컨테이너 안의 어느 경로에 붙일지, 읽기 전용으로 할지 등을 지정한다.
 
+`kubectl exec -it secloudit-pod --namespace secloudit-namespace -- sh`로 접속해 마운트한 경로를 연다.
+
 ```console
 # cd /secrets
 # ls
@@ -486,6 +490,8 @@ Platform as a service!#
 ```
 
 Secret의 key가 파일 이름, value가 파일 내용이 된다. 파일에는 base64가 디코딩된 원래 값이 들어간다.
+
+Secret이나 ConfigMap을 고치면 볼륨으로 마운트한 파일은 잠시 뒤 새 값으로 바뀐다. 환경변수로 넣은 값과 `subPath`로 마운트한 파일은 파드를 다시 만들어야 바뀐다.
 
 [Kubernetes Resource 관리 8 - NetworkPolicy, RBAC](/posts/kubernetes-8-networkpolicy-rbac/)에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
 

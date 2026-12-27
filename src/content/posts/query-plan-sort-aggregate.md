@@ -74,7 +74,7 @@ Incremental Sort
 
 ### work_mem 설정
 
-`work_mem`은 Sort, Hash, Materialize 등의 연산이 사용할 수 있는 메모리 크기에 영향을 준다. 쿼리 하나당 `work_mem`을 한 번 사용한다고 이해하면 안 된다.
+`work_mem`은 Sort, Hash, Materialize 등의 연산이 사용할 수 있는 메모리 크기에 영향을 준다. Hash 연산은 `work_mem`에 `hash_mem_multiplier`(기본값 2.0)를 곱한 만큼 사용할 수 있다. 쿼리 하나당 `work_mem`을 한 번 사용한다고 이해하면 안 된다.
 
 하나의 쿼리에 여러 Sort와 Hash 노드가 있으면 각 노드가 별도로 메모리를 사용할 수 있다. 병렬 Worker도 각자 메모리를 사용할 수 있다. Sort 3개, Hash 2개, Worker 4개인 경우 전체 메모리 사용량이 크게 증가할 수 있다. 따라서 디스크 Spill이 보인다는 이유만으로 전역 `work_mem`을 과도하게 높이면 동시 요청이 많은 환경에서 메모리 부족이 발생할 수 있다. 동시 쿼리와 병렬 Worker 수를 고려해 조정해야 한다.
 
@@ -224,7 +224,7 @@ Limit
   → Index Scan Backward using idx_orders_created_at
 ```
 
-`Limit`의 자식 노드는 전체 데이터를 모두 반환하지 않고 필요한 행이 충족되면 조기에 멈출 수 있다. 따라서 `LIMIT` 쿼리에서는 전체 Total Cost보다 Startup Cost와 첫 행 반환 속도가 중요할 수 있다.
+`Limit`의 자식 노드는 전체 데이터를 모두 반환하지 않고 필요한 행이 충족되면 조기에 멈출 수 있다. `LIMIT` 쿼리에서 [Startup Cost](/posts/postgresql-query-plan/)가 중요한 이유다.
 
 ## Append와 Merge Append
 
@@ -256,7 +256,7 @@ WHERE ordered_at >= DATE '2026-07-01'
   AND ordered_at < DATE '2026-08-01';
 ```
 
-위 쿼리처럼 날짜를 상수로 적으면 보통 계획을 세울 때 불필요한 파티션이 빠져서 필요한 파티션만 실행계획에 나타난다. 준비된 문장의 파라미터처럼 실행을 시작할 때 값이 정해지는 조건이라면 그때 파티션을 제외하고, 제외한 개수를 `Subplans Removed: N`으로 표시한다. 다음 내용을 확인한다.
+위 쿼리처럼 날짜를 상수로 적으면 보통 계획을 세울 때 불필요한 파티션이 빠져서 필요한 파티션만 실행계획에 나타난다. 준비된 문장이 파라미터 값을 모른 채 세운 일반 계획(generic plan)을 쓴다면 실행을 시작할 때 파티션을 제외하고, 제외한 개수를 `Subplans Removed: N`으로 표시한다. 다음 내용을 확인한다.
 
 - 필요한 파티션만 읽는가?
 - 파티션 키 조건이 적절한가?
@@ -311,6 +311,8 @@ Seq Scan on employees e
   SubPlan 1
     → Aggregate
          → Seq Scan on employees e2
+              Filter:
+              (department_id = e.department_id)
 ```
 
 외부 행마다 SubPlan이 반복되면 `loops`가 크게 증가할 수 있다.
@@ -324,7 +326,7 @@ SubPlan
 
 ### Hashed SubPlan
 
-상관되지 않은 `IN` 서브쿼리 결과를 Hash 구조로 저장해 반복 비교할 수 있다. 실행계획에는 `Filter: (hashed SubPlan 1)`로 나타난다. 서브쿼리 결과를 한 번 만들어 Hash로 조회하므로 매 외부 행마다 서브쿼리를 다시 실행하는 것보다 효율적일 수 있다.
+상관되지 않은 `IN`, `NOT IN` 서브쿼리가 조인으로 변환되지 않으면 결과를 Hash 구조로 저장해 반복 비교할 수 있다. 실행계획의 `Filter`에는 `hashed SubPlan 1`로 표시된다. 서브쿼리 결과를 한 번 만들어 Hash로 조회하므로 매 외부 행마다 서브쿼리를 다시 실행하는 것보다 효율적일 수 있다.
 
 ## CTE
 
@@ -340,11 +342,10 @@ SELECT *
 FROM high_salary;
 ```
 
-현대 PostgreSQL에서는 부작용이 없는 일부 비재귀 CTE가 외부 쿼리와 통합되어 최적화될 수 있다. 실행계획에는 다음 중 하나가 나타날 수 있다.
+PostgreSQL 12부터는 재귀가 아니고 부작용이 없는 CTE를 한 번만 참조하면 외부 쿼리와 통합해 최적화한다. 실행계획에는 다음 중 하나로 나타난다.
 
-- CTE가 외부 쿼리에 Inline됨
-- CTE Scan으로 별도 실행됨
-- Materialize됨
+- 외부 쿼리에 Inline되어 CTE 노드가 보이지 않음
+- 결과를 따로 계산해 저장하고(Materialize) `CTE Scan`으로 읽음
 
 명시적으로 제어할 수도 있다.
 

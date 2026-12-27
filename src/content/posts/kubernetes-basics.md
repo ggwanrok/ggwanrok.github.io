@@ -100,7 +100,7 @@ Kubernetes가 Workload를 관리하는 전체 운영 단위를 **Cluster**라고
 | 영역 | 맡는 일 |
 | --- | --- |
 | Control Plane (Master) | Cluster 전체를 제어하고 모든 Node를 관리한다. Kubernetes API를 제공하고, 무엇을 몇 개, 어디에서 실행할지 정하고, 현재 상태가 정상인지 보면서 Desired State를 유지한다 |
-| Worker Node | Control Plane의 명령을 받아 실제 Application Workload를 실행한다. Pod와 그 안의 Container를 실행하고, Pod 상태 관리와 Network 처리를 맡는다 |
+| Worker Node | 자기 Node에 배정된 Pod를 Kubernetes API로 확인해 실제 Application Workload를 실행한다. Pod와 그 안의 Container를 실행하고, Pod 상태 관리와 Network 처리를 맡는다 |
 
 기존 자료에서는 `Master Node`라는 표현도 많이 사용했지만, 현재는 일반적으로 **Control Plane**이라는 표현을 사용한다.
 
@@ -120,7 +120,7 @@ Node는 반드시 물리 Server일 필요는 없다. Physical Server, Virtual Ma
 | etcd | 현재 Cluster가 어떤 상태인지 어디에 기억할까? | **Cluster 상태 저장소**인 Distributed Key-Value Store다. Kubernetes Resource 정보, Cluster Configuration, Desired State, 각종 Metadata를 저장한다 |
 | kube-scheduler | 이 Pod를 어느 Node에 실행할까? | **새로운 Pod의 실행 위치를 결정**한다. CPU, Memory, Node 상태, Resource 요구사항, Scheduling 조건을 고려해 Worker Node를 고른다 |
 | kube-controller-manager | 원하는 상태와 현재 상태가 다른데? | **Desired State를 유지**한다. 필요한 Controller가 두 상태의 차이를 확인하고 원하는 상태로 맞춘다(Reconciliation) |
-| cloud-controller-manager | Cloud의 Infrastructure와는 어떻게 연결할까? | **Kubernetes와 Cloud Provider를 연동**한다. Load Balancer, Cloud Node, Route 같은 Infrastructure 연동 기능을 담당한다 |
+| cloud-controller-manager | Cloud의 Infrastructure와는 어떻게 연결할까? | **Kubernetes와 Cloud Provider를 연동**한다. Load Balancer, Cloud Node, Route 같은 Infrastructure 연동 기능을 담당한다. 선택 구성요소라서 Cloud와 연동하지 않는 Cluster에는 없다 |
 
 ### Worker Node 구성요소
 
@@ -364,7 +364,7 @@ Pod가 배치된 Node와 시작 시각, Label, 상태, IP, 이 Pod를 관리하�
 
 | 명령 | 의미 | 기본 형태 |
 | --- | --- | --- |
-| logs (로그조회) | 특정 이름을 가진 리소스의 로그를 출력한다. | `kubectl logs [flags] [NAME]` |
+| logs (로그조회) | Pod 안 Container의 로그를 출력한다. | `kubectl logs [flags] [POD]` |
 | edit (Editor 수정) | 특정 이름을 가진 리소스의 정보를 수정한다. | `kubectl edit [TYPE] [NAME]` |
 
 ```bash

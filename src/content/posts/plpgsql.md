@@ -22,7 +22,7 @@ PL/pgSQL은 일반 SQL에 다음 기능을 추가한 PostgreSQL의 절차형 언
 - 예외 처리
 - 동적 SQL
 
-기본 구조는 다음과 같다.
+함수나 프로시저 본문의 기본 구조는 다음과 같다.
 
 ```sql
 DECLARE
@@ -33,6 +33,7 @@ BEGIN
 EXCEPTION
     WHEN OTHERS THEN
         -- 오류 처리
+        RAISE;
 END;
 ```
 
@@ -56,7 +57,7 @@ FROM orders
 WHERE order_id = p_order_id;
 ```
 
-`SELECT INTO`는 조회 결과를 화면에 출력하는 것이 아니라 **PL/pgSQL 변수에 저장**한다.
+`SELECT INTO`는 조회 결과를 화면에 출력하는 것이 아니라 **PL/pgSQL 변수에 저장**한다. 결과가 0행이면 변수는 `NULL`이 되고, 여러 행이면 첫 행만 저장되며 오류가 나지 않는다.
 
 #### `INTO STRICT`
 
@@ -87,7 +88,7 @@ v_order orders%ROWTYPE;
 
 #### `FOUND`
 
-직전에 실행한 SQL이 행을 처리했는지 확인한다.
+직전에 실행한 SQL이 행을 처리했는지 확인한다. 동적 SQL을 실행하는 `EXECUTE`는 `FOUND`를 바꾸지 않는다.
 
 ```sql
 UPDATE products
@@ -213,6 +214,8 @@ EXCEPTION
         v_total := 0;
 END;
 ```
+
+오류를 잡으면 그 블록 안에서 바꾼 데이터는 모두 되돌려진다. `EXCEPTION`이 있는 블록은 없는 블록보다 실행 비용이 크므로 필요한 곳에만 쓴다.
 
 #### 오류를 잡은 뒤 다시 전달
 
@@ -345,7 +348,7 @@ STRICT
 
 ### 함수 안의 DML
 
-PostgreSQL 함수도 권한이 있다면 데이터를 변경할 수 있다.
+PostgreSQL 함수도 권한이 있다면 데이터를 변경할 수 있다. 다음은 앞의 재고 차감에 `RETURNING ... INTO`를 붙여 차감한 뒤의 재고를 변수에 저장하는 예다.
 
 ```sql
 UPDATE products
@@ -369,7 +372,7 @@ SET customer_name = EXCLUDED.customer_name
 RETURNING customer_id;
 ```
 
-`UPSERT`를 사용하면 같은 요청이 반복돼도 중복 고객을 생성하지 않을 수 있다. 배치 작업에서는 배치 실행마다 정하는 고유한 값(`batch_key`)을 별도 테이블에 먼저 기록해 같은 배치가 다시 실행되는 것을 막을 수 있다. 같은 키로 다시 요청이 왔을 때는 다음처럼 처리한다.
+`UPSERT`를 사용하면 같은 요청이 반복돼도 중복 고객을 생성하지 않을 수 있다. 이때 `ON CONFLICT`에 적은 컬럼에는 `UNIQUE` 제약조건이나 고유 인덱스가 있어야 한다. 배치 작업에서는 배치 실행마다 정하는 고유한 값(`batch_key`)을 별도 테이블에 먼저 기록해 같은 배치가 다시 실행되는 것을 막을 수 있다. 같은 키로 다시 요청이 왔을 때는 다음처럼 처리한다.
 
 ```text
 같은 키 + 같은 조건
@@ -458,7 +461,7 @@ COMMIT;
 
 > 업무의 원자성은 프로시저 자체가 아니라 프로시저를 감싸는 트랜잭션 경계에서 만들어진다.
 
-프로시저 내부 `COMMIT`과 `ROLLBACK`은 최상위 `CALL` 등 여러 조건을 만족할 때만 가능하므로 일반적인 업무 프로시저에서는 신중하게 사용한다.
+함수와 달리 프로시저 내부에서는 `COMMIT`과 `ROLLBACK`을 쓸 수 있다. 다만 최상위 `CALL` 등 여러 조건을 만족할 때만 가능하므로 일반적인 업무 프로시저에서는 신중하게 사용한다.
 
 ## Trigger
 
@@ -635,10 +638,17 @@ SECURITY DEFINER
 → 함수 소유자 권한
 ```
 
-`SECURITY DEFINER`를 사용할 때는 `search_path`도 고정해야 한다.
+`SECURITY DEFINER`를 사용할 때는 함수를 정의하면서 `search_path`도 고정해야 한다.
 
 ```sql
-SET search_path = pg_catalog, app, pg_temp;
+CREATE FUNCTION fn_name(...)
+RETURNS ...
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = pg_catalog, app, pg_temp
+AS $$
+    ...
+$$;
 ```
 
 `search_path`를 고정하면 함수가 객체를 찾는 스키마가 한정된다. 고정하지 않으면 다른 사용자가 만든 같은 이름의 테이블이나 함수가 먼저 잡혀, 함수 소유자의 권한으로 실행될 수 있다.
@@ -651,6 +661,7 @@ SET search_path = pg_catalog, app, pg_temp;
 | -------------------- | ------------------------ |
 | SELECT 안에서 값이 필요한가?  | Function                 |
 | 여러 SQL을 업무 흐름으로 묶는가? | Procedure                |
+| 처리 중간에 커밋해야 하는가?    | Procedure                |
 | 테이블 변경에 자동 반응해야 하는가? | Trigger                  |
 | 단순 조회를 재사용하는가?       | View 검토                  |
 | 한 문장 SQL로 충분한가?      | 별도 루틴 불필요                |

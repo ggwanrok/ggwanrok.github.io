@@ -112,7 +112,7 @@ Chunking에는 작은 Chunk와 큰 Chunk 사이의 Trade-off가 존재한다.
 
 ### 고정 길이로 나누기
 
-가장 단순한 방법은 일정한 길이로 문서를 나누는 것이다.
+가장 단순한 방법은 일정한 길이로 문서를 나누는 것이다. 길이를 글자 수로 세는지 토큰 수로 세는지는 사용하는 Splitter에 따라 다르다.
 
 ```pseudo
 chunks = split_by_length(
@@ -297,10 +297,10 @@ Access
 → tenantId, department, accessScope
 
 Provenance
-→ parserVersion, embeddingModel, ingestedAt
+→ contentHash, parserVersion, embeddingModel, ingestedAt
 ```
 
-문서가 같은 내용인지 비교할 때는 Identity와 Version이 필요하고, 권한을 적용할 때는 Access가 필요하다. 검색 결과를 재현할 때는 Embedding Model과 적재 시점이 필요하다.
+문서가 같은 내용인지 비교할 때는 Identity와 함께 내용의 Hash가 필요하고, 권한을 적용할 때는 Access가 필요하다. 검색 결과를 재현할 때는 Embedding Model과 적재 시점이 필요하다.
 
 모든 Metadata를 Vector에 포함시키는 것도 적절하지 않다. 권한과 상태처럼 반드시 먼저 적용해야 하는 값은 Metadata Filter로 처리하고, 제목과 경로처럼 의미 검색에 도움이 되는 값은 Chunk의 검색 텍스트에 포함할지 별도로 판단해야 한다.
 

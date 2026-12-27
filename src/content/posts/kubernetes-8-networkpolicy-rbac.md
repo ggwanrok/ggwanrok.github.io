@@ -7,9 +7,9 @@ description: "NetworkPolicy로 네임스페이스 간 통신을 제한하고, Ro
 
 ## NetworkPolicy
 
-![np-test-1 네임스페이스에서 나온 트래픽이 NetworkPolicy를 거쳐 np-test-2 네임스페이스로 들어가고, 각 네임스페이스 안에서는 Service가 envoy sidecar를 가진 Pod로 연결되는 구조](./images/kubernetes-8-networkpolicy-rbac-1.svg)
+![np-test-1 네임스페이스에서 나온 트래픽이 NetworkPolicy를 거쳐 np-test-2 네임스페이스로 들어가고, 각 네임스페이스 안에서는 Service가 Pod로 연결되는 구조](./images/kubernetes-8-networkpolicy-rbac-1.svg)
 
-**네트워크 폴리시**는 클러스터 안에서 파드 사이의 트래픽을 제어하는 방화벽 역할의 리소스다. 네임스페이스 단위로 만들어 파드에 적용하며, 라벨, IP 주소, 포트 등을 기준으로 허용할 통신을 정한다. 정책이 적용된 파드는 정책에 적힌 방향(Ingress, Egress)에서 허용한 통신만 주고받고 나머지는 차단한다.
+**네트워크 폴리시**는 클러스터 안에서 파드 사이의 트래픽을 제어하는 방화벽 역할의 리소스다. 네임스페이스 단위로 만들어 파드에 적용하며, 라벨, IP 주소, 포트 등을 기준으로 허용할 통신을 정한다. 정책이 적용된 파드는 정책에 적힌 방향(Ingress, Egress)에서 허용한 통신만 주고받고 나머지는 차단한다. 정책이 적용되지 않은 파드는 모든 통신이 허용된다. 정책은 네트워크 플러그인(CNI)이 적용하므로, NetworkPolicy를 지원하지 않는 플러그인에서는 만들어도 효과가 없다.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -118,7 +118,7 @@ ubuntu@mgr-cluster1:~/20251202$ kubectl label namespace secloudit-namespace-b pa
 namespace/secloudit-namespace-b labeled
 ```
 
-**-L {label.key}** 를 추가하면 그 라벨의 값이 함께 나온다.
+**-L {label.key}** 를 추가하면 그 라벨의 값이 함께 나온다. 값으로 걸러 찾을 때는 `kubectl get ns -l partition=secloudita`처럼 소문자 **-l** 을 쓴다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl get ns -L partition
@@ -165,7 +165,7 @@ trainee00               Active   42d
 
 ![RoleBinding이 같은 네임스페이스의 ServiceAccount, 그리고 user1과 Group을 Role에 연결하고, ClusterRole은 네임스페이스 리소스에 한해 연결하는 구조](./images/kubernetes-8-networkpolicy-rbac-2.svg)
 
-- ServiceAccount는 Pod가 API 서버와 통신할 때 사용하는 신원이다. 권한은 이 ServiceAccount에 Role이나 ClusterRole을 바인딩해서 부여한다.
+- ServiceAccount의 권한은 Role이나 ClusterRole을 바인딩해서 부여한다.
 - Pod에 ServiceAccount를 지정하지 않으면 그 네임스페이스의 `default` ServiceAccount가 할당되므로, API 서버를 통해 만든 Pod는 모두 ServiceAccount를 가진다.
 
 이 글의 YAML 템플릿은 필드를 설명하는 예시다. 아래 실습에서는 같은 이름의 리소스를 명령으로 만들므로 템플릿은 적용하지 않는다.
@@ -270,6 +270,7 @@ rules:                                    # 역할에 포함될 권한 규칙들
 ![RoleBinding이 네임스페이스 안의 Role을 ServiceAccount, user1, Group과 연결하고, ClusterRole은 네임스페이스 리소스에 한해 연결하는 구조](./images/kubernetes-8-networkpolicy-rbac-6.svg)
 
 - RoleBinding은 사용자, 그룹, ServiceAccount를 Role과 연결하는 역할을 한다.
+- ClusterRole도 연결할 수 있다. 이때 권한은 RoleBinding이 있는 네임스페이스 안으로 좁혀진다.
 
 **YAML 템플릿**
 
@@ -479,7 +480,7 @@ Subjects:
 
 ### 실습 3 : User 생성과 권한 부여
 
-User를 만들고 역할을 부여한다.
+쿠버네티스에는 User 리소스가 없고, 클러스터 CA가 서명한 인증서의 CN이 사용자 이름, O가 그룹 이름이 된다. 여기서는 CN이 `secloudit`인 인증서를 만들고, 그 사용자에게 역할을 부여한다.
 
 #### 유저 생성
 
@@ -490,7 +491,7 @@ $ openssl genrsa -out secloudit.key 2048
 # crt 발급을 위한 csr 생성
 $ openssl req -new -key secloudit.key -subj "/CN=secloudit/O=Kubernetes Korea Group" -out secloudit.csr
 
-# crt 생성
+# crt 생성 (CA 경로는 Kubespray 기준, kubeadm 기본 경로는 /etc/kubernetes/pki)
 $ sudo openssl x509 -req -in secloudit.csr -CA /etc/kubernetes/ssl/ca.crt -CAkey /etc/kubernetes/ssl/ca.key -CAcreateserial -out secloudit.crt -days 10000
 ```
 
@@ -507,6 +508,8 @@ subject=CN = secloudit, O = Kubernetes Korea Group
 ubuntu@mgr-cluster1:~/20251209$ ls
 secloudit.crt  secloudit.csr  secloudit.key
 ```
+
+쿠버네티스는 클라이언트 인증서를 하나씩 폐기할 수 없어, 공식 문서는 유효 기간(`-days`)을 짧게 두도록 권한다.
 
 만든 사용자를 kubeconfig에 유저로 등록하려면 `kubectl config set-credentials`를 실행한다.
 
@@ -670,7 +673,7 @@ spec:
         secretName: secloudit-secret # 사용할 시크릿 객체의 이름 지정
 ```
 
-이 토큰은 만료되지 않으며, 파드는 해당 시크릿을 마운트해 같은 토큰을 계속 사용한다.
+이 토큰은 만료되지 않으며, 파드는 해당 시크릿을 마운트해 같은 토큰을 계속 사용한다. 유출되면 시크릿을 지울 때까지 쓸 수 있어, 공식 문서는 만료되는 토큰을 쓸 수 없을 때만 만들도록 권한다.
 
 #### projected 볼륨 사용
 
@@ -703,7 +706,21 @@ spec:
           - serviceAccountToken:
               path: token
               expirationSeconds: 3600
-              audience: "https://kubernetes.default.svc" # 토큰을 받을 대상, 생략하면 API 서버가 기본값
+              audience: "https://kubernetes.default.svc.cluster.local" # 토큰을 받을 대상, 생략하면 API 서버가 기본값
 ```
 
 projected 방식은 **TokenRequest API**로 토큰을 발급받으므로 시크릿을 따로 만들지 않아도 된다. 위 예시는 기본 경로에 토큰만 마운트하므로, 기본으로 함께 들어오던 `ca.crt`와 `namespace` 파일은 들어가지 않는다.
+
+`audience`가 API 서버의 `--api-audiences`에 없는 값이면 API 서버는 그 토큰을 거부한다. 이 옵션을 따로 정하지 않은 kubeadm 클러스터에서는 `https://kubernetes.default.svc.{클러스터 도메인}`이 기본값이라, 도메인이 `cluster.local`인 경우에 맞춰 적었다.
+
+만료되지 않는 토큰과 클러스터 전체 권한이 남지 않도록, 실습이 끝나면 만든 리소스를 지운다.
+
+```bash
+$ kubectl delete networkpolicy/secloudit-networkpolicy pod/secloudit-pod --namespace default
+$ kubectl delete namespace dev prod secloudit-namespace-a secloudit-namespace-b
+$ kubectl delete clusterrolebinding/secloudit-clusterrolebinding clusterrole/secloudit-clusterrole
+$ kubectl delete pod/powerful-pod pod/secloudit-pod secret/secloudit-secret --ignore-not-found --namespace secloudit-namespace
+$ kubectl delete rolebinding/secloudit-rolebinding role/secloudit-role serviceaccount/secloudit-serviceaccount --namespace secloudit-namespace
+$ kubectl config delete-context secloudit@cluster.local
+$ kubectl config delete-user secloudit
+```

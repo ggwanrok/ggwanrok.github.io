@@ -168,23 +168,25 @@ Sparse Score
 combined_score = dense_score + sparse_score
 ```
 
-Score를 정규화하거나 결과의 순위를 이용해 결합하는 방법을 사용할 수 있다. 두 결과의 순위만 사용해 결합하는 방식은 Score의 스케일 차이를 줄일 수 있다.
+Score를 정규화하거나 결과의 순위를 이용해 결합하는 방법을 사용할 수 있다. 두 결과의 순위만 사용해 결합하는 방식은 Score의 스케일 차이를 줄일 수 있다. 대표적인 방식이 RRF(Reciprocal Rank Fusion)다. 검색기마다 `1 / (k + 순위)`를 구해 같은 Chunk끼리 더하며, `k`는 보통 60을 사용한다([Azure AI Search 문서](https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking)).
 
 ```text
 각 검색 결과의 순위
         ↓
-순위 기반 결합
+1 / (k + 순위) 계산
         ↓
-중복 Chunk 제거
+같은 Chunk ID끼리 합산
         ↓
 최종 후보
 ```
+
+예를 들어 Dense에서 1위, Sparse에서 3위인 Chunk는 1/61 + 1/63 = 0.0323이고, Dense에서만 2위인 Chunk는 1/62 = 0.0161이다. 이 경우 두 검색에 모두 나온 Chunk가 앞에 온다.
 
 어떤 결합 방식이 좋은지는 데이터와 질문 유형에 따라 달라진다. 정확한 코드 질문과 자연어 질문을 같은 비율로 섞어 평가해야 결합 전략의 효과를 확인할 수 있다.
 
 ## Metadata Filter
 
-질문과 관련된 모든 Vector를 탐색할 필요가 없는 경우 Metadata를 통해 검색 범위를 먼저 제한할 수 있다.
+질문과 관련된 모든 Vector를 탐색할 필요가 없는 경우 Metadata를 통해 검색 범위를 제한할 수 있다.
 
 ```text
 전체 Vector Store
@@ -198,21 +200,13 @@ Vector Search
 
 특히 사용자 권한이나 특정 문서 집합을 구분해야 한다면 Metadata Filter는 단순한 검색 최적화를 넘어 검색 가능 범위를 제어하는 장치가 된다. 사용자가 질문에 다른 부서나 테넌트를 입력했다고 해서 필터가 바뀌어서는 안 된다. 검색 범위는 인증 정보와 서버 정책으로 계산해야 한다.
 
+필터를 적용하는 시점은 Vector Store마다 다르다. [pgvector](/posts/pgvector/)에서 HNSW나 IVFFlat 같은 근사 인덱스를 쓰면 인덱스를 읽은 뒤에 조건을 적용하므로, 설정에 따라 결과가 Top-K보다 적을 수 있다.
+
 ## 검색 결과를 조정하기
 
 ### Top-K와 Similarity Threshold
 
-Top-K는 검색 결과를 몇 개 가져올지 결정한다.
-
-```text
-전체 문서
-    ↓
-질문과 가까운 문서 검색
-    ↓
-Top-K Chunk
-```
-
-Top-K가 너무 작으면 필요한 문서를 놓칠 수 있다. 반대로 너무 크면 질문과 관계없는 문서가 Context에 포함되고 입력 토큰과 비용이 증가한다.
+Top-K는 검색 결과를 몇 개 가져올지 결정한다. Top-K가 너무 작으면 필요한 문서를 놓칠 수 있다. 반대로 너무 크면 질문과 관계없는 문서가 Context에 포함되고 입력 토큰과 비용이 증가한다.
 
 Similarity Threshold는 일정 기준보다 낮은 결과를 제외하는 값이다.
 
@@ -269,14 +263,11 @@ Retrieval은 후보를 넓게 확보하고, Post-Retrieval은 Context 예산 안
 MMR(Maximal Marginal Relevance)은 질문과의 관련성뿐만 아니라 결과 간 다양성도 함께 고려한다.
 
 ```text
-MMR
-=
-질문과의 관련성
-+
-결과 간 다양성
+MMR 점수
+= λ × 질문과의 유사도 - (1 - λ) × 이미 고른 결과와의 최대 유사도
 ```
 
-이렇게 하면 다음과 같이 서로 다른 근거를 구성할 수 있다.
+λ가 1에 가까우면 관련성을, 0에 가까우면 다양성을 더 반영한다. 이미 고른 결과와 비슷한 문서는 점수가 낮아지므로 다음과 같이 서로 다른 근거를 구성할 수 있다.
 
 - 휴가 대상
 - 휴가 기간

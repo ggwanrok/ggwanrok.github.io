@@ -10,7 +10,7 @@ description: "일회성 작업을 실행하는 Job과 정해진 주기로 Job을
 ![쿠버네티스가 Job 세 개를 만들고 각 Job이 Pod를 하나씩 실행하는 구조](./images/kubernetes-7-job-cronjob-1.svg)
 
 - Pod로 일회성 작업을 실행하고, 작업이 성공적으로 완료되면 Pod가 종료된다.
-- 단일잡, 다중잡, 병렬잡 종류가 있다.
+- 파드 하나로 끝나는 단일잡, 여러 파드를 차례로 실행하는 다중잡, 여러 파드를 동시에 실행하는 병렬잡이 있다.
 
 Deployment에서 ReplicaSet이 관리할 파드의 수를 지정하듯, Job에서는 수행할 일과 횟수, 방식을 설정한다.
 
@@ -86,7 +86,7 @@ Mon Oct 27 01:58:21 UTC 2025
   - `Never`: 실패한 파드를 다시 살리지 않고, 새로운 파드를 만들어 실행한다.
   - `OnFailure`: 실패하면 해당 파드에서 재시작을 시도한다.
 - `completions`: Job이 완료되기 위해 성공해야 하는 파드의 수다. 실패한 횟수는 세지 않는다.
-- `parallelism`: 동시에 실행할 파드의 수다.
+- `parallelism`: 동시에 실행할 파드의 수이며 기본값은 1이다. 남은 `completions`보다 많이 띄우지는 않는다.
 - `backoffLimit`: 실패했을 때 재시도하는 횟수이며 기본값은 6이다. 이 횟수를 채울 때까지 실패하면 Job은 실패로 끝난다.
 
 여기서도 Job 이름이 모두 같다. Job의 파드 템플릿은 만든 뒤 바꿀 수 없어 그대로 적용하면 거부되므로, 예제마다 앞의 Job을 지우고 배포한다.
@@ -210,6 +210,8 @@ spec:
   - 요일 (Day of Week): 0부터 6까지 (0은 일요일, 6은 토요일)
 - `jobTemplate`: CronJob이 수행할 Job의 내용을 적는다.
 - `successfulJobsHistoryLimit`, `failedJobsHistoryLimit`: 성공한 Job과 실패한 Job을 각각 몇 개까지 남길지 정한다.
+- `timeZone`: `schedule`의 시간대를 `Asia/Seoul`처럼 적는다. 적지 않으면 kube-controller-manager의 시간대를 따른다.
+- `concurrencyPolicy`: 앞의 Job이 끝나지 않았을 때 다음 Job을 실행할지 정한다. 기본값 `Allow`는 함께 실행하고, `Forbid`는 다음 Job을 건너뛴다.
 
 ### 생성
 
@@ -290,7 +292,7 @@ Platform as a service!
 
 #### 상황 4. yaml 을 통한 배포
 
-CronJob 절 맨 앞의 YAML을 `cronjob.yaml`로 저장해 사용한다. `sh -c`로 `echo`와 `sleep`을 이어서 실행하는 CronJob이다. 앞의 CronJob을 지운 뒤 `kubectl apply -f {cronjob.yaml파일 명}` 을 입력하여 배포한다.
+CronJob 절 맨 앞의 YAML을 `cronjob.yaml`로 저장해 사용한다. `sh -c`로 `echo`와 `sleep`을 이어서 실행하는 CronJob이다. 앞의 CronJob을 지운 뒤 배포한다.
 
 ```bash
 $ kubectl delete cronjob secloudit-cronjob --namespace secloudit-namespace

@@ -9,21 +9,7 @@ description: "잠금의 종류와 단위, 2PL과 범위 잠금, 데드락 처리
 
 ## 동시성 제어 방식의 큰 분류
 
-데이터베이스의 동시성 제어 방식은 크게 다음처럼 나눌 수 있다.
-
-```text
-Lock-Based Concurrency Control
-→ 잠금을 이용해 충돌을 사전에 제어
-
-Timestamp-Based Concurrency Control
-→ 트랜잭션 순서를 타임스탬프로 결정
-
-Optimistic Concurrency Control
-→ 일단 실행한 뒤 커밋 전에 충돌 검증
-
-Multi-Version Concurrency Control
-→ 여러 버전을 유지하여 읽기와 쓰기 충돌 감소
-```
+데이터베이스의 동시성 제어 방식은 크게 잠금으로 충돌을 미리 제어하는 방식, 타임스탬프로 트랜잭션 순서를 정하는 방식, 커밋 전에 충돌을 검증하는 낙관적 방식, 여러 버전을 유지하는 MVCC로 나눌 수 있다. 방식별 장단점은 [MVCC, Snapshot Isolation, 낙관적 잠금](/posts/mvcc-snapshot-isolation/)에서 비교한다.
 
 이 방식들은 완전히 배타적인 것이 아니다. 실제 DBMS는 여러 방법을 조합할 수 있다.
 
@@ -285,7 +271,7 @@ Predicate Lock은 다음과 같은 논리적 조건 자체를 잠그는 개념�
 salary >= 5000
 ```
 
-다른 트랜잭션이 이 조건을 만족하는 행을 삽입하거나 변경하지 못하게 한다. 이론적으로 명확하지만 조건 간 충돌을 판정하는 비용이 클 수 있다.
+다른 트랜잭션이 이 조건을 만족하는 행을 삽입하거나 변경하지 못하게 한다. 이론적으로 명확하지만 조건 간 충돌을 판정하는 비용이 클 수 있다. PostgreSQL의 Serializable이 쓰는 Predicate Lock은 이와 달리 다른 트랜잭션을 기다리게 하지 않고, 읽기와 쓰기의 의존 관계를 찾아 위험하면 트랜잭션 하나를 실패시키는 데 쓰인다.
 
 ### Key-Range Lock
 
@@ -509,14 +495,14 @@ Starvation은 특정 트랜잭션이 반복적으로 대기하거나 중단되�
 조회와 변경 사이에 다른 트랜잭션이 개입하면 판단이 무효가 될 수 있다. 이 경우 다음 방법을 고려한다.
 
 - 원자적 조건부 UPDATE
-- 비관적 행 잠금(조회할 때 행을 먼저 잠금)
+- 비관적 행 잠금(`SELECT ... FOR UPDATE`처럼 조회할 때 행을 먼저 잠금)
 - Serializable
 - 버전 컬럼을 이용한 낙관적 검증
 - 고유 제약조건
 
 ## NOWAIT와 SKIP LOCKED의 일반적 의미
 
-구체적인 문법은 DBMS마다 다르지만, 잠금 획득 실패 시의 정책은 크게 다음과 같이 나눌 수 있다.
+구체적인 문법은 DBMS마다 다르지만, 잠금 획득 실패 시의 정책은 크게 다음과 같이 나눌 수 있다. PostgreSQL에서는 `SELECT ... FOR UPDATE` 뒤에 `NOWAIT`나 `SKIP LOCKED`를 붙여 정하고, 아무것도 붙이지 않으면 기다린다.
 
 ### Wait
 

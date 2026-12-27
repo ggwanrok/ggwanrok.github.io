@@ -159,15 +159,13 @@ $ kubectl create --filename replicaset.yaml
 $ kubectl get replicaset --namespace secloudit-namespace
 ```
 
-레플리카셋만 배포하면 파드만 관리할 수 있고, 레플리카셋이 죽었을 때 이를 관리해 줄 디플로이먼트가 없다.
+레플리카셋만 배포하면 파드의 수는 유지되지만, 템플릿의 이미지를 바꿔도 이미 떠 있는 파드는 교체되지 않는다. 그래서 보통은 디플로이먼트를 배포하고, 레플리카셋은 디플로이먼트가 만들어 관리하게 한다.
 
 | 기능 | ReplicaSet | Deployment |
 |---|---|---|
 | 주요 역할 | 파드의 수를 관리 | ReplicaSet을 생성 및 관리, 고급 배포 기능 제공 |
 | 롤링 업데이트 | 지원하지 않음 | 지원 (중단 없는 애플리케이션 업데이트) |
-| 관리 편의성 | 수동으로 관리 필요 | 자동 관리, 더 높은 수준의 편의성 제공 |
-| 사용 사례 | 단순한 파드 수 관리 | 애플리케이션 배포 및 복잡한 업데이트 관리 |
-| 자동화 수준 | 낮음 | 높음 |
+| 이전 버전으로 되돌리기 | 지원하지 않음 | 지원 |
 
 
 ### Scale 관리
@@ -248,6 +246,7 @@ $ kubectl delete replicaset mgr-replicaset
 
 - ReplicaSet의 상위 개념으로, Pod와 ReplicaSet에 대한 배포를 관리한다.
 - Pod와 ReplicaSet에 대한 선언적 업데이트를 제공한다.
+- 위 그림처럼 ReplicaSet이 둘 이상이 되는 것은 이미지를 바꿨을 때다. 새 ReplicaSet의 파드를 늘리면서 이전 ReplicaSet의 파드를 줄이고, 교체가 끝나면 이전 ReplicaSet은 파드 0개로 남아 되돌릴 때 쓰인다.
 
 **YAML 템플릿**
 
@@ -373,6 +372,8 @@ REVISION  CHANGE-CAUSE
 $ kubectl rollout undo deployment secloudit-deployment --namespace secloudit-namespace
 ```
 
+아래는 1.16으로 올린 뒤 이미지를 1.14로 한 번 더 바꾼 상태에서 실행한 결과다.
+
 ```console
 ubuntu@mgr-cluster1:~$ kubectl rollout history deploy mgr-deployment
 deployment.apps/mgr-deployment
@@ -418,7 +419,7 @@ REVISION  CHANGE-CAUSE
 6         kubectl set image deploy mgr-deployment nginx=nginx:1.15 --record=true
 ```
 
-두 방법 모두 되돌린 상태가 새로운 revision으로 기록된다. 방법 1은 현재 revision 직전의 revision으로, 방법 2는 명시한 revision으로 돌아간다.
+두 방법 모두 되돌린 상태가 새로운 revision으로 기록된다. 방법 1은 현재 revision 직전의 revision으로, 방법 2는 명시한 revision으로 돌아간다. 이때 그 revision의 ReplicaSet을 다시 쓰면서 번호만 새로 매기므로 원래 번호는 이력에서 사라진다. 처음 배포한 1.14로 이미지를 다시 바꿨을 때 1번이 없어지고 4번이 생긴 것도 같은 이유다.
 
 [Kubernetes Resource 관리 3 - Service와 Ingress](/posts/kubernetes-3-service-ingress/)에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
 

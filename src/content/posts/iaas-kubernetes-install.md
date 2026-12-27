@@ -53,7 +53,7 @@ VPC, Subnet, Compute Instance, Load Balancer, Storage, Network 같은 리소스�
 
 서브넷은 디폴트 VPC 안에 만든다. 커스텀 VPC를 쓰면 보안, 격리, 확장, 하이브리드를 염두에 두고 설계할 수 있지만 초기 구성에 손이 많이 간다.
 
-VPC에서 서브넷으로 트래픽 경로가 이어지도록, 만든 서브넷은 반드시 **라우팅 테이블**에 연결한다.
+VPC에서 서브넷으로 트래픽 경로가 이어지려면 서브넷이 **라우팅 테이블**에 연결되어 있어야 한다. 서브넷을 만들면 VPC의 기본 라우팅 테이블에 자동으로 연결되고, 다른 라우팅 테이블을 쓰려면 다음과 같이 직접 연결한다.
 
 1. 만든 서브넷을 고르고 **라우팅 테이블 연결**을 누른다.
 2. 연결할 라우팅 테이블을 고른다(예: `vpc-5bc5ca0c-b696`). 같은 VPC 안에 있는 라우팅 테이블에만 연결할 수 있다.
@@ -82,7 +82,9 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 | 인스턴스 수 | 5 | 컨트롤 플레인 1, 워커 3, NFS 1 |
 | 키 페어 | 기존 키 페어 선택 또는 생성 | 이름은 32자 이내, 영문자, 숫자, `-`, `_` |
 | 루트 블록 스토리지 타입 | SSD | |
-| 루트 블록 스토리지 크기 | 50 GB | 20~1000 GB |
+| 루트 블록 스토리지 크기 | 50 GB | 20~2000 GB |
+
+인스턴스를 여러 대 한 번에 만들면 이름 뒤에 `-1`, `-2` 같은 번호가 붙는다. 이 글에서는 다섯 대를 `edu1-cluster1`부터 `edu1-cluster5`까지로 적는다.
 
 실습에서는 미리 만들어 둔 키 페어를 등록해 썼다. 키 페어는 인스턴스에 접속할 때 반드시 필요하므로 잃어버리지 않게 보관한다.
 
@@ -122,7 +124,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 
 #### SSH 생성 및 배포
 
-플로팅 IP가 없는 인스턴스에는 컨트롤 플레인 노드에서 SSH로 접속한다. 컨트롤 플레인에서 RSA 키를 만들고, 그 공개키를 각 워커 노드에 등록한다. SSH Key 생성 및 배포 이후의 모든 설치 과정은 **Control Plane Node**에서 진행한다.
+플로팅 IP가 없는 인스턴스에는 컨트롤 플레인 노드에서 SSH로 접속한다. 컨트롤 플레인에서 RSA 키를 만들고, 그 공개키를 각 워커 노드에 등록한다. 설치 스크립트가 쓰는 Ansible도 이 키로 각 노드에 접속한다. 그다음 NFS 서버만 NFS 인스턴스에 접속해 설치하고, 나머지 과정은 모두 **Control Plane Node**에서 진행한다.
 
 1. Control Plane 노드에서 RSA 공개키 생성
 
@@ -150,6 +152,14 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
    ```
 
 4. 해당 값을 워커노드의 각 authorized_keys 파일에 추가하기
+
+   워커 노드에 플로팅 IP가 없으면 처음 한 번은 컨트롤 플레인 노드에서 pem 파일로 접속한다. 먼저 로컬 PC에 있는 pem 파일을 컨트롤 플레인 노드로 복사한다.
+
+   ```bash
+   scp -i K-PaaS-Key.pem K-PaaS-Key.pem ubuntu@<공인 IP>:~/
+   ```
+
+   컨트롤 플레인 노드에서 `sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}`을 입력해 워커 노드에 들어간 뒤 authorized_keys 파일을 고치면, 그다음부터 RSA 공개키로 접속할 수 있다.
 
 5. 컨트롤 플레인에서 워커로 접속되는지 확인하기
 
@@ -193,11 +203,9 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
    ubuntu@mgr-cluster3:~$
    ```
 
-> 워커 노드에 플로팅 IP가 없으면 처음 한 번은 pem 파일로 접속한다. 컨트롤 플레인 노드에서 `sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}`을 입력해 워커 노드에 들어간 뒤 authorized_keys 파일을 고치면, 그다음부터 RSA 공개키로 접속할 수 있다.
-
 ### NFS 서버 설치
 
-NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그대로 두고, `sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}`로 접속한다. 이때 에러가 나면 `$ chmod 600 {pem파일}`로 pem 파일의 권한을 바꾼다.
+NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그대로 두고, `sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}`로 접속한다. 이때 에러가 나면 `$ chmod 600 {pem파일}`로 pem 파일의 권한을 바꾼다. NFS 서버 설치까지 마치면 컨트롤 플레인 노드에 복사해 둔 pem 파일은 지운다.
 
 #### 설치 가이드
 
@@ -251,6 +259,8 @@ NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그
    /home/share/nfs
                    <world>(rw,async,wdelay,no_root_squash,no_subtree_check,sec=sys,rw,secure,no_root_squash,no_all_squash)
    ```
+
+   가이드에 실린 예시 출력이다. `<world>`는 모든 주소에 허용했다는 뜻이고, 위처럼 노드마다 적었다면 이 자리에 노드의 IP가 나온다.
 
 ## 컨테이너 플랫폼 구축
 
@@ -338,34 +348,25 @@ NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그
 | Rook Ceph | 1.12.3 |
 | Kubeflow | 1.7.0 |
 
-두 표는 OpenTofu를 빼면 K-PaaS v1.5.0 가이드의 버전과 같다. 그 가이드에는 OpenTofu 자리에 Terraform 1.3.4가 있다. v1.6.1 가이드에는 Kubespray 2.27.0, Kubernetes 1.31.4로 적혀 있다.
+두 표는 OpenTofu를 빼면 K-PaaS v1.5.0 가이드의 버전과 같다. 그 가이드에는 OpenTofu 자리에 Terraform 1.3.4가 있다. v1.6.1 가이드에는 Kubespray 2.27.0, Kubernetes 1.31.4로, v1.6.2 가이드에는 Kubespray 2.28.0, Kubernetes 1.32.5로 적혀 있다.
 
-##### 방화벽: Control Plane 노드 (필수 설정)
+##### 방화벽 (필수 설정)
 
-| 프로토콜 | 포트 | 용도 |
-| --- | --- | --- |
-| TCP | 111 | NFS PortMapper |
-| TCP | 2049 | NFS |
-| TCP | 2379-2380 | etcd server client API |
-| TCP | 6443 | Kubernetes API Server |
-| TCP | 10250 | Kubelet API |
-| TCP | 10255 | Read-Only Kubelet API |
-| TCP | 10257 | kube-controller-manager |
-| TCP | 10259 | kube-scheduler |
-| UDP | 4789 | Calico networking VXLAN |
+| 프로토콜 | 포트 | 여는 노드 | 용도 |
+| --- | --- | --- | --- |
+| TCP | 80, 443 | 모두 | Ingress Nginx Controller |
+| TCP | 111 | 모두 | NFS PortMapper |
+| TCP | 2049 | 모두 | NFS |
+| TCP | 2379-2380 | Control Plane | etcd server client API |
+| TCP | 6443 | Control Plane | Kubernetes API Server |
+| TCP | 10250 | 모두 | Kubelet API |
+| TCP | 10255 | 모두 | Read-Only Kubelet API |
+| TCP | 10257 | Control Plane | kube-controller-manager |
+| TCP | 10259 | Control Plane | kube-scheduler |
+| TCP | 30000-32767 | 모두 | NodePort Services |
+| UDP | 4789 | 모두 | Calico networking VXLAN |
 
-##### 방화벽: Worker 노드 (필수 설정)
-
-| 프로토콜 | 포트 | 용도 |
-| --- | --- | --- |
-| TCP | 111 | NFS PortMapper |
-| TCP | 2049 | NFS |
-| TCP | 10250 | Kubelet API |
-| TCP | 10255 | Read-Only Kubelet API |
-| TCP | 30000-32767 | NodePort Services |
-| UDP | 4789 | Calico networking VXLAN |
-
-10255는 K-PaaS 가이드의 표에 있지만, 가이드의 설치 스크립트는 인증 없이 읽을 수 있는 이 포트를 꺼 둔다(`kube_read_only_port: 0`).
+NHN Cloud에서는 인스턴스의 보안 그룹에서 이 포트를 연다. 10255는 K-PaaS 가이드의 표에 있지만, 가이드의 설치 스크립트는 인증 없이 읽을 수 있는 이 포트를 꺼 둔다(`kube_read_only_port: 0`).
 
 ##### 쿠버네티스 서비스의 External IP (필수 설정)
 
@@ -387,13 +388,13 @@ NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그
 
 #### Deployment 다운로드
 
-여기부터의 작업은 v1.6.1 tag가 아닌, master branch에서 진행한다.
+여기부터의 작업은 v1.6.1 tag가 아닌, 실습 당시의 master branch에서 진행했다. 2026년 12월 기준 master는 v1.7.0이고 환경변수 파일의 구성이 아래와 다르므로, 따라 할 때는 v1.6.x 브랜치를 받는다.
 
 ```bash
-git clone https://github.com/K-PaaS/cp-deployment.git
+git clone https://github.com/K-PaaS/cp-deployment.git -b branch_v1.6.x
 ```
 
-받은 저장소에는 `applications`, `edge`, `multi`, `single`, `standalone` 폴더가 있다.
+받은 저장소에는 `applications`, `edge`, `multi`, `single`, `standalone`, `zim` 폴더가 있다.
 
 #### 환경변수 정의
 
@@ -484,13 +485,15 @@ export INGRESS_NGINX_PRIVATE_IP=
 | `STORAGE_TYPE` | `nfs` | 스토리지 유형 |
 | `NFS_SERVER_PRIVATE_IP` | `192.168.1.###` | NFS 노드의 사설 IP |
 | `METALLB_IP_RANGE` | `192.168.1.150-192.168.1.160` | MetalLB가 쓸 IP 대역 |
-| `INGRESS_NGINX_PRIVATE_IP` | `192.168.1.###` | Ingress Nginx Controller가 쓸 사설 IP |
+| `INGRESS_NGINX_PRIVATE_IP` | `192.168.1.###` | Ingress Nginx Controller가 쓸 사설 IP. `METALLB_IP_RANGE`와 겹치지 않는 주소로 정한다 |
 
 v1.6.0부터는 위 표의 마지막 변수 이름이 `INGRESS_NGINX_IP`다. v1.6.1부터는 아래 변수도 넣어야 한다. 비워 두거나 `Y`, `N`이 아닌 값을 넣으면 설치 스크립트가 멈춘다.
 
 | 변수 | 입력값 | 뜻 |
 | --- | --- | --- |
 | `INSTALL_KYVERNO` | `Y` | Kyverno를 설치해 Pod 보안 표준(PSS)과 네임스페이스 사이의 네트워크 격리 정책을 적용할지 정한다 |
+
+v1.6.2부터 있는 `CSP_TYPE`은 비워 둔다. `NHN`을 넣으면 MetalLB 대신 로드밸런서 컨트롤러가 설치되어, 아래에서 네트워크 인터페이스를 추가하는 방식과 맞지 않는다.
 
 #### 쉘 스크립트 배포
 
@@ -531,15 +534,17 @@ NGINX Ingress Controller는 바깥에서 들어오는 트래픽을 내부 서비
 | 수신 | 임의 | - | IPv4 | default |
 | 수신 | TCP | 1-65535 | IPv4 | 0.0.0.0/0 (CIDR) |
 
-마지막 규칙은 TCP 포트 전체를 모든 주소에 연 것이다. 실제 서비스에서는 필요한 포트만 열어야 한다.
+마지막 규칙은 TCP 포트 전체를 모든 주소에 연 것이다. 실제 서비스에서는 앞의 방화벽 표를 참고해 필요한 포트만 열어야 한다.
 
-서브넷까지 지정해 네트워크 인터페이스를 만들었으면 컨트롤 플레인 노드에 추가로 연결한다.
+서브넷까지 지정해 네트워크 인터페이스를 만들었으면 컨트롤 플레인 노드에 추가로 연결하고, 중지했던 인스턴스를 다시 시작한다.
 
 ![플로팅 IP 하나는 mgr-cluster1의 기본 인터페이스에, 다른 하나는 ingress-nginx-controller의 EXTERNAL-IP를 가진 인터페이스에 연결한 플로팅 IP 관리 화면](./images/iaas-kubernetes-install-8.png)
 
 마지막으로 새 인터페이스에 플로팅 IP를 연결한다.
 
 #### 클러스터 설치 확인
+
+아래 두 출력은 Kubernetes 1.28.6으로 설치한 클러스터의 결과다. 받은 버전에 따라 `VERSION`과 파드 목록이 다르게 나온다.
 
 ##### 노드 확인
 
@@ -597,15 +602,17 @@ nodelocaldns-xhvzx                        1/1     Running   0              163m
 
 #### 리소스 삭제
 
+YAML 파일로 만든 리소스는 만들 때 쓴 파일을 지정해 지운다.
+
 ```bash
 kubectl delete -f deployment.yaml -f service.yaml 
 ```
 
-위 명령을 실행하면 `deployment.yaml`의 Deployment 객체와 `service.yaml`의 Service 객체가 지워진다. 파드는 `kubectl delete pod {pod name}`으로 지운다.
+위 명령을 실행하면 `deployment.yaml`의 Deployment 객체와 `service.yaml`의 Service 객체가 지워지고, Deployment가 관리하던 파드도 함께 지워진다. `kubectl delete pod {pod name}`은 직접 만든 파드를 지울 때 쓰고, Deployment가 관리하는 파드는 이 명령으로 지워도 다시 만들어진다.
 
 ## 참고: AWS의 퍼블릭 서브넷과 프라이빗 서브넷
 
-Cloud Provider는 달라도 기본적인 Infrastructure 구성 관점은 유사하다. 다음은 AWS의 구조다.
+서브넷을 라우팅 테이블에 연결하는 방식은 AWS도 같다. 다음은 퍼블릭 서브넷과 프라이빗 서브넷을 하나씩 둔 AWS의 구조다.
 
 ![인터넷이 VPC 경계의 인터넷 게이트웨이와 라우터를 거쳐 프라이빗 서브넷 A에, 네트워크 ACL까지 거쳐 퍼블릭 서브넷 B에 연결되는 AWS 구조](./images/container-platform-architecture-6.svg)
 

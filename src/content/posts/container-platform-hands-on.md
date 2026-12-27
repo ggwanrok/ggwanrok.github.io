@@ -52,6 +52,13 @@ description: "K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고 s
   cd ~/workspace/container-platform
   ```
 
+- 가이드에 있는 다운로드 주소로 Deployment 파일을 받는다.
+
+  ```bash
+  # Deployment 파일 다운로드
+  wget --content-disposition {다운로드 주소}
+  ```
+
 - 받은 Deployment 파일의 압축을 푼다.
 
   ```bash
@@ -88,7 +95,7 @@ description: "K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고 s
 | `HOST_DOMAIN` | 호스트 도메인 | `{ingress-nginx-controller 서비스의 EXTERNAL-IP}.nip.io`. EXTERNAL-IP에 외부에서 접속할 수 없으면 그 IP에 연결한 플로팅 IP를 넣는다 |
 | `PROVIDER_TYPE` | 포털 제공 타입 | 단독 배포형이라 `standalone`. v1.6.0 가이드부터는 이 변수가 없다 |
 
-실습에서는 sh 파일을 아래와 같이 수정했다.
+변수는 `cp-portal-deployment/script` 폴더의 `cp-portal-vars.sh`에 넣는다. 실습에서는 이 파일을 아래와 같이 수정했다.
 
 ```bash
 # COMMON VARIABLE (Please change the value of the variables below.)
@@ -102,6 +109,14 @@ HOST_DOMAIN="<공인 IP>.nip.io"                               # Host Domain (e.
 `K8S_MASTER_NODE_IP`에는 기존 플로팅 IP를, `HOST_DOMAIN`에는 새로 붙인 네트워크 인터페이스의 플로팅 IP를 넣는다. `HOST_CLUSTER_IAAS_TYPE`의 `4`는 NHN Cloud에 할당된 번호다.
 
 `HOST_DOMAIN`의 IP 뒤에 **.nip.io**를 붙이면 DNS를 설정하지 않아도 도메인처럼 쓸 수 있다.
+
+변수를 저장한 뒤 배포 스크립트를 실행한다.
+
+```bash
+cd ~/workspace/container-platform/cp-portal-deployment/script
+chmod +x deploy-cp-portal.sh
+./deploy-cp-portal.sh
+```
 
 #### 설치 확인
 
@@ -130,7 +145,7 @@ openbao       openbao             nginx   openbao.<공인 IP>.nip.io       192.1
 
 K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 OpenBao를 쓴다. 그래서 조회 결과에도 `openbao`로 나온다.
 
-포털에서는 리소스의 CRUD를 대시보드에서 처리한다.
+포털에는 관리자 계정 `admin`으로 로그인한다. 처음에는 Keycloak 관리 콘솔의 `cp-realm`에서 이 계정의 비밀번호를 초기화해야 하며, 콘솔에 들어가는 계정과 초기화 방법은 포털 설치 가이드의 관리자 계정 로그인 항목에 있다. 로그인한 뒤에는 리소스의 CRUD를 대시보드에서 처리한다.
 
 ### 파이프라인 서비스
 
@@ -155,7 +170,7 @@ K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 
 
 ### 파이프라인, 소스 컨트롤 설치
 
-포털과 같은 방식으로 설치한다. 변수 파일의 host_domain 값도 바꿔야 한다.
+포털과 같은 방식으로 설치한다. `script` 폴더의 변수 파일(`cp-pipeline-vars.sh`, `cp-source-control-vars.sh`)에서 `HOST_DOMAIN`을 포털에 넣은 값으로 바꾸고, 같은 폴더의 `deploy-cp-pipeline.sh`와 `deploy-cp-source-control.sh`를 실행한다.
 
 - pipeline deployment 파일 디렉토리는 이렇게 구성된다.
 
@@ -296,7 +311,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: nginx #뒷번호 지워서 최신 번호
+        image: nginx #태그를 지워 latest 사용
         ports:
         - containerPort: 80
 ```
@@ -330,11 +345,11 @@ metadata:
 spec:
   type: NodePort
   selector:
-    app: nginx #변경 *중요!! selector 맞추기
+    app: nginx #디플로이먼트의 파드 레이블과 같은 값
   ports:
     - port: 80
       targetPort: 80
-      nodePort: 30007 #3만번대(30000~32767)로 설정
+      nodePort: 30007 #30000~32767에서 지정
 ```
 
 터미널에서 조회한 결과는 다음과 같다.
@@ -380,6 +395,8 @@ ENTRYPOINT ["java","-jar","$buildFile"]
 
 이 화면에는 베이스 이미지를 정하는 `FROM` 줄이 없다. 도커파일은 `FROM`으로 시작해야 빌드되므로 맨 위에 넣는다. 파이프라인이 기본으로 쓰던 `openjdk:8-jdk-alpine`은 도커 허브에서 더 받을 수 없어, Java 8과 Alpine을 그대로 유지하는 `FROM eclipse-temurin:8-jdk-alpine`으로 적는다. `openjdk` 공식 이미지는 지원이 끝났고, 2026년 12월 26일에 조회하면 8, 11, 17, 21 태그가 없다.
 
+`java` 명령은 `JAVA_OPTS`를 읽지 않으므로 여기에 적힌 메모리 옵션은 적용되지 않는다. 적용하려면 변수 이름을 `JAVA_TOOL_OPTIONS`로 바꾸고, 옵션이 아닌 `org.springframework.boot.loader.WarLauncher`는 뺀다.
+
 그 아래에는 소스 저장소 정보를 입력한다.
 
 | 항목 | 입력값 |
@@ -389,7 +406,7 @@ ENTRYPOINT ["java","-jar","$buildFile"]
 | ID, Password | 비워 둠 |
 | 저장소 주소 | `https://github.com/cloudfoundry-samples/spring-music.git` |
 
-저장소가 public이라 ID와 Password는 넣지 않는다. BranchLookup을 클릭하면 브랜치, 트리거를 선택할 수 있다. 실습은 오류 없는 브랜치와 최상단 트리거를 사용했다.
+저장소가 public이라 ID와 Password는 넣지 않는다. BranchLookup을 클릭하면 브랜치, 트리거를 선택할 수 있다. 실습은 오류 없는 브랜치와 최상단 트리거를 사용했다. 기본 브랜치인 `master`는 Java 17이 있어야 하므로 위의 Java 8 이미지에서는 실행되지 않는다. 따라 할 때는 Java 8로 빌드되는 `spring-boot-2` 브랜치를 고른다.
 
 ![실행 전 상태인 1. Build job 카드 하나가 생긴 파이프라인 화면](./images/container-platform-hands-on-6.png)
 
@@ -535,17 +552,18 @@ data:
    2. `레파지토리 상세보기`의 파일(file) 탭에서 `레파지토리 클론`을 연다.
    3. `http://<공인 IP>:30092/`로 시작하는 주소가 나오면 `복사`를 누른다.
 
-3. `git push --mirror {만들어진 저장소의 주소}` 명령으로 저장소에 푸시한다.
+3. 내려받은 폴더(예: `msa-sample-api.git`)로 이동해 `git push --mirror {만들어진 저장소의 주소}` 명령으로 저장소에 푸시한다.
 
 ### 실행 전 확인 사항
 
 - 네 서비스 모두 도커파일의 베이스 이미지를 앞의 Build job에서처럼 `eclipse-temurin:8-jdk-alpine`으로 바꿔 빌드한다. 파이프라인이 만드는 도커파일을 그대로 쓰면 베이스 이미지를 받지 못해 배포되지 않는다.
-- 클러스터를 설치할 때 cp-cluster-vars 파일의 INSTALL_KYVERNO를 Y로 두었으므로, 플랫폼이 제공하는 네임스페이스를 뺀 나머지에는 네트워크 격리 정책이 적용된다. 이 때문에 실습 중에 오류가 날 수 있다.
+- 클러스터를 설치할 때 cp-cluster-vars 파일의 INSTALL_KYVERNO를 Y로 두었으므로, 플랫폼이 제공하는 네임스페이스를 뺀 나머지에는 다른 네임스페이스의 파드에서 들어오는 요청을 막는 네트워크 격리 정책이 적용된다. 이 때문에 실습 중에 오류가 날 수 있다.
 
 ### 파이프라인 설정
 
 앞의 단일 프로젝트와 같은 방식으로 서비스마다 Build job과 Deployment job을 만든다. 알아둘 점은 다음과 같다.
 
+- 파이프라인이 만든 Deployment와 Service의 YAML은 [실습 저장소](https://github.com/K-PaaS/msa-sample)에 있는 서비스별 `deployment.yml`, `service.yml` 내용으로 바꾼다. ConfigMap의 주소에 적은 노드포트가 이 `service.yml`에 정해져 있다.
 - 포털에 등록한 ConfigMap의 환경변수는 YAML의 **envFrom** 필드로 가져온다.
 - 형상관리 정보를 입력할 때, 포털에 등록해둔 저장소의 id/pw 정보를 입력한다.
 
@@ -588,4 +606,4 @@ data:
   Are you sure you want to delete the container platform portal? <y/n> y
   ```
 
-  포털이 운영되는 상태에서 해당 스크립트 실행 시, 운영에 필요한 리소스가 모두 삭제되므로 유의.
+  이 스크립트는 포털 운영에 필요한 리소스를 모두 지우므로, 포털을 쓰고 있을 때는 실행하지 않는다.
