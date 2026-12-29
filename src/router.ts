@@ -33,14 +33,16 @@ export const onPage = (start: (signal: AbortSignal) => void) => {
 };
 
 // 화면 아래에 숨은 본문은 움직임이 끝난 뒤에 그린다. 긴 글을 통째로 그리면 움직이는 내내 프레임마다 10ms 넘게 든다.
+const draw = () => document.querySelectorAll('.later').forEach((el) => el.classList.remove('later'));
 const later = () => {
   const blocks = [...document.querySelectorAll('.prose > *, .around')];
   const step = 12;
   blocks.slice(step).forEach((el) => el.classList.add('later'));
   for (let i = step; i < blocks.length && blocks[i].getBoundingClientRect().top + scrollY < innerHeight; i += step)
     blocks.slice(i, i + step).forEach((el) => el.classList.remove('later'));
+  // 기다리지 않고 바로 읽어 내려가면 그때 그린다.
+  for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, draw, { once: true, passive: true, signal: stay.signal });
 };
-const draw = () => document.querySelectorAll('.later').forEach((el) => el.classList.remove('later'));
 
 const swap = (next: Document, top: boolean) => {
   stay.abort();
@@ -62,10 +64,11 @@ const swap = (next: Document, top: boolean) => {
   starts.forEach((start) => start(stay.signal));
 };
 
+const seen = (el: Element) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+
 // 고른 역의 점에 here라는 이름을 붙여, 다음 화면의 지금 역 자리로 옮겨 가게 한다. 돌아올 때는 반대로 한다.
 // 화면 밖에 있는 것은 이름을 떼어, 멀리서 날아오지 않게 한다.
 const ride = (path: string) => {
-  const seen = (el: Element) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
   const named = new Map([...document.querySelectorAll<HTMLElement>('.line-name .pull, .track, .here')].filter((el) => !seen(el)).map((el) => [el, 'none']));
   const stop = [...document.querySelectorAll<HTMLAnchorElement>('.rail a, .around a')].find((a) => a.pathname === path)?.querySelector('i');
   if (stop && seen(stop)) {
@@ -81,6 +84,27 @@ const way = (path: string) => {
   const was = stops.findIndex((a) => a.pathname === path);
   const is = stops.findIndex((a) => a.ariaCurrent);
   return was >= 0 ? (was < is ? 'next' : 'prev') : document.querySelector('.sign') ? 'enter' : 'back';
+};
+
+// 새 글은 홈에서 노선을 펼칠 때처럼 제목부터 문단까지 차례로 들어온다. 같은 노선의 글이면 노선이 가는 쪽에서 들어온다.
+const enter = (type: string) => {
+  const translate = { enter: '0 10px', next: '20px', prev: '-20px' }[type];
+  if (!translate) return [];
+  const parts = [...document.querySelectorAll('.sign h1, .sign time, .toc, .prose > :not(.later)')].filter(seen);
+  return parts.map((el, n) => el.animate([{ opacity: 0, translate }, {}], { duration: 320, delay: 120 + 18 * n, easing: 'ease-out', fill: 'backwards' }));
+};
+
+// 브라우저는 옮겨 가는 요소의 크기까지 매번 계산해, 글을 그리느라 바쁘면 움직임도 같이 멈춘다.
+// 크기 변화를 transform으로 바꿔 적으면 화면을 합치는 쪽에서 따로 움직인다.
+const light = () => {
+  for (const { effect } of document.getAnimations()) {
+    if (!(effect instanceof KeyframeEffect) || !effect.pseudoElement?.startsWith('::view-transition-group')) continue;
+    const [a, b] = effect.getKeyframes();
+    const [w, h, W, H] = [a.width, a.height, b.width, b.height].map((v) => parseFloat(`${v}`));
+    if (!(w > 0 && h > 0 && W > 0 && H > 0)) continue;
+    const start = `translate(${(w - W) / 2}px, ${(h - H) / 2}px) ${a.transform === 'none' ? '' : a.transform} scale(${w / W}, ${h / H})`;
+    effect.setKeyframes([{ transform: start, easing: a.easing }, { transform: b.transform }]);
+  }
 };
 
 let shown = location.pathname;
@@ -114,9 +138,13 @@ navigation?.addEventListener('navigate', (e) => {
         change();
         clear = ride(from);
         const mine = clear;
-        transition.finished.finally(() => mine === clear && (clear(), draw()));
-        transition.types.add(way(from));
+        const type = way(from);
+        transition.types.add(type);
+        const parts = enter(type).map((part) => part.finished);
+        transition.finished.finally(() => mine === clear && clear());
+        Promise.allSettled([transition.finished, ...parts]).then(() => mine === clear && draw());
       });
+      transition.ready.then(light, () => {});
       await transition.updateCallbackDone;
     },
   });
