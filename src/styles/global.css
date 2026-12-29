@@ -336,15 +336,37 @@ summary::after, .rail button::after { content: ''; display: inline-block; width:
   .around b { font-size: 17px; }
 }
 
-/* 화면 전환. 제자리에서 짧게 겹쳐 바뀌기만 한다. 여러 요소가 날아다니면 프레임이 빠지지 않아도 버벅여 보인다.
-   같은 노선의 글끼리 옮겨 갈 때만 점이 노선을 따라 움직인다. line은 Base.astro의 스크립트가 붙인다. */
-@view-transition { navigation: auto; }
+/* 화면 전환. 머리글은 그대로 있고, 고른 역의 점이 지금 역 자리로 옮겨 가며, 노선 이름도 제자리로 이어진다.
+   이름을 붙이고 떼는 일은 router.ts가 한다. */
 .site-header { view-transition-name: header; }
-html:active-view-transition-type(line) .track { view-transition-name: track; }
-html:active-view-transition-type(line) .track .here { view-transition-name: here; }
+.track { view-transition-name: track; }
+.track .here { view-transition-name: here; }
+.line-name .pull { view-transition-name: var(--vt); view-transition-class: name; }
 ::view-transition { pointer-events: none; }
-::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.15s; }
-::view-transition-group(here) { z-index: 1; animation-duration: 0.25s; animation-timing-function: ease-out; }
+::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--ease); }
+::view-transition-group(here) { z-index: 1; }
+::view-transition-group(header) { z-index: 2; }
+::view-transition-old(header), ::view-transition-new(header) { animation-duration: 0.2s; }
+/* 떠나는 것은 빨리 비켜 주고, 점과 노선 이름이 자리를 잡을 즈음 새 글이 들어온다. */
+::view-transition-old(root), ::view-transition-old(*):only-child { animation: 0.18s ease-in both leave; }
+::view-transition-new(root), ::view-transition-new(*):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
+/* 노선 이름은 두 글자가 겹쳐 보이지 않게 새 글자만 자리를 옮긴다. */
+::view-transition-old(*.name) { animation: none; opacity: 0; }
+::view-transition-new(*.name) { animation: none; }
+::view-transition-old(*.name):only-child { animation: 0.18s ease-in both leave; opacity: 1; }
+::view-transition-new(*.name):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
+/* 노선은 새로 나타날 때 첫 역부터 그어진다. */
+::view-transition-new(track):only-child { animation: 0.6s var(--ease) 0.06s both unroll; }
+@keyframes leave { to { opacity: 0; translate: var(--out, 0); } }
+@keyframes arrive { from { opacity: 0; translate: var(--in, 0); } }
+/* 끝 모양까지 적어야 이어서 그어진다. 비워 두면 중간에 한꺼번에 나타난다. */
+@keyframes unroll { from { clip-path: inset(-40px 100% -40px -40px); } to { clip-path: inset(-40px); } }
+/* 글로 들어가면 아래에서 올라오고, 목록으로 돌아가면 위에서 내려온다. */
+html:active-view-transition-type(enter) { --out: 0 -16px; --in: 0 36px; }
+html:active-view-transition-type(back) { --out: 0 16px; --in: 0 -28px; }
+/* 같은 노선에서 다음 글로 가면 본문도 노선이 가는 쪽으로 움직인다. */
+html:active-view-transition-type(next) { --out: -20px; --in: 32px; }
+html:active-view-transition-type(prev) { --out: 20px; --in: -32px; }
 
 /* 읽어 내려가면 그림은 떠오르고, 글 끝의 노선은 왼쪽부터 그어진다. */
 @media (prefers-reduced-motion: no-preference) {
@@ -355,12 +377,9 @@ html:active-view-transition-type(line) .track .here { view-transition-name: here
     .prose :is(img, .diagram, .flow, .map, .tree), .around .stops::before { animation-timeline: view(); animation-range: entry 0px entry 190px; }
   }
 }
-/* 끝 모양까지 적어야 이어서 그어진다. 비워 두면 중간에 한꺼번에 나타난다. */
-@keyframes unroll { from { clip-path: inset(-40px 100% -40px -40px); } to { clip-path: inset(-40px); } }
 @keyframes rise { from { opacity: 0; translate: 0 32px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
   .toc { scroll-behavior: auto; }
   *, ::before, ::after, ::details-content { transition-duration: 0s !important; }
   .first :is(.rail li::before, .rail i, .track::after) { animation: none; }

@@ -6,12 +6,6 @@ import bodyFont from '../styles/fonts/pretendard-used.woff2?url';
 const { title, description, type = 'website', ink } = Astro.props;
 const fullTitle = title ? `${title} | 문관록 기술 블로그` : '문관록 기술 블로그';
 const url = new URL(Astro.url.pathname, Astro.site);
-// 누르고 나서 기다리지 않게 한다. 링크에 마우스를 올리는 순간 다음 화면을 그려 두고,
-// 바로 옆 글과 펼친 노선의 글은 올리기 전에 문서만 받아 둔다. 지원하지 않는 브라우저는 무시한다.
-const ahead = {
-  prefetch: [{ where: { selector_matches: '.around a, .rail.open a' }, eagerness: 'immediate' }],
-  prerender: [{ where: { href_matches: '/*' }, eagerness: 'eager' }],
-};
 ---
 <!doctype html>
 <html lang="ko">
@@ -32,24 +26,12 @@ const ahead = {
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <!-- 화면이 바뀔 때 노선이 이어지려면 노선이 있는 곳까지는 읽은 뒤에 그려야 한다. -->
-    <link rel="expect" href="#route" blocking="render" />
-    <script type="speculationrules" is:inline set:html={JSON.stringify(ahead)} />
     <script is:inline>
       // 새로 들어온 때만이다. 블로그 안에서 넘어오거나 뒤로 가기로 돌아온 때는 아니다.
       const { type } = performance.getEntriesByType('navigation')[0];
       if (type === 'navigate' && !document.referrer.startsWith(location.origin)) document.documentElement.classList.add('first');
-
-      // 같은 노선의 글끼리 옮겨 갈 때만, 노선은 제자리에 두고 지금 역의 점을 옮긴다. 노선이 화면에 보일 때만이다.
-      const ride = (transition, url) => {
-        const track = document.querySelector('.track');
-        const { top, bottom } = track?.getBoundingClientRect() ?? {};
-        const stop = [...(track?.querySelectorAll('a') ?? [])].some((a) => a.href === url?.split('#')[0]);
-        if (stop && bottom > 0 && top < innerHeight) transition.types.add('line');
-      };
-      addEventListener('pageswap', (e) => e.viewTransition && ride(e.viewTransition, e.activation?.entry.url));
-      addEventListener('pagereveal', (e) => e.viewTransition && ride(e.viewTransition, window.navigation?.activation?.from?.url));
     </script>
+    <script src="../router.ts"></script>
   </head>
   <body class={ink}>
     <a class="skip" href="#main">본문으로 가기</a>
