@@ -10,7 +10,7 @@
   --line: #d9d9d9;
   --soft: #f3f3f3;
   --ink: var(--fg);
-  --sans: 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  --sans: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   --disp: 'LINE Seed KR', var(--sans);
   --mono: 'D2Coding', ui-monospace, Menlo, var(--sans), monospace;
   --header: 72px;
@@ -335,27 +335,27 @@ summary::after, .rail button::after { content: ''; display: inline-block; width:
 }
 
 /* 화면 전환. 머리글은 그대로 있고, 고른 역의 점이 지금 역 자리로 옮겨 가며, 노선 이름도 제자리로 이어진다.
-   이름을 붙이고 떼는 일은 Base.astro의 스크립트가 한다. */
+   이름을 붙이고 떼는 일은 Base.astro의 스크립트가 한다. 옮겨 다닐 때마다 기다리게 되므로 0.3초 안에 끝낸다. */
 @view-transition { navigation: auto; }
 .site-header { view-transition-name: header; }
 .track { view-transition-name: track; }
 .track .here { view-transition-name: here; }
 .line-name .pull { view-transition-name: var(--vt); view-transition-class: name; }
 ::view-transition { pointer-events: none; }
-::view-transition-group(*) { animation-duration: 0.5s; animation-timing-function: var(--ease); }
+::view-transition-group(*) { animation-duration: 0.28s; animation-timing-function: var(--ease); }
 ::view-transition-group(here) { z-index: 1; }
 ::view-transition-group(header) { z-index: 2; }
-::view-transition-old(header), ::view-transition-new(header) { animation-duration: 0.2s; }
+::view-transition-old(header), ::view-transition-new(header) { animation-duration: 0.12s; }
 /* 떠나는 것은 빨리 비켜 주고, 점과 노선 이름이 자리를 잡을 즈음 새 글이 들어온다. */
-::view-transition-old(root), ::view-transition-old(*):only-child { animation: 0.18s ease-in both leave; }
-::view-transition-new(root), ::view-transition-new(*):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
+::view-transition-old(root), ::view-transition-old(*):only-child { animation: 0.08s ease-in both leave; }
+::view-transition-new(root), ::view-transition-new(*):only-child { animation: 0.22s var(--ease) 0.06s both arrive; }
 /* 노선 이름은 두 글자가 겹쳐 보이지 않게 새 글자만 자리를 옮긴다. */
 ::view-transition-old(*.name) { animation: none; opacity: 0; }
 ::view-transition-new(*.name) { animation: none; }
-::view-transition-old(*.name):only-child { animation: 0.18s ease-in both leave; opacity: 1; }
-::view-transition-new(*.name):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
+::view-transition-old(*.name):only-child { animation: 0.08s ease-in both leave; opacity: 1; }
+::view-transition-new(*.name):only-child { animation: 0.22s var(--ease) 0.06s both arrive; }
 /* 노선은 새로 나타날 때 첫 역부터 그어진다. */
-::view-transition-new(track):only-child { animation: 0.6s var(--ease) 0.06s both unroll; }
+::view-transition-new(track):only-child { animation: 0.28s var(--ease) both unroll; }
 @keyframes leave { to { opacity: 0; translate: var(--out, 0); } }
 @keyframes arrive { from { opacity: 0; translate: var(--in, 0); } }
 /* 끝 모양까지 적어야 이어서 그어진다. 비워 두면 중간에 한꺼번에 나타난다. */
