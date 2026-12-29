@@ -4,11 +4,15 @@
 const { navigation } = window;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-// 링크에 마우스를 올릴 때 미리 받아, 누르면 바로 바꾼다.
+// 지금 화면과 같은 스타일을 쓰는 문서인지 본다. 블로그가 새로 배포되면 스타일 파일의 이름이 바뀐다.
+const fits = (html: string) => [...document.querySelectorAll('link[rel=stylesheet]')].every((el) => html.includes(el.getAttribute('href')!));
+
+// 링크에 마우스를 올릴 때 미리 받아, 누르면 바로 바꾼다. 배포 전에 받아 둔 옛 문서가 브라우저에 남아 있으면 새로 받는다.
+const get = (path: string, cache?: RequestCache) => fetch(path, { cache }).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
 const pages = new Map<string, Promise<string>>();
 export const load = (path: string) => {
   if (!pages.has(path)) {
-    const page = fetch(path).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
+    const page = get(path).then((html) => (fits(html) ? html : get(path, 'reload')));
     pages.set(path, page);
     page.catch(() => pages.delete(path));
   }
@@ -28,7 +32,17 @@ export const onPage = (start: (signal: AbortSignal) => void) => {
   start(stay.signal);
 };
 
-const swap = (next: Document) => {
+// 화면 아래에 숨은 본문은 움직임이 끝난 뒤에 그린다. 긴 글을 통째로 그리면 움직이는 내내 프레임마다 10ms 넘게 든다.
+const later = () => {
+  const blocks = [...document.querySelectorAll('.prose > *, .around')];
+  const step = 12;
+  blocks.slice(step).forEach((el) => el.classList.add('later'));
+  for (let i = step; i < blocks.length && blocks[i].getBoundingClientRect().top + scrollY < innerHeight; i += step)
+    blocks.slice(i, i + step).forEach((el) => el.classList.remove('later'));
+};
+const draw = () => document.querySelectorAll('.later').forEach((el) => el.classList.remove('later'));
+
+const swap = (next: Document, top: boolean) => {
   stay.abort();
   stay = new AbortController();
   document.documentElement.classList.remove('first');
@@ -44,6 +58,7 @@ const swap = (next: Document) => {
     script.text = old.text;
     old.replaceWith(script);
   }
+  if (top) later();
   starts.forEach((start) => start(stay.signal));
 };
 
@@ -68,35 +83,38 @@ const way = (path: string) => {
   return was >= 0 ? (was < is ? 'next' : 'prev') : document.querySelector('.sign') ? 'enter' : 'back';
 };
 
-const styles = (doc: Document) => [...doc.querySelectorAll('link[rel=stylesheet]')].map((el) => el.getAttribute('href')).join();
 let shown = location.pathname;
 let clear = () => {};
 
 navigation?.addEventListener('navigate', (e) => {
-  const { pathname } = new URL(e.destination.url);
+  const { pathname, hash } = new URL(e.destination.url);
   if (!e.canIntercept || e.navigationType === 'reload' || e.downloadRequest !== null || e.formData || (pathname === shown && pathname === location.pathname)) return;
   e.intercept({
     scroll: 'manual',
     async handler() {
-      const next = await load(pathname).then((html) => new DOMParser().parseFromString(html, 'text/html'), () => null);
+      const html = await load(pathname).catch(() => '');
       if (e.signal.aborted) return;
+      const next = new DOMParser().parseFromString(html, 'text/html');
       // 없는 글이거나 그사이 블로그가 새로 배포됐으면 문서를 새로 연다.
-      if (!next?.getElementById('route') || styles(next) !== styles(document)) return location.reload();
+      if (!next.getElementById('route') || !fits(html)) return location.reload();
+      // 읽던 자리나 특정 절로 갈 때는 글의 정확한 높이가 필요하다.
+      const top = e.navigationType !== 'traverse' && !hash;
+      const animate = !!document.startViewTransition && !still.matches;
       const change = () => {
         shown = pathname;
-        swap(next);
+        swap(next, animate && top);
         e.scroll();
       };
-      if (!document.startViewTransition || still.matches) return change();
+      if (!animate) return change();
       clear();
-      ride(pathname);
+      clear = ride(pathname);
       const transition = document.startViewTransition(() => {
         if (e.signal.aborted) return;
         const from = shown;
         change();
         clear = ride(from);
         const mine = clear;
-        transition.finished.finally(() => mine === clear && clear());
+        transition.finished.finally(() => mine === clear && (clear(), draw()));
         transition.types.add(way(from));
       });
       await transition.updateCallbackDone;

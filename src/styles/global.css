@@ -355,6 +355,8 @@ summary::after, .rail button::after { content: ''; display: inline-block; width:
 ::view-transition-new(*.name) { animation: none; }
 ::view-transition-old(*.name):only-child { animation: 0.18s ease-in both leave; opacity: 1; }
 ::view-transition-new(*.name):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
+/* 새 글에서 화면 밖에 있는 본문이다. 움직임이 끝나면 router.ts가 이 class를 뗀다. */
+.later { content-visibility: hidden; contain-intrinsic-size: auto 160px; animation: none !important; }
 /* 노선은 새로 나타날 때 첫 역부터 그어진다. */
 ::view-transition-new(track):only-child { animation: 0.6s var(--ease) 0.06s both unroll; }
 @keyframes leave { to { opacity: 0; translate: var(--out, 0); } }
