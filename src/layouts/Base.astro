@@ -26,6 +26,10 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <!-- 배포 뒤 처음 옮겨 갈 때처럼 문서를 새로 열 때도 전환 효과를 쓴다. 브라우저가 스타일 파일을 받기 전에 정하므로 여기에 적는다.
+         노선이 이어지려면 노선이 있는 곳까지는 읽은 뒤에 그려야 한다. -->
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <link rel="expect" href="#route" blocking="render" />
     <script is:inline>
       // 새로 들어온 때만이다. 블로그 안에서 넘어오거나 뒤로 가기로 돌아온 때는 아니다.
       const { type } = performance.getEntriesByType('navigation')[0];

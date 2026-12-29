@@ -4,8 +4,11 @@
 const { navigation } = window;
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-// 지금 화면과 같은 스타일을 쓰는 문서인지 본다. 블로그가 새로 배포되면 스타일 파일의 이름이 바뀐다.
-const fits = (html: string) => [...document.querySelectorAll('link[rel=stylesheet]')].every((el) => html.includes(el.getAttribute('href')!));
+// 지금 화면과 같은 스타일과 스크립트를 쓰는 문서인지 본다. 블로그가 새로 배포되면 파일 이름이 바뀐다.
+const files = [...document.head.querySelectorAll('link[rel=stylesheet][href^="/"], script[src^="/"]')].map((el) => (el.getAttribute('href') ?? el.getAttribute('src'))!);
+const fits = (html: string) => files.every((file) => html.includes(file));
+// 이 탭을 연 뒤에 블로그가 새로 배포됐으면 켜진다. 그때부터는 문서를 새로 열고, 효과는 브라우저의 문서 사이 전환에 맡긴다.
+let stale = false;
 
 // 링크에 마우스를 올릴 때 미리 받아, 누르면 바로 바꾼다. 배포 전에 받아 둔 옛 문서가 브라우저에 남아 있으면 새로 받는다.
 const get = (path: string, cache?: RequestCache) => fetch(path, { cache }).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
@@ -14,7 +17,7 @@ export const load = (path: string) => {
   if (!pages.has(path)) {
     const page = get(path).then((html) => (fits(html) ? html : get(path, 'reload')));
     pages.set(path, page);
-    page.catch(() => pages.delete(path));
+    page.then((html) => (stale ||= !fits(html)), () => pages.delete(path));
   }
   return pages.get(path)!;
 };
@@ -109,10 +112,34 @@ const light = () => {
 
 let shown = location.pathname;
 let clear = () => {};
+let moving: ViewTransition | undefined;
+
+// 움직이는 동안 Chrome은 누른 자리의 링크를 찾지 못한다. 그 자리에 다른 링크가 있으면 움직임을 끝내고 대신 누른다.
+addEventListener('click', async (e) => {
+  if (!moving || e.target !== document.documentElement || e.detail > 1 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = [...document.querySelectorAll<HTMLElement>('a, button')].find((el) => {
+    const r = el.getBoundingClientRect();
+    return r.left <= e.clientX && e.clientX <= r.right && r.top <= e.clientY && e.clientY <= r.bottom;
+  });
+  if (!link || link.ariaCurrent === 'page') return;
+  moving.skipTransition();
+  await moving.finished;
+  link.click();
+});
+
+addEventListener('pageswap', (e) => {
+  if (e.viewTransition && e.activation?.entry.url) ride(new URL(e.activation.entry.url).pathname);
+});
 
 navigation?.addEventListener('navigate', (e) => {
   const { pathname, hash } = new URL(e.destination.url);
-  if (!e.canIntercept || e.navigationType === 'reload' || e.downloadRequest !== null || e.formData || (pathname === shown && pathname === location.pathname)) return;
+  if (!e.canIntercept || e.navigationType === 'reload' || e.downloadRequest !== null || e.formData) return;
+  if (pathname === shown && pathname === location.pathname) {
+    // 지금 보고 있는 글을 또 누르면 다시 열지 않고 맨 위로만 간다.
+    if (!e.destination.sameDocument) e.intercept({ async handler() {} });
+    return;
+  }
+  if (stale) return;
   e.intercept({
     scroll: 'manual',
     async handler() {
@@ -120,7 +147,10 @@ navigation?.addEventListener('navigate', (e) => {
       if (e.signal.aborted) return;
       const next = new DOMParser().parseFromString(html, 'text/html');
       // 없는 글이거나 그사이 블로그가 새로 배포됐으면 문서를 새로 연다.
-      if (!next.getElementById('route') || !fits(html)) return location.reload();
+      if (!next.getElementById('route') || !fits(html)) {
+        stale = true;
+        return hash ? location.reload() : location.replace(location.href);
+      }
       // 읽던 자리나 특정 절로 갈 때는 글의 정확한 높이가 필요하다.
       const top = e.navigationType !== 'traverse' && !hash;
       const animate = !!document.startViewTransition && !still.matches;
@@ -144,6 +174,8 @@ navigation?.addEventListener('navigate', (e) => {
         transition.finished.finally(() => mine === clear && clear());
         Promise.allSettled([transition.finished, ...parts]).then(() => mine === clear && draw());
       });
+      moving = transition;
+      transition.finished.finally(() => moving === transition && (moving = undefined));
       transition.ready.then(light, () => {});
       await transition.updateCallbackDone;
     },

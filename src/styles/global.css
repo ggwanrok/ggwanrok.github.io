@@ -350,23 +350,23 @@ summary::after, .rail button::after { content: ''; display: inline-block; width:
 ::view-transition-group(header) { z-index: 2; }
 ::view-transition-old(header), ::view-transition-new(header) { animation-duration: 0.2s; }
 /* 떠나는 것은 빨리 비켜 주고, 점과 노선 이름이 자리를 잡을 즈음 새 글이 들어온다. */
-::view-transition-old(root), ::view-transition-old(*):only-child { animation: 0.18s ease-in both leave; }
+::view-transition-old(root), ::view-transition-old(*):only-child { animation: 0.14s ease-in-out both leave; }
 ::view-transition-new(root), ::view-transition-new(*):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
 /* 노선 이름은 두 글자가 겹쳐 보이지 않게 새 글자만 자리를 옮긴다. */
 ::view-transition-old(*.name) { animation: none; opacity: 0; }
 ::view-transition-new(*.name) { animation: none; }
-::view-transition-old(*.name):only-child { animation: 0.18s ease-in both leave; opacity: 1; }
+::view-transition-old(*.name):only-child { animation: 0.14s ease-in-out both leave; opacity: 1; }
 ::view-transition-new(*.name):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
 /* 새 글에서 화면 밖에 있는 본문이다. 움직임이 끝나면 router.ts가 이 class를 뗀다. */
 .later { content-visibility: hidden; contain-intrinsic-size: auto 160px; animation: none !important; }
-/* 노선은 새로 나타날 때 첫 역부터 그어진다. */
-::view-transition-new(track):only-child { animation: 0.46s var(--glide) both unroll; }
+/* 노선은 새로 나타날 때 첫 역부터 그어진다. 떠나는 목록 위에 겹쳐 그려지지 않게 목록이 거의 비킨 뒤에 시작한다. */
+::view-transition-new(track):only-child { animation: 0.4s var(--glide) 0.08s both unroll; }
 @keyframes leave { to { opacity: 0; translate: var(--out, 0); } }
 @keyframes arrive { from { opacity: 0; translate: var(--in, 0); } }
 /* 끝 모양까지 적어야 이어서 그어진다. 비워 두면 중간에 한꺼번에 나타난다. */
 @keyframes unroll { from { clip-path: inset(-40px 100% -40px -40px); } to { clip-path: inset(-40px); } }
 /* 새 글은 바탕만 바로 깔고, 제목과 문단은 router.ts가 하나씩 차례로 들여보낸다. */
-html:active-view-transition-type(enter, next, prev)::view-transition-new(root) { animation: 0.18s ease-out both arrive; }
+html:active-view-transition-type(enter, next, prev)::view-transition-new(root) { animation: 0.14s ease-in-out both arrive; }
 /* 글로 들어가면 목록이 위로 비켜 주고, 목록으로 돌아가면 위에서 내려온다. */
 html:active-view-transition-type(enter) { --out: 0 -16px; }
 html:active-view-transition-type(back) { --out: 0 16px; --in: 0 -28px; }
