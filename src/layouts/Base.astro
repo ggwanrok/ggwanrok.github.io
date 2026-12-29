@@ -6,8 +6,12 @@ import bodyFont from '../styles/fonts/pretendard-used.woff2?url';
 const { title, description, type = 'website', ink } = Astro.props;
 const fullTitle = title ? `${title} | 문관록 기술 블로그` : '문관록 기술 블로그';
 const url = new URL(Astro.url.pathname, Astro.site);
-// 링크에 마우스를 올리면 다음 화면을 미리 그려 둔다. 지원하지 않는 브라우저는 무시한다.
-const prerender = { prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] };
+// 누르고 나서 기다리지 않게 한다. 링크에 마우스를 올리는 순간 다음 화면을 그려 두고,
+// 바로 옆 글과 펼친 노선의 글은 올리기 전에 문서만 받아 둔다. 지원하지 않는 브라우저는 무시한다.
+const ahead = {
+  prefetch: [{ where: { selector_matches: '.around a, .rail.open a' }, eagerness: 'immediate' }],
+  prerender: [{ where: { href_matches: '/*' }, eagerness: 'eager' }],
+};
 ---
 <!doctype html>
 <html lang="ko">
@@ -30,37 +34,21 @@ const prerender = { prerender: [{ where: { href_matches: '/*' }, eagerness: 'mod
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <!-- 화면이 바뀔 때 노선이 이어지려면 노선이 있는 곳까지는 읽은 뒤에 그려야 한다. -->
     <link rel="expect" href="#route" blocking="render" />
-    <script type="speculationrules" is:inline set:html={JSON.stringify(prerender)} />
+    <script type="speculationrules" is:inline set:html={JSON.stringify(ahead)} />
     <script is:inline>
       // 새로 들어온 때만이다. 블로그 안에서 넘어오거나 뒤로 가기로 돌아온 때는 아니다.
       const { type } = performance.getEntriesByType('navigation')[0];
       if (type === 'navigate' && !document.referrer.startsWith(location.origin)) document.documentElement.classList.add('first');
 
-      // 고른 역의 점에 here라는 이름을 붙여, 다음 화면의 지금 역 자리로 옮겨 가게 한다. 돌아올 때는 반대로 한다.
-      // 화면 밖에 있는 것은 이름을 떼어, 멀리서 날아오지 않게 한다.
+      // 같은 노선의 글끼리 옮겨 갈 때만, 노선은 제자리에 두고 지금 역의 점을 옮긴다. 노선이 화면에 보일 때만이다.
       const ride = (transition, url) => {
-        const seen = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
-        const named = new Map([...document.querySelectorAll('.line-name .pull, .track, .here')].filter((el) => !seen(el)).map((el) => [el, 'none']));
-        const path = url && new URL(url).pathname;
-        const stop = [...document.querySelectorAll('.rail a, .around a')].find((a) => a.pathname === path)?.querySelector('i');
-        if (stop && seen(stop)) {
-          const here = document.querySelector('.here');
-          if (here) named.set(here, 'none');
-          named.set(stop, 'here');
-        }
-        named.forEach((name, el) => (el.style.viewTransitionName = name));
-        transition.finished.finally(() => named.forEach((_, el) => (el.style.viewTransitionName = '')));
+        const track = document.querySelector('.track');
+        const { top, bottom } = track?.getBoundingClientRect() ?? {};
+        const stop = [...(track?.querySelectorAll('a') ?? [])].some((a) => a.href === url?.split('#')[0]);
+        if (stop && bottom > 0 && top < innerHeight) transition.types.add('line');
       };
       addEventListener('pageswap', (e) => e.viewTransition && ride(e.viewTransition, e.activation?.entry.url));
-      addEventListener('pagereveal', (e) => {
-        if (!e.viewTransition) return;
-        const from = window.navigation?.activation?.from?.url;
-        ride(e.viewTransition, from);
-        const stops = [...document.querySelectorAll('.track a')];
-        const was = stops.findIndex((a) => a.href === from?.split('#')[0]);
-        const is = stops.findIndex((a) => a.ariaCurrent);
-        e.viewTransition.types.add(was >= 0 ? (was < is ? 'next' : 'prev') : document.querySelector('.sign') ? 'enter' : 'back');
-      });
+      addEventListener('pagereveal', (e) => e.viewTransition && ride(e.viewTransition, window.navigation?.activation?.from?.url));
     </script>
   </head>
   <body class={ink}>

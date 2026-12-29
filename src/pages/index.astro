@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { inSeries, shortTitle } from '../posts';
 import { series } from '../series';
 
-const lines = Object.entries(series).map(([id, s], n) => ({ id, no: n + 1, ...s, posts: inSeries(id as keyof typeof series) }));
+const lines = Object.entries(series).map(([id, s]) => ({ id, ...s, posts: inSeries(id as keyof typeof series) }));
 const areas = [...Map.groupBy(lines, (line) => line.area)];
 // 접힌 노선은 모두 같은 간격으로 놓아, 글이 많은 노선일수록 길다.
 const max = Math.max(...lines.map((line) => line.posts.length));
@@ -21,7 +21,7 @@ const max = Math.max(...lines.map((line) => line.posts.length));
         <div>
           {lines.map((line) => (
             <section class:list={['rail', line.id]} id={line.id}>
-              <h3 class="line-name" style={`--vt: line-${line.no}`}><button type="button" aria-expanded="false"><span class="pull">{line.name}</span></button></h3>
+              <h3 class="line-name"><button type="button" aria-expanded="false"><span class="pull">{line.name}</span></button></h3>
               <ol class="stops">
                 {line.posts.map((p, i) => (
                   <li class:list={{ start: i === 0, end: i === line.posts.length - 1, flip: i > max / 2 }} style={`--i: ${i}`}>
