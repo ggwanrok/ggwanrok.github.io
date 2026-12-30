@@ -36,7 +36,12 @@ export const onPage = (start: (signal: AbortSignal) => void) => {
 };
 
 // 화면 아래에 숨은 본문은 움직임이 끝난 뒤에 그린다. 긴 글을 통째로 그리면 움직이는 내내 프레임마다 10ms 넘게 든다.
-const draw = () => document.querySelectorAll('.later').forEach((el) => el.classList.remove('later'));
+// 한꺼번에 그리면 그 순간 스크롤이 멈칫하므로 위에서부터 조금씩 그린다.
+const draw = () => {
+  const rest = [...document.querySelectorAll('.later')];
+  rest.splice(0, 12).forEach((el) => el.classList.remove('later'));
+  if (rest.length) requestAnimationFrame(draw);
+};
 const later = () => {
   const blocks = [...document.querySelectorAll('.prose > *, .around')];
   const step = 12;

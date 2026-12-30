@@ -67,6 +67,17 @@ const from = Math.max(0, Math.min(at - 2, stops.length - shown));
     // 이전 글과 다음 글은 누르기 전에 받아 둔다.
     document.querySelectorAll<HTMLAnchorElement>('.around a').forEach((a) => load(a.pathname));
 
+    // 화면 아래에 있는 그림과 글 끝의 노선은 숨겨 두었다가, 읽어 내려가다 만나면 한 번 떠오르게 한다.
+    const meet = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting, boundingClientRect: { top } } of entries) {
+        if (isIntersecting) meet.unobserve(target);
+        target.classList.toggle('wait', !isIntersecting && (top > innerHeight || target.classList.contains('wait')));
+      }
+    }, { rootMargin: '0px 0px -60px' });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      document.querySelectorAll('.prose > :is(.diagram, .flow, .map, .tree, :has(> img)), .around').forEach((el) => meet.observe(el));
+    signal.addEventListener('abort', () => meet.disconnect());
+
     // 지금 읽는 절을 목차에서 표시한다.
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc nav a')];
     const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1)))!);

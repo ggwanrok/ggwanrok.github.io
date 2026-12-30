@@ -374,16 +374,13 @@ html:active-view-transition-type(back) { --out: 0 16px; --in: 0 -28px; }
 html:active-view-transition-type(next) { --out: -20px; }
 html:active-view-transition-type(prev) { --out: 20px; }
 
-/* 읽어 내려가면 그림은 떠오르고, 글 끝의 노선은 왼쪽부터 그어진다. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .prose :is(img, .diagram, .flow, .map, .tree) { animation: rise linear both; }
-    .around .stops::before { animation: unroll linear both; }
-    /* 위의 .ride처럼 빌드가 합치지 못하게 따로 둔다. */
-    .prose :is(img, .diagram, .flow, .map, .tree), .around .stops::before { animation-timeline: view(); animation-range: entry 0px entry 190px; }
-  }
-}
-@keyframes rise { from { opacity: 0; translate: 0 32px; } }
+/* 읽어 내려가다 만나면 그림은 떠오르고, 글 끝의 노선은 왼쪽부터 그어진다. 만나기 전에는 [id].astro가 wait를 붙여 둔다.
+   스크롤 위치에 맞춰 움직이면 스크롤하는 내내 프레임이 빠지므로, 만났을 때 한 번만 움직인다. */
+.prose > * { transition: opacity 0.4s ease-out, translate 0.52s var(--glide); }
+.prose > .wait { opacity: 0; translate: 0 24px; transition: none; }
+.around .stops::before { transform-origin: left; transition: scale 0.6s var(--glide); }
+.around.wait .stops::before { scale: 0 1; transition: none; }
+@media print { .prose > .wait { opacity: 1; translate: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .toc { scroll-behavior: auto; }
