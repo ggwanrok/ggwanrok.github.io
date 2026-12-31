@@ -64,15 +64,6 @@ LLM
 
 Tool Calling은 LLM이 직접 DB나 API를 사용하는 구조가 아니다. 모델의 판단과 Application의 실행을 연결하는 것이 Tool Calling의 출발점이다.
 
-이 흐름의 Tool Result를 답변의 근거로 쓸 때는 문서 검색 결과와 구분해야 한다. 근거에 다음과 같은 종류를 붙일 수 있다.
-
-- `INTERNAL_DOCUMENT`
-- `STRUCTURED_DATA`
-- `TOOL_RESULT`
-- `WEB_SEARCH`
-
-답변에 어떤 종류의 근거가 사용되었는지 표시해야 사용자가 정책 문서와 실시간 업무 데이터와 외부 검색 결과를 구분할 수 있다.
-
 ### 기존 Application과의 경계
 
 사용자의 요청은 자연어다.
@@ -143,7 +134,7 @@ String answer = chatClient.prompt()
     .content();
 ```
 
-Spring AI는 모델 호출과 Tool 실행을 오가는 과정에서 Tool Call을 실제 실행 코드와 연결하고 그 결과를 다시 모델 호출에 이어주는 역할을 한다. 개발자가 매번 Tool Call 파싱 → Argument 추출 → Method 실행 → 결과를 Prompt에 추가 → 모델 재호출하는 코드를 직접 작성할 필요가 없다.
+Spring AI는 모델 호출과 Tool 실행을 오가는 과정에서 Tool Call을 실제 실행 코드와 연결하고 그 결과를 다시 모델 호출에 이어주는 역할을 한다. 개발자가 매번 Tool Call 파싱 → Argument 추출 → Method 실행 → 결과를 Prompt에 추가 → 모델 재호출로 이어지는 코드를 직접 작성할 필요가 없다.
 
 개발자가 직접 다음과 같은 분기문을 작성하는 구조가 아니다.
 

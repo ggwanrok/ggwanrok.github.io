@@ -31,8 +31,6 @@
 <path d="M340 205 L433 205" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M440 289L431 293.5L431 284.5Z" fill="#6b7280"/>
 <path d="M340 289 L433 289" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M505 96L500.5 87L509.5 87Z" fill="#6b7280"/>
-<path d="M340 37 L505 37 L505 89" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M440 373L431 377.5L431 368.5Z" fill="#6b7280"/>
 <path d="M270 314 L270 373 L433 373" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="270" y="42.04" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">클라우드 진단</text>
@@ -47,8 +45,6 @@
 <text x="73" y="100.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">정보시스템 B</text>
 <text x="73" y="158.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">정보시스템 C</text>
 <text x="73" y="216.04" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">정보시스템 D</text>
-<rect x="257.075" y="70" width="25.85" height="18" fill="#ffffff"/>
-<text x="270" y="83.5" font-size="13" fill="#4b5563" text-anchor="middle">No</text>
 <rect x="257.075" y="154" width="25.85" height="18" fill="#ffffff"/>
 <text x="270" y="167.5" font-size="13" fill="#4b5563" text-anchor="middle">No</text>
 <rect x="257.075" y="238" width="25.85" height="18" fill="#ffffff"/>

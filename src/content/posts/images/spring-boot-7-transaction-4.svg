@@ -3,8 +3,9 @@
 <rect x="180" y="12" width="140" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="70" y="84" width="200" height="38" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
 <rect x="70" y="148" width="200" height="38" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
-<path d="M90 50 L90 67 L170 67 L170 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M250 50 L250 67 L170 67 L170 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M170 84L165.5 75L174.5 75Z" fill="#6b7280"/>
+<path d="M90 50 L90 67 L170 67 L170 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M250 50 L250 67 L170 67 L170 77" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M170 148L165.5 139L174.5 139Z" fill="#6b7280"/>
 <path d="M170 122 L170 141" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="90" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">A 조회</text>

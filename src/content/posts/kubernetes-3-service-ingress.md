@@ -83,13 +83,6 @@ NAME                TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE   SE
 secloudit-service   ClusterIP   10.233.42.71   <none>        8080/TCP   6s    app=hello
 ```
 
-내 클러스터에서 조회한 결과는 아래와 같다.
-
-```console
-NAME                TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE   SELECTOR
-secloudit-service   ClusterIP   10.233.12.139   <none>        8080/TCP   54s   app=hello
-```
-
 **Pod 목록 조회**
 
 ```console
@@ -141,25 +134,25 @@ URI: /
 Request ID: abaec589d74371351f174551bd29585d
 ```
 
-Service 이름 대신 Service IP로 요청해도 된다. 내 클러스터에서 Service IP로 접속한 결과는 다음과 같다. 출력의 `Warning`은 파드가 Pod Security 기준에 맞지 않는다는 경고이고, 파드는 그대로 만들어진다. 자세한 뜻은 [Kubernetes Resource 관리 1 - Node와 Namespace](/posts/kubernetes-1-node-namespace/)에 있다.
+Service 이름 대신 Service IP로 요청해도 된다. 다음은 Service IP로 접속한 결과다. 출력의 `Warning`은 파드가 Pod Security 기준에 맞지 않는다는 경고이고, 파드는 그대로 만들어진다. 자세한 뜻은 [Kubernetes Resource 관리 1 - Node와 Namespace](/posts/kubernetes-1-node-namespace/)에 있다.
 
 ```console
 ubuntu@mgr-cluster1:~/202511$ kubectl run -it secloudit-pod-test --image=posquit0/doraemon bash
 Warning: would violate PodSecurity "restricted:v1.32": allowPrivilegeEscalation != false (container "secloudit-pod-test" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "secloudit-pod-test" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "secloudit-pod-test" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "secloudit-pod-test" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
 If you don't see a command prompt, try pressing enter.
-root@secloudit-pod-test:/# curl 10.233.12.139:8080
+root@secloudit-pod-test:/# curl 10.233.42.71:8080
 Server address: 10.233.92.94:80
 Server name: secloudit-deployment-56854d999c-hd7zg
 Date: 25/Nov/2025:07:16:59 +0000
 URI: /
 Request ID: 2bc2d3fdaabd78374612151e68eaec35
-root@secloudit-pod-test:/# curl 10.233.12.139:8080
+root@secloudit-pod-test:/# curl 10.233.42.71:8080
 Server address: 10.233.75.60:80
 Server name: secloudit-deployment-56854d999c-kwwqd
 Date: 25/Nov/2025:07:17:00 +0000
 URI: /
 Request ID: be14af437f3cf706dfad905be48f714d
-root@secloudit-pod-test:/# curl 10.233.12.139:8080
+root@secloudit-pod-test:/# curl 10.233.42.71:8080
 Server address: 10.233.71.53:80
 Server name: secloudit-deployment-56854d999c-2ksk2
 Date: 25/Nov/2025:07:17:01 +0000
@@ -274,8 +267,8 @@ LoadBalancer 타입 Service를 만들면 MetalLB가 클러스터를 설치할 �
 
 ```console
 $ kubectl get service -o wide
-NAME                TYPE           CLUSTER-IP     EXTERNAL-IP     PORT(S)        AGE     SELECTOR
-secloudit-service   LoadBalancer   10.233.59.10   10.107.43.116   80:30252/TCP   5m39s   app=nginx
+NAME                TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)        AGE     SELECTOR
+secloudit-service   LoadBalancer   10.233.45.205   192.168.1.150   80:32460/TCP   5m39s   app=nginx
 ```
 
 ClusterIP 타입과 달리 **EXTERNAL-IP**에 값이 있다. 로드밸런서 서비스가 노출하는 이 IP는 서브넷 대역의 내부 IP다.
@@ -284,14 +277,7 @@ ClusterIP 타입과 달리 **EXTERNAL-IP**에 값이 있다. 로드밸런서 서
 
 외부에서 접속하려면 이 IP로 네트워크 인터페이스를 만들어 마스터 노드에 연결하고, 그 인터페이스에 플로팅 IP를 할당한다.
 
-다음 `lb-service`의 External-IP를 외부에 연결한다.
-
-```console
-NAME         TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)        AGE
-lb-service   LoadBalancer   10.233.45.205   192.168.1.150   80:32460/TCP   103m
-```
-
-NHN Cloud 콘솔의 네트워크 인터페이스 생성 화면에서 사설 IP를 위의 External-IP와 같은 값으로 지정한다.
+NHN Cloud 콘솔의 네트워크 인터페이스 생성 화면에서 사설 IP를 `secloudit-service`의 External-IP와 같은 값으로 지정한다.
 
 | 항목 | 입력값 |
 |---|---|

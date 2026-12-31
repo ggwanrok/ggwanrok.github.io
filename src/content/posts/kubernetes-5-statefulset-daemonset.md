@@ -127,7 +127,7 @@ volumeBindingMode: WaitForFirstConsumer
 PV마다 `claimRef`에 묶일 PVC의 이름을 적고, `nodeAffinity`로 노드를 하나씩 정한다.
 
 ```yaml
-# 첫번째 PV
+# 첫 번째 PV
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -154,7 +154,7 @@ spec:
           values:
           - mgr-cluster2
 ---
-# 두번째 PV
+# 두 번째 PV
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -181,7 +181,7 @@ spec:
           values:
           - mgr-cluster3
 ---
-# 세번째 PV
+# 세 번째 PV
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -216,7 +216,7 @@ PV를 쓰려면 각 노드에 **/mnt/common** 경로가 있고 권한도 부여�
 StatefulSet은 `템플릿 이름-파드 이름`으로 된 PVC가 이미 있으면 새로 만들지 않고 그것을 쓴다. 여기서는 그 이름(`seclouditvolume-seclouditsts-0` 등)으로 PVC를 미리 만들어 둔다. 아래 StatefulSet의 `volumeClaimTemplates`에 적는 용량도 이 PVC와 같게 맞춘다.
 
 ```yaml
-# 첫번째 PVC
+# 첫 번째 PVC
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -231,7 +231,7 @@ spec:
       storage: 5Gi
 
 ---
-# 두번째 PVC
+# 두 번째 PVC
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -246,7 +246,7 @@ spec:
       storage: 5Gi
 
 ---
-# 세번째 PVC
+# 세 번째 PVC
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -362,7 +362,7 @@ apiVersion: apps/v1
 kind: DaemonSet
 metadata:
   name: secloudit-daemonset
-  namespace: kube-system  #로그 수집기는 관리용 파드나 설정에 해당 되므로 kube-system 네임스페이스로 지정
+  namespace: kube-system  #로그 수집기는 관리용 파드나 설정에 해당되므로 kube-system 네임스페이스로 지정
   labels:
     k8s-app: fluentd-logging
 spec:

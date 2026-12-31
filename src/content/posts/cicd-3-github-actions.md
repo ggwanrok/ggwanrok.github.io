@@ -168,7 +168,7 @@ git clone https://github.com/SolveSyncProject/solve_sync_spring_server.git
 이 단계가 끝나면 Actions Runner에는 프로젝트 파일들이 존재하게 된다.
 
 ```text
-Actions Runner 작업 디렉토리
+Actions Runner 작업 디렉터리
 ├── src
 ├── build.gradle
 ├── settings.gradle
@@ -191,7 +191,7 @@ Actions Runner 작업 디렉토리
 
 ```text
 clean
-→ build 디렉토리의 이전 빌드 결과물 삭제
+→ build 디렉터리의 이전 빌드 결과물 삭제
 
 test
 → 테스트 코드 실행
@@ -358,7 +358,7 @@ docker compose up -d
 
 중요한 점은 이 명령들이 GitHub Actions Runner가 아니라 EC2 서버 안에서 실행된다는 것이다. 다만 명령 전체가 `ssh`의 큰따옴표 안에 있어서, `$GHCR_PAT`과 `$GHCR_USERNAME`은 EC2로 전달되기 전에 Runner에서 실제 값으로 바뀐다.
 
-`cd ~/solvesync`는 EC2 내부의 배포 디렉토리로 이동한다. 이 디렉토리에는 `docker-compose.yml`, `application.yml`, `.env` 파일이 있어야 한다.
+`cd ~/solvesync`는 EC2 내부의 배포 디렉터리로 이동한다. 이 디렉터리에는 `docker-compose.yml`, `application.yml`, `.env` 파일이 있어야 한다.
 
 ### EC2의 GHCR 로그인
 

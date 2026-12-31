@@ -39,7 +39,7 @@ CNCF의 [Cloud Native 정의 v1.1](https://github.com/cncf/toc/blob/main/DEFINIT
 * 안전하고, 회복성과 지속 가능성이 있고, 관리 및 관찰이 용이하며, 서로 잘 연동되는 느슨하게 결합된 시스템을 지향한다.
 * 강력한 자동화를 통해 적은 운영 부담으로도 빈번하고 예측 가능한 변경을 수행할 수 있도록 한다.
 
-K-PaaS 역시 이러한 Cloud Native 생태계의 여러 기술과 오픈소스를 활용하여 구성된다.
+공공 부문에서 쓰는 오픈소스 PaaS인 K-PaaS도 이러한 기술과 오픈소스를 조합해 만든다.
 
 ## Cloud Native가 필요한 이유
 

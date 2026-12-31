@@ -71,19 +71,19 @@ namespace/dev labeled
 dev와 prod에 차례로 파드를 띄워 같은 주소로 요청한다.
 
 ```console
-ubuntu@mgr-cluster1:~/20251202$ kubectl run secloudit-pod-test-web --rm -it  --image centos:7  -n dev -- /bin/bash
+ubuntu@mgr-cluster1:~/20251202$ kubectl run secloudit-pod-test-web --rm -it  --image nginx  -n dev -- /bin/bash
 Warning: would violate PodSecurity "restricted:v1.32": allowPrivilegeEscalation != false (container "secloudit-pod-test-web" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "secloudit-pod-test-web" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "secloudit-pod-test-web" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "secloudit-pod-test-web" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
 If you don't see a command prompt, try pressing enter.
-[root@secloudit-pod-test-web /]# curl 10.233.71.30
+root@secloudit-pod-test-web:/# curl 10.233.71.30
 ^C
-[root@secloudit-pod-test-web /]# exit
+root@secloudit-pod-test-web:/# exit
 exit
 Session ended, resume using 'kubectl attach secloudit-pod-test-web -c secloudit-pod-test-web -i -t' command when the pod is running
 pod "secloudit-pod-test-web" deleted
-ubuntu@mgr-cluster1:~/20251202$ kubectl run secloudit-pod-test-web --rm -it  --image centos:7  -n prod -- /bin/bash
+ubuntu@mgr-cluster1:~/20251202$ kubectl run secloudit-pod-test-web --rm -it  --image nginx  -n prod -- /bin/bash
 Warning: would violate PodSecurity "restricted:v1.32": allowPrivilegeEscalation != false (container "secloudit-pod-test-web" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "secloudit-pod-test-web" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "secloudit-pod-test-web" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "secloudit-pod-test-web" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
 If you don't see a command prompt, try pressing enter.
-[root@secloudit-pod-test-web /]# curl 10.233.71.30
+root@secloudit-pod-test-web:/# curl 10.233.71.30
 <!DOCTYPE html>
 <html>
 <head>
@@ -107,7 +107,7 @@ Commercial support is available at
 <p><em>Thank you for using nginx.</em></p>
 </body>
 </html>
-[root@secloudit-pod-test-web /]#
+root@secloudit-pod-test-web:/#
 ```
 
 라벨이 다른 dev에서는 응답이 없어 요청을 취소했고, `purpose: production` 라벨이 붙은 prod에서는 응답을 받았다.
@@ -262,7 +262,7 @@ rules:                                    # 역할에 포함될 권한 규칙들
     verbs: ["get", "watch", "list"]       # 특정 리소스에 대해 허용할 작업을 정의
 ```
 
-- Role 또한 허용범위와 허용권한을 설정하는 것은 동일하지만, RoleBinding과 세트로 묶여 네임스페이스 범위를 넘어서지는 못한다.
+- Role 또한 허용 범위와 허용 권한을 설정하는 것은 동일하지만, RoleBinding과 세트로 묶여 네임스페이스 범위를 넘어서지는 못한다.
 
 ### RoleBinding
 
@@ -382,7 +382,7 @@ $ kubectl describe clusterrolebinding secloudit-clusterrolebinding
 ```
 
 ```console
-ubuntu@mgr-cluster1:~$ kubectl create clusterrolebinding secloudit-clusterrolebinding --clusterrole=secludit-clusterrole --serviceaccount=secloudit-namespace:secloudit-serviceaccount
+ubuntu@mgr-cluster1:~$ kubectl create clusterrolebinding secloudit-clusterrolebinding --clusterrole=secloudit-clusterrole --serviceaccount=secloudit-namespace:secloudit-serviceaccount
 clusterrolebinding.rbac.authorization.k8s.io/secloudit-clusterrolebinding created
 ```
 
@@ -393,14 +393,14 @@ Labels:       <none>
 Annotations:  <none>
 Role:
   Kind:  ClusterRole
-  Name:  secludit-clusterrole
+  Name:  secloudit-clusterrole
 Subjects:
   Kind            Name                      Namespace
   ----            ----                      ---------
   ServiceAccount  secloudit-serviceaccount  secloudit-namespace
 ```
 
-> 위 출력에서는 `--clusterrole` 값에 `secludit-clusterrole`이 들어가, 앞에서 만든 `secloudit-clusterrole`과 철자가 다르다. 이렇게 해도 바인딩은 만들어지지만 앞에서 만든 클러스터롤의 권한은 부여되지 않는다. 바인딩이 가리키는 역할은 나중에 바꿀 수 없으므로, 바인딩을 지우고 올바른 이름으로 다시 만들어야 한다.
+> `--clusterrole`에 없는 이름을 적어도 바인딩은 만들어지지만 권한은 부여되지 않는다. 바인딩이 가리키는 역할은 나중에 바꿀 수 없으므로, 이름이 틀렸다면 바인딩을 지우고 다시 만든다.
 
 ### 파드에 서비스어카운트 지정하기
 
@@ -524,7 +524,7 @@ $ openssl genrsa -out secloudit.key 2048
 $ openssl req -new -key secloudit.key -subj "/CN=secloudit/O=Kubernetes Korea Group" -out secloudit.csr
 
 # crt 생성 (CA 경로는 Kubespray 기준, kubeadm 기본 경로는 /etc/kubernetes/pki)
-$ sudo openssl x509 -req -in secloudit.csr -CA /etc/kubernetes/ssl/ca.crt -CAkey /etc/kubernetes/ssl/ca.key -CAcreateserial -out secloudit.crt -days 10000
+$ sudo openssl x509 -req -in secloudit.csr -CA /etc/kubernetes/ssl/ca.crt -CAkey /etc/kubernetes/ssl/ca.key -CAcreateserial -out secloudit.crt -days 30
 ```
 
 ```console
@@ -534,14 +534,14 @@ secloudit.key
 ubuntu@mgr-cluster1:~/20251209$ openssl req -new -key secloudit.key -subj "/CN=secloudit/O=Kubernetes Korea Group" -out secloudit.csr
 ubuntu@mgr-cluster1:~/20251209$ ls
 secloudit.csr  secloudit.key
-ubuntu@mgr-cluster1:~/20251209$ sudo openssl x509 -req -in secloudit.csr -CA /etc/kubernetes/ssl/ca.crt -CAkey /etc/kubernetes/ssl/ca.key -CAcreateserial -out secloudit.crt -days 10000
+ubuntu@mgr-cluster1:~/20251209$ sudo openssl x509 -req -in secloudit.csr -CA /etc/kubernetes/ssl/ca.crt -CAkey /etc/kubernetes/ssl/ca.key -CAcreateserial -out secloudit.crt -days 30
 Certificate request self-signature ok
 subject=CN = secloudit, O = Kubernetes Korea Group
 ubuntu@mgr-cluster1:~/20251209$ ls
 secloudit.crt  secloudit.csr  secloudit.key
 ```
 
-쿠버네티스는 클라이언트 인증서를 하나씩 폐기할 수 없어, 공식 문서는 유효 기간(`-days`)을 짧게 두도록 권한다.
+쿠버네티스는 클라이언트 인증서를 하나씩 폐기할 수 없어, 공식 문서는 유효 기간을 짧게 두도록 권한다. 그래서 `-days`를 30일로 정했다.
 
 만든 사용자를 kubeconfig에 유저로 등록하려면 `kubectl config set-credentials`를 실행한다.
 

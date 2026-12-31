@@ -317,7 +317,7 @@ $ kubectl delete deployment secloudit-deployment --namespace secloudit-namespace
 $ kubectl create deployment secloudit-deployment --image=nginx:1.14 --replicas=2 --port 80 --namespace secloudit-namespace
 ```
 
-내 클러스터에서는 이름을 `mgr-deployment`로 바꿔 만들었다.
+다음은 이름을 `mgr-deployment`로 한 예다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl create deploy mgr-deployment --image=nginx:1.14 --replicas 2 --port 80
@@ -366,7 +366,7 @@ REVISION  CHANGE-CAUSE
 
 **--record** 옵션을 붙였으므로 `CHANGE-CAUSE`에 업데이트 명령이 기록됐다.
 
-> 출력에 나오듯 `--record`는 없어질 예정인 옵션이다. 지금은 `kubernetes.io/change-cause` 애노테이션으로 변경 이유를 남기는 방법을 쓴다.
+> 출력에 나오듯 `--record`는 없어질 예정인 옵션이다. 지금은 `kubernetes.io/change-cause` 애노테이션으로 변경 이유를 남기는 방법을 쓴다. `kubectl annotate deployment secloudit-deployment kubernetes.io/change-cause="nginx 1.15로 업데이트" --overwrite --namespace secloudit-namespace`처럼 업데이트한 뒤에 적는다.
 
 ## 이전 버전으로 되돌리기
 

@@ -93,9 +93,9 @@ Docker Container
 → JRE면 충분
 ```
 
-### 작업 디렉토리와 jar 파일 복사
+### 작업 디렉터리와 jar 파일 복사
 
-`WORKDIR /app`은 컨테이너 내부의 작업 디렉토리를 `/app`으로 지정한다. 이후 실행되는 명령어들은 기본적으로 `/app` 디렉토리를 기준으로 동작한다. 그래서 `COPY ${JAR_FILE} app.jar`는 GitHub Actions에서 생성된 jar 파일을 컨테이너 내부의 `/app/app.jar`로 복사한다. 원래 jar 파일 이름이 길더라도 컨테이너 내부에서는 항상 `app.jar`라는 이름으로 실행할 수 있게 된다.
+`WORKDIR /app`은 컨테이너 내부의 작업 디렉터리를 `/app`으로 지정한다. 이후 실행되는 명령어들은 기본적으로 `/app` 디렉터리를 기준으로 동작한다. 그래서 `COPY ${JAR_FILE} app.jar`는 GitHub Actions에서 생성된 jar 파일을 컨테이너 내부의 `/app/app.jar`로 복사한다. 원래 jar 파일 이름이 길더라도 컨테이너 내부에서는 항상 `app.jar`라는 이름으로 실행할 수 있게 된다.
 
 ```text
 /app
@@ -110,7 +110,7 @@ build/libs/solve-sync-spring-server-0.0.1-SNAPSHOT.jar
 
 하지만 jar 파일 이름은 프로젝트명, 버전, Gradle 설정에 따라 달라질 수 있다. 그래서 정확한 파일명을 고정하지 않고 `build/libs/*.jar`로 지정했다.
 
-이 방식은 `build/libs`에 jar가 하나일 때만 동작한다. 이 프로젝트의 workflow는 `bootJar`만 실행하므로 jar가 하나만 생긴다. `./gradlew build`로 바꾸면 기본 설정에서는 `-plain.jar`도 함께 만들어져 와일드카드에 파일이 둘 걸린다. 파일이 여러 개일 때 `COPY`의 대상은 `/`로 끝나는 디렉토리여야 하므로, `app.jar`로 복사하는 이 줄은 실패한다.
+이 방식은 `build/libs`에 jar가 하나일 때만 동작한다. 이 프로젝트의 workflow는 `bootJar`만 실행하므로 jar가 하나만 생긴다. `./gradlew build`로 바꾸면 기본 설정에서는 `-plain.jar`도 함께 만들어져 와일드카드에 파일이 둘 걸린다. 파일이 여러 개일 때 `COPY`의 대상은 `/`로 끝나는 디렉터리여야 하므로, `app.jar`로 복사하는 이 줄은 실패한다.
 
 ### EXPOSE와 실제 포트 연결
 
@@ -130,13 +130,13 @@ GitHub Actions 파일만 작성한다고 자동 배포가 되는 것은 아니�
 2. Docker 설치
 3. Docker Compose 사용 가능 여부 확인
 4. ubuntu 사용자를 docker 그룹에 추가
-5. 배포 디렉토리 생성
+5. 배포 디렉터리 생성
 6. `docker-compose.yml` 작성
 7. `application.yml` 작성
 8. 필요한 환경 변수 또는 .env 파일 구성
 9. GHCR 이미지 pull 가능 여부 확인
 
-이 절에서는 배포 디렉토리를 만드는 데까지 다루고, 그 안에 둘 파일과 이미지 pull은 다음 절부터 다룬다.
+이 절에서는 배포 디렉터리를 만드는 데까지 다루고, 그 안에 둘 파일과 이미지 pull은 다음 절부터 다룬다.
 
 ### 보안 그룹 설정
 
@@ -204,16 +204,16 @@ sudo usermod -aG docker ubuntu
 
 > permission denied while trying to connect to the Docker daemon socket
 
-### 배포 디렉토리 생성
+### 배포 디렉터리 생성
 
-GitHub Actions의 배포 단계는 `~/solvesync`로 이동해 명령을 실행한다. 따라서 EC2에 미리 `~/solvesync` 디렉토리를 생성해두어야 한다.
+GitHub Actions의 배포 단계는 `~/solvesync`로 이동해 명령을 실행한다. 따라서 EC2에 미리 `~/solvesync` 디렉터리를 생성해두어야 한다.
 
 ```bash
 mkdir -p ~/solvesync
 cd ~/solvesync
 ```
 
-이 디렉토리는 운영 관련 파일들을 모아두는 위치다.
+이 디렉터리는 운영 관련 파일들을 모아두는 위치다.
 
 ```text
 ~/solvesync
@@ -309,7 +309,7 @@ EC2
 /app/config/application.yml
 ```
 
-Spring Boot는 실행한 디렉토리 아래 `config/`에 있는 설정 파일을 읽고, 이 값은 jar 안에 있는 설정보다 우선한다. 실행 디렉토리는 Dockerfile의 `WORKDIR /app`이므로, `/app/config/application.yml`에 두면 따로 옵션을 주지 않아도 적용된다.
+Spring Boot는 실행한 디렉터리 아래 `config/`에 있는 설정 파일을 읽고, 이 값은 jar 안에 있는 설정보다 우선한다. 실행 디렉터리는 Dockerfile의 `WORKDIR /app`이므로, `/app/config/application.yml`에 두면 따로 옵션을 주지 않아도 적용된다.
 
 `ro`는 read-only를 의미한다. 즉, 컨테이너 내부에서 이 파일을 수정할 수 없도록 읽기 전용으로 마운트한다. 이렇게 구성한 이유는 애플리케이션 이미지와 운영 설정을 분리하기 위해서다. Docker 이미지에는 jar 파일만 포함하고, DB 주소, RabbitMQ 주소, OAuth Secret, JWT Secret 같은 운영 설정은 EC2의 설정 파일에서 관리한다.
 

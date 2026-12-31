@@ -7,13 +7,20 @@
 <rect x="190" y="308" width="150" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="20" y="372" width="150" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="190" y="372" width="150" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<path d="M180 50 L180 76" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M180 114 L180 140" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M180 196 L180 222" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M180 278 L180 293 L95 293 L95 308" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M180 278 L180 293 L265 293 L265 308" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M95 346 L95 372" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M265 346 L265 372" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 76L175.5 67L184.5 67Z" fill="#6b7280"/>
+<path d="M180 50 L180 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 140L175.5 131L184.5 131Z" fill="#6b7280"/>
+<path d="M180 114 L180 133" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M180 222L175.5 213L184.5 213Z" fill="#6b7280"/>
+<path d="M180 196 L180 215" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M95 308L90.5 299L99.5 299Z" fill="#6b7280"/>
+<path d="M180 278 L180 293 L95 293 L95 301" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M265 308L260.5 299L269.5 299Z" fill="#6b7280"/>
+<path d="M180 278 L180 293 L265 293 L265 301" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M95 372L90.5 363L99.5 363Z" fill="#6b7280"/>
+<path d="M95 346 L95 365" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M265 372L260.5 363L269.5 363Z" fill="#6b7280"/>
+<path d="M265 346 L265 365" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="180" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Class</text>
 <text x="180" y="100.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Loading</text>
 <text x="180" y="164.3" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Linking</text>

@@ -67,7 +67,7 @@ Hypervisor를 하드웨어 위에 바로 올리면 구조가 조금 달라진다
 
 | 항목      | VM (Hypervisor)    | Container                   |
 | ------- | ------------------ | --------------------------- |
-| 시작/종료   | 느림(수십초~분)          | 빠름(수 ms~수초)                 |
+| 시작/종료   | 느림(수십 초~분)         | 빠름(수 ms~수 초)                |
 | 밀도/자원효율 | 낮음                 | 높음                          |
 | 격리/보안경계 | 강함(하드웨어 가상화)       | 중간(프로세스 격리)                 |
 | OS 다양성  | 높음(이종 OS 가능)       | 낮음(커널 공유)                   |
@@ -123,7 +123,7 @@ Image를 가져오고, 격리 환경을 만들고, Process를 실행하는 작�
 
 Container Engine은 사용자가 Container를 편하게 다룰 수 있도록 API나 CLI 등을 제공하는 관리 계층이다. Image, Container, Network, Volume 등의 자원을 관리하고, 실제 실행은 Runtime에 요청한다. Docker Engine이나 Podman이 여기에 해당한다. 예를 들어 사용자가 `docker run nginx`를 실행하면 Container Engine은 Image 존재 여부 확인 → 필요하면 Registry에서 Pull → Container 실행 설정 구성 → Runtime에 실행 요청과 같은 작업을 처리한다.
 
-Container Runtime은 Engine으로부터 Root File System, 실행할 Process, Container 설정 등을 전달받고, Linux Kernel 기능을 이용해 격리 환경을 구성한 뒤 Process를 실행한다. `containerd`와 같은 상위 Runtime이 Container Lifecycle을 관리하고, OCI 표준을 구현하는 `runc`가 실제 Container Process를 생성한다. 이 계층은 [Container 깊게 알아보기](/posts/container-internals/)에서 자세히 다룬다.
+Container Runtime은 Engine으로부터 Root File System, 실행할 Process, Container 설정 등을 전달받고, Linux Kernel 기능을 이용해 격리 환경을 구성한 뒤 Process를 실행한다. `containerd`와 같은 상위 Runtime이 Container Lifecycle을 관리하고, OCI(Open Container Initiative) 표준을 구현하는 `runc`가 실제 Container Process를 생성한다. 이 계층은 [Container 깊게 알아보기](/posts/container-internals/)에서 자세히 다룬다.
 
 ## Docker Image와 Container의 관계
 
@@ -280,7 +280,7 @@ File System을 변경
 
 ### Layer와 Stage
 
-Layer는 **Image File System의 변경 단위** (주로 RUN, COPY, ADD 로 쌓인다)이고, Stage는 Dockerfile에서 **`FROM`을 기준으로 시작되는 하나의 Build 환경**이다. 하나의 Stage 안에 여러 Layer가 존재할 수 있다.
+Layer는 **Image File System의 변경 단위**(주로 RUN, COPY, ADD로 쌓인다)이고, Stage는 Dockerfile에서 **`FROM`을 기준으로 시작되는 하나의 Build 환경**이다. 하나의 Stage 안에 여러 Layer가 존재할 수 있다.
 
 예를 들어, 다음 Dockerfile이 있다고 하자.
 
@@ -323,7 +323,7 @@ Nginx Base
 
 ### Multi-Stage Build
 
-위처럼 여러 Stage를 사용하는 방식을 **Multi-Stage Build**라고 한다. Vue Application을 Build할 때는 `Node.js`, npm, Source, `node_modules`가 필요하지만, Build가 끝난 운영 환경에서는 실제로 **dist/** 안의 HTML, CSS, JavaScript만 있으면 된다. 따라서 Build에만 필요한 환경과 실제 Runtime 환경을 분리하여, 최종 Image에는 필요한 결과물만 남긴다.
+위처럼 여러 Stage를 사용하는 방식을 **Multi-Stage Build**라고 한다. 위 예제처럼 Vue로 만든 Frontend를 Build할 때는 `Node.js`, npm, Source, `node_modules`가 필요하지만, Build가 끝난 운영 환경에서는 실제로 **dist/** 안의 HTML, CSS, JavaScript만 있으면 된다. 따라서 Build에만 필요한 환경과 실제 Runtime 환경을 분리하여, 최종 Image에는 필요한 결과물만 남긴다.
 
 이를 통해 최종 Image 크기를 줄이고, 불필요한 Build Tool을 제거하며, Runtime Image의 구성을 단순하게 만들 수 있다.
 
@@ -624,4 +624,4 @@ Podman은 명령이 거의 같지만 옵션까지 모두 같지는 않다. 아�
 | `podman rm -f -a` | 모든 Container 강제 삭제 | `docker rm -f $(docker ps -aq)` |
 | `podman rm -f --latest` | 마지막으로 만든 Container 강제 삭제 | `docker rm -f $(docker ps -lq)` |
 | `podman ps --ns -a` | Namespace 정보까지 출력 | 같은 옵션 없음 |
-| `podman push docker://quay.io/docker/stable` | 전송 방식을 적어 Push | `docker push quay.io/docker/stable` |
+| `podman push docker://quay.io/podman/stable` | 전송 방식을 적어 Push | `docker push quay.io/podman/stable` |

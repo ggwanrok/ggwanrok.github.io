@@ -70,7 +70,7 @@ $ kubectl describe job secloudit-job --namespace secloudit-namespace
 # kubectl get pod --namespace {NAMESPACE_NAME}
 $ kubectl get pod --namespace secloudit-namespace
 NAME                  READY   STATUS      RESTARTS   AGE
-secloudit-job-98xb2   0/1     Completed   0          25s
+secloudit-job-kjvdp   0/1     Completed   0          25s
 ```
 
 Job이 배포한 Pod는 명령을 실행한 뒤 종료되어 `Completed` 상태가 됐다.

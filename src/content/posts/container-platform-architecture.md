@@ -56,7 +56,7 @@ Container Platform은 목적과 운영 환경에 따라 다양한 구성으로 �
 
 K-PaaS Container Platform 역시 Kubernetes를 중심으로 여러 Open Source Software를 결합하여 구성된다. 구성을 보면 Kubernetes Cluster 위에 Portal, Pipeline, Harbor 같은 구성 요소가 올라가고, Storage는 NFS나 Ceph를 Storage Class로 연결한다.
 
-![Storage Class인 NFS와 Ceph를 쓰는 Kubernetes Cluster 위에 Portal, Pipeline, Source Control, Harbor, KeyCloak, Kubeflow, Vault가 배포된 구성](./images/container-platform-architecture-1.svg)
+![Storage Class인 NFS와 Ceph를 쓰는 Kubernetes Cluster 위에 Portal, Pipeline, Source Control, Harbor, Keycloak, Kubeflow, Vault가 배포된 구성](./images/container-platform-architecture-1.svg)
 
 K-PaaS Container Platform에서는 환경에 따라 여러 형태로 Platform을 배포할 수 있다.
 
@@ -106,7 +106,7 @@ K-PaaS Container Platform에는 다양한 Open Source Software가 사용된다.
 | 클러스터 구성 | CRI-O | Container 실행 | Apache License 2.0 |
 | 클러스터 구성 | Calico | Pod Network | Apache License 2.0 |
 | 클러스터 구성 | MetalLB | 외부 LoadBalancer | Apache License 2.0 |
-| 클러스터 구성 | Ingress Nginx Controller | HTTP / HTTPS Traffic | Apache License 2.0 |
+| 클러스터 구성 | Ingress NGINX Controller | HTTP / HTTPS Traffic | Apache License 2.0 |
 | 클러스터 구성 | Helm | Application Package 배포 | Apache License 2.0 |
 | 클러스터 구성 | Istio | Service Mesh | Apache License 2.0 |
 | 클러스터 구성 | Podman | Container Image Build와 관리 | Apache License 2.0 |

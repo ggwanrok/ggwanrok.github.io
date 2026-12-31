@@ -328,7 +328,7 @@ UserService proxy =
 
 개발자가 `class UserServiceProxy implements UserService`를 직접 작성하지 않았는데도 `UserService`처럼 사용할 수 있는 Proxy 객체가 만들어진다.
 
-여기서 중요한 것이 `InvocationHandler`다. Proxy가 Method 호출을 받으면 어떤 Method가 호출됐는지, 어떤 Argument가 들어왔는지를 전달받고, 필요한 부가기능을 수행한 뒤 실제 Target으로 호출을 넘긴다.
+여기서 중요한 것이 `InvocationHandler`다. Proxy가 Method 호출을 받으면 어떤 Method가 호출됐는지, 어떤 Argument가 들어왔는지를 전달받고, 필요한 부가 기능을 수행한 뒤 실제 Target으로 호출을 넘긴다.
 
 ```java
 method.invoke(target, args);
@@ -366,12 +366,12 @@ public class UserServiceProxy
     @Override
     public User getUser(Long id) {
 
-        // 실행 전 부가기능
+        // 실행 전 부가 기능
 
         User result =
                 target.getUser(id);
 
-        // 실행 후 부가기능
+        // 실행 후 부가 기능
 
         return result;
     }
@@ -545,7 +545,7 @@ AOP를 사용하면 다음과 같이 바뀐다.
 
 "어떤 Method에"
 
-"어떤 부가기능을"
+"어떤 부가 기능을"
 
 "언제 실행할지"
 
@@ -562,7 +562,7 @@ Proxy와 AOP의 관계는 다음과 같다.
 
 ```text
 Proxy
-→ 부가기능을 끼워 넣는 구조
+→ 부가 기능을 끼워 넣는 구조
 
 AOP
 → 그 Proxy 적용을 선언적으로 관리하는 방식
@@ -1061,7 +1061,7 @@ public class UserService {
 
 다른 Bean이 `UserService`를 주입받아 호출하면 Proxy Reference를 통해 호출이 들어간다.
 
-앞에서 본 `@Transactional`도 이 구조로 동작한다. 호출을 받은 Proxy가 Transaction을 시작하고, Target의 `order()`가 끝나면 Commit하거나 Rollback한다. Transaction이라는 횡단 관심사가 Proxy 영역으로 분리된 것이다. `@Async`, Method Validation, Cache도 Spring이 Bean 호출을 가로채 부가기능을 적용한다. 다만 모든 기능이 항상 같은 Proxy 하나에서 동일하게 처리되는 것은 아니다.
+앞에서 본 `@Transactional`도 이 구조로 동작한다. 호출을 받은 Proxy가 Transaction을 시작하고, Target의 `order()`가 끝나면 Commit하거나 Rollback한다. Transaction이라는 횡단 관심사가 Proxy 영역으로 분리된 것이다. `@Async`, Method Validation, Cache도 Spring이 Bean 호출을 가로채 부가 기능을 적용한다. 다만 모든 기능이 항상 같은 Proxy 하나에서 동일하게 처리되는 것은 아니다.
 
 `@Transactional`의 전파와 Rollback은 [Transaction과 동시성 제어](/posts/spring-boot-7-transaction/)에서 다룬다.
 

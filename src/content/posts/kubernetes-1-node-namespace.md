@@ -179,7 +179,7 @@ Cordon은 이미 실행 중인 파드를 그대로 두므로, 노드를 비우�
 
 ```console
 ubuntu@mgr-cluster1:~/node$ kubectl drain mgr-cluster3 --ignore-daemonsets --delete-emptydir-data
-node/mgr-cluster3 already cordoned
+node/mgr-cluster3 cordoned
 ...
 pod/harbor-database-0 evicted
 node/mgr-cluster3 drained
@@ -277,7 +277,7 @@ $ kubectl describe namespace secloudit-namespace
 $ kubectl config set-context secloudit-context --cluster=cluster.local --user=kubernetes-admin --namespace=secloudit-namespace
 ```
 
-내 클러스터에서는 네임스페이스를 `mgr-namespace`로 지정했다.
+다음은 네임스페이스를 `mgr-namespace`로 지정한 예다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl config set-context secloudit-context --cluster=cluster.local --user=kubernetes-admin --namespace=mgr-namespace
@@ -422,7 +422,7 @@ $ kubectl delete pod secloudit-resourcequota-pod --namespace secloudit-namespace
 
 ### LimitRange
 
-특정 Namespace에서 사용할 수 있는 리소스의 최소값과 최대값을 파드나 컨테이너 하나 단위로 정한다. 기본값은 컨테이너에만 정할 수 있다. 위 도식의 Container #2처럼 requests와 limits를 적지 않은 컨테이너에는 LimitRange에 정해 둔 기본 requests와 기본 limits가 들어간다.
+특정 Namespace에서 사용할 수 있는 리소스의 최솟값과 최댓값을 파드나 컨테이너 하나 단위로 정한다. 기본값은 컨테이너에만 정할 수 있다. 위 도식의 Container #2처럼 requests와 limits를 적지 않은 컨테이너에는 LimitRange에 정해 둔 기본 requests와 기본 limits가 들어간다.
 
 
 LimitRange에도 범위 안에 드는 파드와 벗어나는 파드를 함께 적었다.
@@ -450,7 +450,7 @@ spec:
       memory: 256Mi
 
 ---
-# 최소값과 최대값 안에 들어서 생성되는 Pod
+# 최솟값과 최댓값 안에 들어서 생성되는 Pod
 apiVersion: v1
 kind: Pod
 metadata:

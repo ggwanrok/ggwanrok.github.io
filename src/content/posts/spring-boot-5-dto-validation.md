@@ -96,12 +96,13 @@ public class User {
     private Long id;
     private String name;
     private String email;
+    private Integer age;
     private String passwordHash;
     private LocalDateTime createdAt;
 }
 ```
 
-`UserCreateRequest`를 따로 만들지 않고 다음과 같이 Entity로 바로 받을 수도 있다.
+`UserCreateRequest`를 따로 만들지 않고 다음과 같이 이 `User`로 바로 받을 수도 있다.
 
 ```java
 @PostMapping("/users")
@@ -111,7 +112,7 @@ public void createUser(
 }
 ```
 
-하지만 **외부 API에서 필요한 데이터와 Application 내부에서 관리해야 하는 데이터는 목적이 다르다.** 예를 들어 사용자 생성 요청에 필요한 값은 name, email, age 뿐일 수 있다. 반면 내부 User 객체에는 id, name, email, passwordHash, createdAt, updatedAt, status 같은 데이터가 존재할 수 있다. Client에게 내부 객체를 그대로 열어주면 두 영역이 강하게 연결된다.
+하지만 **외부 API에서 필요한 데이터와 Application 내부에서 관리해야 하는 데이터는 목적이 다르다.** 예를 들어 사용자 생성 요청에 필요한 값은 name, email, age뿐일 수 있다. 반면 내부 User 객체에는 id, name, email, age, passwordHash, createdAt, updatedAt, status 같은 데이터가 존재할 수 있다. Client에게 내부 객체를 그대로 열어주면 두 영역이 강하게 연결된다.
 
 ```text
 Client
@@ -198,7 +199,7 @@ Entity
 - createdAt
 - updatedAt
 
-그런데 Client에게 필요한 정보는 id, name, email 뿐이다. Entity를 그대로 반환한다면 내부에 존재하는 데이터가 의도하지 않게 API에 포함될 위험이 있다. 또한 Entity에 필드가 추가될 때 API Response가 함께 변경되는 것처럼 API의 구조까지 영향을 받을 수 있다. 반대로 DTO를 하나 두면 다음과 같은 경계가 생긴다.
+그런데 Client에게 필요한 정보는 id, name, email뿐이다. Entity를 그대로 반환한다면 내부에 존재하는 데이터가 의도하지 않게 API에 포함될 위험이 있다. 또한 Entity에 필드가 추가될 때 API Response가 함께 변경되는 것처럼 API의 구조까지 영향을 받을 수 있다. 반대로 DTO를 하나 두면 다음과 같은 경계가 생긴다.
 
 ```text
 Entity

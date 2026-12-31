@@ -357,7 +357,7 @@ deployment.apps/nginx created
 | 명령 | 의미 | 기본 형태 |
 | --- | --- | --- |
 | get (조회) | 하나 이상의 리소스를 조회한다. | `kubectl get [TYPE] [flags]`<br>`kubectl get [TYPE] [NAME]`<br>`kubectl get [TYPE] [NAME] [flags]` |
-| describe (상세조회) | 하나 이상의 리소스의 상세한 상태를 조회한다. | `kubectl describe -f FILENAME`<br>`kubectl describe [TYPE] [NAME]` |
+| describe (상세 조회) | 하나 이상의 리소스의 상세한 상태를 조회한다. | `kubectl describe -f FILENAME`<br>`kubectl describe [TYPE] [NAME]` |
 
 ```console
 $ kubectl get pods
@@ -376,7 +376,7 @@ Pod가 배치된 Node와 시작 시각, Label, 상태, IP, 이 Pod를 관리하�
 
 | 명령 | 의미 | 기본 형태 |
 | --- | --- | --- |
-| logs (로그조회) | Pod 안 Container의 로그를 출력한다. | `kubectl logs [flags] [POD]` |
+| logs (로그 조회) | Pod 안 Container의 로그를 출력한다. | `kubectl logs [flags] [POD]` |
 | edit (Editor 수정) | 특정 이름을 가진 리소스의 정보를 수정한다. | `kubectl edit [TYPE] [NAME]` |
 
 ```bash

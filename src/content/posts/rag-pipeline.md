@@ -348,7 +348,7 @@ def answer(question, user_context):
     }
 ```
 
-`grounded_instruction`은 Context 밖의 내용을 추측하지 말라는 앞의 지시다. 이 코드에는 답변 검증이 없으므로 `verificationResult`는 넣지 않았다. 검증 결과는 답변을 검증하는 단계에서 붙인다.
+`grounded_instruction`은 Context 밖의 내용을 추측하지 말라는 앞의 지시다. 이 코드는 답변을 검증하지 않으므로 결과에 `verificationResult`가 없다. 검증 결과는 답변을 검증하는 단계에서 붙인다.
 
 ## Spring AI로 구현하는 기본 RAG
 

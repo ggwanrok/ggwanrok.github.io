@@ -368,7 +368,7 @@ Transaction A
 
 반면 `REQUIRES_NEW`는 다음과 같이 동작한다.
 
-![REQUIRES_NEW에서 Outer의 Transaction A가 작업 1 뒤에 멈추고, Inner의 Transaction B가 따로 COMMIT한 다음, Transaction A가 작업 3을 하고 COMMIT 또는 ROLLBACK하는 순서](./images/spring-boot-7-transaction-2.svg)
+![REQUIRES_NEW에서 Outer의 Transaction A가 작업 1 뒤에 멈추고, Inner의 Transaction B가 작업 2를 하고 따로 COMMIT한 다음, Transaction A가 작업 3을 하고 COMMIT 또는 ROLLBACK하는 순서](./images/spring-boot-7-transaction-2.svg)
 
 이 작업이 바깥 업무와 반드시 함께 성공하고 실패해야 한다면 같은 Transaction에 참여시키고, 정말 독립적으로 확정되어야 하는 작업이라면 별도의 Transaction 경계를 고려한다.
 
@@ -641,7 +641,7 @@ Lock을 얻고 재고 9를 읽음
     COMMIT
 ```
 
-B가 `10`을 읽은 채로 기다리는 것이 아니므로 앞의 Lost Update가 생기지 않는다. 이 순서는 PostgreSQL의 기본 격리수준인 Read Committed를 기준으로 한 것이다(PostgreSQL 19 문서). Repeatable Read 이상에서는 기다린 뒤 `9`를 읽는 대신 에러가 난다.
+B가 `10`을 읽은 채로 기다리는 것이 아니므로 앞의 Lost Update가 생기지 않는다. 이 순서는 PostgreSQL의 기본 격리수준인 Read Committed를 기준으로 한다. Repeatable Read 이상에서는 기다린 뒤 `9`를 읽는 대신 에러가 난다.
 
 ### Pessimistic Lock의 대가
 

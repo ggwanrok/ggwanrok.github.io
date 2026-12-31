@@ -22,15 +22,15 @@
 <path d="M320 58 L320 82 L528 82 L528 99" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M528 196 L528 222" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="320" y="40.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">StatefulSet</text>
-<text x="112" y="129" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod #1</text>
+<text x="112" y="129" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod-0</text>
 <text x="68" y="166.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
 <text x="156" y="166.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
 <text x="112" y="246.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
-<text x="320" y="129" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod #2</text>
+<text x="320" y="129" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod-1</text>
 <text x="276" y="166.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
 <text x="364" y="166.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
 <text x="320" y="246.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>
-<text x="528" y="129" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod #3</text>
+<text x="528" y="129" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">Pod-2</text>
 <text x="484" y="166.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
 <text x="572" y="166.68" font-size="13" font-weight="600" fill="#14181f" text-anchor="middle">Container</text>
 <text x="528" y="246.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Volume</text>

@@ -5,7 +5,7 @@ series: eks
 description: "합계에 여유가 있는데도 배포가 쿼터에 막힌 원인과, 롤링 업데이트로 파드가 겹칠 때까지 계산해 requests와 limits를 정하는 방법."
 ---
 
-`ai-agent`를 배포했는데 새 파드가 만들어지지 않았다. 쿼터를 늘리기 전이라 네임스페이스의 CPU limits 쿼터는 8이었고, 사용 중인 합계는 6.3이라 여유가 있어 보였다. 하지만 배포하는 동안에는 기존 파드와 새 파드가 함께 떠 있어 합계가 쿼터를 넘었다.
+`ai-agent`를 배포했는데 새 파드가 만들어지지 않았다. 네임스페이스의 CPU limits 쿼터는 8이고, 사용 중인 합계는 6.3이라 여유가 있어 보였다. 하지만 배포하는 동안에는 기존 파드와 새 파드가 함께 떠 있어 합계가 쿼터를 넘었다.
 
 이 글에서는 배포가 막힌 과정을 살펴보고, 서비스마다 requests와 limits를 정해 배포 중 합계까지 쿼터에 맞추는 방법을 다룬다. 전체 매니페스트는 [Kustomize로 배포 구성하기](/posts/eks-2-kustomize/)에서, ResourceQuota를 만드는 방법은 [Node와 Namespace](/posts/kubernetes-1-node-namespace/)에서 다뤘다.
 

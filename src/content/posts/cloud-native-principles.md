@@ -105,7 +105,7 @@ dependencies {
 
     // JPA Persistence
     runtimeOnly "com.h2database:h2"
-    runtimeOnly "mysql:mysql-connector-java"
+    runtimeOnly "com.mysql:mysql-connector-j"
     runtimeOnly "org.postgresql:postgresql"
 
     // Testing

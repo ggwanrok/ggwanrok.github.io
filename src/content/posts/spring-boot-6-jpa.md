@@ -326,7 +326,7 @@ Product product = productRepository
         .orElseThrow();
 ```
 
-Product를 등록한 사용자가 필요하다. 하지만 Product가 가지고 있는 것은 `Long userId;` 뿐이다. 따라서 다시 User를 조회해야 한다.
+Product를 등록한 사용자가 필요하다. 하지만 Product가 가지고 있는 것은 `Long userId;`뿐이다. 따라서 다시 User를 조회해야 한다.
 
 ```java
 Long userId = product.getUserId();
@@ -439,10 +439,10 @@ Java에서 같은 관계를 양쪽으로 탐색하기 위해 `Product.user`와 `
 
 ```text
 Product.user 변경
-        │
-        ├──── 누가 FK를 바꾸지?
-        │
+→ products.user_id를 바꿀까?
+
 User.products 변경
+→ products.user_id를 바꿀까?
 ```
 
 Database의 FK는 하나이기 때문에 **FK 변경의 기준도 하나로 정해야 한다.** 이 기준이 바로 **연관관계의 주인**이다. 현재 FK인 `products.user_id`는 `products` Table에 있다. 그래서 이 FK와 `@JoinColumn`으로 직접 연결된 `Product.user`가 기준이 되어 관계를 관리한다.
@@ -504,11 +504,11 @@ public void addProduct(Product product) {
 ```text
 Product
    │
-   └─────▶ User
+   └─ User
 
 User
    │
-   └─────▶ products에는 Product 없음
+   └─ products에는 Product 없음
 ```
 
 그래서 양방향 관계를 사용한다면 앞의 `addProduct`처럼 양쪽 Reference를 함께 맞춰준다. 두 변경의 목적을 구분하면 다음과 같다.
@@ -560,7 +560,7 @@ User Loading
 
 ```text
 Spring AOP Proxy
-→ Method 호출을 가로채 부가기능 적용
+→ Method 호출을 가로채 부가 기능 적용
 
 JPA Lazy Proxy
 → 연관 Entity의 실제 조회 시점을 지연

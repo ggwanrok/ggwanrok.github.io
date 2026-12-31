@@ -371,11 +371,11 @@ DI
 
 ## Spring IoC Container
 
-IoC는 하나의 **원칙**이다. 실제로 객체를 생성하고, 저장하고, 연결하고, 관리하는 주체가 **Spring Container**, 정확히는 **IoC Container**다.
+IoC는 하나의 **원칙**이다. 실제로 객체를 생성하고, 저장하고, 연결하고, 관리하는 주체가 **Spring Container**, 정확히는 **IoC Container**다. 다음 그림의 화살표는 주입이 아니라 의존하는 방향이다.
 
 ![Spring IoC Container 안에서 UserController, UserService, UserRepository Bean이 차례로 의존하는 구조](./images/spring-boot-3-ioc-di-1.svg)
 
-Spring Container가 담당하는 일을 크게 보면 다음과 같다. 순서는 생성자 주입을 기준으로 한 것이다. 필드 주입과 Setter 주입은 객체를 만든 뒤에 의존 Bean을 넣는다. 주입 방식은 아래의 DI 방식에서 다룬다.
+Spring Container가 담당하는 일을 크게 보면 다음과 같다. 순서는 생성자 주입을 기준으로 한 것이다. Field 주입과 Setter 주입은 객체를 만든 뒤에 의존 Bean을 넣는다. 주입 방식은 아래의 DI 방식에서 다룬다.
 
 ```text
 의존 관계 확인
@@ -500,7 +500,7 @@ Spring Boot 프로젝트에서 Application 클래스를 보통 상위 Package에
 Spring에서는 대표적으로 세 가지 방식으로 의존성을 주입할 수 있다.
 
 - 생성자 주입
-- 필드 주입
+- Field 주입
 - Setter 주입
 
 각 방식은 결국 같은 일을 한다.
@@ -870,7 +870,7 @@ userService.getUser(10L);
 
 컴파일할 때부터 `UserService`라는 Class를 사용하고, 어떤 Constructor를 호출하고, `getUser`라는 Method를 호출한다는 내용이 코드에 직접 작성되어 있다.
 
-하지만, 이를 실행하고자 하는 프레임워크는 이 맥락을 파악하기 위한 수단이 필요하다. 그 방법이 Reflection이다. 실행 중에 Class 자체를 하나의 정보로 가져와서 다음을 확인할 수 있다.
+하지만 Framework는 어떤 Class가 들어올지 미리 알 수 없으므로, 실행 중에 Class의 구조를 알아낼 방법이 필요하다. 그 방법이 Reflection이다. 실행 중에 Class 자체를 하나의 정보로 가져와서 다음을 확인할 수 있다.
 
 - 이 Class의 이름은 무엇인가?
 - 어떤 Constructor가 있는가?

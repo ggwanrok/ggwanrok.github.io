@@ -6,9 +6,12 @@
 <rect x="328" y="112" width="160" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <path d="M162 81L153 85.5L153 76.5Z" fill="#6b7280"/>
 <path d="M112 81 L155 81" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M262 81 L295 81 L295 31 L328 31" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M262 81 L328 81" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M262 81 L295 81 L295 131 L328 131" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M328 31L319 35.5L319 26.5Z" fill="#6b7280"/>
+<path d="M262 81 L295 81 L295 31 L321 31" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M328 81L319 85.5L319 76.5Z" fill="#6b7280"/>
+<path d="M262 81 L321 81" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M328 131L319 135.5L319 126.5Z" fill="#6b7280"/>
+<path d="M262 81 L295 81 L295 131 L321 131" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
 <text x="62" y="86.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Controller</text>
 <text x="212" y="86.4" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Service</text>
 <text x="408" y="36.4" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">UserRepository</text>

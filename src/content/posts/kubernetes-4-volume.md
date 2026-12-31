@@ -26,7 +26,7 @@ description: "emptyDir과 hostPath로 데이터가 남는 범위를 비교하고
   - 볼륨을 만든 파드에만 저장되는 방식으로, 파드가 사라지면 저장된 정보도 휘발된다.
 - 로컬 디스크 : 노드 종속적
   - 볼륨을 쓰는 파드가 생성된 노드에도 정보가 저장되도록 구성된다.
-  - 파드가 사라지더라도 노드에는 정보가 남아있어 지속성이 조금 올라간다.
+  - 파드가 사라지더라도 노드에는 정보가 남아 있어 지속성이 조금 올라간다.
 - 네트워크 디스크
   - 노드 종속 이슈도 해결된 개념이다.
 
@@ -295,7 +295,7 @@ hostPath는 파드의 YAML에 노드의 경로를 직접 적는다. PV와 PVC를
 
 - Persistent Volume의 약자다.
 - 클러스터에 마련해 둔 스토리지를 나타내는 리소스로, 컨테이너 안의 경로에 마운트하여 데이터를 유지하기 위해 사용한다.
-- Pod가 종료되어도 PV에 기록된 데이터는 삭제되지 않고 남아있다.
+- Pod가 종료되어도 PV에 기록된 데이터는 삭제되지 않고 남아 있다.
 
 **YAML 템플릿**
 
@@ -405,7 +405,7 @@ $ sudo mkdir -p /data/volumes/pv3
 $ sudo chmod 777 /data/volumes/pv3
 ```
 
-내 클러스터에서는 mgr-cluster2, mgr-cluster3, mgr-cluster4가 워커 노드다.
+워커 노드가 mgr-cluster2, mgr-cluster3, mgr-cluster4라면 다음과 같다.
 
 ```console
 ubuntu@mgr-cluster2:~$ sudo mkdir -p /data/volumes/pv1
@@ -428,8 +428,6 @@ apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:
   name: secloudit-storageclass
-  annotations:
-    storageclass.kubernetes.io/is-default-class: 'true'
 provisioner: kubernetes.io/no-provisioner
 reclaimPolicy: Delete
 volumeBindingMode: Immediate
@@ -448,7 +446,7 @@ $ kubectl create --filename sc.yaml
 $ kubectl get storageclass
 ```
 
-실습에서는 `Immediate`로 만들었지만, 공식 문서는 local 볼륨에 `WaitForFirstConsumer`를 권한다. 파드가 배치될 노드를 보고 나서 PV를 바인딩하기 때문이다.
+`Immediate`는 PVC를 만들자마자 PV와 묶는다. 파드가 배치될 노드까지 보고 묶으려면 `WaitForFirstConsumer`를 쓰고, 공식 문서도 local 볼륨에는 이 값을 권한다.
 
 ```console
 ubuntu@mgr-cluster1:~$ cd 20251202/
@@ -456,12 +454,12 @@ ubuntu@mgr-cluster1:~/20251202$ vim sc.yaml
 ubuntu@mgr-cluster1:~/20251202$ kubectl apply -f sc.yaml
 storageclass.storage.k8s.io/secloudit-storageclass created
 ubuntu@mgr-cluster1:~/20251202$ kubectl get sc
-NAME                               PROVISIONER                    RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
-cp-storageclass (default)          cp-nfs-provisioner             Retain          Immediate           false                  63d
-secloudit-storageclass (default)   kubernetes.io/no-provisioner   Delete          Immediate           false                  6s
+NAME                        PROVISIONER                    RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+cp-storageclass (default)   cp-nfs-provisioner             Retain          Immediate           false                  63d
+secloudit-storageclass      kubernetes.io/no-provisioner   Delete          Immediate           false                  6s
 ```
 
-출력에 `(default)`가 둘이다. 기본 StorageClass는 하나만 두는 것이 좋다. 둘 이상이면 `storageClassName`을 적지 않은 PVC는 가장 최근에 만든 클래스를 받는데, 여기서는 그것이 볼륨을 만들어 주지 않는 `secloudit-storageclass`라서 맞는 PV가 없으면 PVC가 `Pending`으로 남는다. 이 글의 PVC는 모두 `storageClassName`을 적으므로, 다른 앱도 쓰는 클러스터라면 `is-default-class` 애노테이션을 빼고 만든다.
+`storageClassName`을 적지 않은 PVC는 `(default)`가 붙은 기본 StorageClass를 받는다. 기본 StorageClass는 하나만 두는 것이 좋으므로 `is-default-class` 애노테이션은 적지 않았다.
 
 
 ### PV 만들기
@@ -673,7 +671,7 @@ $ kubectl delete pod secloudit-pod2
 PVC를 하나씩 사용하는 파드 세 개를 배포한다.
 
 ```yaml
-# pvc1 을 볼륨으로 사용할 파드
+# pvc1을 볼륨으로 사용할 파드
 apiVersion: v1
 kind: Pod
 metadata:
@@ -693,7 +691,7 @@ spec:
       persistentVolumeClaim:
         claimName: secloudit-pvc1
 ---
-# pvc2 을 볼륨으로 사용할 파드
+# pvc2를 볼륨으로 사용할 파드
 apiVersion: v1
 kind: Pod
 metadata:
@@ -718,7 +716,7 @@ spec:
       persistentVolumeClaim:
         claimName: secloudit-pvc2
 ---
-# pvc3 을 볼륨으로 사용할 파드
+# pvc3을 볼륨으로 사용할 파드
 apiVersion: v1
 kind: Pod
 metadata:
@@ -765,8 +763,6 @@ pod/secloudit-pod3 created
 `secloudit-pod1`이 쓴 파일은 mgr-cluster2의 `/data/volumes/pv1`에 있다.
 
 ```console
-ubuntu@mgr-cluster2:~$ sudo mkdir -p /data/volumes/pv1
-ubuntu@mgr-cluster2:~$ sudo chmod 777 /data/volumes/pv1
 ubuntu@mgr-cluster2:~$ cd /data/volumes/pv1/
 ubuntu@mgr-cluster2:/data/volumes/pv1$ ls
 secloudit-1.log
@@ -777,8 +773,6 @@ Platform as a service!
 `secloudit-pod2`의 파일은 mgr-cluster3에 있다.
 
 ```console
-ubuntu@mgr-cluster3:~$ sudo mkdir -p /data/volumes/pv2
-ubuntu@mgr-cluster3:~$ sudo chmod 777 /data/volumes/pv2
 ubuntu@mgr-cluster3:~$ cd /data/volumes/pv2/
 ubuntu@mgr-cluster3:/data/volumes/pv2$ ls
 secloudit-2.log
@@ -820,8 +814,6 @@ access.log  error.log
 ```
 
 ```console
-ubuntu@mgr-cluster4:~$ sudo mkdir -p /data/volumes/pv3
-ubuntu@mgr-cluster4:~$ sudo chmod 777 /data/volumes/pv3
 ubuntu@mgr-cluster4:~$ cd /data/volumes/pv3/
 ubuntu@mgr-cluster4:/data/volumes/pv3$ ls
 access.log  error.log
@@ -982,7 +974,7 @@ nfs:
 
 storageClass:
   provisionerName: secloudit-nfs-provisioner  # StorageClass에 사용할 Provisioner 이름 설정
-  defaultClass: true                          # 기본 StorageClass로 지정할지 여부
+  defaultClass: false                         # 기본 StorageClass로 지정할지 여부
   name: secloudit-storageclass                # 생성할 StorageClass 이름 설정
   reclaimPolicy: Retain                       # PV Reclaim 정책 (Retain: PV 유지, Delete: 자동 삭제)
   allowVolumeExpansion: false                 # PVC 확장 기능 여부
@@ -1014,12 +1006,12 @@ $ kubectl get all -l app=nfs-subdir-external-provisioner
 $ kubectl get storageclass
 ```
 
-`-f values.yaml`은 명령을 실행한 위치에서 파일을 찾는다. 다른 위치에서 배포한다면 파일 경로를 함께 적는다. values.yaml 은 관례로 쓰는 이름이라 다른 이름이어도 되고, 그때는 `-f` 옵션에 실제로 작성한 파일이름을 적어야 한다.
+`-f values.yaml`은 명령을 실행한 위치에서 파일을 찾는다. 다른 위치에서 배포한다면 파일 경로를 함께 적는다. `values.yaml`은 관례로 쓰는 이름이라 다른 이름이어도 되고, 그때는 `-f` 옵션에 실제로 작성한 파일 이름을 적어야 한다.
 
 ```console
 $ kubectl get storageclass
-NAME                               PROVISIONER                 RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
-secloudit-storageclass (default)   secloudit-nfs-provisioner   Retain          Immediate           false                  15d
+NAME                     PROVISIONER                 RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+secloudit-storageclass   secloudit-nfs-provisioner   Retain          Immediate           false                  15d
 ```
 
 > 실습을 반복하다 보면 정적 프로비저닝에서 만든 StorageClass가 남아 PVC가 Pending에 머물 수 있다. 그럴 때는 다음 명령으로 정리하고 다시 설치한다.
@@ -1144,7 +1136,7 @@ Platform as a service!
 
 ## 실습 리소스 지우기
 
-만든 리소스와 Helm 릴리스를 지운다. `secloudit-storageclass`도 함께 지워져 기본 StorageClass가 `cp-storageclass` 하나로 돌아간다.
+만든 리소스와 Helm 릴리스를 지운다. `secloudit-storageclass`도 함께 지워진다.
 
 ```bash
 $ kubectl delete pod/secloudit-pod pod/secloudit-pod1 pod/secloudit-pod2 pod/secloudit-pod3 deployment/secloudit-deployment

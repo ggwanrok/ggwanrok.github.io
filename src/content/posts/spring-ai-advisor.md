@@ -178,6 +178,7 @@ Model
 
 Advisor가 하나라면 순서가 크게 문제되지 않는다. 하지만 실제 Application에서는 여러 Advisor가 함께 붙을 수 있다.
 
+- Audit(요청과 응답 전체를 남기는 감사 기록)
 - Safety
 - Chat Memory
 - RAG
@@ -343,7 +344,7 @@ LLM
 
 Advisor를 거친 요청에 앞의 두 글에서 본 Tool과 MCP까지 더하면 다음 순서로 처리된다.
 
-![사용자 요청이 Controller, Service, ChatClient와 Advisor Chain을 거쳐 LLM에 가고, Tool이 필요하면 Local, Search, MCP Tool을 실행한 뒤 LLM이 다시 판단해 최종 응답을 만드는 전체 흐름](./images/tool-calling-agent-mcp-3.svg)
+![사용자 요청이 Controller, Service, ChatClient와 Advisor Chain을 거쳐 LLM에 가고, Tool이 필요하면 Local, Search, MCP Tool을 실행한 뒤 LLM이 다시 판단하고, 필요 없으면 바로 최종 응답을 만드는 전체 흐름](./images/tool-calling-agent-mcp-3.svg)
 
 ## 정리
 

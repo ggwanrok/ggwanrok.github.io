@@ -37,13 +37,6 @@ data:
 $ kubectl create configmap secloudit-configmap --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
 ```
 
-내 클러스터에서는 이름을 `mgr-configmap`으로 바꿔 만들었다.
-
-```console
-ubuntu@mgr-cluster1:~$ kubectl create cm mgr-configmap --from-literal=SECLOUDIT="hello from configmap"
-configmap/mgr-configmap created
-```
-
 만든 ConfigMap은 다음과 같이 조회한다.
 
 ```bash
@@ -82,32 +75,13 @@ spec:
     args: ["-c", "while true; do echo $(SECLOUDIT_ENV); sleep 10;done"]
 ```
 
-내 클러스터에서는 `mgr-pod`라는 이름으로 배포했다.
-
 ```console
-ubuntu@mgr-cluster1:~$ vim 243p.yaml
-ubuntu@mgr-cluster1:~$ kubectl apply -f 243.yaml
-error: the path "243.yaml" does not exist
-ubuntu@mgr-cluster1:~$ kubectl apply -f 243p.yaml
-Warning: would violate PodSecurity "restricted:v1.32": allowPrivilegeEscalation != false (container "mgr-container" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "mgr-container" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "mgr-container" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "mgr-container" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
-pod/mgr-pod created
-ubuntu@mgr-cluster1:~$ kubectl get pods
-NAME                                              READY   STATUS    RESTARTS   AGE
-mgr-deployment-775db8677f-h2h9v                   1/1     Running   0          14m
-mgr-deployment-775db8677f-v998s                   1/1     Running   0          14m
-mgr-pod                                           1/1     Running   0          8s
-mgr-replicaset-2lwb6                              1/1     Running   0          48m
-mgr-replicaset-hrdv9                              1/1     Running   0          56m
-mgr-replicaset-k5dlb                              1/1     Running   0          48m
-mgr-replicaset-wdn2g                              1/1     Running   0          56m
-mgr-replicaset-xjrc8                              1/1     Running   0          48m
-mgr-replicaset-zxr75                              1/1     Running   0          56m
-nfs-subdir-external-provisioner-76c99446d-fkhv8   0/1     Error     7          35d
-nfs-subdir-external-provisioner-76c99446d-n8h8w   1/1     Running   9          34d
-spring-music-deployment-655d5b4bd4-27hw5          1/1     Running   4          28d
-spring-music-deployment-655d5b4bd4-ddmb6          1/1     Running   2          14d
-spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          28d
-...
+$ kubectl apply -f pod.yaml
+Warning: would violate PodSecurity "restricted:v1.32": allowPrivilegeEscalation != false (container "secloudit-container" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "secloudit-container" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "secloudit-container" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "secloudit-container" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+pod/secloudit-pod created
+$ kubectl get pod secloudit-pod --namespace=secloudit-namespace
+NAME            READY   STATUS    RESTARTS   AGE
+secloudit-pod   1/1     Running   0          8s
 ```
 
 파드의 로그를 조회하면 ConfigMap의 값이 출력된다.
@@ -118,10 +92,10 @@ $ kubectl logs secloudit-pod --namespace secloudit-namespace
 ```
 
 ```console
-ubuntu@mgr-cluster1:~$ kubectl logs -f mgr-pod
-hello from configmap
-hello from configmap
-hello from configmap
+$ kubectl logs secloudit-pod --namespace secloudit-namespace
+Platform as a service!
+Platform as a service!
+Platform as a service!
 ```
 
 ### configMapRef로 한 번에 가져오기
@@ -186,7 +160,7 @@ PaaS=Secloudit
 ...
 ```
 
-> **`$(VAR)` 와 `${VAR}` 의 차이**
+> **`$(VAR)`와 `${VAR}`의 차이**
 >
 > command / args 안의 `$(VAR)`는 쿠버네티스가 컨테이너를 시작하기 전에 환경변수 값으로 바꿔 넣는 문법이다.
 > `${VAR}`는 컨테이너 안의 셸이 실행 시점에 바꿔 넣는 문법이다.
@@ -234,14 +208,12 @@ $ kubectl get secret --namespace=secloudit-namespace
 $ kubectl get secret secloudit-secret --namespace=secloudit-namespace
 ```
 
-내 클러스터에서는 `mgr-secret`이라는 이름으로 만들었다.
+상세 정보까지 보려면 `describe`를 쓴다.
 
 ```console
-ubuntu@mgr-cluster1:~$ kubectl create secret generic mgr-secret --from-literal=SECLOUDIT="sample-secret-value-for-pod"
-secret/mgr-secret created
-ubuntu@mgr-cluster1:~$ kubectl describe secret mgr-secret
-Name:         mgr-secret
-Namespace:    default
+$ kubectl describe secret secloudit-secret --namespace=secloudit-namespace
+Name:         secloudit-secret
+Namespace:    secloudit-namespace
 Labels:       <none>
 Annotations:  <none>
 
@@ -249,15 +221,15 @@ Type:  Opaque
 
 Data
 ====
-SECLOUDIT:  27 bytes
+SECLOUDIT:  22 bytes
 ```
 
 describe로 조회해도 `data` 필드의 값은 나오지 않고 크기만 나온다. ConfigMap을 같은 방법으로 조회하면 값이 그대로 나온다.
 
 ```console
-ubuntu@mgr-cluster1:~$ kubectl describe cm mgr-configmap
-Name:         mgr-configmap
-Namespace:    default
+$ kubectl describe configmap secloudit-configmap --namespace=secloudit-namespace
+Name:         secloudit-configmap
+Namespace:    secloudit-namespace
 Labels:       <none>
 Annotations:  <none>
 
@@ -265,7 +237,7 @@ Data
 ====
 SECLOUDIT:
 ----
-hello from configmap
+Platform as a service!
 
 
 BinaryData
@@ -334,19 +306,18 @@ $ kubectl get pod secloudit-pod --namespace=secloudit-namespace
 파드의 로그에 Secret의 값이 출력된다. 값이 들어왔는지 보는 예제이며, 실제 애플리케이션에서는 Secret 값을 로그에 남기지 않는다.
 
 ```console
-ubuntu@mgr-cluster1:~$ kubectl logs -f mgr-scr-pod
-sample-secret-value-for-pod
-sample-secret-value-for-pod
-sample-secret-value-for-pod
-sample-secret-value-for-pod
+$ kubectl logs secloudit-pod --namespace secloudit-namespace
+Platform as a service!
+Platform as a service!
+Platform as a service!
 ```
 
 파드에 접속해 환경변수를 조회해도 디코딩된 값이 나온다.
 
 ```console
-ubuntu@mgr-cluster1:~$ kubectl exec -it mgr-scr-pod -- sh
+$ kubectl exec -it secloudit-pod --namespace secloudit-namespace -- sh
 / # env
-SECLOUDIT_ENV=sample-secret-value-for-pod
+SECLOUDIT_ENV=Platform as a service!
 ```
 
 ### secretKeyRef로 여러 개 가져오기

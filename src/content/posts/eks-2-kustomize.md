@@ -13,7 +13,7 @@ description: "Deployment, Service, Ingress 매니페스트를 작성하고 Kusto
 
 여러 매니페스트를 묶어 관리하는 도구로는 Helm과 Kustomize를 많이 쓴다. Helm은 값을 넣는 자리를 만들어 둔 템플릿으로 매니페스트를 생성하고, Kustomize는 완성된 YAML을 그대로 두고 바꿀 부분만 따로 적는다. Kustomize도 개발, 스테이징처럼 환경별로 다른 값을 overlay로 나눌 수 있지만, 환경마다 구조까지 달라진다면 Helm의 템플릿이 유용하다. 여기서는 배포할 환경이 하나라서 템플릿으로 나눌 값이 거의 없으므로 Kustomize를 사용한다. Kustomize는 `kubectl`에 포함되어 있어 따로 설치하지 않아도 된다.
 
-## 디렉토리 구성
+## 디렉터리 구성
 
 매니페스트는 애플리케이션 코드와 분리해 배포 저장소에서 관리했다.
 

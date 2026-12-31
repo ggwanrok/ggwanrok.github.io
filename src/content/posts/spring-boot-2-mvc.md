@@ -79,6 +79,8 @@ JDBC
 DB
 ```
 
+DTO는 계층 사이에서 데이터를 전달하는 객체이고, Entity는 DB의 데이터와 연결되는 객체다. 각각 [DTO와 Validation](/posts/spring-boot-5-dto-validation/)과 [JPA와 영속성 컨텍스트](/posts/spring-boot-6-jpa/)에서 다룬다.
+
 요청이 들어오는 순간 갑자기 `UserController`와 `UserService` 객체가 만들어지는 것은 아니다. Spring이 애플리케이션을 시작할 때 미리 만들어 두고 관리하며, 이런 객체를 **Bean**이라고 한다.
 
 ## Spring MVC란?
@@ -913,7 +915,7 @@ Entity인 `User`를 그대로 반환하지 않고 `UserResponse`로 바꾼다. U
 
 `getUser(10L)`을 부르는 코드를 직접 쓰지 않아도 되는 것은 Spring MVC가 실행할 Method를 찾고 Parameter를 채워 실행하는 일을 맡기 때문이다. 요청이 예상대로 처리되지 않거나 코드를 둘 곳이 헷갈리면 다음과 같이 나누어 본다.
 
-- Controller Method가 실행되지 않으면 클래스의 공통 Path까지 합친 URI와 HTTP Method가 요청과 같은지 먼저 확인한다. 같다면 그 앞의 Filter에서 요청이 끝났는지 본다.
+- Controller Method가 실행되지 않으면 Status Code부터 본다. `404`나 `405`면 클래스의 공통 Path까지 합친 URI와 HTTP Method가 요청과 같은지, `400`이면 빠졌거나 Parameter의 타입으로 바꾸지 못한 값이 있는지 확인한다. 둘 다 아니면 앞의 Filter에서 요청이 끝났는지 본다.
 - Method는 실행되는데 값이 다르면 그 값이 Path, Query, Body, Header 중 어디에 있는지 보고 Annotation을 맞춘다.
 - 새 코드가 HTTP를 알아야 하면 Controller, 업무 규칙이면 Service, 데이터를 가져오는 방법이면 Repository에 둔다.
 

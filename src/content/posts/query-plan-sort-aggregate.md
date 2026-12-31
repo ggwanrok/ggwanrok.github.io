@@ -156,7 +156,7 @@ GroupAggregate
        → Seq Scan on employees
 ```
 
-입력이 이미 인덱스나 Merge Append를 통해 정렬되어 있다면 별도 Sort가 필요하지 않을 수 있다.
+입력을 인덱스 순서로 읽어 이미 정렬되어 있다면 별도 Sort가 필요하지 않을 수 있다.
 
 ### Partial Aggregate와 Finalize Aggregate
 

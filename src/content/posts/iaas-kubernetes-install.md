@@ -55,12 +55,13 @@ K-PaaS Container Platform은 다음 순서로 구축한다.
 
 이 흐름을 설치하는 순서로 적으면 다음과 같다.
 
-1. 시스템 환경 구성, (NFS) 서버 설치
-2. SSH KEY 생성 및 배포
-3. K-PaaS CP 클러스터 Deployment 다운로드 및 설치(Kubespray 설치)
-4. 환경변수 설정
-5. Shell 스크립트 배포
-6. 리소스 생성 확인
+1. 시스템 환경 구성
+2. SSH key 생성 및 배포
+3. NFS 서버 설치
+4. K-PaaS CP 클러스터 Deployment 다운로드(Kubespray 포함)
+5. 환경변수 설정
+6. Shell 스크립트 배포
+7. 설치 확인
 
 ## 설치 조건 확인하기
 
@@ -68,46 +69,42 @@ K-PaaS Container Platform은 다음 순서로 구축한다.
 
 노드 수는 앞의 표와 같고, 머신마다 아래 조건을 갖춰야 한다.
 
-- deb나 rpm 패키지를 쓰는 Linux OS. 지원 OS는 Ubuntu 22.04이므로 설치 전에 꼭 확인한다.
+- deb나 rpm 패키지를 쓰는 Linux OS. 지원 OS는 Ubuntu 22.04와 24.04이므로 설치 전에 꼭 확인한다.
 - RAM 16 GB 이상 (최소 8 GB)
 - CPU 4개 이상 (최소 2개)
 - 클러스터의 모든 시스템이 서로 네트워크로 연결되고, 인터넷 연결도 원활해야 한다.
 
 ### 소프트웨어 버전
 
-설치 스크립트가 사용하는 Python 패키지의 버전은 다음과 같다.
+설치 스크립트가 사용하는 주요 Python 패키지의 버전은 다음과 같다. 이 글은 K-PaaS v1.6.2를 기준으로 한다.
 
 | 이름 | 버전 |
 | --- | --- |
-| ansible | 7.6.0 |
-| cryptography | 41.0.1 |
-| jinja2 | 3.1.2 |
+| ansible | 9.13.0 |
+| cryptography | 45.0.2 |
 | jmespath | 1.0.1 |
-| MarkupSafe | 2.1.3 |
-| netaddr | 0.8.0 |
-| pbr | 5.11.1 |
-| ruamel.yaml | 0.17.31 |
-| ruamel.yaml.clib | 0.2.7 |
+| netaddr | 1.3.0 |
 
 함께 설치되는 주요 소프트웨어의 버전은 다음과 같다.
 
 | 이름 | 버전 |
 | --- | --- |
-| Kubespray | 2.23.0 |
-| Kubernetes Native | 1.27.5 |
-| CRI-O | 1.27.1 |
-| MetalLB | 0.13.9 |
-| Ingress Nginx Controller | 1.8.2 |
-| Helm | 3.12.3 |
-| Istio | 1.19.0 |
-| Podman | 3.4.4 |
-| OpenTofu | 1.6.0 |
-| NFS Common | - |
-| nfs-provisioner | 4.0.2 |
-| Rook Ceph | 1.12.3 |
+| Kubespray | 2.28.0 |
+| Kubernetes Native | 1.32.5 |
+| CRI-O | 1.32.0 |
+| Calico | 3.29.3 |
+| MetalLB | 0.14.9 |
+| Ingress Nginx Controller | 1.12.1 |
+| Helm | 3.17.0 |
+| Istio | 1.24.3 |
+| Podman | 3.4.7 |
+| OpenTofu | 1.9.0 |
+| nfs-subdir-external-provisioner | 4.0.18 |
+| Rook Ceph | 1.16.4 |
 | Kubeflow | 1.7.0 |
+| Kyverno | 1.13.6 |
 
-두 표는 참고용이고, OpenTofu를 빼면 K-PaaS v1.5.0 가이드의 버전과 같다. 그 가이드에는 OpenTofu 자리에 Terraform 1.3.4가 있다. v1.6.1 가이드에는 Kubespray 2.27.0, Kubernetes 1.31.4로, v1.6.2 가이드에는 Kubespray 2.28.0, Kubernetes 1.32.5로 적혀 있다.
+버전은 릴리즈마다 바뀌므로, 다른 릴리즈를 설치할 때는 그 릴리즈의 가이드를 확인한다.
 
 ### 방화벽
 
@@ -153,9 +150,7 @@ NHN Cloud에서는 인스턴스의 보안 그룹에서 이 포트를 연다. 102
 
 ### 조직과 프로젝트 선택
 
-실습은 조직 OPA, 프로젝트 숭실대학교1에서 진행했다.
-
-![NHN Cloud 콘솔 위쪽에서 조직 이노그리드 클라우드 OPA와 프로젝트 숭실대학교1을 고른 화면](./images/iaas-kubernetes-install-2.png)
+NHN Cloud 콘솔의 위쪽에서 사용할 조직과 프로젝트를 고른다. 앞으로 만드는 서브넷과 인스턴스는 모두 이 프로젝트에 속한다.
 
 ### 서브넷 생성
 
@@ -208,9 +203,9 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 | 루트 블록 스토리지 타입 | SSD | |
 | 루트 블록 스토리지 크기 | 50 GB | 20~2000 GB |
 
-인스턴스를 여러 대 한 번에 만들면 이름 뒤에 `-1`, `-2` 같은 번호가 붙는다. 이 글에서는 다섯 대를 `edu1-cluster1`부터 `edu1-cluster5`까지로 적는다.
+인스턴스를 여러 대 한 번에 만들면 이름 뒤에 `-1`, `-2` 같은 번호가 붙는다. 이 글에서는 다섯 대를 `edu1-cluster1`부터 `edu1-cluster5`까지로 적는다. 출력과 화면에 나오는 `mgr-cluster`는 같은 구성의 다른 이름이다.
 
-실습에서는 미리 만들어 둔 키 페어를 등록해 썼다. 키 페어는 인스턴스에 접속할 때 반드시 필요하므로 잃어버리지 않게 보관한다.
+키 페어는 인스턴스에 접속할 때 반드시 필요하므로 잃어버리지 않게 보관한다.
 
 ### 인스턴스 네트워크 선택
 
@@ -285,12 +280,12 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
    scp -i K-PaaS-Key.pem K-PaaS-Key.pem ubuntu@<공인 IP>:~/
    ```
 
-   컨트롤 플레인 노드에서 `sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}`을 입력해 워커 노드에 들어간 뒤 authorized_keys 파일을 고치면, 그다음부터 RSA 공개키로 접속할 수 있다.
+   컨트롤 플레인 노드에서 `chmod 600 {pem 파일}`로 파일의 권한을 바꾸고 `ssh -i {pem 파일} ubuntu@{inner-ip}`를 입력해 워커 노드에 들어간 뒤 authorized_keys 파일을 고치면, 그다음부터 RSA 공개키로 접속할 수 있다.
 
 5. 컨트롤 플레인에서 워커로 접속되는지 확인하기
 
    ```console
-   ubuntu@mgr-cluster1:~$ sudo ssh ubuntu@<인스턴스 IP> -i .ssh/id_rsa
+   ubuntu@mgr-cluster1:~$ ssh ubuntu@<인스턴스 IP> -i .ssh/id_rsa
    Welcome to Ubuntu 22.04.5 LTS (GNU/Linux 5.15.0-139-generic x86_64)
 
     * Documentation:  https://help.ubuntu.com
@@ -331,11 +326,11 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 
 ## NFS 서버 설치하기
 
-NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그대로 두고, `sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}`로 접속한다. 이때 에러가 나면 `$ chmod 600 {pem파일}`로 pem 파일의 권한을 바꾼다. NFS 서버 설치까지 마치면 컨트롤 플레인 노드에 복사해 둔 pem 파일은 지운다.
+NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그대로 두고, 앞에서 복사한 pem 파일로 접속한다(`ssh -i {pem 파일} ubuntu@{inner-ip}`). NFS 서버 설치까지 마치면 컨트롤 플레인 노드에 복사해 둔 pem 파일은 지운다.
 
-1. k-paas container platform 레포지토리 v1.6.1 접속
+1. k-paas container platform 레포지토리 v1.6.2 접속
 
-   주소는 [github.com/K-PaaS/container-platform/tree/v1.6.1](https://github.com/K-PaaS/container-platform/tree/v1.6.1)이다. `architecture`, `check-guide`, `install-guide`, `tech-edge/linkerd`, `use-guide` 폴더가 있고, 설치 문서는 `install-guide`에 모여 있다.
+   주소는 [github.com/K-PaaS/container-platform/tree/v1.6.2](https://github.com/K-PaaS/container-platform/tree/v1.6.2)이다. `architecture`, `check-guide`, `install-guide`, `tech-edge/linkerd`, `use-guide` 폴더가 있고, 설치 문서는 `install-guide`에 모여 있다.
 
 2. Readme 파일 속 **클러스터 설치 가이드 -> 스토리지 -> NFS 서버 설치** 접근
 
@@ -356,7 +351,7 @@ NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그
    `sudo vi /etc/exports`로 파일을 열어 공유할 디렉터리와 접근할 노드를 적는다.
 
    ```text
-   ## 형식 : [/공유디렉토리] [접근IP] [옵션]
+   ## 형식 : [/공유디렉터리] [접근IP] [옵션]
    ## 예시 : /home/share/nfs 10.0.0.1(rw,no_root_squash,async)
    ...
    /home/share/nfs {{MASTER_NODE_PRIVATE_IP}}(rw,no_root_squash,async)
@@ -390,13 +385,13 @@ NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그
 
 클러스터 설치 작업은 일곱 단계로 이어진다.
 
-![환경 구성, NFS 서버 설치, SSH key 생성 및 배포, Deployment 다운로드, 환경변수 입력, 쉘 스크립트 배포, 설치 확인으로 이어지는 일곱 단계](./images/iaas-kubernetes-install-7.svg)
+![환경 구성, SSH key 생성 및 배포, NFS 서버 설치, Deployment 다운로드, 환경변수 입력, 쉘 스크립트 배포, 설치 확인으로 이어지는 일곱 단계](./images/iaas-kubernetes-install-7.svg)
 
-앞서 환경 구성, NFS 서버 설치, SSH key 생성 및 배포를 완료했으므로 Deployment 다운로드부터 진행한다.
+앞서 환경 구성, SSH key 생성 및 배포, NFS 서버 설치를 완료했으므로 Deployment 다운로드부터 진행한다.
 
 ### Deployment 다운로드
 
-여기부터의 작업은 v1.6.1 tag가 아닌, 실습 당시의 master branch에서 진행했다. 2026년 12월 기준 master는 v1.7.0이고 환경변수 파일의 구성이 아래와 다르므로, 따라 할 때는 v1.6.x 브랜치를 받는다.
+환경변수 파일의 구성은 버전마다 다르다. 여기서는 v1.6.x를 기준으로 하므로 브랜치를 지정해 받는다.
 
 ```bash
 git clone https://github.com/K-PaaS/cp-deployment.git -b branch_v1.6.x
@@ -467,7 +462,13 @@ export NFS_SERVER_PRIVATE_IP=
 export METALLB_IP_RANGE=
 
 # MetalLB Ingress Nginx Controller LoadBalancer Service External IP
-export INGRESS_NGINX_PRIVATE_IP=
+export INGRESS_NGINX_IP=
+
+# Install Kyverno (eg. Y, N)
+export INSTALL_KYVERNO=
+
+# Enter only if the CSP is NHN Cloud (eg. NHN)
+export CSP_TYPE=
 ```
 
 각 변수에 넣을 값은 다음과 같다.
@@ -493,15 +494,11 @@ export INGRESS_NGINX_PRIVATE_IP=
 | `STORAGE_TYPE` | `nfs` | 스토리지 유형 |
 | `NFS_SERVER_PRIVATE_IP` | `192.168.1.###` | NFS 노드의 사설 IP |
 | `METALLB_IP_RANGE` | `192.168.1.150-192.168.1.160` | MetalLB가 쓸 IP 대역 |
-| `INGRESS_NGINX_PRIVATE_IP` | `192.168.1.###` | Ingress Nginx Controller가 쓸 사설 IP. `METALLB_IP_RANGE`와 겹치지 않는 주소로 정한다 |
-
-v1.6.0부터는 위 표의 마지막 변수 이름이 `INGRESS_NGINX_IP`다. v1.6.1부터는 아래 변수도 넣어야 한다. 비워 두거나 `Y`, `N`이 아닌 값을 넣으면 설치 스크립트가 멈춘다.
-
-| 변수 | 입력값 | 뜻 |
-| --- | --- | --- |
+| `INGRESS_NGINX_IP` | `192.168.1.###` | Ingress Nginx Controller가 쓸 사설 IP. `METALLB_IP_RANGE`와 겹치지 않는 주소로 정한다 |
 | `INSTALL_KYVERNO` | `Y` | Kyverno를 설치해 Pod 보안 표준(PSS)과 네임스페이스 사이의 네트워크 격리 정책을 적용할지 정한다 |
+| `CSP_TYPE` | (생략) | `NHN`이면 로드밸런서를 자동으로 만든다 |
 
-v1.6.2부터 있는 `CSP_TYPE`은 비워 둔다. `NHN`을 넣으면 MetalLB 대신 로드밸런서 컨트롤러가 설치되어, 아래에서 네트워크 인터페이스를 추가하는 방식과 맞지 않는다.
+`INSTALL_KYVERNO`를 비워 두거나 `Y`, `N`이 아닌 값을 넣으면 설치 스크립트가 멈춘다. `CSP_TYPE`에 `NHN`을 넣으면 MetalLB 대신 로드밸런서 컨트롤러가 설치되어, 아래에서 네트워크 인터페이스를 추가하는 방식과 맞지 않으므로 비워 둔다.
 
 ### 설치 스크립트 실행
 
@@ -565,7 +562,7 @@ ingress-nginx-controller             LoadBalancer   <CLUSTER-IP>   <EXTERNAL-IP>
 ingress-nginx-controller-admission   ClusterIP      <CLUSTER-IP>   <none>          443/TCP                      13d
 ```
 
-NGINX Ingress Controller는 바깥에서 들어오는 트래픽을 내부 서비스로 라우팅한다. 이 컨트롤러의 IP를 새 **네트워크 인터페이스**로 등록한다. 인터페이스를 추가할 때는 인스턴스를 중지하고 작업한다.
+Ingress NGINX Controller는 바깥에서 들어오는 트래픽을 내부 서비스로 라우팅한다. 이 컨트롤러의 IP를 새 **네트워크 인터페이스**로 등록한다. 인터페이스를 추가할 때는 인스턴스를 중지하고 작업한다.
 
 | 항목 | 입력값 |
 | --- | --- |

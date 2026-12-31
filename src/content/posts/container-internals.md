@@ -178,7 +178,7 @@ Docker DNS가 이름을 상대 Container의 IP로 변환해주기 때문이다.
 예를 들어 Spring Application이 Container 내부의 `172.18.0.2:8080`에서 실행되고 있다고 하자. 외부 Client는 일반적으로 Container의 내부 IP를 직접 사용하는 대신 Host로 요청을 보낸다. 그래서 다음과 같이 Host의 `8888` Port와 Container의 `8080` Port를 연결한다.
 
 ```bash
-docker run -p 8888:8080 my-app
+docker run --network app-net -p 8888:8080 my-app
 ```
 
 사용자가 `HostIP:8888`로 요청하면, Host에서는 Port Publishing에 따라 구성된 Network 규칙이 이 요청의 목적지를 Container의 IP와 Port로 바꾼다(DNAT). 그리고 Packet은 Host의 Network 구조를 따라 Container까지 전달된다.
@@ -314,7 +314,7 @@ Docker Engine은 Docker CLI의 요청을 받아 Image, Container, Network, Volum
 
 > Docker Engine에서 containerd가 Image와 Snapshot까지 맡는 것은 containerd image store를 쓸 때다. Docker Engine 29.0부터 새로 설치하면 이 방식이 기본값이고, 이전 버전에서 올려 쓰는 환경이라면 Docker Engine이 `overlay2` 같은 Storage Driver로 Image Layer를 직접 관리할 수 있다.
 
-그 다음 `containerd-shim`이 `runc`를 실행하고, Container가 시작된 뒤에도 남아 Process의 PID, Exit Status, STDOUT/STDERR, I/O 같은 실행 상태를 관리한다. `runc`는 실제 Linux Kernel과 가까운 곳에서 Container Process의 실행 환경을 구성하고, Process를 시작하면 종료된다.
+그다음 `containerd-shim`이 `runc`를 실행하고, Container가 시작된 뒤에도 남아 Process의 PID, Exit Status, STDOUT/STDERR, I/O 같은 실행 상태를 관리한다. `runc`는 실제 Linux Kernel과 가까운 곳에서 Container Process의 실행 환경을 구성하고, Process를 시작하면 종료된다.
 
 ```text
 runc

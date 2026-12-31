@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 670 480" width="670" height="480" role="img" aria-label="Storage Class인 NFS와 Ceph를 쓰는 Kubernetes Cluster 위에 Portal, Pipeline, Source Control, Harbor, KeyCloak, Kubeflow, Vault가 배포된 구성" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 0 670 480" width="670" height="480" role="img" aria-label="Storage Class인 NFS와 Ceph를 쓰는 Kubernetes Cluster 위에 Portal, Pipeline, Source Control, Harbor, Keycloak, Kubeflow, Vault가 배포된 구성" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="8" y="12" width="660" height="336" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="188" y="384" width="300" height="84" rx="10" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <rect x="150" y="42" width="120" height="50" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
@@ -50,7 +50,7 @@
 <text x="469" y="244.98" font-size="13" fill="#4b5563" text-anchor="middle">...</text>
 <text x="469" y="263.18" font-size="13" fill="#4b5563" text-anchor="middle">Database</text>
 <text x="469" y="281.38" font-size="13" fill="#4b5563" text-anchor="middle">Redis</text>
-<text x="598" y="134.8" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">KeyCloak</text>
+<text x="598" y="134.8" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Keycloak</text>
 <text x="598" y="153.68" font-size="13" fill="#4b5563" text-anchor="middle">Keycloak</text>
 <text x="598" y="199.7" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Kubeflow</text>
 <text x="598" y="218.58" font-size="13" fill="#4b5563" text-anchor="middle">Ml-pipeline</text>

@@ -69,22 +69,19 @@ K-PaaS GitHub 저장소에 있는 가이드의 Single Cloud 배포 항목에는 
 
   ```bash
   # Deployment 파일 압축 해제
-  tar -xvf cp-portal-deployment-v1.5.1.tar.gz
+  tar -xvf cp-portal-deployment-v1.6.2.tar.gz
   ```
 
-  파일 이름의 버전은 받은 릴리즈에 맞춘다. v1.6.1 가이드에서는 `cp-portal-deployment-v1.6.1.tar.gz`이다.
+  파일 이름의 버전은 받은 릴리즈에 맞춘다.
 
-- deployment 파일 디렉토리는 이렇게 구성된다.
+- deployment 파일 디렉터리는 이렇게 구성된다.
 
   ```text
   cp-portal-deployment
   ├── script          # 싱글 클러스터 컨테이너 플랫폼 포털 배포 관련 변수 및 스크립트 파일 위치
   ├── script_mc       # 멀티 클러스터 컨테이너 플랫폼 포털 배포 관련 변수 및 스크립트 파일 위치
-  ├── images          # 컨테이너 플랫폼 포털 이미지 파일 위치
-  ├── charts          # 컨테이너 플랫폼 포털 Helm Charts 파일 위치
   ├── values_orig     # 컨테이너 플랫폼 포털 Helm Charts values 파일 위치
-  ├── vault_orig      # 컨테이너 플랫폼 포털 인증 데이터 관리를 위한 Vault 배포 파일 위치
-  ├── keycloak_orig   # 컨테이너 플랫폼 포털 사용자 인증 관리를 위한 Keycloak 배포 파일 위치
+  ├── secmg_orig      # 인증 데이터를 관리하는 OpenBao 배포 파일 위치
   └── istio_mc        # 서비스 메시 관련 파일 위치
   ```
 
@@ -99,9 +96,8 @@ K-PaaS GitHub 저장소에 있는 가이드의 Single Cloud 배포 항목에는 
 | `K8S_STORAGECLASS` | StorageClass 이름 | 기본은 `cp-storageclass`. 다른 StorageClass를 쓰면 그 이름 |
 | `HOST_CLUSTER_IAAS_TYPE` | IaaS 번호 | `1` AWS, `2` OPENSTACK, `3` NAVER, `4` NHN, `5` KT |
 | `HOST_DOMAIN` | 호스트 도메인 | `{ingress-nginx-controller 서비스의 EXTERNAL-IP}.nip.io`. EXTERNAL-IP에 외부에서 접속할 수 없으면 그 IP에 연결한 플로팅 IP를 넣는다 |
-| `PROVIDER_TYPE` | 포털 제공 타입 | 단독 배포형이라 `standalone`. v1.6.0 가이드부터는 이 변수가 없다 |
 
-변수는 `cp-portal-deployment/script` 폴더의 `cp-portal-vars.sh`에 넣는다. 실습에서는 이 파일을 아래와 같이 수정했다.
+변수는 `cp-portal-deployment/script` 폴더의 `cp-portal-vars.sh`에 넣는다. NHN Cloud라면 다음과 같이 적는다.
 
 ```bash
 # COMMON VARIABLE (Please change the value of the variables below.)
@@ -135,7 +131,7 @@ cp-keycloak-c6486d687-2xsdk   1/1     Running   0          4m40s
 cp-keycloak-c6486d687-tl927   1/1     Running   0          4m40s
 ```
 
-인증 데이터를 관리하는 **Vault**와 메타데이터(다른 데이터를 기술하는 데이터)를 관리하는 **MariaDB**도 같은 방법으로 확인한다.
+인증 데이터를 관리하는 **OpenBao**(Vault에서 갈라져 나온 오픈소스)와 메타데이터(다른 데이터를 기술하는 데이터)를 관리하는 **MariaDB**도 같은 방법으로 확인한다.
 
 ingress를 조회하면 .nip.io가 붙은 주소가 나온다. `cp-portal-ingress`의 HOSTS 값을 주소창에 넣으면 포털에 접속된다.
 
@@ -148,8 +144,6 @@ harbor        harbor-ingress      nginx   harbor.<공인 IP>.nip.io        192.1
 keycloak      keycloak            nginx   keycloak.<공인 IP>.nip.io      192.168.1.90   80, 443   28m
 openbao       openbao             nginx   openbao.<공인 IP>.nip.io       192.168.1.90   80, 443   31m
 ```
-
-K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 OpenBao를 쓴다. 그래서 조회 결과에도 `openbao`로 나온다.
 
 포털에는 관리자 계정 `admin`으로 로그인한다. 처음에는 Keycloak 관리 콘솔의 `cp-realm`에서 이 계정의 비밀번호를 초기화해야 하며, 콘솔에 들어가는 계정과 초기화 방법은 포털 설치 가이드의 관리자 계정 로그인 항목에 있다. 로그인한 뒤에는 리소스의 CRUD를 대시보드에서 처리한다.
 
@@ -180,7 +174,7 @@ K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 
 
 포털과 같은 방식으로 설치한다. `script` 폴더의 변수 파일(`cp-pipeline-vars.sh`, `cp-source-control-vars.sh`)에서 `HOST_DOMAIN`을 포털에 넣은 값으로 바꾸고, 같은 폴더의 `deploy-cp-pipeline.sh`와 `deploy-cp-source-control.sh`를 실행한다.
 
-- pipeline deployment 파일 디렉토리는 이렇게 구성된다.
+- pipeline deployment 파일 디렉터리는 이렇게 구성된다.
 
   ```text
   cp-pipeline-deployment
@@ -190,7 +184,7 @@ K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 
   └── values_orig   # 컨테이너 플랫폼 파이프라인 Helm Charts values 파일 위치
   ```
 
-- source control deployment 파일 디렉토리는 이렇게 구성된다.
+- source control deployment 파일 디렉터리는 이렇게 구성된다.
 
   ```text
   cp-source-control-deployment
@@ -226,20 +220,20 @@ NAME                                      READY   STATUS    RESTARTS   AGE
 openbao-0                                 0/1     Running   5          6d18h
 openbao-agent-injector-6567764cc9-7zx8l   1/1     Running   3          4d20h
 
-#1. 배포된 Vault의 Unseal Key 확인
+#1. 배포된 OpenBao의 Unseal Key 확인
 $ cat ~/workspace/container-platform/cp-portal-deployment/secmg/unseal-key
 
 #2. 'openbao-0' pod에 접속 - exec 명령어는 파드의 컨테이너 안에서 명령을 실행하는 명령어이다. 여기서는 sh를 실행해 내부로 접속한다.
 $ kubectl exec -it openbao-0 -n openbao -- sh
 
 #3. vault unseal 상태로 변경하기
-##3-1. unseal 첫번째 키 입력
+##3-1. unseal 첫 번째 키 입력
 / $ vault operator unseal
-Unseal Key (will be hidden):  💠# 첫번째 키 입력
+Unseal Key (will be hidden):  # 첫 번째 키 입력
 
-##3-2. unseal 두번째 키 입력
+##3-2. unseal 두 번째 키 입력
 / $ vault operator unseal
-Unseal Key (will be hidden):  💠# 두번째 키 입력
+Unseal Key (will be hidden):  # 두 번째 키 입력
 
 / $ exit
 
@@ -267,7 +261,7 @@ CLI로 하던 작업을 포털의 대시보드에서 한다.
 
 ### 네임스페이스 생성
 
-Clusters > Namespaces 화면에서 trainee00 이라는 namespace를 생성한다. 만든 네임스페이스의 상세 정보는 아래와 같다.
+Clusters > Namespaces 화면에서 trainee00이라는 namespace를 생성한다. 만든 네임스페이스의 상세 정보는 아래와 같다.
 
 ![trainee00 네임스페이스의 이름, UID, 레이블, 상태, 생성 시각이 나온 포털 상세 화면](./images/container-platform-hands-on-3.png)
 
@@ -395,7 +389,7 @@ Pipeline new creation 화면에서 필수 항목인 pipeline name에 `spring-mus
 
 이 화면의 이미지 이름 칸은 영문 소문자만 받기에 `springmusic`으로 입력했다. 이미지 이름 자체에는 `-`, `_`, `.`도 쓸 수 있다.
 
-Create a Docker File을 클릭하면 그에 맞는 도커파일이 자동생성된다. 생성된 도커파일은 아래와 같다.
+Create a Docker File을 클릭하면 그에 맞는 도커파일이 자동 생성된다. 생성된 도커파일은 아래와 같다.
 
 ```dockerfile
 ADD build/libs/$buildFile $buildFile
@@ -403,7 +397,7 @@ ENV JAVA_OPTS="org.springframework.boot.loader.WarLauncher -Xms512m -Xmx1024m -X
 ENTRYPOINT ["java","-jar","$buildFile"]
 ```
 
-이 화면에는 베이스 이미지를 정하는 `FROM` 줄이 없다. 도커파일은 `FROM`으로 시작해야 빌드되므로 맨 위에 넣는다. 파이프라인이 기본으로 쓰던 `openjdk:8-jdk-alpine`은 도커 허브에서 더 받을 수 없어, Java 8과 Alpine을 그대로 유지하는 `FROM eclipse-temurin:8-jdk-alpine`으로 적는다. `openjdk` 공식 이미지는 지원이 끝났고, 2026년 12월 26일에 조회하면 8, 11, 17, 21 태그가 없다.
+이 화면에는 베이스 이미지를 정하는 `FROM` 줄이 없다. 도커파일은 `FROM`으로 시작해야 빌드되므로 맨 위에 넣는다. 파이프라인이 기본으로 쓰던 `openjdk:8-jdk-alpine`은 도커 허브에서 더 받을 수 없어, Java 8과 Alpine을 그대로 유지하는 `FROM eclipse-temurin:8-jdk-alpine`으로 적는다. `openjdk` 공식 이미지는 지원이 끝나 8, 11, 17, 21 태그를 받을 수 없다.
 
 `java` 명령은 `JAVA_OPTS`를 읽지 않으므로 여기에 적힌 메모리 옵션은 적용되지 않는다. 적용하려면 변수 이름을 `JAVA_TOOL_OPTIONS`로 바꾸고, 옵션이 아닌 `org.springframework.boot.loader.WarLauncher`는 뺀다.
 
@@ -416,7 +410,7 @@ ENTRYPOINT ["java","-jar","$buildFile"]
 | ID, Password | 비워 둠 |
 | 저장소 주소 | `https://github.com/cloudfoundry-samples/spring-music.git` |
 
-저장소가 public이라 ID와 Password는 넣지 않는다. BranchLookup을 클릭하면 브랜치, 트리거를 선택할 수 있다. 실습은 오류 없는 브랜치와 최상단 트리거를 사용했다. 기본 브랜치인 `master`는 Java 17이 있어야 하므로 위의 Java 8 이미지에서는 실행되지 않는다. 따라 할 때는 Java 8로 빌드되는 `spring-boot-2` 브랜치를 고른다.
+저장소가 public이라 ID와 Password는 넣지 않는다. BranchLookup을 클릭하면 브랜치, 트리거를 선택할 수 있다. 기본 브랜치인 `master`는 Java 17이 있어야 하므로 위의 Java 8 이미지에서는 실행되지 않는다. Java 8로 빌드되는 `spring-boot-2` 브랜치를 고른다.
 
 ![실행 전 상태인 1. Build job 카드 하나가 생긴 파이프라인 화면](./images/container-platform-hands-on-6.png)
 
