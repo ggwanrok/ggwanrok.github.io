@@ -19,10 +19,10 @@ export const series = {
     name: 'Spring Boot 프로젝트 CI/CD 구축',
     order: ['cicd-4-ec2', 'cicd-3-github-actions', 'cicd-8-swap-memory'],
   },
-  eks: { area: 'Infra', name: '아키피디아 EKS 배포와 운영' },
+  eks: { area: 'Infra', name: '[ArchiPedia] EKS 배포와 운영' },
   'spring-boot': { area: 'Dev', name: '스프링부트 실행 과정' },
   java: { area: 'Dev', name: 'Java' },
-  realtime: { area: 'Dev', name: '아키피디아 실시간 알림' },
+  realtime: { area: 'Dev', name: '[ArchiPedia] 실시간 알림' },
   database: {
     area: 'CS',
     name: '관계형 데이터베이스',
