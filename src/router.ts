@@ -37,24 +37,50 @@ export const onPage = (start: (signal: AbortSignal) => void) => {
   start(stay.signal);
 };
 
+const seen = (el: Element) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+
 // 화면 아래에 숨은 본문은 움직임이 끝난 뒤에 그린다. 긴 글을 통째로 그리면 움직이는 내내 프레임마다 10ms 넘게 든다.
-// 한꺼번에 그리면 그 순간 스크롤이 멈칫하므로 위에서부터 조금씩 그린다.
+const blocks = () => [...document.querySelectorAll<HTMLElement>('.prose > *, .around')];
+const show = (els: HTMLElement[]) => els.forEach((el) => {
+  el.classList.remove('later');
+  el.style.height = '';
+});
+// 한꺼번에 그리면 그 순간 스크롤이 멈칫하므로 화면에 가까운 곳부터 조금씩 그린다.
 const draw = () => {
-  const rest = [...document.querySelectorAll('.later')];
-  rest.splice(0, 12).forEach((el) => el.classList.remove('later'));
+  const far = (el: Element) => Math.abs(el.getBoundingClientRect().top - innerHeight / 2);
+  const rest = [...document.querySelectorAll<HTMLElement>('.later')].map((el) => [far(el), el] as const).sort(([a], [b]) => a - b).map(([, el]) => el);
+  show(rest.splice(0, 12));
   if (rest.length) requestAnimationFrame(draw);
 };
 const later = () => {
-  const blocks = [...document.querySelectorAll('.prose > *, .around')];
+  const all = blocks();
   const step = 12;
-  blocks.slice(step).forEach((el) => el.classList.add('later'));
-  for (let i = step; i < blocks.length && blocks[i].getBoundingClientRect().top + scrollY < innerHeight; i += step)
-    blocks.slice(i, i + step).forEach((el) => el.classList.remove('later'));
+  all.slice(step).forEach((el) => el.classList.add('later'));
+  for (let i = step; i < all.length && all[i].getBoundingClientRect().top + scrollY < innerHeight; i += step) show(all.slice(i, i + step));
   // 기다리지 않고 바로 읽어 내려가면 그때 그린다.
   for (const type of ['wheel', 'touchmove', 'keydown']) addEventListener(type, draw, { once: true, passive: true, signal: stay.signal });
 };
 
-const swap = (next: Document, top: boolean) => {
+// 떠날 때 덩어리마다 높이를 적어 두고, 화면 밖은 그 높이만큼 비워 둔다. 자리가 그대로라 뒤로 가기로 돌아와도 읽던 곳이 나온다.
+const heights = new Map<string, { width: number; list: number[] }>();
+const hold = (keep: HTMLElement[] = []) => {
+  const { width, list } = heights.get(shown) ?? {};
+  const all = blocks();
+  if (width !== innerWidth || list?.length !== all.length) return;
+  all.forEach((el, i) => {
+    if (keep.includes(el)) return;
+    el.classList.add('later');
+    el.style.height = `${list[i]}px`;
+  });
+};
+const leave = () => {
+  if (document.querySelector('.later')) return;
+  const all = blocks();
+  heights.set(shown, { width: innerWidth, list: all.map((el) => el.getBoundingClientRect().height) });
+  hold(all.filter(seen));
+};
+
+const swap = (next: Document, wait?: () => void) => {
   stay.abort();
   stay = new AbortController();
   document.documentElement.classList.remove('first');
@@ -70,11 +96,9 @@ const swap = (next: Document, top: boolean) => {
     script.text = old.text;
     old.replaceWith(script);
   }
-  if (top) later();
+  wait?.();
   starts.forEach((start) => start(stay.signal));
 };
-
-const seen = (el: Element) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
 
 // 고른 역의 점에 here라는 이름을 붙여, 다음 화면의 지금 역 자리로 옮겨 가게 한다. 돌아올 때는 반대로 한다.
 // 화면 밖에 있는 것은 이름을 떼어, 멀리서 날아오지 않게 한다.
@@ -163,11 +187,13 @@ navigation?.addEventListener('navigate', (e) => {
       const animate = !!document.startViewTransition && !still.matches;
       const change = () => {
         shown = pathname;
-        swap(next, animate && top);
+        swap(next, animate ? (top ? later : e.navigationType === 'traverse' ? hold : undefined) : undefined);
         e.scroll();
+        if (!top) show(blocks().filter(seen));
       };
       if (!animate) return change();
       clear();
+      leave();
       clear = ride(pathname);
       const transition = document.startViewTransition(() => {
         if (e.signal.aborted) return;
