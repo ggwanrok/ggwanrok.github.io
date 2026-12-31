@@ -2,7 +2,6 @@ import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { defineConfig } from 'astro/config';
 import { unified } from '@astrojs/markdown-remark';
-import sitemap from '@astrojs/sitemap';
 import remarkBreaks from 'remark-breaks';
 import remarkCjkFriendly from 'remark-cjk-friendly';
 import { textFigures } from './src/text-figures.mjs';
@@ -22,7 +21,6 @@ const inlineSvg = () => (tree, file) => {
 export default defineConfig({
   site: 'https://ggwanrok.github.io',
   devToolbar: { enabled: false },
-  integrations: [sitemap()],
   // 다른 글로 합친 글의 옛 주소
   redirects: {
     '/posts/cicd-1-environment': '/posts/cicd-3-github-actions/',
