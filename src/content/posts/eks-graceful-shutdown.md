@@ -15,9 +15,9 @@ description: "배포로 파드가 교체될 때 종료 신호를 애플리케이
 
 ![종료 신호를 받은 파드가 유예 시간 안에 작업을 마치면 바로 종료되고, 유예 시간이 지나도 끝나지 않으면 SIGKILL로 강제 종료되는 비교](./images/eks-graceful-shutdown-1.svg)
 
-요청만 처리하는 서버는 따로 준비할 것이 거의 없다. `uvicorn`은 `SIGTERM`을 받으면 새 연결을 받지 않고, 처리 중인 요청에 응답한 뒤 종료한다.
+요청만 처리하는 서버는 하던 요청을 마치는 코드를 따로 만들지 않아도 된다. `uvicorn`은 `SIGTERM`을 받으면 새 연결을 받지 않고, 처리 중인 요청에 응답한 뒤 종료한다.
 
-작업을 처리하는 서버는 다르다. `cv`는 [작업을 접수하면서 `202`로 먼저 응답](/posts/backend-2-async-job/)하고, 인식은 그 뒤에 백그라운드에서 실행한다. `uvicorn`이 보기에는 처리 중인 요청이 없으므로 기다리지 않고 종료한다. 응답한 뒤에도 이어지는 작업은 애플리케이션이 직접 기다려야 한다.
+작업을 처리하는 서버는 다르다. `cv`는 [작업을 접수하면서 `202`로 먼저 응답](/posts/backend-2-async-job/)하고, 인식은 요청과 따로 실행되는 태스크가 큐에서 꺼내 처리한다. `uvicorn`은 요청에 딸린 작업까지만 기다리므로, 이 태스크가 작업 중이어도 종료를 진행한다. 요청과 분리된 작업은 애플리케이션이 직접 기다려야 한다.
 
 하던 작업을 마치려면 다음 세 가지가 모두 맞아야 한다.
 
@@ -79,7 +79,7 @@ async def stop(self) -> None:
     self.task.cancel()
 ```
 
-이렇게 하면 인식하던 작업이 그 자리에서 멈춘다. 취소하는 대신 큐에 `None`을 넣어 더 처리할 작업이 없다고 알리고, 태스크가 스스로 끝나기를 기다린다.
+이렇게 하면 인식 결과를 기다리던 태스크가 사라져 결과를 보고하지 못한다. 취소하는 대신 큐에 `None`을 넣어 더 처리할 작업이 없다고 알리고, 태스크가 스스로 끝나기를 기다린다.
 
 ```python
 class Runner:
@@ -101,7 +101,6 @@ class Runner:
         while not self.queue.empty():
             self.queue.get_nowait()
         self.queue.put_nowait(None)
-        log.info("처리 중인 작업을 끝내고 종료")
         await self.task
 ```
 
@@ -132,11 +131,11 @@ async def lifespan(app: FastAPI):
 
 유예 시간은 가장 오래 걸리는 일보다 길게 잡는다. 기본값은 30초라, 적지 않으면 그보다 긴 작업은 중간에 끊긴다.
 
-| 서비스 | 가장 오래 걸리는 일 | 유예 시간 |
+| 서비스 | 처리하는 일 | 유예 시간 |
 | --- | --- | --- |
-| `backend` | 몇 초 안에 끝나는 요청 | 30초 |
+| `backend` | 보통 몇 초 안에 끝나는 요청 | 30초 |
 | `cv` | 보통 1분 안에 끝나는 구성도 인식 | 300초 |
-| `ai-agent` | 약 6분 걸리는 문서 등록 | 900초 |
+| `ai-agent` | 약 6분까지 걸리는 문서 등록 | 900초 |
 
 `cv`의 Deployment에는 다음과 같이 적는다.
 
@@ -157,13 +156,12 @@ spec:
 
 ```bash
 $ docker stop -t 300 cv
-$ docker logs --tail 5 cv
+$ docker logs --tail 4 cv
 ```
 
 ```console
 INFO:     Shutting down
 INFO:     Waiting for application shutdown.
-INFO service.runner: 처리 중인 작업을 끝내고 종료
 INFO:     Application shutdown complete.
 INFO:     Finished server process [1]
 ```
@@ -180,6 +178,8 @@ $ docker inspect -f '{{.State.ExitCode}}' cv
 | `0` | 종료 과정을 마침 | - |
 | `143` | `SIGTERM`을 받고 바로 종료됨 | 다른 라이브러리가 신호 처리를 바꾸었는지 |
 | `137` | `SIGKILL`로 강제 종료됨 | 신호가 전달되었는지, 유예 시간이 작업보다 긴지 |
+
+애플리케이션이 PID 1일 때의 값이다. PID 1이 아니면 `uvicorn`은 종료 과정을 마친 뒤에도 `143`으로 끝나므로, 로그에 `Application shutdown complete.`가 남았는지를 함께 본다.
 
 배포한 뒤에는 `kubectl get pods -l app=cv -w`로 본다. 작업을 처리하던 기존 파드는 `Terminating`으로 남아 있다가 작업을 마치면 사라진다.
 

@@ -240,21 +240,23 @@ on:
         default: ""
 ```
 
-`release`에서는 커밋을 비교할 수 있게 전체 이력을 받고, 클러스터에 연결한 다음 스크립트를 실행한다.
+직접 실행할 때는 브랜치를 고를 수 있으므로, `release`는 `main`에서만 실행되게 조건을 바꾼다. 커밋을 비교할 수 있게 전체 이력을 받고, 클러스터에 연결한 다음 스크립트를 실행한다.
 
 ```yaml
-steps:
-  - uses: actions/checkout@v5
-    with:
-      fetch-depth: 0
+release:
+  if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  steps:
+    - uses: actions/checkout@v5
+      with:
+        fetch-depth: 0
 
-  # 이미지 빌드와 클러스터 연결은 이전 글과 같다
+    # 이미지 빌드와 클러스터 연결은 이전 글과 같다
 
-  - name: 데이터를 지우는 마이그레이션 확인
-    env:
-      SERVICE: backend
-      DUMPED: ${{ inputs.dumped }}
-    run: bash ci/check-dump.sh
+    - name: 데이터를 지우는 마이그레이션 확인
+      env:
+        SERVICE: backend
+        DUMPED: ${{ inputs.dumped }}
+      run: bash ci/check-dump.sh
 ```
 
 `actions/checkout`은 기본으로 마지막 커밋만 받으므로 `fetch-depth: 0`이 없으면 배포된 커밋을 찾지 못한다. `main`에 합쳐 실행된 workflow에는 입력이 없어 `DUMPED`가 비어 있고, 데이터를 지우는 마이그레이션이 있으면 항상 멈춘다.
