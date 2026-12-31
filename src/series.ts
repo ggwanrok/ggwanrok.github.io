@@ -19,9 +19,18 @@ export const series = {
     name: 'Spring Boot 프로젝트 CI/CD 구축',
     order: ['cicd-4-ec2', 'cicd-3-github-actions', 'cicd-8-swap-memory'],
   },
-  eks: { area: 'Infra', name: '[ArchiPedia] EKS 배포와 운영' },
+  eks: {
+    area: 'Infra',
+    name: '[ArchiPedia] EKS 배포와 운영',
+    order: [
+      'eks-1-namespace-permission', 'eks-docker-image', 'eks-2-kustomize', 'eks-3-requests-limits',
+      'eks-4-probe-rolling-update', 'eks-5-gitops-argocd', 'eks-6-local-jenkins', 'eks-7-self-hosted-runner',
+      'eks-8-db-migration', 'eks-9-prometheus', 'eks-10-grafana', 'eks-11-troubleshooting',
+    ],
+  },
   'spring-boot': { area: 'Dev', name: '스프링부트 실행 과정' },
   java: { area: 'Dev', name: 'Java' },
+  solvesync: { area: 'Dev', name: '[SolveSync] 서비스 구현과 개선' },
   realtime: { area: 'Dev', name: '[ArchiPedia] 실시간 알림' },
   backend: { area: 'Dev', name: '[ArchiPedia] 백엔드 설계' },
   database: {
@@ -30,10 +39,12 @@ export const series = {
     order: [
       'rdbms-concepts', 'sql-practice', 'database-index', 'postgresql-query-plan', 'query-plan-scan-join',
       'query-plan-sort-aggregate', 'query-plan-slow-query', 'transaction-serializability',
-      'isolation-and-concurrency', 'lock-2pl-deadlock', 'mvcc-snapshot-isolation', 'plpgsql', 'pgvector',
+      'isolation-and-concurrency', 'lock-2pl-deadlock', 'mvcc-snapshot-isolation', 'wal-recovery',
+      'plpgsql', 'pgvector',
     ],
   },
-  os: { area: 'CS', name: 'OS' },
+  os: { area: 'CS', name: 'OS', order: ['os-process-scheduling', 'virtual-memory', 'os-tlb-page-replacement'] },
+  network: { area: 'CS', name: '네트워크' },
   rag: {
     area: 'AI',
     name: 'RAG',

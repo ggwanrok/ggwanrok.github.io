@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 372" width="560" height="372" role="img" aria-label="프로세스 A가 실행되다 타이머 인터럽트로 커널에 들어가고, 커널이 A의 상태를 저장하고 B를 골라 상태를 복원한 뒤 B가 실행되는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="30" y="12" width="120" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="90.0" y="36.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">프로세스 A</text>
+<rect x="220" y="12" width="120" height="38" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="280.0" y="36.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">커널</text>
+<rect x="410" y="12" width="120" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="470.0" y="36.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">프로세스 B</text>
+<path d="M90 50 L90 362" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M280 50 L280 362" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M470 50 L470 362" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="34" y="66" width="112" height="50" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="90" y="96" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행</text>
+<rect x="414" y="66" width="112" height="216" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="470" y="178" font-size="13" fill="#4b5563" text-anchor="middle">준비 상태로 기다림</text>
+<path d="M280 132L271 136.5L271 127.5Z" fill="#6b7280"/>
+<path d="M90 132 L273 132" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="135.6" y="123" width="98.8" height="18" fill="#ffffff"/>
+<text x="185.0" y="136.5" font-size="13" fill="#4b5563" text-anchor="middle">타이머 인터럽트</text>
+<rect x="206" y="148" width="148" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="280" y="171" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">A의 상태 저장</text>
+<rect x="206" y="194" width="148" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="280" y="217" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">다음 프로세스 선택</text>
+<rect x="206" y="240" width="148" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="280" y="263" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">B의 상태 복원</text>
+<path d="M470 298L461 302.5L461 293.5Z" fill="#6b7280"/>
+<path d="M280 298 L463 298" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="346.4" y="289" width="57.2" height="18" fill="#ffffff"/>
+<text x="375.0" y="302.5" font-size="13" fill="#4b5563" text-anchor="middle">B로 복귀</text>
+<rect x="414" y="312" width="112" height="46" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="470" y="340" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행</text>
+<rect x="34" y="148" width="112" height="210" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="90" y="257" font-size="13" fill="#4b5563" text-anchor="middle">준비 상태로 기다림</text>
+</svg>

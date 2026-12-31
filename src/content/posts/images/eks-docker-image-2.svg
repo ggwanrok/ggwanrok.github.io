@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 300" width="540" height="300" role="img" aria-label="위에서부터 시스템 패키지, PyTorch, 나머지 라이브러리, OCR 모델, 서비스 코드 순서로 쌓고, 코드만 바뀌면 마지막 명령만 다시 실행하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="360" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="18" y="32" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">시스템 패키지</text>
+<text x="346" y="32" font-size="13" fill="#4b5563" text-anchor="end">LibreOffice, 한글 글꼴</text>
+<rect x="2" y="62" width="360" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="18" y="92" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">PyTorch</text>
+<text x="346" y="92" font-size="13" fill="#4b5563" text-anchor="end">CPU용</text>
+<rect x="2" y="122" width="360" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="18" y="152" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">나머지 라이브러리</text>
+<text x="346" y="152" font-size="13" fill="#4b5563" text-anchor="end">requirements.txt</text>
+<rect x="2" y="182" width="360" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="18" y="212" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">OCR 모델</text>
+<text x="346" y="212" font-size="13" fill="#4b5563" text-anchor="end">빌드할 때 내려받음</text>
+<rect x="2" y="242" width="360" height="50" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="18" y="272" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="start">서비스 코드</text>
+<text x="346" y="272" font-size="13" fill="#3f5a9e" text-anchor="end">vision, geometry, service</text>
+<path d="M378 2 L388 2 L388 232 L378 232" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<text x="402" y="113" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">코드만 바뀌면</text>
+<text x="402" y="133" font-size="13" fill="#4b5563" text-anchor="start">저장한 결과 사용</text>
+<path d="M378 242 L388 242 L388 292 L378 292" fill="none" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="402" y="272" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">다시 실행</text>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 366" width="556" height="366" role="img" aria-label="옮기기 전에는 서울의 입구가 받은 요청이 미국 동부의 함수로 갔다가 다시 서울의 데이터베이스를 조회하고, 옮긴 뒤에는 입구와 함수와 데이터베이스가 모두 서울에 있는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="16" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">옮기기 전</text>
+<rect x="2" y="28" width="300" height="176" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="18" y="53" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">서울</text>
+<text x="286" y="53" font-size="13" fill="#4b5563" text-anchor="end">icn1</text>
+<rect x="424" y="28" width="130" height="176" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="440" y="53" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">미국 동부</text>
+<text x="538" y="53" font-size="13" fill="#4b5563" text-anchor="end">iad1</text>
+<rect x="16" y="68" width="96" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="64.0" y="95.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">사용자</text>
+<rect x="176" y="68" width="112" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="232.0" y="95.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">입구</text>
+<rect x="176" y="144" width="112" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="232.0" y="171.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">데이터베이스</text>
+<rect x="436" y="106" width="106" height="44" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="489.0" y="133.2" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">함수</text>
+<path d="M176 90L167 94.5L167 85.5Z" fill="#6b7280"/>
+<path d="M112 90 L169 90" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M436 120L427 124.5L427 115.5Z" fill="#6b7280"/>
+<path d="M288 90 L363 90 L363 120 L429 120" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M288 166L297 161.5L297 170.5Z" fill="#6b7280"/>
+<path d="M436 138 L363 138 L363 166 L295 166" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="318.3" y="67" width="89.4" height="18" fill="#ffffff"/>
+<text x="363" y="80.5" font-size="13" fill="#4b5563" text-anchor="middle">왕복 약 200ms</text>
+<rect x="306.1" y="175" width="113.8" height="18" fill="#ffffff"/>
+<text x="363" y="188.5" font-size="13" fill="#4b5563" text-anchor="middle">조회마다 약 200ms</text>
+<text x="2" y="240" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">옮긴 뒤</text>
+<rect x="2" y="252" width="552" height="108" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="18" y="277" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">서울</text>
+<text x="538" y="277" font-size="13" fill="#4b5563" text-anchor="end">icn1</text>
+<rect x="16" y="296" width="110" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="71.0" y="323.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">사용자</text>
+<rect x="154" y="296" width="110" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="209.0" y="323.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">입구</text>
+<path d="M154 318L145 322.5L145 313.5Z" fill="#6b7280"/>
+<path d="M126 318 L147 318" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="292" y="296" width="110" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="347.0" y="323.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">함수</text>
+<path d="M292 318L283 322.5L283 313.5Z" fill="#6b7280"/>
+<path d="M264 318 L285 318" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="430" y="296" width="110" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="485.0" y="323.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">데이터베이스</text>
+<path d="M430 318L421 322.5L421 313.5Z" fill="#6b7280"/>
+<path d="M402 318 L423 318" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

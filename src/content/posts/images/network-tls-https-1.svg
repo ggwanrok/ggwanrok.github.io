@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" width="560" height="420" role="img" aria-label="TCP 연결 뒤 클라이언트가 ClientHello를, 서버가 ServerHello를 보내 키를 정하고, 그다음 인증서와 서명과 Finished, HTTP 요청과 응답이 암호화되어 오가는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="206" width="532" height="204" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="280" y="229" font-size="13" font-weight="600" fill="#3f5a9e" text-anchor="middle">여기부터 암호화</text>
+<rect x="40" y="12" width="140" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="110.0" y="37.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">클라이언트</text>
+<rect x="380" y="12" width="140" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="450.0" y="37.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">서버</text>
+<path d="M110 52 L110 402" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M450 52 L450 402" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M450 84L441 88.5L441 79.5Z" fill="#6b7280"/>
+<path d="M110 84 L443 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="250.3" y="75" width="59.4" height="18" fill="#ffffff"/>
+<text x="280.0" y="88.5" font-size="13" fill="#4b5563" text-anchor="middle">TCP 연결</text>
+<path d="M450 126L441 130.5L441 121.5Z" fill="#6b7280"/>
+<path d="M110 126 L443 126" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="154.8" y="117" width="250.4" height="18" fill="#ffffff"/>
+<text x="280.0" y="130.5" font-size="13" fill="#4b5563" text-anchor="middle">ClientHello: 지원 방식, 키 교환 값, SNI</text>
+<path d="M110 168L119 163.5L119 172.5Z" fill="#6b7280"/>
+<path d="M450 168 L117 168" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="170.9" y="159" width="218.2" height="18" fill="#ffffff"/>
+<text x="280.0" y="172.5" font-size="13" fill="#4b5563" text-anchor="middle">ServerHello: 고른 방식, 키 교환 값</text>
+<path d="M110 250L119 245.5L119 254.5Z" fill="#6b7280"/>
+<path d="M450 250 L117 250" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="211.8" y="241" width="136.4" height="18" fill="#edf2fc"/>
+<text x="280.0" y="254.5" font-size="13" fill="#4b5563" text-anchor="middle">Certificate: 인증서</text>
+<path d="M110 286L119 281.5L119 290.5Z" fill="#6b7280"/>
+<path d="M450 286 L117 286" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="179.7" y="277" width="200.6" height="18" fill="#edf2fc"/>
+<text x="280.0" y="290.5" font-size="13" fill="#4b5563" text-anchor="middle">CertificateVerify, Finished</text>
+<path d="M450 322L441 326.5L441 317.5Z" fill="#6b7280"/>
+<path d="M110 322 L443 322" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="246.2" y="313" width="67.6" height="18" fill="#edf2fc"/>
+<text x="280.0" y="326.5" font-size="13" fill="#4b5563" text-anchor="middle">Finished</text>
+<path d="M450 358L441 362.5L441 353.5Z" fill="#6b7280"/>
+<path d="M110 358 L443 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="246.7" y="349" width="66.6" height="18" fill="#edf2fc"/>
+<text x="280.0" y="362.5" font-size="13" fill="#4b5563" text-anchor="middle">HTTP 요청</text>
+<path d="M110 390L119 385.5L119 394.5Z" fill="#6b7280"/>
+<path d="M450 390 L117 390" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="246.7" y="381" width="66.6" height="18" fill="#edf2fc"/>
+<text x="280.0" y="394.5" font-size="13" fill="#4b5563" text-anchor="middle">HTTP 응답</text>
+</svg>

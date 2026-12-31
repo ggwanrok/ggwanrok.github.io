@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 262" width="540" height="262" role="img" aria-label="초안을 여는 요청 열 건이 연결 10개를 모두 잡고 AI 응답을 기다리는 동안, 목록 조회와 저장, /readyz가 빈 연결을 기다리는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="46" width="132" height="60" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="68.0" y="71.9" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">초안 열기</text>
+<text x="68.0" y="89.8" font-size="13" fill="#ffffff" text-anchor="middle">10건</text>
+<rect x="180" y="2" width="180" height="148" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="196" y="27" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">연결 풀</text>
+<text x="344" y="27" font-size="13" fill="#4b5563" text-anchor="end">10 / 10</text>
+<rect x="196.0" y="44" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="226.4" y="44" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="256.8" y="44" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="287.2" y="44" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="317.6" y="44" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="196.0" y="90" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="226.4" y="90" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="256.8" y="90" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="287.2" y="90" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="317.6" y="90" width="26" height="36" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<rect x="406" y="46" width="132" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="472.0" y="71.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">AI 서버</text>
+<text x="472.0" y="89.8" font-size="13" fill="#4b5563" text-anchor="middle">느린 응답</text>
+<path d="M180 76L171 80.5L171 71.5Z" fill="#6b7280"/>
+<path d="M134 76 L173 76" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M406 76L397 80.5L397 71.5Z" fill="#6b7280"/>
+<path d="M360 76 L399 76" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="2" y="200" width="156" height="60" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="80.0" y="225.9" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">목록 조회</text>
+<text x="80.0" y="243.8" font-size="13" fill="#b5473e" text-anchor="middle">빈 연결을 기다림</text>
+<rect x="192" y="200" width="156" height="60" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="270.0" y="225.9" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">저장</text>
+<text x="270.0" y="243.8" font-size="13" fill="#b5473e" text-anchor="middle">빈 연결을 기다림</text>
+<rect x="382" y="200" width="156" height="60" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="460.0" y="225.9" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">/readyz</text>
+<text x="460.0" y="243.8" font-size="13" fill="#b5473e" text-anchor="middle">빈 연결을 기다림</text>
+<path d="M270 150L274.5 159L265.5 159Z" fill="#b5473e"/>
+<path d="M80 200 L80 176 L270 176 L270 157" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M270 150L274.5 159L265.5 159Z" fill="#b5473e"/>
+<path d="M270 200 L270 157" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M270 150L274.5 159L265.5 159Z" fill="#b5473e"/>
+<path d="M460 200 L460 176 L270 176 L270 157" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+</svg>

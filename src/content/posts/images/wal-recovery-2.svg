@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 262" width="560" height="262" role="img" aria-label="체크포인트 전에 끝난 T1은 할 일이 없고, 그 뒤에 커밋한 T2와 T3은 다시 적용하며, 체크포인트 전에 시작해 장애 때까지 커밋하지 못한 T4는 되돌리는 시간 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="196" y="20" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">체크포인트</text>
+<text x="428" y="20" font-size="14" font-weight="600" fill="#b5473e" text-anchor="middle">장애</text>
+<path d="M196 30 L196 238" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M428 30 L428 238" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="14" y="66" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">T1</text>
+<rect x="60" y="44" width="104" height="34" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="112.0" y="66" font-size="13" fill="#4b5563" text-anchor="middle">커밋</text>
+<text x="444" y="66" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">할 일 없음</text>
+<text x="14" y="114" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">T2</text>
+<rect x="118" y="92" width="172" height="34" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="243" y="114" font-size="13" fill="#3f5a9e" text-anchor="middle">커밋</text>
+<text x="444" y="114" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">다시 적용</text>
+<text x="14" y="162" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">T3</text>
+<rect x="232" y="140" width="160" height="34" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="312.0" y="162" font-size="13" fill="#3f5a9e" text-anchor="middle">커밋</text>
+<text x="444" y="162" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">다시 적용</text>
+<text x="14" y="210" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">T4</text>
+<rect x="150" y="188" width="278" height="34" rx="5" fill="#ffffff" stroke="#b5473e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="312" y="210" font-size="13" fill="#b5473e" text-anchor="middle">커밋 전</text>
+<text x="444" y="210" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">되돌림</text>
+<path d="M540 248L531 252.5L531 243.5Z" fill="#6b7280"/>
+<path d="M46 248 L533 248" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

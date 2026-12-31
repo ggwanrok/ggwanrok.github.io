@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 470" width="556" height="470" role="img" aria-label="브라우저가 로그인하면 API 서버가 비밀번호를 확인해 Redis에 세션을 저장하고 쿠키로 토큰을 보내며, 이후 요청에서는 쿠키의 토큰으로 Redis의 세션을 조회해 사용자를 확인하는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="130" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="67.0" y="29.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">브라우저</text>
+<rect x="213" y="2" width="130" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="278.0" y="29.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">API 서버</text>
+<rect x="424" y="2" width="130" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="489.0" y="29.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Redis</text>
+<path d="M67 46 L67 468" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M278 46 L278 468" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M489 46 L489 468" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M278 80L269 84.5L269 75.5Z" fill="#6b7280"/>
+<path d="M67 80 L271 80" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="119.5" y="71" width="106" height="18" fill="#ffffff"/>
+<text x="172.5" y="84.5" font-size="13" fill="#4b5563" text-anchor="middle">이메일, 비밀번호</text>
+<rect x="212" y="98" width="132" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="278" y="120" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">비밀번호 확인</text>
+<path d="M489 162L480 166.5L480 157.5Z" fill="#6b7280"/>
+<path d="M278 162 L482 162" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="326.3" y="153" width="114.4" height="18" fill="#ffffff"/>
+<text x="383.5" y="166.5" font-size="13" fill="#4b5563" text-anchor="middle">토큰의 해시로 저장</text>
+<path d="M67 202L76 197.5L76 206.5Z" fill="#6b7280"/>
+<path d="M278 202 L74 202" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="114" y="193" width="117" height="18" fill="#ffffff"/>
+<text x="172.5" y="206.5" font-size="13" fill="#4b5563" text-anchor="middle">Set-Cookie: 토큰</text>
+<path d="M2 238 L554 238" fill="none" stroke="#bcc3ce" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="220.8" y="229" width="114.4" height="18" fill="#ffffff"/>
+<text x="278" y="242.5" font-size="13" fill="#4b5563" text-anchor="middle">로그인한 뒤의 요청</text>
+<path d="M278 278L269 282.5L269 273.5Z" fill="#6b7280"/>
+<path d="M67 278 L271 278" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="128.4" y="269" width="88.2" height="18" fill="#ffffff"/>
+<text x="172.5" y="282.5" font-size="13" fill="#4b5563" text-anchor="middle">Cookie: 토큰</text>
+<path d="M489 318L480 322.5L480 313.5Z" fill="#6b7280"/>
+<path d="M278 318 L482 318" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="346.3" y="309" width="74.4" height="18" fill="#ffffff"/>
+<text x="383.5" y="322.5" font-size="13" fill="#4b5563" text-anchor="middle">해시로 조회</text>
+<path d="M278 358L287 353.5L287 362.5Z" fill="#6b7280"/>
+<path d="M489 358 L285 358" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="333.8" y="349" width="99.4" height="18" fill="#ffffff"/>
+<text x="383.5" y="362.5" font-size="13" fill="#4b5563" text-anchor="middle">사용자 ID, 역할</text>
+<rect x="212" y="376" width="132" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="278" y="398" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">API 실행</text>
+<path d="M67 440L76 435.5L76 444.5Z" fill="#6b7280"/>
+<path d="M278 440 L74 440" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="155.3" y="431" width="34.4" height="18" fill="#ffffff"/>
+<text x="172.5" y="444.5" font-size="13" fill="#4b5563" text-anchor="middle">응답</text>
+</svg>

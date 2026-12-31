@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 262" width="560" height="262" role="img" aria-label="first, second, third를 세 번에 나누어 보내면 TCP가 하나의 바이트 스트림으로 이어 나르고, 받는 쪽은 다른 자리에서 끊어 두 번에 읽는 예" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="14" y="49" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">send 3번</text>
+<text x="14" y="137" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">바이트 스트림</text>
+<text x="14" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">recv 2번</text>
+<rect x="125.0" y="22" width="126.5" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="188.25" y="49" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">first</text>
+<path d="M188.25 110L183.75 101L192.75 101Z" fill="#6b7280"/>
+<path d="M188.25 66 L188.25 103" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="257.5" y="22" width="153.0" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="334.0" y="49" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">second</text>
+<path d="M334 110L329.5 101L338.5 101Z" fill="#6b7280"/>
+<path d="M334 66 L334 103" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="416.5" y="22" width="126.5" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="479.75" y="49" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">third</text>
+<path d="M479.75 110L475.25 101L484.25 101Z" fill="#6b7280"/>
+<path d="M479.75 66 L479.75 103" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="122" y="110" width="424.0" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="135.25" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">f</text>
+<text x="161.75" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">i</text>
+<text x="188.25" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">r</text>
+<text x="214.75" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">s</text>
+<text x="241.25" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">t</text>
+<text x="267.75" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">s</text>
+<text x="294.25" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">e</text>
+<text x="320.75" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">c</text>
+<text x="347.25" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">o</text>
+<text x="373.75" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">n</text>
+<text x="400.25" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">d</text>
+<text x="426.75" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">t</text>
+<text x="453.25" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">h</text>
+<text x="479.75" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">i</text>
+<text x="506.25" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">r</text>
+<text x="532.75" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">d</text>
+<path d="M228 198L223.5 189L232.5 189Z" fill="#6b7280"/>
+<path d="M228 154 L228 191" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="125.0" y="198" width="206.0" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="228.0" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">firstsec</text>
+<path d="M440 198L435.5 189L444.5 189Z" fill="#6b7280"/>
+<path d="M440 154 L440 191" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="337.0" y="198" width="206.0" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="440.0" y="225" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">ondthird</text>
+</svg>

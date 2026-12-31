@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 232" width="560" height="232" role="img" aria-label="로그에서 분석은 체크포인트부터 끝까지, redo는 가장 오래된 RecLSN부터 끝까지 앞으로, undo는 끝에서 미완료 트랜잭션의 시작까지 거꾸로 진행하는 범위" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="90" y="40" width="438" height="30" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="14" y="60" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">로그</text>
+<text x="110" y="22" font-size="13" fill="#4b5563" text-anchor="middle">T4 시작</text>
+<path d="M110 30 L110 206" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="196" y="22" font-size="13" fill="#4b5563" text-anchor="middle">RecLSN</text>
+<path d="M196 30 L196 206" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="320" y="22" font-size="13" fill="#4b5563" text-anchor="middle">체크포인트</text>
+<path d="M320 30 L320 206" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="520" y="22" font-size="13" fill="#4b5563" text-anchor="middle">끝</text>
+<path d="M520 30 L520 206" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="14" y="107" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">분석</text>
+<path d="M520 102L511 106.5L511 97.5Z" fill="#6b7280"/>
+<path d="M320 102 L513 102" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="14" y="149" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">redo</text>
+<path d="M520 144L511 148.5L511 139.5Z" fill="#1f3f8c"/>
+<path d="M196 144 L513 144" fill="none" stroke="#1f3f8c" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="14" y="191" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">undo</text>
+<path d="M110 186L119 181.5L119 190.5Z" fill="#b5473e"/>
+<path d="M520 186 L117 186" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

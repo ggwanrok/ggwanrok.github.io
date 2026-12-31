@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 232" width="560" height="232" role="img" aria-label="48비트 가상 주소를 9비트씩 넷과 12비트 Offset으로 나누어 네 단계의 Page Table을 차례로 찾고 Page Frame에 도달하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="14" y="14" width="96" height="42" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="62" y="40" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">9비트</text>
+<path d="M62 142L57.5 133L66.5 133Z" fill="#6b7280"/>
+<path d="M62 56 L62 135" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="44.8" y="89" width="34.4" height="18" fill="#ffffff"/>
+<text x="62" y="102.5" font-size="13" fill="#4b5563" text-anchor="middle">번호</text>
+<rect x="14" y="142" width="88" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="58.0" y="165.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">1단계</text>
+<text x="58.0" y="183.8" font-size="13" fill="#4b5563" text-anchor="middle">PGD</text>
+<path d="M118 170L109 174.5L109 165.5Z" fill="#6b7280"/>
+<path d="M102 170 L111 170" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="118" y="14" width="96" height="42" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="166" y="40" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">9비트</text>
+<path d="M166 142L161.5 133L170.5 133Z" fill="#6b7280"/>
+<path d="M166 56 L166 135" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="148.8" y="89" width="34.4" height="18" fill="#ffffff"/>
+<text x="166" y="102.5" font-size="13" fill="#4b5563" text-anchor="middle">번호</text>
+<rect x="118" y="142" width="88" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="162.0" y="165.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">2단계</text>
+<text x="162.0" y="183.8" font-size="13" fill="#4b5563" text-anchor="middle">PUD</text>
+<path d="M222 170L213 174.5L213 165.5Z" fill="#6b7280"/>
+<path d="M206 170 L215 170" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="222" y="14" width="96" height="42" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="270" y="40" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">9비트</text>
+<path d="M270 142L265.5 133L274.5 133Z" fill="#6b7280"/>
+<path d="M270 56 L270 135" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="252.8" y="89" width="34.4" height="18" fill="#ffffff"/>
+<text x="270" y="102.5" font-size="13" fill="#4b5563" text-anchor="middle">번호</text>
+<rect x="222" y="142" width="88" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="266.0" y="165.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">3단계</text>
+<text x="266.0" y="183.8" font-size="13" fill="#4b5563" text-anchor="middle">PMD</text>
+<path d="M326 170L317 174.5L317 165.5Z" fill="#6b7280"/>
+<path d="M310 170 L319 170" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="326" y="14" width="96" height="42" rx="4" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="374" y="40" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">9비트</text>
+<path d="M374 142L369.5 133L378.5 133Z" fill="#6b7280"/>
+<path d="M374 56 L374 135" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="356.8" y="89" width="34.4" height="18" fill="#ffffff"/>
+<text x="374" y="102.5" font-size="13" fill="#4b5563" text-anchor="middle">번호</text>
+<rect x="326" y="142" width="88" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="370.0" y="165.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">4단계</text>
+<text x="370.0" y="183.8" font-size="13" fill="#4b5563" text-anchor="middle">PTE</text>
+<path d="M440 170L431 174.5L431 165.5Z" fill="#6b7280"/>
+<path d="M414 170 L433 170" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="430" y="14" width="116" height="42" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="488" y="40" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">Offset 12비트</text>
+<path d="M488 142L483.5 133L492.5 133Z" fill="#6b7280"/>
+<path d="M488 56 L488 135" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470.8" y="89" width="34.4" height="18" fill="#ffffff"/>
+<text x="488" y="102.5" font-size="13" fill="#4b5563" text-anchor="middle">위치</text>
+<rect x="440" y="142" width="106" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="493.0" y="165.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Page Frame</text>
+<text x="493.0" y="183.8" font-size="13" fill="#3f5a9e" text-anchor="middle">4KB</text>
+</svg>

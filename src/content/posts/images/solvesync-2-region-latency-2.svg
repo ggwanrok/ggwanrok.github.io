@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 176" width="540" height="176" role="img" aria-label="화면 요청은 프록시에서 쿠키를 갱신하고 로그인을 확인한 뒤 화면으로 가고, API 요청은 프록시를 거치지 않고 API로 가서 토큰을 확인하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="58" width="110" height="60" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="57.0" y="93.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">브라우저</text>
+<rect x="210" y="2" width="150" height="60" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="285.0" y="27.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">프록시</text>
+<text x="285.0" y="45.8" font-size="13" fill="#4b5563" text-anchor="middle">쿠키 갱신, 로그인 확인</text>
+<rect x="424" y="2" width="114" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="481.0" y="37.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">화면</text>
+<rect x="424" y="114" width="114" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="481.0" y="139.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">API</text>
+<text x="481.0" y="157.8" font-size="13" fill="#3f5a9e" text-anchor="middle">토큰 확인</text>
+<path d="M210 32L201 36.5L201 27.5Z" fill="#6b7280"/>
+<path d="M57 58 L57 32 L203 32" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="102.9" y="23" width="62.2" height="18" fill="#ffffff"/>
+<text x="134" y="36.5" font-size="13" fill="#4b5563" text-anchor="middle">화면 요청</text>
+<path d="M424 32L415 36.5L415 27.5Z" fill="#6b7280"/>
+<path d="M360 32 L417 32" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M424 144L415 148.5L415 139.5Z" fill="#6b7280"/>
+<path d="M57 118 L57 144 L417 144" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="210.3" y="135" width="59.4" height="18" fill="#ffffff"/>
+<text x="240" y="148.5" font-size="13" fill="#4b5563" text-anchor="middle">API 요청</text>
+</svg>

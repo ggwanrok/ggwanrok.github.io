@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 312" width="560" height="312" role="img" aria-label="먼저 닫는 쪽이 FIN을 보내고 ACK를 받은 뒤, 상대의 FIN에 ACK로 답하고 TIME-WAIT 상태로 60초를 기다리는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="100" y="12" width="140" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="170.0" y="37.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">먼저 닫는 쪽</text>
+<rect x="320" y="12" width="140" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="390.0" y="37.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">상대</text>
+<path d="M170 52 L170 302" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 52 L390 302" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 86L381 90.5L381 81.5Z" fill="#6b7280"/>
+<path d="M170 86 L383 86" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="264.2" y="77" width="31.6" height="18" fill="#ffffff"/>
+<text x="280.0" y="90.5" font-size="13" fill="#4b5563" text-anchor="middle">FIN</text>
+<text x="158" y="90.5" font-size="13" fill="#4b5563" text-anchor="end">FIN-WAIT-1</text>
+<path d="M170 128L179 123.5L179 132.5Z" fill="#6b7280"/>
+<path d="M390 128 L177 128" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="264.2" y="119" width="31.6" height="18" fill="#ffffff"/>
+<text x="280.0" y="132.5" font-size="13" fill="#4b5563" text-anchor="middle">ACK</text>
+<text x="402" y="132.5" font-size="13" fill="#4b5563" text-anchor="start">CLOSE-WAIT</text>
+<text x="158" y="132.5" font-size="13" fill="#4b5563" text-anchor="end">FIN-WAIT-2</text>
+<text x="402" y="168.5" font-size="13" fill="#4b5563" text-anchor="start">close() 호출</text>
+<path d="M170 196L179 191.5L179 200.5Z" fill="#6b7280"/>
+<path d="M390 196 L177 196" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="264.2" y="187" width="31.6" height="18" fill="#ffffff"/>
+<text x="280.0" y="200.5" font-size="13" fill="#4b5563" text-anchor="middle">FIN</text>
+<text x="402" y="200.5" font-size="13" fill="#4b5563" text-anchor="start">LAST-ACK</text>
+<path d="M390 238L381 242.5L381 233.5Z" fill="#6b7280"/>
+<path d="M170 238 L383 238" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="264.2" y="229" width="31.6" height="18" fill="#ffffff"/>
+<text x="280.0" y="242.5" font-size="13" fill="#4b5563" text-anchor="middle">ACK</text>
+<text x="158" y="242.5" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="end">TIME-WAIT</text>
+<text x="402" y="242.5" font-size="13" fill="#4b5563" text-anchor="start">연결 없어짐</text>
+<text x="158" y="288.5" font-size="13" fill="#4b5563" text-anchor="end">60초 뒤 없어짐</text>
+</svg>

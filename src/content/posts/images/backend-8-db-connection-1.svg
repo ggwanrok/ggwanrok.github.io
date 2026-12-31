@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 216" width="540" height="216" role="img" aria-label="세션을 닫지 않으면 조회부터 AI 응답을 받을 때까지 연결을 잡고 있고, 기다리기 전에 닫으면 조회하는 동안에만 연결을 잡고 있는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="14" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">닫지 않을 때</text>
+<rect x="2" y="26" width="84" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="44" y="48" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">조회</text>
+<rect x="92" y="26" width="356" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="270" y="48" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">AI 서버의 응답을 기다림</text>
+<rect x="454" y="26" width="84" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="496" y="48" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">응답</text>
+<rect x="2" y="68" width="536" height="26" rx="6" fill="#fbeeec" stroke="#b5473e" stroke-width="1.5"/>
+<text x="270.0" y="86" font-size="13" font-weight="600" fill="#b5473e" text-anchor="middle">연결을 잡고 있는 시간</text>
+<text x="2" y="130" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">기다리기 전에 닫을 때</text>
+<rect x="2" y="142" width="84" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="44" y="164" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">조회</text>
+<rect x="92" y="142" width="356" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="270" y="164" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">AI 서버의 응답을 기다림</text>
+<rect x="454" y="142" width="84" height="34" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="496" y="164" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">응답</text>
+<rect x="2" y="184" width="84" height="26" rx="6" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="44.0" y="202" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">연결</text>
+</svg>

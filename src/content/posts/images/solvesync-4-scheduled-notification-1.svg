@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 452" width="556" height="452" role="img" aria-label="Vercel Cron이 서버를 호출하면 데이터베이스 함수가 알림 행을 추가하고 보낼 행을 가져와 돌려주고, 서버가 푸시 서비스에 보낸 뒤 보낸 시각을 기록하는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="120" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="62.0" y="29.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Vercel Cron</text>
+<rect x="146" y="2" width="120" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="206.0" y="29.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">서버</text>
+<rect x="290" y="2" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="350.0" y="29.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">데이터베이스</text>
+<rect x="434" y="2" width="120" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="494.0" y="29.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">푸시 서비스</text>
+<path d="M62 46 L62 450" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M206 46 L206 450" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M350 46 L350 450" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M494 46 L494 450" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M206 78L197 82.5L197 73.5Z" fill="#6b7280"/>
+<path d="M62 78 L199 78" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="92.9" y="69" width="82.2" height="18" fill="#ffffff"/>
+<text x="134.0" y="82.5" font-size="13" fill="#4b5563" text-anchor="middle">GET + 비밀값</text>
+<path d="M350 118L341 122.5L341 113.5Z" fill="#6b7280"/>
+<path d="M206 118 L343 118" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="246.9" y="109" width="62.2" height="18" fill="#ffffff"/>
+<text x="278.0" y="122.5" font-size="13" fill="#4b5563" text-anchor="middle">함수 호출</text>
+<rect x="290.0" y="136" width="120" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="350" y="158" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">알림 행 추가</text>
+<rect x="290.0" y="184" width="120" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="350" y="206" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">보낼 행 선점</text>
+<path d="M206 250L215 245.5L215 254.5Z" fill="#6b7280"/>
+<path d="M350 250 L213 250" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="246.9" y="241" width="62.2" height="18" fill="#ffffff"/>
+<text x="278.0" y="254.5" font-size="13" fill="#4b5563" text-anchor="middle">보낼 알림</text>
+<path d="M494 298L485 302.5L485 293.5Z" fill="#6b7280"/>
+<path d="M206 298 L487 298" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="318.9" y="289" width="62.2" height="18" fill="#ffffff"/>
+<text x="350" y="302.5" font-size="13" fill="#4b5563" text-anchor="middle">푸시 전송</text>
+<path d="M206 338L215 333.5L215 342.5Z" fill="#6b7280"/>
+<path d="M494 338 L213 338" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="307.3" y="329" width="85.4" height="18" fill="#ffffff"/>
+<text x="350" y="342.5" font-size="13" fill="#4b5563" text-anchor="middle">201 Created</text>
+<path d="M350 378L341 382.5L341 373.5Z" fill="#6b7280"/>
+<path d="M206 378 L343 378" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="233" y="369" width="90" height="18" fill="#ffffff"/>
+<text x="278.0" y="382.5" font-size="13" fill="#4b5563" text-anchor="middle">보낸 시각 기록</text>
+<path d="M62 422L71 417.5L71 426.5Z" fill="#6b7280"/>
+<path d="M206 422 L69 422" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="109" y="413" width="50" height="18" fill="#ffffff"/>
+<text x="134.0" y="426.5" font-size="13" fill="#4b5563" text-anchor="middle">보낸 수</text>
+</svg>

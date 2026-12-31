@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 500" width="556" height="500" role="img" aria-label="content script가 풀이를 넘기면 서비스 워커가 대기열에 저장한 뒤 서버로 보내고, 응답을 받으면 대기열에서 지우며, 실패한 풀이는 1분마다 울리는 알람에 맞춰 다시 보내는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="140" height="56" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="72.0" y="25.9" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">content script</text>
+<text x="72.0" y="43.8" font-size="13" fill="#ffffff" text-anchor="middle">문제 화면</text>
+<rect x="208" y="2" width="140" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="278.0" y="25.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">서비스 워커</text>
+<text x="278.0" y="43.8" font-size="13" fill="#3f5a9e" text-anchor="middle">저장, 전송</text>
+<rect x="414" y="2" width="140" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="484.0" y="25.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">서버</text>
+<text x="484.0" y="43.8" font-size="13" fill="#4b5563" text-anchor="middle">수집 API</text>
+<path d="M72 58 L72 268" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M278 58 L278 498" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M484 58 L484 498" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M278 90L269 94.5L269 85.5Z" fill="#6b7280"/>
+<path d="M72 90 L271 90" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="143.9" y="81" width="62.2" height="18" fill="#ffffff"/>
+<text x="175.0" y="94.5" font-size="13" fill="#4b5563" text-anchor="middle">풀이 전달</text>
+<rect x="216.0" y="108" width="124" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="278" y="130" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">대기열에 저장</text>
+<path d="M484 168L475 172.5L475 163.5Z" fill="#6b7280"/>
+<path d="M278 168 L477 168" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="349.9" y="159" width="62.2" height="18" fill="#ffffff"/>
+<text x="381.0" y="172.5" font-size="13" fill="#4b5563" text-anchor="middle">풀이 전송</text>
+<path d="M278 208L287 203.5L287 212.5Z" fill="#6b7280"/>
+<path d="M484 208 L285 208" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="338.8" y="199" width="84.4" height="18" fill="#ffffff"/>
+<text x="381.0" y="212.5" font-size="13" fill="#4b5563" text-anchor="middle">201 또는 200</text>
+<rect x="216.0" y="226" width="124" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="278" y="248" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">대기열에서 삭제</text>
+<path d="M2 284 L554 284" fill="none" stroke="#d5dae1" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="2" y="308" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">응답을 받지 못했을 때</text>
+<rect x="216.0" y="322" width="124" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="278" y="344" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">대기열에 남김</text>
+<rect x="2" y="378" width="140" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="72.0" y="405.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">알람 (1분마다)</text>
+<path d="M278 400L269 404.5L269 395.5Z" fill="#6b7280"/>
+<path d="M142 400 L271 400" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="192.8" y="391" width="34.4" height="18" fill="#ffffff"/>
+<text x="210.0" y="404.5" font-size="13" fill="#4b5563" text-anchor="middle">깨움</text>
+<path d="M484 440L475 444.5L475 435.5Z" fill="#6b7280"/>
+<path d="M278 440 L477 440" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="349.9" y="431" width="62.2" height="18" fill="#ffffff"/>
+<text x="381.0" y="444.5" font-size="13" fill="#4b5563" text-anchor="middle">다시 전송</text>
+<path d="M278 478L287 473.5L287 482.5Z" fill="#6b7280"/>
+<path d="M484 478 L285 478" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="338.8" y="469" width="84.4" height="18" fill="#ffffff"/>
+<text x="381.0" y="482.5" font-size="13" fill="#4b5563" text-anchor="middle">201 또는 200</text>
+</svg>

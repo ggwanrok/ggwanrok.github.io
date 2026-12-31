@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 138" width="560" height="138" role="img" aria-label="서버가 보낸 서버 인증서를 중간 CA가, 중간 인증서를 루트 CA가 서명했고 루트 인증서는 클라이언트가 보관하는 인증서 체인" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="6" y="6" width="352" height="124" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="22" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">서버가 보냄</text>
+<rect x="394" y="6" width="160" height="124" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="410" y="31" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">클라이언트가 보관</text>
+<rect x="22" y="48" width="136" height="62" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="90.0" y="74.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">서버 인증서</text>
+<text x="90.0" y="92.8" font-size="13" fill="#3f5a9e" text-anchor="middle">중간 CA가 서명</text>
+<rect x="206" y="48" width="136" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="274.0" y="74.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">중간 인증서</text>
+<text x="274.0" y="92.8" font-size="13" fill="#4b5563" text-anchor="middle">루트 CA가 서명</text>
+<rect x="410" y="48" width="128" height="62" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="474.0" y="74.9" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">루트 인증서</text>
+<text x="474.0" y="92.8" font-size="13" fill="#ffffff" text-anchor="middle">신뢰 목록에 있음</text>
+<path d="M206 79L197 83.5L197 74.5Z" fill="#6b7280"/>
+<path d="M158 79 L199 79" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M410 79L401 83.5L401 74.5Z" fill="#6b7280"/>
+<path d="M342 79 L403 79" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

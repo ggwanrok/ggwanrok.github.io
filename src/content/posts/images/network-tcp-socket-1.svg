@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 262" width="560" height="262" role="img" aria-label="클라이언트의 SYN, 서버의 SYN과 ACK, 클라이언트의 ACK를 거쳐 양쪽이 ESTABLISHED가 되고 서버가 accept로 연결을 꺼내는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="100" y="12" width="140" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="170.0" y="37.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">클라이언트</text>
+<rect x="320" y="12" width="140" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="390.0" y="37.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">서버</text>
+<path d="M170 52 L170 252" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M390 52 L390 252" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="402" y="80.5" font-size="13" fill="#4b5563" text-anchor="start">LISTEN</text>
+<text x="158" y="80.5" font-size="13" fill="#4b5563" text-anchor="end">connect() 호출</text>
+<path d="M390 104L381 108.5L381 99.5Z" fill="#6b7280"/>
+<path d="M170 104 L383 104" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="264.2" y="95" width="31.6" height="18" fill="#ffffff"/>
+<text x="280.0" y="108.5" font-size="13" fill="#4b5563" text-anchor="middle">SYN</text>
+<text x="158" y="108.5" font-size="13" fill="#4b5563" text-anchor="end">SYN-SENT</text>
+<path d="M170 146L179 141.5L179 150.5Z" fill="#6b7280"/>
+<path d="M390 146 L177 146" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="246.4" y="137" width="67.2" height="18" fill="#ffffff"/>
+<text x="280.0" y="150.5" font-size="13" fill="#4b5563" text-anchor="middle">SYN + ACK</text>
+<text x="402" y="150.5" font-size="13" fill="#4b5563" text-anchor="start">SYN-RECV</text>
+<path d="M390 188L381 192.5L381 183.5Z" fill="#6b7280"/>
+<path d="M170 188 L383 188" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="264.2" y="179" width="31.6" height="18" fill="#ffffff"/>
+<text x="280.0" y="192.5" font-size="13" fill="#4b5563" text-anchor="middle">ACK</text>
+<text x="158" y="192.5" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="end">ESTABLISHED</text>
+<text x="402" y="192.5" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="start">ESTABLISHED</text>
+<text x="402" y="232.5" font-size="13" fill="#4b5563" text-anchor="start">accept()로 꺼냄</text>
+<text x="158" y="232.5" font-size="13" fill="#4b5563" text-anchor="end">connect() 끝남</text>
+</svg>
