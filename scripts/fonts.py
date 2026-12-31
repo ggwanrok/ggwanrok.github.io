@@ -1,5 +1,6 @@
-"""글꼴마다 지금 쓰는 글자만 뽑아 먼저 받을 작은 파일을 만든다. 두 글꼴 모두 SIL OFL 1.1이다.
-제목은 LINE Seed KR Bold다. 본문은 Pretendard 1.3.9에서 자주 쓰는 한글 2,350자와 굵기 400~700만 남긴 것이다.
+"""글꼴마다 지금 쓰는 글자만 뽑아 먼저 받을 작은 파일을 만든다. 모두 SIL OFL 1.1이다.
+제목은 LINE Seed KR Bold다. 본문은 Pretendard 1.3.9에서 자주 쓰는 한글 2,350자와 굵기 400~700만, 코드는 D2Coding 1.4에서
+영문과 한글 2,350자만 남긴 것이다.
 여기 없는 글자가 새 글에 나오면 브라우저가 큰 파일을 받으므로, 글을 여러 편 더한 뒤에만 다시 돌리면 된다.
 
 uvx --with brotli --from fonttools python scripts/fonts.py
@@ -19,11 +20,13 @@ titles = common + '문관록 기술 블로그 목차 이전 글 다음 글' + ''
 # 본문 글꼴로 보이는 글자는 도식, 화면 틀, 스타일의 content에도 있다.
 parts = [*(root / 'content/posts/images').glob('*.svg'), *root.rglob('*.astro'), root / 'text-figures.mjs', root / 'styles/global.css']
 body = common + ''.join(posts) + ''.join(p.read_text() for p in parts)
+code = ''.join(block for post in posts for block in re.findall(r'```.*?```|`[^`\n]+`', post, re.S))
 
 css = '/* scripts/fonts.py가 만든 파일이다. 직접 고치지 않는다. */\n'
 for family, weight, full, used, text, features in [
     ('LINE Seed KR', '700', 'line-seed-kr-bold', 'line-seed-kr-used', titles, ['*']),
     ('Pretendard', '400 700', 'pretendard', 'pretendard-used', body, [*subset.Options().layout_features, 'tnum']),
+    ('D2Coding', '400', 'd2coding', 'd2coding-used', code, ['*']),
 ]:
     options = subset.Options(flavor='woff2', layout_features=features, name_IDs=['*'])
     font = subset.load_font(str(fonts / f'{full}.woff2'), options)

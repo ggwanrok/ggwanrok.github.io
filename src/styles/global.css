@@ -1,7 +1,4 @@
 @import './font.css';
-/* 코드 글꼴은 영문 13KB를 먼저 받고, 한글이 든 코드에서만 한글 파일을 더 받는다. */
-@font-face { font-family: 'D2Coding'; font-display: swap; src: url('https://cdn.jsdelivr.net/npm/@fontsource/d2coding@6.0.0/files/d2coding-latin-400-normal.woff2') format('woff2'); unicode-range: U+20-7E, U+A0-FF, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2190-2193; }
-@font-face { font-family: 'D2Coding'; font-display: swap; src: url('https://cdn.jsdelivr.net/npm/@fontsource/d2coding@6.0.0/files/d2coding-korean-400-normal.woff2') format('woff2'); unicode-range: U+3131-318E, U+AC00-D7A3; }
 
 :root {
   --fg: #111;
@@ -353,7 +350,8 @@ summary::after, .rail button::after { content: ''; display: inline-block; width:
 ::view-transition-group(*) { animation-duration: 0.52s; animation-timing-function: var(--glide); }
 ::view-transition-group(here) { z-index: 1; }
 ::view-transition-group(header) { z-index: 2; }
-::view-transition-old(header), ::view-transition-new(header) { animation-duration: 0.2s; }
+/* 머리글과 노선은 자리가 그대로라 점이 가는 동안 옛 모습이 비치지 않게 먼저 바꾼다. */
+::view-transition-old(header), ::view-transition-new(header), ::view-transition-old(track), ::view-transition-new(track) { animation-duration: 0.2s; }
 /* 떠나는 것은 빨리 비켜 주고, 점과 노선 이름이 자리를 잡을 즈음 새 글이 들어온다. */
 ::view-transition-old(root), ::view-transition-old(*):only-child { animation: 0.14s ease-in-out both leave; }
 ::view-transition-new(root), ::view-transition-new(*):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }

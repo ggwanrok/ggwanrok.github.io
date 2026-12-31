@@ -60,11 +60,14 @@ const later = () => {
 };
 
 // 떠날 때 덩어리마다 높이를 적어 두고, 화면 밖은 그 높이만큼 비워 둔다. 자리가 그대로라 뒤로 가기로 돌아와도 읽던 곳이 나온다.
-const heights = new Map<string, { width: number; list: number[] }>();
+// 댓글창은 늦게 뜨므로 그 높이도 적어 둔다.
+const heights = new Map<string, { width: number; list: number[]; comments: number }>();
+const comments = () => document.querySelector<HTMLElement>('.giscus');
 const hold = (keep: HTMLElement[] = []) => {
-  const { width, list } = heights.get(shown) ?? {};
+  const { width, list, comments: height } = heights.get(shown) ?? {};
   const all = blocks();
   if (width !== innerWidth || list?.length !== all.length) return;
+  if (height) comments()!.style.minHeight = `${height}px`;
   all.forEach((el, i) => {
     if (keep.includes(el)) return;
     el.classList.add('later');
@@ -74,7 +77,7 @@ const hold = (keep: HTMLElement[] = []) => {
 const leave = () => {
   if (document.querySelector('.later')) return;
   const all = blocks();
-  heights.set(shown, { width: innerWidth, list: all.map((el) => el.getBoundingClientRect().height) });
+  heights.set(shown, { width: innerWidth, list: all.map((el) => el.getBoundingClientRect().height), comments: comments()?.offsetHeight ?? 0 });
   hold(all.filter(seen));
 };
 
@@ -123,7 +126,7 @@ const enter = (type: string) => {
   const translate = { enter: '0 10px', next: '20px', prev: '-20px' }[type];
   if (!translate) return [];
   const parts = [...document.querySelectorAll('.sign h1, .sign time, .toc, .prose > :not(.later)')].filter(seen);
-  return parts.map((el, n) => el.animate([{ opacity: 0, translate }, {}], { duration: 320, delay: 120 + 18 * n, easing: 'ease-out', fill: 'backwards' }));
+  return parts.map((el, n) => el.animate([{ opacity: 0, translate }, {}], { duration: 340, delay: 70 + 18 * n, easing: 'ease-out', fill: 'backwards' }));
 };
 
 // 브라우저는 옮겨 가는 요소의 크기까지 매번 계산해, 글을 그리느라 바쁘면 움직임도 같이 멈춘다.
@@ -143,7 +146,17 @@ let shown = location.pathname;
 let clear = () => {};
 let moving: ViewTransition | undefined;
 
-// 움직이는 동안 Chrome은 누른 자리의 링크를 찾지 못한다. 그 자리에 다른 링크가 있으면 움직임을 끝내고 대신 누른다.
+// 날아가던 도중에 다른 역을 누르면, 점이 끝자리로 튀지 않고 떠 있던 자리에서 방향을 튼다.
+const turn = () => {
+  const here = document.querySelector<HTMLElement>('.here');
+  const dot = moving && getComputedStyle(document.documentElement, '::view-transition-group(here)');
+  if (!here || !dot?.transform.startsWith('matrix')) return;
+  const { e, f } = new DOMMatrix(dot.transform);
+  const { left, top, width, height } = here.getBoundingClientRect();
+  here.style.translate = `${e + parseFloat(dot.width) / 2 - left - width / 2}px ${f + parseFloat(dot.height) / 2 - top - height / 2}px`;
+};
+
+// 움직이는 동안 Chrome은 누른 자리의 링크를 찾지 못한다. 그 자리에 다른 링크가 있으면 대신 누른다.
 addEventListener('click', async (e) => {
   if (!moving || e.target !== document.documentElement || e.detail > 1 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const link = [...document.querySelectorAll<HTMLElement>('a, button')].find((el) => {
@@ -151,8 +164,11 @@ addEventListener('click', async (e) => {
     return r.left <= e.clientX && e.clientX <= r.right && r.top <= e.clientY && e.clientY <= r.bottom;
   });
   if (!link || link.ariaCurrent === 'page') return;
-  moving.skipTransition();
-  await moving.finished;
+  // 글로 가는 링크는 지금 움직임에서 다음 움직임으로 바로 이어진다. 노선 펼치기는 움직임이 끝나야 자리를 잴 수 있다.
+  if (link.matches('button')) {
+    moving.skipTransition();
+    await moving.finished;
+  }
   link.click();
 });
 
@@ -191,6 +207,7 @@ navigation?.addEventListener('navigate', (e) => {
       };
       if (!animate) return change();
       clear();
+      turn();
       leave();
       clear = ride(pathname);
       const transition = document.startViewTransition(() => {

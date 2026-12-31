@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import headingFont from '../styles/fonts/line-seed-kr-used.woff2?url';
 import bodyFont from '../styles/fonts/pretendard-used.woff2?url';
+import codeFont from '../styles/fonts/d2coding-used.woff2?url';
 // ink: 노선 색을 정하는 class (global.css)
 const { title, description, type = 'website', ink } = Astro.props;
 const fullTitle = title ? `${title} | 문관록 기술 블로그` : '문관록 기술 블로그';
@@ -25,7 +26,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
     {/* 글꼴이 화면 전환 도중에 바뀌면 글 전체를 다시 놓느라 움직임이 끊긴다. 그래서 먼저 받는다. */}
     <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="preload" href={codeFont} as="font" type="font/woff2" crossorigin />
     <!-- 배포 뒤 처음 옮겨 갈 때처럼 문서를 새로 열 때도 전환 효과를 쓴다. 브라우저가 스타일 파일을 받기 전에 정하므로 여기에 적는다.
          노선이 이어지려면 노선이 있는 곳까지는 읽은 뒤에 그려야 한다. -->
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
@@ -35,7 +36,7 @@ const url = new URL(Astro.url.pathname, Astro.site);
       const { type } = performance.getEntriesByType('navigation')[0];
       if (type === 'navigate' && !document.referrer.startsWith(location.origin)) document.documentElement.classList.add('first');
     </script>
-    <script src="../router.ts"></script>
+    <script src="../app.ts"></script>
   </head>
   <body class={ink}>
     <a class="skip" href="#main">본문으로 가기</a>
