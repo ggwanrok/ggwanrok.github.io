@@ -3,6 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { posts, inSeries, formatDate, shortTitle } from '../../posts';
 import { series } from '../../series';
+import { giscus } from '../../giscus';
 
 export const getStaticPaths = () => posts.map((post) => ({ params: { id: post.id }, props: { post } }));
 
@@ -57,6 +58,23 @@ const from = Math.max(0, Math.min(at - 2, stops.length - shown));
       </ol>
     </nav>
   )}
+  {giscus.categoryId && (
+    <section
+      class="giscus"
+      id="comments"
+      aria-label="댓글과 반응"
+      data-repo={giscus.repo}
+      data-repo-id={giscus.repoId}
+      data-category={giscus.category}
+      data-category-id={giscus.categoryId}
+      data-mapping="pathname"
+      data-strict="1"
+      data-reactions-enabled="1"
+      data-input-position="top"
+      data-theme="light"
+      data-lang="ko"
+    />
+  )}
 </Base>
 
 <script>
@@ -77,6 +95,22 @@ const from = Math.max(0, Math.min(at - 2, stops.length - shown));
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
       document.querySelectorAll('.prose > :is(.diagram, .flow, .map, .tree, :has(> img)), .around').forEach((el) => meet.observe(el));
     signal.addEventListener('abort', () => meet.disconnect());
+
+    // 댓글창은 글 끝에 가까워졌을 때 받는다. 글을 옮겨 갈 때마다 새로 실행해야 그 글의 댓글이 나온다.
+    const comments = document.querySelector<HTMLElement>('.giscus');
+    if (comments) {
+      const near = new IntersectionObserver(([{ isIntersecting }]) => {
+        if (!isIntersecting) return;
+        near.disconnect();
+        const script = document.createElement('script');
+        script.src = 'https://giscus.app/client.js';
+        script.crossOrigin = 'anonymous';
+        Object.assign(script.dataset, { ...comments.dataset });
+        comments.after(script);
+      }, { rootMargin: '0px 0px 600px' });
+      near.observe(comments);
+      signal.addEventListener('abort', () => near.disconnect());
+    }
 
     // 지금 읽는 절을 목차에서 표시한다.
     const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc nav a')];

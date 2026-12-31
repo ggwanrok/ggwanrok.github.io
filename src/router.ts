@@ -21,9 +21,11 @@ export const load = (path: string) => {
   }
   return pages.get(path)!;
 };
+// rss.xml 같은 파일은 글이 아니므로 브라우저에 맡긴다.
+const isFile = (path: string) => /\.\w+$/.test(path);
 const ahead = (e: Event) => {
   const link = (e.target as Element).closest?.('a');
-  if (navigation && link?.origin === location.origin && link.pathname !== location.pathname) load(link.pathname);
+  if (navigation && link?.origin === location.origin && link.pathname !== location.pathname && !isFile(link.pathname)) load(link.pathname);
 };
 for (const type of ['pointerover', 'pointerdown', 'focusin']) addEventListener(type, ahead, { passive: true });
 
@@ -144,7 +146,7 @@ navigation?.addEventListener('navigate', (e) => {
     if (!e.destination.sameDocument) e.intercept({ async handler() {} });
     return;
   }
-  if (stale) return;
+  if (stale || isFile(pathname)) return;
   e.intercept({
     scroll: 'manual',
     async handler() {

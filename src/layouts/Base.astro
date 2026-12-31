@@ -20,6 +20,8 @@ const url = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:description" content={description} />
     <meta property="og:url" content={url} />
     <meta property="og:site_name" content="문관록 기술 블로그" />
+    <link rel="alternate" type="application/rss+xml" title="문관록 기술 블로그" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
     {/* 탭에 글자만 보이게 하는 투명 그림이다. 없애면 브라우저가 기본 아이콘을 띄운다. */}
     <link rel="icon" href="/favicon.png" type="image/png" />
     {/* 글꼴이 화면 전환 도중에 바뀌면 글 전체를 다시 놓느라 움직임이 끊긴다. 그래서 먼저 받는다. */}
@@ -52,6 +54,6 @@ const url = new URL(Astro.url.pathname, Astro.site);
     </header>
     <slot name="band" />
     <main id="main" class="wrap"><slot /></main>
-    <footer class="site-footer"><div class="wrap">문관록, 백엔드와 인프라 개발자</div></footer>
+    <footer class="site-footer"><div class="wrap">문관록, 백엔드와 인프라 개발자<a href="/rss.xml"><span class="pull">RSS 구독</span></a></div></footer>
   </body>
 </html>
