@@ -129,9 +129,10 @@ a:is(:hover, :focus-visible) .pull, a.pull:is(:hover, :focus-visible) { backgrou
 /* 블로그에 처음 들어왔을 때 한 번만, 노선이 첫 역부터 그어지며 역에 불이 들어온다. */
 .first .rail li::before { animation: draw 36ms linear calc(var(--i) * 36ms + 0.1s) backwards; }
 .first .rail li i { animation: light 0.4s var(--ease) calc(var(--i) * 36ms + 0.1s) backwards; }
-/* 검색으로 글에 바로 들어왔을 때도 노선이 한 번 그어진다. clip-path로 자르면 그동안 역이 눌리지 않아, 흰 덮개를 걷어 낸다. */
-.first .track { position: relative; }
-.first .track::after { content: ''; position: absolute; inset: 0 calc(var(--pad) * -1); background: #fff; pointer-events: none; transform: scaleX(0); transform-origin: right; animation: uncover 0.8s var(--ease) 0.1s backwards; }
+/* 검색으로 글에 바로 들어왔을 때와 홈에서 글을 열 때는 노선이 한 번 그어진다. clip-path로 자르면 그동안 역이 눌리지 않아, 흰 덮개를 걷어 낸다. */
+:is(.first .track, .track.draw) { position: relative; }
+:is(.first .track, .track.draw)::after { content: ''; position: absolute; inset: 0 calc(var(--pad) * -1); background: #fff; pointer-events: none; transform: scaleX(0); transform-origin: right; animation: uncover 0.8s var(--ease) 0.1s backwards; }
+.track.draw::after { animation: uncover 0.5s var(--glide) backwards; }
 @keyframes uncover { from { transform: none; } }
 @keyframes light { from { box-shadow: inset 0 0 0 var(--ring) var(--line); } }
 
@@ -144,6 +145,8 @@ a:is(:hover, :focus-visible) .pull, a.pull:is(:hover, :focus-visible) { backgrou
 .track .stops { grid-template-columns: repeat(var(--n), minmax(0, 1fr)) var(--dot); }
 .track a { height: 40px; }
 .track .here { box-shadow: inset 0 0 0 calc(var(--dot) / 2) var(--fg) !important; transform: scale(1.35); }
+/* 점이 떠나고 앉는 순간에는 색이 서서히 바뀌지 않고 바로 바뀌어야 깜빡이지 않는다. */
+.track :is(.here, .vacant) { transition: none; }
 :is(.track, .rail:not(.open)) li span { position: absolute; left: 0; top: 34px; z-index: 1; padding-right: 8px; background: #fff; font: 600 15px/1.6 var(--sans); letter-spacing: 0; white-space: nowrap; opacity: 0; transform: translateY(-4px); pointer-events: none; transition: opacity 0.1s, transform 0.25s var(--ease); }
 :is(.track, .rail:not(.open)) .flip span { left: auto; right: calc(100% - var(--dot)); }
 :is(.track, .rail:not(.open)) li a:not([aria-current]):is(:hover, :focus-visible) span { opacity: 1; transform: none; transition-duration: 0.25s; }
@@ -340,42 +343,11 @@ summary::after, .rail button::after { content: ''; display: inline-block; width:
   .around b { font-size: 17px; }
 }
 
-/* 화면 전환. 머리글은 그대로 있고, 고른 역의 점이 지금 역 자리로 옮겨 가며, 노선 이름도 제자리로 이어진다.
-   이름을 붙이고 떼는 일은 router.ts가 한다. */
-.site-header { view-transition-name: header; }
-.track { view-transition-name: track; }
-.track .here { view-transition-name: here; }
-.line-name .pull { view-transition-name: var(--vt); view-transition-class: name; }
-::view-transition { pointer-events: none; }
-::view-transition-group(*) { animation-duration: 0.52s; animation-timing-function: var(--glide); }
-::view-transition-group(here) { z-index: 1; }
-::view-transition-group(header) { z-index: 2; }
-/* 머리글과 노선은 자리가 그대로라 점이 가는 동안 옛 모습이 비치지 않게 먼저 바꾼다. */
-::view-transition-old(header), ::view-transition-new(header), ::view-transition-old(track), ::view-transition-new(track) { animation-duration: 0.2s; }
-/* 떠나는 것은 빨리 비켜 주고, 점과 노선 이름이 자리를 잡을 즈음 새 글이 들어온다. */
-::view-transition-old(root), ::view-transition-old(*):only-child { animation: 0.14s ease-in-out both leave; }
-::view-transition-new(root), ::view-transition-new(*):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
-/* 노선 이름은 두 글자가 겹쳐 보이지 않게 새 글자만 자리를 옮긴다. */
-::view-transition-old(*.name) { animation: none; opacity: 0; }
-::view-transition-new(*.name) { animation: none; }
-::view-transition-old(*.name):only-child { animation: 0.14s ease-in-out both leave; opacity: 1; }
-::view-transition-new(*.name):only-child { animation: 0.5s var(--ease) 0.14s both arrive; }
+/* 화면 전환. 고른 역의 점이 지금 역 자리로 옮겨 가고, 노선 이름도 제자리로 이어진다. 움직임은 motion.ts에 있다. */
+.dot { position: fixed; left: 0; top: 0; z-index: 1; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 5px var(--ink); transform-origin: 0 0; pointer-events: none; }
+.dot b { position: absolute; inset: 0; border-radius: 50%; background: var(--fg); }
 /* 새 글에서 화면 밖에 있는 본문이다. 움직임이 끝나면 router.ts가 이 class를 뗀다. */
 .later { content-visibility: hidden; contain-intrinsic-size: auto 160px; animation: none !important; }
-/* 노선은 새로 나타날 때 첫 역부터 그어진다. 떠나는 목록 위에 겹쳐 그려지지 않게 목록이 거의 비킨 뒤에 시작한다. */
-::view-transition-new(track):only-child { animation: 0.4s var(--glide) 0.08s both unroll; }
-@keyframes leave { to { opacity: 0; translate: var(--out, 0); } }
-@keyframes arrive { from { opacity: 0; translate: var(--in, 0); } }
-/* 끝 모양까지 적어야 이어서 그어진다. 비워 두면 중간에 한꺼번에 나타난다. */
-@keyframes unroll { from { clip-path: inset(-40px 100% -40px -40px); } to { clip-path: inset(-40px); } }
-/* 새 글은 바탕만 바로 깔고, 제목과 문단은 router.ts가 하나씩 차례로 들여보낸다. */
-html:active-view-transition-type(enter, next, prev)::view-transition-new(root) { animation: 0.14s ease-in-out both arrive; }
-/* 글로 들어가면 목록이 위로 비켜 주고, 목록으로 돌아가면 위에서 내려온다. */
-html:active-view-transition-type(enter) { --out: 0 -16px; }
-html:active-view-transition-type(back) { --out: 0 16px; --in: 0 -28px; }
-/* 같은 노선에서 다음 글로 가면 본문도 노선이 가는 쪽으로 비켜 준다. */
-html:active-view-transition-type(next) { --out: -20px; }
-html:active-view-transition-type(prev) { --out: 20px; }
 
 /* 읽어 내려가다 만나면 그림은 떠오르고, 글 끝의 노선은 왼쪽부터 그어진다. 만나기 전에는 [id].astro가 wait를 붙여 둔다.
    스크롤 위치에 맞춰 움직이면 스크롤하는 내내 프레임이 빠지므로, 만났을 때 한 번만 움직인다. */

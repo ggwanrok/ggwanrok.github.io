@@ -12,7 +12,6 @@ const { Content, headings } = await render(post);
 // 큰 제목이 거의 없는 글은 작은 제목까지 목차에 넣는다.
 const h2 = headings.filter((h) => h.depth === 2);
 const toc = h2.length > 2 ? h2 : headings.filter((h) => h.depth <= 3);
-const line = Object.keys(series).indexOf(post.data.series) + 1;
 const stops = inSeries(post.data.series);
 const last = stops.length - 1;
 const at = stops.findIndex((p) => p.id === post.id);
@@ -24,7 +23,7 @@ const from = Math.max(0, Math.min(at - 2, stops.length - shown));
 ---
 <Base title={post.data.title} description={post.data.description} type="article" ink={post.data.series}>
   <header class="sign" id="route" slot="band">
-    <a class="line-name" style={`--vt: line-${line}`} href={`/#${post.data.series}`}><span class="pull">{series[post.data.series].name}</span></a>
+    <a class="line-name" href={`/#${post.data.series}`}><span class="pull">{series[post.data.series].name}</span></a>
     <h1>{post.data.title}</h1>
     <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
     {last > 0 && (
