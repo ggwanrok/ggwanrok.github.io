@@ -120,7 +120,7 @@ initContainers:
     command: ["sh", "-c", "alembic upgrade head && python -m app.catalog.load"]
 ```
 
-`alembic upgrade head`로 테이블을 만든 뒤 `app.catalog.load`로 기준 데이터를 넣는다. 기준 데이터는 이미 있으면 새 값으로 바꾸므로 여러 번 실행해도 중복되지 않는다.
+`alembic upgrade head`로 테이블을 만든 뒤 `app.catalog.load`로 기준 데이터를 넣는다. 기준 데이터는 이미 있으면 새로 추가하지 않으므로 여러 번 실행해도 중복되지 않는다.
 
 ### 모든 컨테이너의 이미지 바꾸기
 
