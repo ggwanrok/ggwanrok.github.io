@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 346" width="540" height="346" role="img" aria-label="AI 서버의 주소가 있으면 HTTP로 실행을 요청하고 결과를 보고받으며, 주소가 mock이면 저장한 응답을 읽고, 두 경로가 모두 handle_event에서 결과 검사, 저장, 알림을 처리하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="170" y="2" width="200" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="270.0" y="27.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">dispatch_job</text>
+<text x="270.0" y="45.8" font-size="13" fill="#3f5a9e" text-anchor="middle">요청 본문을 만듦</text>
+<path d="M112 146L107.5 137L116.5 137Z" fill="#6b7280"/>
+<path d="M270 62 L270 84 L112 84 L112 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="67" y="106" width="90" height="18" fill="#ffffff"/>
+<text x="112" y="119.5" font-size="13" fill="#4b5563" text-anchor="middle">주소가 있을 때</text>
+<rect x="2" y="146" width="220" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="112.0" y="171.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">AI 서버</text>
+<text x="112.0" y="189.8" font-size="13" fill="#4b5563" text-anchor="middle">작업 실행</text>
+<path d="M270 284L265.5 275L274.5 275Z" fill="#6b7280"/>
+<path d="M112 206 L112 262 L270 262 L270 277" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="80.9" y="225" width="62.2" height="18" fill="#ffffff"/>
+<text x="112" y="238.5" font-size="13" fill="#4b5563" text-anchor="middle">결과 보고</text>
+<path d="M428 146L423.5 137L432.5 137Z" fill="#6b7280"/>
+<path d="M270 62 L270 84 L428 84 L428 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="394.7" y="106" width="66.6" height="18" fill="#ffffff"/>
+<text x="428" y="119.5" font-size="13" fill="#4b5563" text-anchor="middle">mock일 때</text>
+<rect x="318" y="146" width="220" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="428.0" y="171.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">목 실행기</text>
+<text x="428.0" y="189.8" font-size="13" fill="#4b5563" text-anchor="middle">저장한 응답 읽기</text>
+<path d="M270 284L265.5 275L274.5 275Z" fill="#6b7280"/>
+<path d="M428 206 L428 262 L270 262 L270 277" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="396.9" y="225" width="62.2" height="18" fill="#ffffff"/>
+<text x="428" y="238.5" font-size="13" fill="#4b5563" text-anchor="middle">직접 호출</text>
+<rect x="120" y="284" width="300" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="270.0" y="309.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">handle_event</text>
+<text x="270.0" y="327.8" font-size="13" fill="#3f5a9e" text-anchor="middle">결과 검사, 저장, 알림</text>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 234" width="540" height="234" role="img" aria-label="S3 파일을 먼저 삭제하고 커밋에 실패하면 파일 없는 행이 남고, 행을 먼저 삭제하고 S3 삭제에 실패하면 찾을 수 없는 파일이 남는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="16" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">S3 파일을 먼저 삭제</text>
+<rect x="2" y="34" width="150" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="77.0" y="69.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">S3 파일 삭제</text>
+<path d="M188 64L179 68.5L179 59.5Z" fill="#6b7280"/>
+<path d="M152 64 L181 64" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="188" y="34" width="150" height="60" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="263.0" y="69.2" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">커밋 실패</text>
+<path d="M374 64L365 68.5L365 59.5Z" fill="#6b7280"/>
+<path d="M338 64 L367 64" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="374" y="34" width="164" height="60" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="456.0" y="59.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">행만 남음</text>
+<text x="456.0" y="77.8" font-size="13" fill="#4b5563" text-anchor="middle">원본을 열 수 없음</text>
+<text x="2" y="152" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">데이터베이스에서 먼저 삭제</text>
+<rect x="2" y="170" width="150" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="77.0" y="205.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">행 삭제, 커밋</text>
+<path d="M188 200L179 204.5L179 195.5Z" fill="#6b7280"/>
+<path d="M152 200 L181 200" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="188" y="170" width="150" height="60" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="263.0" y="205.2" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">S3 삭제 실패</text>
+<path d="M374 200L365 204.5L365 195.5Z" fill="#6b7280"/>
+<path d="M338 200 L367 200" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="374" y="170" width="164" height="60" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="456.0" y="195.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">파일만 남음</text>
+<text x="456.0" y="213.8" font-size="13" fill="#4b5563" text-anchor="middle">경로를 알 수 없음</text>
+</svg>

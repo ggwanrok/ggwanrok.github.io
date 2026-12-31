@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 314" width="540" height="314" role="img" aria-label="초안을 삭제하는 트랜잭션에서 행을 삭제하고 file_deletions에 파일 경로를 기록하면, 1분마다 실행되는 정리 작업이 경로를 꺼내 S3 파일을 삭제하고 커밋하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="72" width="116" height="60" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="60.0" y="97.9" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">삭제 API</text>
+<text x="60.0" y="115.8" font-size="13" fill="#ffffff" text-anchor="middle">204 응답</text>
+<rect x="166" y="2" width="372" height="152" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="182" y="27" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">트랜잭션</text>
+<rect x="182" y="40" width="340" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="352.0" y="66.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">초안 행 삭제</text>
+<rect x="182" y="96" width="340" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="352.0" y="122.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">file_deletions에 경로 기록</text>
+<path d="M166 102L157 106.5L157 97.5Z" fill="#6b7280"/>
+<path d="M118 102 L159 102" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="182" y="252" width="150" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="257.0" y="277.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">정리 작업</text>
+<text x="257.0" y="295.8" font-size="13" fill="#3f5a9e" text-anchor="middle">1분마다 실행</text>
+<path d="M257 138L261.5 147L252.5 147Z" fill="#6b7280"/>
+<path d="M257 252 L257 145" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="219.8" y="187" width="74.4" height="18" fill="#ffffff"/>
+<text x="257" y="200.5" font-size="13" fill="#4b5563" text-anchor="middle">경로 꺼내기</text>
+<path d="M412 282L403 286.5L403 277.5Z" fill="#6b7280"/>
+<path d="M332 282 L405 282" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="354.8" y="273" width="34.4" height="18" fill="#ffffff"/>
+<text x="372" y="286.5" font-size="13" fill="#4b5563" text-anchor="middle">삭제</text>
+<rect x="412" y="252" width="126" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="475.0" y="277.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">S3</text>
+<text x="475.0" y="295.8" font-size="13" fill="#4b5563" text-anchor="middle">파일</text>
+</svg>

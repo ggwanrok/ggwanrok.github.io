@@ -23,6 +23,7 @@ export const series = {
   'spring-boot': { area: 'Dev', name: '스프링부트 실행 과정' },
   java: { area: 'Dev', name: 'Java' },
   realtime: { area: 'Dev', name: '[ArchiPedia] 실시간 알림' },
+  backend: { area: 'Dev', name: '[ArchiPedia] 백엔드 설계' },
   database: {
     area: 'CS',
     name: '관계형 데이터베이스',

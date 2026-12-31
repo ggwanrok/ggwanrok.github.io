@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 292" width="540" height="292" role="img" aria-label="조회한 뒤 생성하면 두 요청이 모두 작업이 없다고 판단해 작업이 두 개 생기고, 유일 인덱스를 사용하면 두 번째 INSERT가 거절되는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="16" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">조회한 뒤 생성</text>
+<rect x="2" y="30" width="96" height="42" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="50.0" y="56.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">요청 A</text>
+<path d="M122 51L113 55.5L113 46.5Z" fill="#6b7280"/>
+<path d="M98 51 L115 51" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="122" y="30" width="122" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="183" y="56" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">조회: 없음</text>
+<path d="M268 51L259 55.5L259 46.5Z" fill="#6b7280"/>
+<path d="M244 51 L261 51" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="268" y="30" width="122" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="329" y="56" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">INSERT 성공</text>
+<path d="M422 78L413 82.5L413 73.5Z" fill="#6b7280"/>
+<path d="M390 51 L406 51 L406 78 L415 78" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="2" y="84" width="96" height="42" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="50.0" y="110.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">요청 B</text>
+<path d="M122 105L113 109.5L113 100.5Z" fill="#6b7280"/>
+<path d="M98 105 L115 105" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="122" y="84" width="122" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="183" y="110" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">조회: 없음</text>
+<path d="M268 105L259 109.5L259 100.5Z" fill="#6b7280"/>
+<path d="M244 105 L261 105" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="268" y="84" width="122" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="329" y="110" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">INSERT 성공</text>
+<path d="M390 105 L406 105 L406 78 L422 78" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="422" y="48" width="116" height="60" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="480.0" y="73.9" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">작업 2개</text>
+<text x="480.0" y="91.8" font-size="13" fill="#b5473e" text-anchor="middle">중복 실행</text>
+<text x="2" y="180" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">유일 인덱스</text>
+<rect x="2" y="194" width="96" height="42" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="50.0" y="220.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">요청 A</text>
+<path d="M122 215L113 219.5L113 210.5Z" fill="#6b7280"/>
+<path d="M98 215 L115 215" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="122" y="194" width="122" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="183" y="220" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">INSERT 성공</text>
+<path d="M268 215L259 219.5L259 210.5Z" fill="#6b7280"/>
+<path d="M244 215 L261 215" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="268" y="194" width="122" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="329" y="220" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">커밋</text>
+<path d="M422 242L413 246.5L413 237.5Z" fill="#6b7280"/>
+<path d="M390 215 L406 215 L406 242 L415 242" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="2" y="248" width="96" height="42" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="50.0" y="274.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">요청 B</text>
+<path d="M122 269L113 273.5L113 264.5Z" fill="#6b7280"/>
+<path d="M98 269 L115 269" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="122" y="248" width="122" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="183" y="274" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">INSERT 대기</text>
+<path d="M268 269L259 273.5L259 264.5Z" fill="#6b7280"/>
+<path d="M244 269 L261 269" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="268" y="248" width="122" height="42" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="329" y="274" font-size="14" font-weight="600" fill="#b5473e" text-anchor="middle">INSERT 실패</text>
+<path d="M390 269 L406 269 L406 242 L422 242" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="422" y="212" width="116" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="480.0" y="237.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">작업 1개</text>
+<text x="480.0" y="255.8" font-size="13" fill="#3f5a9e" text-anchor="middle">B는 409</text>
+</svg>

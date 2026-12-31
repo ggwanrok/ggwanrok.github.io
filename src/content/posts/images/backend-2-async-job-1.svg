@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 452" width="556" height="452" role="img" aria-label="브라우저가 초안 생성을 요청하면 API 서버가 작업을 저장하고 202로 응답한 뒤 AI 서버에 실행을 요청하고, AI 서버가 진행 상황과 결과를 API 서버에 보고하면 브라우저에 알림을 보내는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="130" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="67.0" y="29.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">브라우저</text>
+<rect x="213" y="2" width="130" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="278.0" y="29.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">API 서버</text>
+<rect x="424" y="2" width="130" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="489.0" y="29.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">AI 서버</text>
+<path d="M67 46 L67 450" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M278 46 L278 450" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M489 46 L489 450" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M278 78L269 82.5L269 73.5Z" fill="#6b7280"/>
+<path d="M67 78 L271 78" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="127.5" y="69" width="90" height="18" fill="#ffffff"/>
+<text x="172.5" y="82.5" font-size="13" fill="#4b5563" text-anchor="middle">초안 생성 요청</text>
+<rect x="222" y="96" width="112" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="278" y="118" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">작업 저장</text>
+<path d="M67 156L76 151.5L76 160.5Z" fill="#6b7280"/>
+<path d="M278 156 L74 156" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="126.2" y="147" width="92.6" height="18" fill="#ffffff"/>
+<text x="172.5" y="160.5" font-size="13" fill="#4b5563" text-anchor="middle">202 Accepted</text>
+<path d="M489 196L480 200.5L480 191.5Z" fill="#6b7280"/>
+<path d="M278 196 L482 196" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="333.6" y="187" width="99.8" height="18" fill="#ffffff"/>
+<text x="383.5" y="200.5" font-size="13" fill="#4b5563" text-anchor="middle">POST /v1/runs</text>
+<path d="M278 236L287 231.5L287 240.5Z" fill="#6b7280"/>
+<path d="M489 236 L285 236" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="337.2" y="227" width="92.6" height="18" fill="#ffffff"/>
+<text x="383.5" y="240.5" font-size="13" fill="#4b5563" text-anchor="middle">202 Accepted</text>
+<rect x="433" y="254" width="112" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="489" y="276" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">작업 실행</text>
+<path d="M278 314L287 309.5L287 318.5Z" fill="#6b7280"/>
+<path d="M489 314 L285 314" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="338.5" y="305" width="90" height="18" fill="#ffffff"/>
+<text x="383.5" y="318.5" font-size="13" fill="#4b5563" text-anchor="middle">진행 상황 보고</text>
+<path d="M278 354L287 349.5L287 358.5Z" fill="#6b7280"/>
+<path d="M489 354 L285 354" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="352.4" y="345" width="62.2" height="18" fill="#ffffff"/>
+<text x="383.5" y="358.5" font-size="13" fill="#4b5563" text-anchor="middle">결과 보고</text>
+<rect x="222" y="372" width="112" height="34" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="278" y="394" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">결과 저장</text>
+<path d="M67 430L76 425.5L76 434.5Z" fill="#6b7280"/>
+<path d="M278 430 L74 430" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="121.7" y="421" width="101.6" height="18" fill="#ffffff"/>
+<text x="172.5" y="434.5" font-size="13" fill="#4b5563" text-anchor="middle">완료 알림 (SSE)</text>
+</svg>

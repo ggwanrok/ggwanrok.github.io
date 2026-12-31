@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 300" width="540" height="300" role="img" aria-label="API 서버가 작업을 저장한 뒤 AI 서버에 요청하기 전에 종료되면 작업이 queued로 남고, 정리 작업이 5분 뒤 다시 요청하는 과정" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="150" height="60" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="77.0" y="27.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">API 서버</text>
+<text x="77.0" y="45.8" font-size="13" fill="#4b5563" text-anchor="middle">저장 후 종료</text>
+<rect x="195" y="120" width="150" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="270.0" y="145.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">작업 테이블</text>
+<text x="270.0" y="163.8" font-size="13" fill="#4b5563" text-anchor="middle">queued</text>
+<rect x="388" y="2" width="150" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="463.0" y="27.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">AI 서버</text>
+<text x="463.0" y="45.8" font-size="13" fill="#4b5563" text-anchor="middle">작업을 모름</text>
+<path d="M388 32L379 36.5L379 27.5Z" fill="#b5473e"/>
+<path d="M152 32 L381 32" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="226.7" y="23" width="86.6" height="18" fill="#ffffff"/>
+<text x="270" y="36.5" font-size="13" fill="#b5473e" text-anchor="middle">요청하지 못함</text>
+<path d="M195 150L186 154.5L186 145.5Z" fill="#6b7280"/>
+<path d="M77 62 L77 150 L188 150" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="59.8" y="97" width="34.4" height="18" fill="#ffffff"/>
+<text x="77" y="110.5" font-size="13" fill="#4b5563" text-anchor="middle">커밋</text>
+<rect x="195" y="238" width="150" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="270.0" y="263.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">정리 작업</text>
+<text x="270.0" y="281.8" font-size="13" fill="#3f5a9e" text-anchor="middle">1분마다 실행</text>
+<path d="M270 180L274.5 189L265.5 189Z" fill="#6b7280"/>
+<path d="M270 238 L270 187" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="213.6" y="200" width="112.8" height="18" fill="#ffffff"/>
+<text x="270" y="213.5" font-size="13" fill="#4b5563" text-anchor="middle">5분 넘은 작업 조회</text>
+<path d="M463 62L467.5 71L458.5 71Z" fill="#6b7280"/>
+<path d="M345 268 L463 268 L463 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="431.9" y="156" width="62.2" height="18" fill="#ffffff"/>
+<text x="463" y="169.5" font-size="13" fill="#4b5563" text-anchor="middle">다시 요청</text>
+</svg>

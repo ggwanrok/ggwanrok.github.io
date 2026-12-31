@@ -1,0 +1,232 @@
+---
+title: "데이터베이스와 S3의 파일 함께 삭제하기"
+date: 2026-12-31T18:04:00+09:00
+series: backend
+description: "데이터베이스의 행을 삭제할 때 S3 파일이 남지 않도록 삭제할 파일을 같은 트랜잭션에 기록하고 성공할 때까지 다시 시도하는 방법."
+---
+
+아키피디아에서 초안을 삭제하면 두 곳에서 지워야 한다. 초안의 정보는 데이터베이스에, 사용자가 올린 제안요청서는 S3에 있다. 제안요청서에는 고객의 정보가 들어 있어 원본이 남으면 안 되지만, 데이터베이스의 트랜잭션은 S3에 적용되지 않아 한쪽만 삭제될 수 있다.
+
+이 글에서는 삭제 순서에 따라 생기는 문제를 살펴보고, 삭제할 파일을 초안과 같은 트랜잭션에 기록해 S3에서 삭제될 때까지 다시 시도하는 방법을 구현한다. 초안을 만들지 않고 남은 업로드를 정리하는 방법도 다룬다.
+
+## 삭제 순서에 따른 문제
+
+한쪽을 삭제한 뒤 다른 쪽에서 실패하면 하나만 남는다.
+
+![S3 파일을 먼저 삭제하고 커밋에 실패하면 파일 없는 행이 남고, 행을 먼저 삭제하고 S3 삭제에 실패하면 찾을 수 없는 파일이 남는 비교](./images/backend-4-file-deletion-1.svg)
+
+S3 파일을 먼저 삭제하면 커밋에 실패했을 때 되돌릴 수 없다. 화면에는 초안이 그대로 보이지만 원본을 열면 오류가 난다.
+
+데이터베이스에서 먼저 삭제하면 사용자가 보는 화면에는 문제가 없다. 하지만 S3 요청이 실패하거나 그 사이에 서버가 종료되면 파일이 남는다. 파일의 위치를 알려 주던 행이 사라졌으므로 어떤 파일을 지워야 하는지도 알 수 없다.
+
+| 방법 | 실패했을 때 |
+| --- | --- |
+| S3 파일을 먼저 삭제 | 초안은 남고 원본은 열 수 없음 |
+| 커밋한 뒤 S3 파일 삭제 | 파일이 남고, 다시 삭제할 기록이 없음 |
+| S3의 파일 목록과 데이터베이스를 비교해 삭제 | 다음 비교에서 삭제되지만 매번 전체 파일을 조회해야 함 |
+| 삭제할 파일을 데이터베이스에 기록 | 기록이 남아 있어 다시 삭제할 수 있음 |
+
+여기서는 마지막 방법을 사용한다. [작업을 다시 보내는 방법](/posts/backend-3-job-recovery/)과 같이, 해야 할 일을 트랜잭션 안에 기록하고 나중에 실행하는 구조다.
+
+## 전체 흐름
+
+파일을 삭제하겠다고 기록하는 일과 S3에서 삭제하는 일을 나눈다.
+
+![초안을 삭제하는 트랜잭션에서 행을 삭제하고 file_deletions에 파일 경로를 기록하면, 1분마다 실행되는 정리 작업이 경로를 꺼내 S3 파일을 삭제하고 커밋하는 구조](./images/backend-4-file-deletion-2.svg)
+
+1. 초안을 삭제할 때 S3 파일의 경로를 `file_deletions` 테이블에 함께 저장한다.
+2. 1분마다 실행되는 정리 작업이 기록된 경로를 읽어 S3 파일을 삭제한다.
+3. S3 삭제에 성공하면 기록을 지우고, 실패하면 남겨 두었다가 다음에 다시 시도한다.
+
+초안과 기록은 한 트랜잭션에 저장되므로, 초안이 삭제되었다면 삭제할 파일의 기록도 반드시 있다.
+
+## 삭제할 파일 기록하기
+
+### 테이블
+
+삭제할 파일의 경로만 저장하면 되므로 경로를 기본 키로 사용한다.
+
+```python
+class FileDeletion(Base):
+    __tablename__ = "file_deletions"
+
+    key: Mapped[str] = mapped_column(primary_key=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+```
+
+### 삭제 API
+
+경로를 기록하는 함수는 커밋하지 않는다. 호출하는 쪽의 트랜잭션에 포함되어야 하기 때문이다.
+
+```python
+async def delete_files_later(session: AsyncSession, keys: list[str]) -> None:
+    rows = [{"key": key} for key in keys]
+    await session.execute(insert(FileDeletion).values(rows).on_conflict_do_nothing())
+
+
+@router.delete("/v1/generations/{generation_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_generation(generation_id: UUID, user: CurrentUserDep, session: SessionDep) -> None:
+    generation = await session.get(Generation, generation_id)
+    if generation is None or generation.owner_id != user.id:
+        raise HTTPException(404)
+    await session.delete(generation)
+    await delete_files_later(session, [f"generations/{generation_id}/rfp"])
+    await session.commit()
+```
+
+`insert`는 SQLAlchemy의 PostgreSQL용 함수(`sqlalchemy.dialects.postgresql.insert`)다. `on_conflict_do_nothing`을 붙이면 이미 기록된 경로가 있어도 오류 없이 넘어간다.
+
+사용자는 S3 삭제를 기다리지 않고 응답을 받는다. S3에 문제가 있어도 초안은 바로 목록에서 사라지고, 파일은 나중에 삭제된다.
+
+## 파일 삭제하기
+
+### 기록을 꺼내 삭제하기
+
+정리 작업은 기록을 삭제하고, S3 파일을 삭제한 뒤 커밋한다.
+
+```python
+BATCH_SIZE = 1000
+
+
+async def sweep_file_deletions(state) -> None:
+    async with state.sessionmaker() as session:
+        batch = select(FileDeletion.key).limit(BATCH_SIZE)
+        result = await session.scalars(
+            delete(FileDeletion).where(FileDeletion.key.in_(batch)).returning(FileDeletion.key)
+        )
+        if keys := result.all():
+            await state.storage.delete(keys)
+        await session.commit()
+```
+
+기록을 먼저 지우는 것처럼 보이지만 커밋은 S3 삭제가 끝난 뒤에 한다. S3 삭제에서 예외가 발생하면 커밋하지 않고 세션이 닫히면서 롤백되므로 기록이 다시 남는다.
+
+```text
+S3 삭제 실패
+→ 롤백되어 기록이 남고, 1분 뒤 다시 삭제한다.
+
+S3 삭제 성공, 커밋 실패
+→ 기록이 남고, 1분 뒤 이미 없는 파일을 다시 삭제한다.
+```
+
+두 번째 경우에도 문제가 없다. S3는 [없는 파일을 삭제해도 성공으로 응답](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObjects.html)하기 때문이다. 다시 시도해도 안전하므로 어느 단계에서 실패했는지 구분하지 않아도 된다.
+
+여러 서버가 동시에 실행하면 먼저 실행한 쪽이 행을 잠근다. 나중에 실행한 쪽은 기다렸다가 이미 삭제된 행을 건너뛴다.
+
+### S3 응답 확인하기
+
+파일은 `delete_objects`로 한 번에 최대 1,000개까지 삭제할 수 있다. `BATCH_SIZE`를 1000으로 정한 이유다.
+
+```python
+async def delete(self, keys: list[str]) -> None:
+    async with self._client() as s3:
+        res = await s3.delete_objects(
+            Bucket=self.bucket,
+            Delete={"Objects": [{"Key": key} for key in keys], "Quiet": True},
+        )
+    if errors := res.get("Errors"):
+        raise RuntimeError(f"S3 삭제 실패 {len(errors)}개: {errors[0]['Code']}")
+```
+
+`delete_objects`는 일부 파일을 삭제하지 못해도 `200`으로 응답하고, 실패한 파일을 응답 본문의 `Errors`에 담는다. 상태 코드만 확인하면 삭제하지 못한 파일의 기록까지 지워지므로 `Errors`가 있으면 예외를 발생시킨다. `Quiet`는 성공한 파일을 응답에서 빼는 옵션이다.
+
+일부만 실패해도 묶음 전체를 다시 시도한다. 이미 삭제된 파일은 다시 삭제해도 결과가 같다.
+
+### 정리 작업에 추가하기
+
+[이전 글](/posts/backend-3-job-recovery/)에서 만든 `sweep_loop`에 추가하면 1분마다 실행된다.
+
+```python
+        try:
+            await sweep_file_deletions(state)
+        except Exception:
+            log.exception("파일 삭제 실패, 1분 뒤 다시 시도")
+```
+
+## 사용하지 않은 업로드 삭제하기
+
+### 기한이 지난 업로드 찾기
+
+삭제하지 않아도 S3에 남는 파일이 있다. 사용자가 제안요청서를 올린 뒤 초안을 만들지 않고 화면을 닫는 경우다. 업로드한 파일은 임시 경로에 저장하고, 초안을 만들 때 초안의 경로로 복사한다.
+
+```text
+uploads/{업로드 ID}/original
+→ 업로드한 파일. 24시간 뒤 삭제한다.
+
+generations/{초안 ID}/rfp
+→ 초안을 만들 때 복사한 파일. 초안을 삭제할 때 함께 삭제한다.
+```
+
+24시간이 지난 업로드도 같은 순서로 삭제한다.
+
+```python
+async def sweep_expired_uploads(state) -> None:
+    async with state.sessionmaker() as session:
+        batch = (
+            select(Upload.id)
+            .where(Upload.created_at < text("now() - interval '24 hours'"))
+            .limit(BATCH_SIZE)
+        )
+        result = await session.scalars(delete(Upload).where(Upload.id.in_(batch)).returning(Upload.id))
+        if ids := result.all():
+            await state.storage.delete([f"uploads/{upload_id}/original" for upload_id in ids])
+        await session.commit()
+```
+
+업로드의 행에 파일의 경로를 만들 수 있는 ID가 있으므로 `file_deletions`에 따로 기록하지 않는다.
+
+### 복사하는 동안 삭제되지 않게 하기
+
+24시간이 거의 지난 업로드로 초안을 만들면, 파일을 복사하는 동안 정리 작업이 원본을 삭제할 수 있다. 업로드를 읽을 때 `FOR SHARE`로 행을 잠그면 초안을 만드는 트랜잭션이 끝날 때까지 정리 작업이 기다린다.
+
+```python
+async def usable_upload(session: AsyncSession, user_id: UUID, upload_id: UUID) -> Upload:
+    upload = await session.get(Upload, upload_id, with_for_update={"read": True})
+    if (
+        upload is None
+        or upload.owner_id != user_id
+        or upload.created_at < datetime.now(UTC) - timedelta(hours=24)
+    ):
+        raise HTTPException(404, "업로드를 찾을 수 없습니다.")
+    return upload
+```
+
+`FOR SHARE`는 다른 트랜잭션이 행을 읽는 것은 허용하고 수정하거나 삭제하는 것만 막는다. 같은 업로드로 요청이 동시에 들어와도 서로 기다리지 않는다.
+
+## 확인하기
+
+S3 삭제가 한 번 실패한 뒤 다음 실행에서 삭제되는지 테스트로 확인한다. S3 대신 로컬에서 실행한 MinIO를 사용하고, 첫 번째 삭제만 실패하게 한다.
+
+```python
+async def test_file_is_deleted_after_s3_failure(api, app, monkeypatch):
+    generation = await create_generation(api)
+    key = f"generations/{generation['id']}/rfp"
+
+    async def fail(keys):
+        raise RuntimeError("s3 down")
+
+    with monkeypatch.context() as m:
+        m.setattr(app.state.storage, "delete", fail)
+        res = await api.delete(f"/v1/generations/{generation['id']}")
+        assert res.status_code == 204
+        with pytest.raises(RuntimeError):
+            await sweep_file_deletions(app.state)
+    assert await app.state.storage.exists(key)
+
+    await sweep_file_deletions(app.state)
+    assert not await app.state.storage.exists(key)
+```
+
+S3에 문제가 있어도 삭제 API는 성공하고, 파일은 남아 있다. S3가 돌아온 뒤 정리 작업을 다시 실행하면 파일이 삭제된다.
+
+## 정리
+
+트랜잭션으로 묶을 수 없는 저장소가 끼어 있으면, 어느 쪽을 먼저 지울지 고르는 것만으로는 해결되지 않는다.
+
+- 끝나지 않은 일이 남는 곳을 데이터베이스로 정한다. 기록이 있으면 다시 시도할 수 있고, 얼마나 밀렸는지도 조회할 수 있다.
+- 외부 저장소의 응답은 상태 코드뿐 아니라 항목마다 성공했는지까지 본 다음 기록을 지운다.
+- 지우는 쪽과 사용하는 쪽이 같은 파일을 동시에 다룰 수 있으면 잠금으로 순서를 정한다.
+
+이 방법은 S3뿐 아니라 메일을 보내거나 다른 서비스의 API를 호출할 때도 사용할 수 있다. 해야 할 일을 데이터와 같은 트랜잭션에 기록하고, 여러 번 실행해도 결과가 같게 만들면 된다.
+
+다음 글 [OpenAPI 스키마로 서비스 사이의 요청 검사하기](/posts/backend-5-contract-test/)에서는 AI 서버로 보내는 요청의 형식이 맞는지 테스트에서 확인한다.
