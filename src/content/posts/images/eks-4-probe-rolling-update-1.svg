@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 260" width="540" height="260" role="img" aria-label="파드가 시작되면 startupProbe가 통과할 때까지 기다리고, 실행 중에는 readinessProbe와 livenessProbe를 반복하며, 종료할 때는 SIGTERM을 받고 유예 시간 안에 작업을 마치는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="162" height="130" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="18" y="27" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">시작</text>
+<rect x="16" y="60" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="83" y="82.7" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">startupProbe</text>
+<path d="M189 67L180 71.5L180 62.5Z" fill="#6b7280"/>
+<path d="M164 67 L182 67" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M83 196L78.5 187L87.5 187Z" fill="#6b7280"/>
+<path d="M83 132 L83 189" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="51.9" y="152" width="62.2" height="18" fill="#ffffff"/>
+<text x="83" y="165.5" font-size="13" fill="#4b5563" text-anchor="middle">계속 실패</text>
+<rect x="2" y="196" width="162" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="83" y="232" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">컨테이너 재시작</text>
+<rect x="189" y="2" width="162" height="130" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="205" y="27" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">실행 중</text>
+<rect x="203" y="38" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="270" y="60.7" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">readinessProbe</text>
+<rect x="203" y="82" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="270" y="104.7" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">livenessProbe</text>
+<path d="M376 67L367 71.5L367 62.5Z" fill="#6b7280"/>
+<path d="M351 67 L369 67" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M270 196L265.5 187L274.5 187Z" fill="#6b7280"/>
+<path d="M270 132 L270 189" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="238.9" y="152" width="62.2" height="18" fill="#ffffff"/>
+<text x="270" y="165.5" font-size="13" fill="#4b5563" text-anchor="middle">계속 실패</text>
+<rect x="189" y="196" width="162" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="270" y="218.5" font-size="13" fill="#14181f" text-anchor="middle">readiness: 연결 제외</text>
+<text x="270" y="240.5" font-size="13" fill="#14181f" text-anchor="middle">liveness: 재시작</text>
+<rect x="376" y="2" width="162" height="130" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="392" y="27" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">종료</text>
+<rect x="390" y="38" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="457" y="60.7" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SIGTERM</text>
+<rect x="390" y="82" width="134" height="36" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="457" y="104.7" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">작업 마무리</text>
+<path d="M457 196L452.5 187L461.5 187Z" fill="#6b7280"/>
+<path d="M457 132 L457 189" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="412" y="152" width="90" height="18" fill="#ffffff"/>
+<text x="457" y="165.5" font-size="13" fill="#4b5563" text-anchor="middle">유예 시간 초과</text>
+<rect x="376" y="196" width="162" height="62" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="457" y="232" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SIGKILL</text>
+</svg>

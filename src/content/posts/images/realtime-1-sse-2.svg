@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 266" width="540" height="266" role="img" aria-label="Hub가 사용자마다 연결 목록을 보관하고, deliver가 사용자 1의 연결마다 있는 큐에 알림을 넣으면 각 연결이 자기 탭으로 전송하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="83" width="112" height="58" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="58.0" y="107.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">deliver</text>
+<text x="58.0" y="125.8" font-size="13" fill="#4b5563" text-anchor="middle">사용자 1</text>
+<rect x="150" y="2" width="220" height="262" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="166" y="27" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">Hub</text>
+<text x="166" y="56" font-size="13" fill="#4b5563" text-anchor="start">사용자 1</text>
+<text x="166" y="194" font-size="13" fill="#4b5563" text-anchor="start">사용자 2</text>
+<rect x="166" y="66" width="188" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="260.0" y="92.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">연결 A의 큐</text>
+<rect x="438" y="66" width="100" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="488.0" y="92.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">탭 1</text>
+<path d="M438 87L429 91.5L429 82.5Z" fill="#6b7280"/>
+<path d="M354 87 L431 87" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="386.2" y="78" width="31.6" height="18" fill="#ffffff"/>
+<text x="402" y="91.5" font-size="13" fill="#4b5563" text-anchor="middle">SSE</text>
+<rect x="166" y="118" width="188" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="260.0" y="144.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">연결 B의 큐</text>
+<rect x="438" y="118" width="100" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="488.0" y="144.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">탭 2</text>
+<path d="M438 139L429 143.5L429 134.5Z" fill="#6b7280"/>
+<path d="M354 139 L431 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="386.2" y="130" width="31.6" height="18" fill="#ffffff"/>
+<text x="402" y="143.5" font-size="13" fill="#4b5563" text-anchor="middle">SSE</text>
+<rect x="166" y="204" width="188" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="260.0" y="230.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">연결 C의 큐</text>
+<rect x="438" y="204" width="100" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="488.0" y="230.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">탭 1</text>
+<path d="M438 225L429 229.5L429 220.5Z" fill="#6b7280"/>
+<path d="M354 225 L431 225" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="386.2" y="216" width="31.6" height="18" fill="#ffffff"/>
+<text x="402" y="229.5" font-size="13" fill="#4b5563" text-anchor="middle">SSE</text>
+<path d="M166 87L157 91.5L157 82.5Z" fill="#6b7280"/>
+<path d="M114 112 L134 112 L134 87 L159 87" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M166 139L157 143.5L157 134.5Z" fill="#6b7280"/>
+<path d="M114 112 L134 112 L134 139 L159 139" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

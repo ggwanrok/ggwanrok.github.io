@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 342" width="540" height="342" role="img" aria-label="PC의 Jenkins가 서비스 저장소에서 코드를 받아 DinD에서 이미지를 빌드해 올리고 배포 저장소에 태그를 커밋하면 ArgoCD가 반영하는 구조. GitHub의 webhook은 PC에 도달하지 못한다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="250" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="127.0" y="27.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">서비스 저장소</text>
+<text x="127.0" y="45.8" font-size="13" fill="#4b5563" text-anchor="middle">GitHub</text>
+<path d="M66 126L61.5 117L70.5 117Z" fill="#b5473e"/>
+<path d="M66 62 L66 119" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="21.9" y="83" width="88.2" height="18" fill="#ffffff"/>
+<text x="66" y="96.5" font-size="13" fill="#b5473e" text-anchor="middle">webhook 불가</text>
+<path d="M186 62L190.5 71L181.5 71Z" fill="#6b7280"/>
+<path d="M186 164 L186 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="154.9" y="83" width="62.2" height="18" fill="#ffffff"/>
+<text x="186" y="96.5" font-size="13" fill="#4b5563" text-anchor="middle">코드 받기</text>
+<rect x="2" y="126" width="250" height="214" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="18" y="151" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">PC</text>
+<path d="M186 62L190.5 71L181.5 71Z" fill="#6b7280"/>
+<path d="M186 164 L186 69" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="154.9" y="83" width="62.2" height="18" fill="#ffffff"/>
+<text x="186" y="96.5" font-size="13" fill="#4b5563" text-anchor="middle">코드 받기</text>
+<rect x="18" y="164" width="218" height="62" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="127.0" y="190.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Jenkins</text>
+<text x="127.0" y="208.8" font-size="13" fill="#3f5a9e" text-anchor="middle">서비스 선택, 테스트, 승인</text>
+<path d="M127 276L122.5 267L131.5 267Z" fill="#6b7280"/>
+<path d="M127 226 L127 269" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="95.9" y="240" width="62.2" height="18" fill="#f6f7f9"/>
+<text x="127" y="253.5" font-size="13" fill="#4b5563" text-anchor="middle">빌드 요청</text>
+<rect x="18" y="276" width="218" height="50" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="127.0" y="296.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">DinD</text>
+<text x="127.0" y="314.8" font-size="13" fill="#3f5a9e" text-anchor="middle">이미지 빌드</text>
+<rect x="368" y="2" width="170" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="453.0" y="27.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">ArgoCD</text>
+<text x="453.0" y="45.8" font-size="13" fill="#3f5a9e" text-anchor="middle">클러스터에 반영</text>
+<path d="M453 165L448.5 156L457.5 156Z" fill="#6b7280"/>
+<path d="M453 62 L453 158" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="421.9" y="102" width="62.2" height="18" fill="#ffffff"/>
+<text x="453" y="115.5" font-size="13" fill="#4b5563" text-anchor="middle">변경 감지</text>
+<path d="M368 195L359 199.5L359 190.5Z" fill="#6b7280"/>
+<path d="M236 195 L361 195" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="274.9" y="186" width="62.2" height="18" fill="#ffffff"/>
+<text x="306" y="199.5" font-size="13" fill="#4b5563" text-anchor="middle">태그 커밋</text>
+<rect x="368" y="165" width="170" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="453.0" y="190.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">배포 저장소</text>
+<text x="453.0" y="208.8" font-size="13" fill="#4b5563" text-anchor="middle">이미지 태그</text>
+<path d="M368 301L359 305.5L359 296.5Z" fill="#6b7280"/>
+<path d="M236 301 L361 301" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="266.6" y="292" width="78.8" height="18" fill="#ffffff"/>
+<text x="306" y="305.5" font-size="13" fill="#4b5563" text-anchor="middle">이미지 push</text>
+<rect x="368" y="276" width="170" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="453.0" y="306.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">이미지 저장소</text>
+</svg>

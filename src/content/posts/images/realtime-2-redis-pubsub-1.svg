@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 322" width="540" height="322" role="img" aria-label="작업 완료 보고는 서버 A에 도착했지만 사용자의 SSE 연결은 서버 B에 있어 서버 A가 알림을 보낼 수 없는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="30" y="2" width="180" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="120.0" y="29.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">작업 완료 보고</text>
+<path d="M120 88L115.5 79L124.5 79Z" fill="#6b7280"/>
+<path d="M120 46 L120 81" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="2" y="88" width="236" height="114" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="18" y="113" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">서버 A</text>
+<rect x="18" y="126" width="204" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="120.0" y="151.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">연결 목록</text>
+<text x="120.0" y="169.8" font-size="13" fill="#4b5563" text-anchor="middle">연결 없음</text>
+<rect x="302" y="88" width="236" height="114" rx="10" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="318" y="113" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="start">서버 B</text>
+<rect x="318" y="126" width="204" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="420.0" y="151.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">연결 목록</text>
+<text x="420.0" y="169.8" font-size="13" fill="#4b5563" text-anchor="middle">사용자 1의 연결</text>
+<rect x="330" y="276" width="180" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="420.0" y="303.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">사용자 1의 브라우저</text>
+<path d="M420 276L415.5 267L424.5 267Z" fill="#6b7280"/>
+<path d="M420 202 L420 269" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="404.2" y="226" width="31.6" height="18" fill="#ffffff"/>
+<text x="420" y="239.5" font-size="13" fill="#4b5563" text-anchor="middle">SSE</text>
+<path d="M330 298L321 302.5L321 293.5Z" fill="#b5473e"/>
+<path d="M120 202 L120 298 L323 298" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="168.9" y="289" width="102.2" height="18" fill="#ffffff"/>
+<text x="220" y="302.5" font-size="13" fill="#b5473e" text-anchor="middle">보낼 연결이 없음</text>
+</svg>

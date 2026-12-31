@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 310" width="540" height="310" role="img" aria-label="targets에 적은 frontend 주소를 __param_target과 instance로 복사하고 __address__를 blackbox 주소로 바꿔, blackbox에 frontend를 확인하라는 요청을 보내는 과정" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="536" height="58" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="270.0" y="26.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">targets에 적은 주소</text>
+<text x="270.0" y="44.8" font-size="13" fill="#4b5563" text-anchor="middle">http://frontend:8080/healthz</text>
+<path d="M86 122L81.5 113L90.5 113Z" fill="#6b7280"/>
+<path d="M86 60 L86 115" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="59.9" y="79" width="52.2" height="18" fill="#ffffff"/>
+<text x="86" y="92.5" font-size="13" fill="#4b5563" text-anchor="middle">1. 복사</text>
+<rect x="2" y="122" width="168" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="86.0" y="147.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">__param_target</text>
+<text x="86.0" y="165.8" font-size="13" fill="#4b5563" text-anchor="middle">확인할 대상</text>
+<path d="M270 122L265.5 113L274.5 113Z" fill="#6b7280"/>
+<path d="M270 60 L270 115" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="243.9" y="79" width="52.2" height="18" fill="#ffffff"/>
+<text x="270" y="92.5" font-size="13" fill="#4b5563" text-anchor="middle">2. 복사</text>
+<rect x="186" y="122" width="168" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="270.0" y="147.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">instance</text>
+<text x="270.0" y="165.8" font-size="13" fill="#4b5563" text-anchor="middle">지표에 남는 이름</text>
+<path d="M454 122L449.5 113L458.5 113Z" fill="#6b7280"/>
+<path d="M454 60 L454 115" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="427.9" y="79" width="52.2" height="18" fill="#ffffff"/>
+<text x="454" y="92.5" font-size="13" fill="#4b5563" text-anchor="middle">3. 변경</text>
+<rect x="370" y="122" width="168" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="454.0" y="147.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">__address__</text>
+<text x="454.0" y="165.8" font-size="13" fill="#3f5a9e" text-anchor="middle">localhost:9115</text>
+<path d="M86 228L81.5 219L90.5 219Z" fill="#6b7280"/>
+<path d="M86 182 L86 221" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M454 228L449.5 219L458.5 219Z" fill="#6b7280"/>
+<path d="M454 182 L454 221" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="2" y="228" width="536" height="80" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="270.0" y="254.6" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Prometheus가 보내는 요청</text>
+<text x="270.0" y="272.5" font-size="13" fill="#4b5563" text-anchor="middle">localhost:9115/probe?module=http_2xx</text>
+<text x="270.0" y="291.1" font-size="13" fill="#4b5563" text-anchor="middle">&amp;target=http://frontend:8080/healthz</text>
+</svg>

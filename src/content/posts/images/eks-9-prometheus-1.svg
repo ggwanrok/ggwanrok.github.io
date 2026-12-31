@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 370" width="556" height="370" role="img" aria-label="grafana가 prometheus를 조회하고, prometheus 파드 안의 prometheus는 backend의 지표와 ai-agent, cv의 작업 지표를 직접 수집하며 blackbox는 frontend, redis, ai-agent, cv에 요청을 보내 응답을 확인하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="18" y="2" width="190" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="113.0" y="30.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">grafana</text>
+<rect x="2" y="90" width="222" height="248" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="18" y="115" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">prometheus 파드</text>
+<path d="M166 128L161.5 119L170.5 119Z" fill="#6b7280"/>
+<path d="M166 48 L166 121" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="139.4" y="60" width="53.2" height="18" fill="#ffffff"/>
+<text x="166" y="73.5" font-size="13" fill="#4b5563" text-anchor="middle">PromQL</text>
+<rect x="18" y="128" width="190" height="66" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="113.0" y="156.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">prometheus</text>
+<text x="113.0" y="174.8" font-size="13" fill="#3f5a9e" text-anchor="middle">15초마다 수집</text>
+<path d="M113 256L108.5 247L117.5 247Z" fill="#6b7280"/>
+<path d="M113 194 L113 249" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="86.4" y="214" width="53.2" height="18" fill="#f6f7f9"/>
+<text x="113" y="227.5" font-size="13" fill="#4b5563" text-anchor="middle">/probe</text>
+<rect x="18" y="256" width="190" height="66" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="113.0" y="284.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">blackbox</text>
+<text x="113.0" y="302.8" font-size="13" fill="#3f5a9e" text-anchor="middle">127.0.0.1:9115</text>
+<rect x="376" y="122" width="178" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="392" y="146" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">backend</text>
+<text x="538" y="145.6" font-size="13" fill="#4b5563" text-anchor="end">/metrics</text>
+<rect x="376" y="186" width="178" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="392" y="210" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">frontend</text>
+<text x="538" y="209.6" font-size="13" fill="#4b5563" text-anchor="end">/healthz</text>
+<rect x="376" y="234" width="178" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="392" y="258" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">redis</text>
+<text x="538" y="257.6" font-size="13" fill="#4b5563" text-anchor="end">TCP 6379</text>
+<rect x="376" y="282" width="178" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="392" y="306" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">ai-agent</text>
+<text x="538" y="305.6" font-size="13" fill="#4b5563" text-anchor="end">/readyz</text>
+<rect x="376" y="330" width="178" height="38" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="392" y="354" font-size="15" font-weight="600" fill="#14181f" text-anchor="start">cv</text>
+<text x="538" y="353.6" font-size="13" fill="#4b5563" text-anchor="end">/readyz</text>
+<path d="M376 141L367 145.5L367 136.5Z" fill="#6b7280"/>
+<path d="M208 141 L369 141" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="258.9" y="132" width="62.2" height="18" fill="#ffffff"/>
+<text x="290" y="145.5" font-size="13" fill="#4b5563" text-anchor="middle">지표 수집</text>
+<path d="M376 205L367 209.5L367 200.5Z" fill="#6b7280"/>
+<path d="M208 289 L312 289 L312 205 L369 205" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M376 253L367 257.5L367 248.5Z" fill="#6b7280"/>
+<path d="M208 289 L312 289 L312 253 L369 253" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M376 301L367 305.5L367 296.5Z" fill="#6b7280"/>
+<path d="M208 289 L312 289 L312 301 L369 301" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M376 349L367 353.5L367 344.5Z" fill="#6b7280"/>
+<path d="M208 289 L312 289 L312 349 L369 349" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="231.9" y="280" width="62.2" height="18" fill="#ffffff"/>
+<text x="263" y="293.5" font-size="13" fill="#4b5563" text-anchor="middle">응답 확인</text>
+<path d="M376 292L367 296.5L367 287.5Z" fill="#6b7280"/>
+<path d="M208 176 L346 176 L346 292 L369 292" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M376 340L367 344.5L367 335.5Z" fill="#6b7280"/>
+<path d="M208 176 L346 176 L346 340 L369 340" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="244.9" y="167" width="62.2" height="18" fill="#ffffff"/>
+<text x="276" y="180.5" font-size="13" fill="#4b5563" text-anchor="middle">작업 지표</text>
+</svg>

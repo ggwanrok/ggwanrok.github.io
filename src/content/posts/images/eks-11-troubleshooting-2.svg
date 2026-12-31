@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 186" width="540" height="186" role="img" aria-label="100KB 요청은 Ingress를 지나 backend에 도착해 401을 받고, 2MB 요청은 Ingress에서 막혀 413을 받는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="130" height="52" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="67.0" y="33.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">100KB 요청</text>
+<path d="M186 28L177 32.5L177 23.5Z" fill="#6b7280"/>
+<path d="M132 28 L179 28" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="186" y="2" width="168" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="270.0" y="23.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Ingress</text>
+<text x="270.0" y="41.8" font-size="13" fill="#4b5563" text-anchor="middle">본문 1MB까지</text>
+<path d="M408 28L399 32.5L399 23.5Z" fill="#6b7280"/>
+<path d="M354 28 L401 28" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="408" y="2" width="130" height="52" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="473.0" y="33.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">backend</text>
+<rect x="2" y="106" width="130" height="52" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="67.0" y="137.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">2MB 요청</text>
+<path d="M186 132L177 136.5L177 127.5Z" fill="#6b7280"/>
+<path d="M132 132 L179 132" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="186" y="106" width="168" height="52" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="270.0" y="127.9" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">Ingress</text>
+<text x="270.0" y="145.8" font-size="13" fill="#b5473e" text-anchor="middle">본문 1MB까지</text>
+<path d="M408 132L399 136.5L399 127.5Z" fill="#6b7280"/>
+<path d="M354 132 L401 132" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="408" y="106" width="130" height="52" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="473.0" y="137.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">backend</text>
+<text x="473" y="74" font-size="13" fill="#4b5563" text-anchor="middle">401, 로그인 필요</text>
+<text x="270" y="178" font-size="13" fill="#b5473e" text-anchor="middle">413, 본문이 너무 큼</text>
+<text x="473" y="178" font-size="13" fill="#4b5563" text-anchor="middle">도착하지 않음</text>
+</svg>

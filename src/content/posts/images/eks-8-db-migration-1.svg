@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 562 414" width="562" height="414" role="img" aria-label="backend는 이미지를 올린 뒤 Job으로 마이그레이션을 실행하고 성공해야 이미지를 교체하며, ai-agent는 이미지를 교체하면 새 파드의 initContainer가 마이그레이션을 실행한 뒤 앱 컨테이너가 시작되는 순서. 실패하면 두 서비스 모두 기존 파드가 유지된다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="16" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">backend</text>
+<rect x="2" y="28" width="104" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="54.0" y="59.0" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">이미지 push</text>
+<path d="M132 54L123 58.5L123 49.5Z" fill="#6b7280"/><path d="M106 54 L125 54" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="132" y="28" width="168" height="52" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="216.0" y="50.5" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">마이그레이션 Job</text>
+<text x="216.0" y="69.0" font-size="13" fill="#3f5a9e" text-anchor="middle">alembic upgrade head</text>
+<path d="M326 54L317 58.5L317 49.5Z" fill="#6b7280"/><path d="M300 54 L319 54" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="326" y="28" width="104" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="378.0" y="59.0" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">이미지 교체</text>
+<path d="M456 54L447 58.5L447 49.5Z" fill="#6b7280"/><path d="M430 54 L449 54" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="456" y="28" width="104" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="508.0" y="59.0" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">새 파드 시작</text>
+<path d="M216 130L211.5 121L220.5 121Z" fill="#6b7280"/><path d="M216 80 L216 123" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="198" y="94.0" width="36" height="18" fill="#ffffff"/><text x="216" y="107.5" font-size="13" fill="#4b5563" text-anchor="middle">실패</text>
+<rect x="132" y="130" width="168" height="52" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="216.0" y="152.5" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">배포 중단</text>
+<text x="216.0" y="171.0" font-size="13" fill="#4b5563" text-anchor="middle">기존 파드 유지</text>
+<text x="2" y="222" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">ai-agent</text>
+<rect x="262" y="206" width="298" height="104" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="276" y="231" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">새 파드</text>
+<rect x="2" y="244" width="104" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="54.0" y="275.0" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">이미지 push</text>
+<path d="M132 270L123 274.5L123 265.5Z" fill="#6b7280"/><path d="M106 270 L125 270" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="132" y="244" width="104" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="184.0" y="275.0" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">이미지 교체</text>
+<path d="M276 270L267 274.5L267 265.5Z" fill="#6b7280"/><path d="M236 270 L269 270" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="276" y="244" width="128" height="52" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="340.0" y="266.5" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">initContainer</text>
+<text x="340.0" y="285.0" font-size="13" fill="#3f5a9e" text-anchor="middle">마이그레이션</text>
+<path d="M430 270L421 274.5L421 265.5Z" fill="#6b7280"/><path d="M404 270 L423 270" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="430" y="244" width="116" height="52" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="488.0" y="275.0" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">앱 컨테이너</text>
+<path d="M340 360L335.5 351L344.5 351Z" fill="#6b7280"/><path d="M340 296 L340 353" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="322" y="317.0" width="36" height="18" fill="#ffffff"/><text x="340" y="330.5" font-size="13" fill="#4b5563" text-anchor="middle">실패</text>
+<rect x="256" y="360" width="168" height="52" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="340.0" y="382.5" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">앱을 시작하지 않음</text>
+<text x="340.0" y="401.0" font-size="13" fill="#4b5563" text-anchor="middle">기존 파드 유지</text>
+</svg>

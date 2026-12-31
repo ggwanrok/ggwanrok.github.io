@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 184" width="540" height="184" role="img" aria-label="새 파드가 시작해 프로브를 통과할 때까지 기존 파드가 요청을 처리하고, 새 파드가 준비된 뒤에 기존 파드를 종료하는 시간 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="58" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">기존 파드</text>
+<text x="2" y="110" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">새 파드</text>
+<rect x="84" y="32" width="242" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="205.0" y="58" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">요청 처리</text>
+<rect x="330" y="32" width="112" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="386.0" y="58" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">종료 중</text>
+<rect x="84" y="84" width="218" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="193.0" y="110" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">시작, 프로브 확인</text>
+<rect x="306" y="84" width="230" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="421.0" y="110" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">요청 처리</text>
+<path d="M304 22 L304 134" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="304" y="14" font-size="13" fill="#4b5563" text-anchor="middle">새 파드 준비 완료</text>
+<path d="M84 142 L84 152 L442 152 L442 142" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="174.6" y="143" width="176.8" height="18" fill="#ffffff"/>
+<text x="263" y="156.5" font-size="13" fill="#4b5563" text-anchor="middle">파드 두 개가 함께 떠 있는 시간</text>
+</svg>

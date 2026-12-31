@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 370" width="540" height="370" role="img" aria-label="브라우저의 요청이 Ingress, Service, backend, 데이터베이스를 차례로 지나고 단계마다 막혔을 때 보이는 응답이 다른 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="170" height="50" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="87.0" y="32.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">브라우저</text>
+<path d="M87 81L82.5 72L91.5 72Z" fill="#6b7280"/>
+<path d="M87 52 L87 74" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="2" y="81" width="170" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="87.0" y="111.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Ingress</text>
+<path d="M87 160L82.5 151L91.5 151Z" fill="#6b7280"/>
+<path d="M87 131 L87 153" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M214 106L205 110.5L205 101.5Z" fill="#6b7280"/>
+<path d="M172 106 L207 106" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="214" y="81" width="324" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="230" y="102" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">413, 403</text>
+<text x="230" y="121" font-size="13" fill="#4b5563" text-anchor="start">nginx의 HTML 본문, 앱 로그 없음</text>
+<rect x="2" y="160" width="170" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="87.0" y="190.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Service</text>
+<path d="M87 239L82.5 230L91.5 230Z" fill="#6b7280"/>
+<path d="M87 210 L87 232" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M214 185L205 189.5L205 180.5Z" fill="#6b7280"/>
+<path d="M172 185 L207 185" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="214" y="160" width="324" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="230" y="181" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">503</text>
+<text x="230" y="200" font-size="13" fill="#4b5563" text-anchor="start">준비된 파드가 없음</text>
+<rect x="2" y="239" width="170" height="50" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="87.0" y="269.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">backend</text>
+<path d="M87 318L82.5 309L91.5 309Z" fill="#6b7280"/>
+<path d="M87 289 L87 311" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M214 264L205 268.5L205 259.5Z" fill="#6b7280"/>
+<path d="M172 264 L207 264" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="214" y="239" width="324" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="230" y="260" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">400, 401, 403, 404, 413</text>
+<text x="230" y="279" font-size="13" fill="#4b5563" text-anchor="start">JSON 본문, 앱 로그 있음</text>
+<rect x="2" y="318" width="170" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="87.0" y="348.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">데이터베이스</text>
+<path d="M214 343L205 347.5L205 338.5Z" fill="#6b7280"/>
+<path d="M172 343 L207 343" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="214" y="318" width="324" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="230" y="339" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">500, 응답 지연</text>
+<text x="230" y="358" font-size="13" fill="#4b5563" text-anchor="start">연결 실패나 느린 쿼리, 이어지면 503</text>
+</svg>

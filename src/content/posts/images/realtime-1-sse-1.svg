@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 334" width="540" height="334" role="img" aria-label="브라우저가 GET /v1/stream으로 연결하면 서버가 응답을 끝내지 않고 ready, 연결 유지 신호, job.finished 이벤트를 차례로 보내고 브라우저가 API로 다시 조회하는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="130" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="67.0" y="29.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">브라우저</text>
+<rect x="408" y="2" width="130" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="473.0" y="29.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">서버</text>
+<path d="M67 46 L67 332" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M473 46 L473 332" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="462" y="104" width="22" height="158" rx="4" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<path d="M473 80L464 84.5L464 75.5Z" fill="#6b7280"/>
+<path d="M67 80 L466 80" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="211.5" y="71" width="107" height="18" fill="#ffffff"/>
+<text x="265" y="84.5" font-size="13" fill="#4b5563" text-anchor="middle">GET /v1/stream</text>
+<path d="M67 120L76 115.5L76 124.5Z" fill="#6b7280"/>
+<path d="M462 120 L74 120" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="182.7" y="111" width="164.6" height="18" fill="#ffffff"/>
+<text x="265" y="124.5" font-size="13" fill="#4b5563" text-anchor="middle">200, text/event-stream</text>
+<path d="M67 160L76 155.5L76 164.5Z" fill="#6b7280"/>
+<path d="M462 160 L74 160" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="218.7" y="151" width="92.6" height="18" fill="#ffffff"/>
+<text x="265" y="164.5" font-size="13" fill="#4b5563" text-anchor="middle">event: ready</text>
+<path d="M67 200L76 195.5L76 204.5Z" fill="#6b7280"/>
+<path d="M462 200 L74 200" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="213.1" y="191" width="103.8" height="18" fill="#ffffff"/>
+<text x="265" y="204.5" font-size="13" fill="#4b5563" text-anchor="middle">: hb (20초마다)</text>
+<path d="M67 240L76 235.5L76 244.5Z" fill="#6b7280"/>
+<path d="M462 240 L74 240" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="193.5" y="231" width="143" height="18" fill="#ffffff"/>
+<text x="265" y="244.5" font-size="13" fill="#4b5563" text-anchor="middle">event: job.finished</text>
+<path d="M473 300L464 304.5L464 295.5Z" fill="#6b7280"/>
+<path d="M67 300 L466 300" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="147.7" y="291" width="234.6" height="18" fill="#ffffff"/>
+<text x="265" y="304.5" font-size="13" fill="#4b5563" text-anchor="middle">GET /v1/generations/17 (다시 조회)</text>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 372" width="540" height="372" role="img" aria-label="서버 A가 Redis 채널에 알림을 발행하면 구독 중인 서버 A와 B가 모두 받고 사용자의 연결을 가진 서버 B만 SSE로 브라우저에 전달하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="150" y="2" width="240" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="270.0" y="27.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Redis</text>
+<text x="270.0" y="45.8" font-size="13" fill="#3f5a9e" text-anchor="middle">채널 notify:events</text>
+<rect x="2" y="154" width="236" height="68" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="120.0" y="183.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">서버 A</text>
+<text x="120.0" y="201.8" font-size="13" fill="#4b5563" text-anchor="middle">연결 없음, 받은 알림을 버림</text>
+<rect x="302" y="154" width="236" height="68" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="420.0" y="183.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">서버 B</text>
+<text x="420.0" y="201.8" font-size="13" fill="#4b5563" text-anchor="middle">사용자 1의 연결</text>
+<path d="M150 32L141 36.5L141 27.5Z" fill="#6b7280"/>
+<path d="M70 154 L70 32 L143 32" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="43.9" y="91" width="52.2" height="18" fill="#ffffff"/>
+<text x="70" y="104.5" font-size="13" fill="#4b5563" text-anchor="middle">1. 발행</text>
+<path d="M196 154L191.5 145L200.5 145Z" fill="#6b7280"/>
+<path d="M196 62 L196 147" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="169.9" y="97" width="52.2" height="18" fill="#ffffff"/>
+<text x="196" y="110.5" font-size="13" fill="#4b5563" text-anchor="middle">2. 전달</text>
+<path d="M350 154L345.5 145L354.5 145Z" fill="#6b7280"/>
+<path d="M350 62 L350 147" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="323.9" y="97" width="52.2" height="18" fill="#ffffff"/>
+<text x="350" y="110.5" font-size="13" fill="#4b5563" text-anchor="middle">2. 전달</text>
+<rect x="330" y="326" width="180" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="420.0" y="353.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">사용자 1의 브라우저</text>
+<path d="M420 326L415.5 317L424.5 317Z" fill="#6b7280"/>
+<path d="M420 222 L420 319" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="395.3" y="261" width="49.4" height="18" fill="#ffffff"/>
+<text x="420" y="274.5" font-size="13" fill="#4b5563" text-anchor="middle">3. SSE</text>
+</svg>

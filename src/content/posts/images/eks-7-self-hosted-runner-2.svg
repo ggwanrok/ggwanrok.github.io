@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 356" width="540" height="356" role="img" aria-label="runner가 GitHub에서 OIDC 토큰을 받아 AWS에 제출하면 AWS가 신뢰 정책을 확인해 임시 자격 증명을 내주고, runner가 이 자격 증명으로 ECR과 EKS를 사용하는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="130" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="67.0" y="29.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">GitHub</text>
+<path d="M67 46 L67 354" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="205" y="2" width="130" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="270.0" y="29.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">PC의 runner</text>
+<path d="M270 46 L270 354" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="408" y="2" width="130" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="473.0" y="29.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">AWS</text>
+<path d="M473 46 L473 354" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M67 78L76 73.5L76 82.5Z" fill="#6b7280"/>
+<path d="M270 78 L74 78" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="137.4" y="69" width="62.2" height="18" fill="#ffffff"/>
+<text x="168.5" y="82.5" font-size="13" fill="#4b5563" text-anchor="middle">토큰 요청</text>
+<path d="M270 118L261 122.5L261 113.5Z" fill="#6b7280"/>
+<path d="M67 118 L263 118" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="135.2" y="109" width="66.6" height="18" fill="#ffffff"/>
+<text x="168.5" y="122.5" font-size="13" fill="#4b5563" text-anchor="middle">OIDC 토큰</text>
+<path d="M473 158L464 162.5L464 153.5Z" fill="#6b7280"/>
+<path d="M270 158 L466 158" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="340.4" y="149" width="62.2" height="18" fill="#ffffff"/>
+<text x="371.5" y="162.5" font-size="13" fill="#4b5563" text-anchor="middle">토큰 제출</text>
+<path d="M270 286L279 281.5L279 290.5Z" fill="#6b7280"/>
+<path d="M473 286 L277 286" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="326.5" y="277" width="90" height="18" fill="#ffffff"/>
+<text x="371.5" y="290.5" font-size="13" fill="#4b5563" text-anchor="middle">임시 자격 증명</text>
+<path d="M473 326L464 330.5L464 321.5Z" fill="#6b7280"/>
+<path d="M270 326 L466 326" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="314.6" y="317" width="113.8" height="18" fill="#ffffff"/>
+<text x="371.5" y="330.5" font-size="13" fill="#4b5563" text-anchor="middle">이미지 push, 배포</text>
+<rect x="366" y="186" width="172" height="66" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="452.0" y="214.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">신뢰 정책 확인</text>
+<text x="452.0" y="232.8" font-size="13" fill="#4b5563" text-anchor="middle">저장소, 브랜치, 네트워크</text>
+</svg>

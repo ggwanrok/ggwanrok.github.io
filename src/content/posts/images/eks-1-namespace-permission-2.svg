@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 440" width="540" height="440" role="img" aria-label="브라우저의 요청이 Ingress를 거쳐 화면은 frontend로, /api는 backend로 전달되고, backend가 ai-agent, cv, redis와 클러스터 밖의 S3, RDS를 사용하며 ai-agent도 RDS에 연결하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="97" y="2" width="170" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="182.0" y="29.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">브라우저</text>
+<rect x="2" y="78" width="536" height="276" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="18" y="103" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">네임스페이스 team-a</text>
+<path d="M182 118L177.5 109L186.5 109Z" fill="#6b7280"/>
+<path d="M182 46 L182 111" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="97" y="118" width="170" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="182.0" y="144.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">Ingress</text>
+<rect x="20" y="230" width="150" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="95.0" y="258.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">frontend</text>
+<rect x="194" y="230" width="150" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="269.0" y="258.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">backend</text>
+<path d="M95 230L90.5 221L99.5 221Z" fill="#6b7280"/>
+<path d="M130 160 L130 178 L95 178 L95 223" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="86.4" y="193" width="17.2" height="18" fill="#f6f7f9"/>
+<text x="95" y="206.5" font-size="13" fill="#4b5563" text-anchor="middle">/</text>
+<path d="M269 230L264.5 221L273.5 221Z" fill="#6b7280"/>
+<path d="M234 160 L234 178 L269 178 L269 223" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="249.6" y="193" width="38.8" height="18" fill="#f6f7f9"/>
+<text x="269" y="206.5" font-size="13" fill="#4b5563" text-anchor="middle">/api</text>
+<rect x="396" y="168" width="124" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="458.0" y="196.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">ai-agent</text>
+<path d="M396 191L387 195.5L387 186.5Z" fill="#6b7280"/>
+<path d="M344 253 L370 253 L370 191 L389 191" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="396" y="230" width="124" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="458.0" y="258.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">cv</text>
+<path d="M396 253L387 257.5L387 248.5Z" fill="#6b7280"/>
+<path d="M344 253 L389 253" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="396" y="292" width="124" height="46" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="458.0" y="320.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">redis</text>
+<path d="M396 315L387 319.5L387 310.5Z" fill="#6b7280"/>
+<path d="M344 253 L370 253 L370 315 L389 315" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="120" y="394" width="130" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="185.0" y="421.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">S3</text>
+<path d="M185 394L180.5 385L189.5 385Z" fill="#6b7280"/>
+<path d="M245 276 L245 374 L185 374 L185 387" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="288" y="394" width="130" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="353.0" y="421.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">RDS</text>
+<path d="M353 394L348.5 385L357.5 385Z" fill="#6b7280"/>
+<path d="M293 276 L293 374 L353 374 L353 387" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M418 416L427 411.5L427 420.5Z" fill="#6b7280"/>
+<path d="M520 191 L529 191 L529 416 L425 416" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

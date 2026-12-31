@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 264" width="540" height="264" role="img" aria-label="탭 6이 연결하면 탭 1이 종료되고, 3초 뒤 탭 1이 다시 연결하면 탭 2가 종료되며 연결할 때마다 목록을 다시 조회하는 과정이 반복되는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="16" font-size="13" fill="#4b5563" text-anchor="start">시각</text>
+<text x="56" y="16" font-size="13" fill="#4b5563" text-anchor="start">연결한 탭</text>
+<text x="160" y="16" font-size="13" fill="#4b5563" text-anchor="start">서버의 연결 목록 (제한 5개)</text>
+<text x="538" y="16" font-size="13" fill="#4b5563" text-anchor="end">연결 직후</text>
+<text x="2" y="57" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">0초</text>
+<text x="56" y="57" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">탭 6 연결</text>
+<rect x="160" y="32" width="40" height="40" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="180" y="57" font-size="14" font-weight="600" fill="#b5473e" text-anchor="middle">1</text>
+<text x="180" y="90" font-size="13" fill="#b5473e" text-anchor="middle">종료</text>
+<rect x="206" y="32" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="226" y="57" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">2</text>
+<rect x="252" y="32" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="272" y="57" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">3</text>
+<rect x="298" y="32" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="318" y="57" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">4</text>
+<rect x="344" y="32" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="364" y="57" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">5</text>
+<rect x="390" y="32" width="40" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="410" y="57" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">6</text>
+<text x="538" y="57" font-size="13" fill="#4b5563" text-anchor="end">목록 재조회</text>
+<text x="2" y="137" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">3초</text>
+<text x="56" y="137" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">탭 1 재연결</text>
+<rect x="160" y="112" width="40" height="40" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="180" y="137" font-size="14" font-weight="600" fill="#b5473e" text-anchor="middle">2</text>
+<text x="180" y="170" font-size="13" fill="#b5473e" text-anchor="middle">종료</text>
+<rect x="206" y="112" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="226" y="137" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">3</text>
+<rect x="252" y="112" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="272" y="137" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">4</text>
+<rect x="298" y="112" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="318" y="137" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">5</text>
+<rect x="344" y="112" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="364" y="137" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">6</text>
+<rect x="390" y="112" width="40" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="410" y="137" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">1</text>
+<text x="538" y="137" font-size="13" fill="#4b5563" text-anchor="end">목록 재조회</text>
+<text x="2" y="217" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">6초</text>
+<text x="56" y="217" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">탭 2 재연결</text>
+<rect x="160" y="192" width="40" height="40" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="180" y="217" font-size="14" font-weight="600" fill="#b5473e" text-anchor="middle">3</text>
+<text x="180" y="250" font-size="13" fill="#b5473e" text-anchor="middle">종료</text>
+<rect x="206" y="192" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="226" y="217" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">4</text>
+<rect x="252" y="192" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="272" y="217" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">5</text>
+<rect x="298" y="192" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="318" y="217" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">6</text>
+<rect x="344" y="192" width="40" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="364" y="217" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">1</text>
+<rect x="390" y="192" width="40" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="410" y="217" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">2</text>
+<text x="538" y="217" font-size="13" fill="#4b5563" text-anchor="end">목록 재조회</text>
+</svg>

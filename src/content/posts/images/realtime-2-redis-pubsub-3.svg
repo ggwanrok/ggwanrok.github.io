@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 212" width="540" height="212" role="img" aria-label="커밋하기 전에 발행하면 화면이 이전 상태를 조회하고, 커밋한 뒤에 발행하면 새 상태를 조회하는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="16" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">커밋하기 전에 발행</text>
+<rect x="2" y="30" width="156" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="80.0" y="65.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">발행</text>
+<path d="M192 60L183 64.5L183 55.5Z" fill="#6b7280"/>
+<path d="M158 60 L185 60" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="192" y="30" width="156" height="60" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="270.0" y="55.9" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">화면이 조회</text>
+<text x="270.0" y="73.8" font-size="13" fill="#b5473e" text-anchor="middle">이전 상태가 보임</text>
+<path d="M382 60L373 64.5L373 55.5Z" fill="#6b7280"/>
+<path d="M348 60 L375 60" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="382" y="30" width="156" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="460.0" y="65.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">커밋</text>
+<text x="2" y="136" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">커밋한 뒤에 발행</text>
+<rect x="2" y="150" width="156" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="80.0" y="185.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">커밋</text>
+<path d="M192 180L183 184.5L183 175.5Z" fill="#6b7280"/>
+<path d="M158 180 L185 180" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="192" y="150" width="156" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="270.0" y="185.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">발행</text>
+<path d="M382 180L373 184.5L373 175.5Z" fill="#6b7280"/>
+<path d="M348 180 L375 180" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="382" y="150" width="156" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="460.0" y="175.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">화면이 조회</text>
+<text x="460.0" y="193.8" font-size="13" fill="#3f5a9e" text-anchor="middle">새 상태가 보임</text>
+</svg>

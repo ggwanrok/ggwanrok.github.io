@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 232" width="540" height="232" role="img" aria-label="평소 CPU limits 합계는 6.3으로 쿼터 8 안에 있지만, 배포 중에는 ai-agent의 새 파드 2가 더해져 8.3으로 쿼터를 넘는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="42" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">평소 합계 6.3</text>
+<rect x="2" y="52" width="116" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="60.0" y="79" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">ai-agent 2</text>
+<rect x="122" y="52" width="116" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="180.0" y="79" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">cv 2</text>
+<rect x="242" y="52" width="134.0" height="44" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="309.0" y="79" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">나머지 2.3</text>
+<text x="2" y="130" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">배포 중 합계 8.3</text>
+<rect x="2" y="140" width="116" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="60.0" y="167" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">ai-agent 2</text>
+<rect x="122" y="140" width="116" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="180.0" y="167" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">cv 2</text>
+<rect x="242" y="140" width="134.0" height="44" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="309.0" y="167" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">나머지 2.3</text>
+<rect x="380.0" y="140" width="116" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="438.0" y="167" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">새 파드 2</text>
+<path d="M482 24 L482 206" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="482" y="15" font-size="13" fill="#b5473e" text-anchor="middle">쿼터 8</text>
+<text x="482" y="224" font-size="13" fill="#b5473e" text-anchor="middle">0.3 초과</text>
+</svg>
