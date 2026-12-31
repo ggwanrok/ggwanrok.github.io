@@ -5,8 +5,6 @@ series: cloud-native
 description: "나눠진 Service를 안정적으로 연결하기 위한 통신 방식, 장애 대응, Outbox와 Saga, API Gateway를 정리한다."
 ---
 
-[MSA 설계 이해하기 1 - DDD와 Bounded Context](/posts/msa-1-ddd-bounded-context/)에서는 Event Storming과 Bounded Context를 통해 비즈니스의 경계를 찾고, 이를 기반으로 Microservice 후보를 도출하는 과정을 살펴봤다.
-
 Monolithic Application에서는 OrderService → InventoryService → PaymentService 호출이 하나의 Application 내부에서 끝났다. Microservice로 분리한 이후에는 각각의 호출이 Network를 넘어간다.
 
 ```text
@@ -26,6 +24,8 @@ Method Call이 Service 간 Network Call로 바뀌므로 다음과 같은 문제�
 - Data Consistency
 
 또한 각 Service가 독립적인 Database를 가지면 하나의 Transaction으로 처리하던 작업도 더 이상 쉽게 묶을 수 없다.
+
+[MSA 설계 이해하기 1 - DDD와 Bounded Context](/posts/msa-1-ddd-bounded-context/)에서는 Event Storming과 Bounded Context로 Microservice 후보를 도출했다. 이 글에서는 그 후보를 실제 업무와 의존 관계로 다시 검증하고, Service 사이의 통신 방식을 고른다. 이어서 동기 호출의 장애가 퍼지지 않게 막는 방법, Event를 잃거나 두 번 처리하지 않는 방법, 여러 Service에 걸친 Data를 맞추는 방법을 차례로 다룬다.
 
 ## Service Boundary 검증
 
@@ -152,7 +152,7 @@ Service 간 통신 방식은 크게 동기와 비동기로 나눌 수 있다.
 
 현재 Business Flow에서 상대 Service의 결과가 언제 필요한지를 보고 선택한다.
 
-#### 동기 통신
+### 동기 통신
 
 예를 들어 주문 요청을 처리하는 순간 재고가 있는지를 반드시 알아야 한다면 동기 호출이 자연스럽다.
 
@@ -170,7 +170,7 @@ Order Service
 
 요청을 보낸 Service는 상대 Service의 결과가 돌아올 때까지 기다린다. 따라서 Business Flow를 직관적으로 구성할 수 있지만 상대 Service의 Latency와 장애에 직접적인 영향을 받는다.
 
-#### 비동기 통신
+### 비동기 통신
 
 반대로 주문 완료 이후 이메일을 보내거나 통계를 반영하는 작업이라면 현재 주문 요청과 반드시 함께 끝날 필요는 없다.
 
@@ -185,6 +185,8 @@ Order Service
 ```
 
 이런 작업은 Event 기반 비동기 처리로 분리할 수 있다.
+
+### 통신 방식에 따라 달라지는 문제
 
 동기와 비동기 통신은 각각 서로 다른 특성을 가지며 그에 따라 다뤄야 하는 문제도 달라진다.
 
@@ -286,17 +288,9 @@ HALF_OPEN
    └─ 실패 → OPEN
 ```
 
-#### CLOSED
-
-정상 상태다. 요청을 대상 Service에 그대로 전달하면서 호출 결과를 기록하고, 실패율이 기준 이상이면 Circuit을 Open한다.
-
-#### OPEN
-
-Circuit이 열려 호출을 차단한 상태다. 대상 Service에 실제 요청을 보내지 않고 바로 실패로 처리한다. 이미 장애가 발생한 Service에 계속 요청을 보내며 Resource를 낭비하는 것을 막는다.
-
-#### HALF_OPEN
-
-일정 시간이 지나면 일부 요청을 실제 Service에 보내 복구 여부를 확인한다. 정상 응답이 돌아오면 CLOSED로 복귀하고, 다시 실패하면 OPEN 상태로 돌아간다.
+- **CLOSED**: 정상 상태다. 요청을 대상 Service에 그대로 전달하면서 호출 결과를 기록하고, 실패율이 기준 이상이면 Circuit을 Open한다.
+- **OPEN**: Circuit이 열려 호출을 차단한 상태다. 대상 Service에 실제 요청을 보내지 않고 바로 실패로 처리한다. 이미 장애가 발생한 Service에 계속 요청을 보내며 Resource를 낭비하는 것을 막는다.
+- **HALF_OPEN**: 일정 시간이 지나면 일부 요청을 실제 Service에 보내 복구 여부를 확인한다. 정상 응답이 돌아오면 CLOSED로 복귀하고, 다시 실패하면 OPEN 상태로 돌아간다.
 
 ### Fallback
 
@@ -480,7 +474,7 @@ Inventory Service
 
 ## 분산 Data와 Transaction
 
-Data를 Service별로 나누면 Transaction도 Service 단위로 나뉜다. 이 절에서는 다음 순서로 살펴본다.
+Data를 Service별로 나누면 Transaction도 Service 단위로 나뉜다. Service마다 Database를 나누는 것부터 시작해, 여러 Service에 걸친 Transaction을 Saga로 처리하는 방법까지 다음 순서로 살펴본다.
 
 ![Database per Service에서 Local Transaction, Distributed Transaction을 거쳐 Saga의 Choreography와 Orchestration으로 이어지는 흐름](./images/msa-2-distributed-patterns-7.svg)
 
@@ -586,7 +580,7 @@ Saga
   Business Transaction 정합성 관리
 ```
 
-#### Choreography
+### Choreography 방식의 Saga
 
 Saga는 여러 Service가 Event를 주고받으며 다음 작업을 이어가는 Choreography 방식으로 구성할 수 있다.
 
@@ -608,7 +602,7 @@ Payment Service
 
 전체 흐름을 제어하는 중앙 Service는 없다. 각 Service가 Event를 통해 다음 작업을 이어간다. Service 간 직접적인 결합도가 낮다는 장점이 있지만 참여 Service와 Event가 많아질수록 전체 Business Flow를 파악하기 어려워질 수 있다.
 
-#### Orchestration
+### Orchestration 방식의 Saga
 
 반대로 전체 Saga 흐름을 제어하는 Orchestrator를 둘 수도 있다.
 
@@ -618,7 +612,7 @@ Orchestrator가 각 Service에 작업을 지시하고 결과에 따라 다음 �
 
 둘 가운데 어떤 방식을 쓸지는 Service 수, Business Flow의 복잡도, 제어 수준 등을 고려해서 선택한다.
 
-## API Gateway
+## API Gateway로 외부 요청 받기
 
 Service가 많아지면 내부 Service 사이의 관계뿐 아니라 외부 Client가 여러 Service에 접근하는 방식도 정리할 필요가 있다.
 
@@ -644,7 +638,7 @@ Client는 Gateway 하나만 바라본다.
 
 Gateway는 요청을 적절한 Service로 Routing한다. 필요에 따라 Authentication, Authorization, Rate Limiting, Logging 같이 여러 Service에 공통적으로 필요한 처리도 담당할 수 있다. API Gateway는 외부 Client와 여러 Microservice 사이의 Interface를 정리하는 역할이고, Service 간 장애나 Data Consistency를 직접 해결하지는 않는다.
 
-## Observability
+## Observability로 요청 추적하기
 
 Service가 하나일 때는 문제가 발생하면 하나의 Application Log부터 확인할 수 있었다. 하지만 MSA에서는 하나의 요청이 여러 Service를 지나갈 수 있다.
 
@@ -674,17 +668,9 @@ Notification Service
 
 각 Service의 Log를 하나씩 확인하는 것만으로는 전체 요청의 흐름을 파악하기 어렵다. 그래서 Logs, Metrics, Traces를 함께 활용해 전체 상태를 본다.
 
-### Logs
-
-각 Service에서 어떤 일이 발생했는지를 확인한다.
-
-### Metrics
-
-CPU, Memory 같은 Resource뿐 아니라 Request Rate, Error Rate, Latency 등 시스템 상태를 수치로 확인한다.
-
-### Distributed Tracing
-
-하나의 요청이 여러 Service를 어떤 순서로 이동했고 각 구간에서 얼마의 시간이 걸렸는지를 추적한다. 한 요청의 기록은 같은 Trace ID로 묶이고, Service마다 처리한 구간은 Span으로 남는다.
+- **Logs**: 각 Service에서 어떤 일이 발생했는지를 확인한다.
+- **Metrics**: CPU, Memory 같은 Resource뿐 아니라 Request Rate, Error Rate, Latency 등 시스템 상태를 수치로 확인한다.
+- **Distributed Tracing**: 하나의 요청이 여러 Service를 어떤 순서로 이동했고 각 구간에서 얼마의 시간이 걸렸는지를 추적한다. 한 요청의 기록은 같은 Trace ID로 묶이고, Service마다 처리한 구간은 Span으로 남는다.
 
 ```text
 Trace ID: abc123
@@ -699,3 +685,19 @@ Payment           50ms
 ```
 
 위 숫자는 다른 Service를 기다린 시간을 뺀 처리 시간이다. 전체 890ms 가운데 800ms를 Inventory Service가 썼으므로 병목을 이 구간으로 좁힐 수 있다.
+
+## 정리
+
+Pattern은 겪는 문제에 맞춰 하나씩 더한다.
+
+| 상황 | 고르는 방법 |
+| --- | --- |
+| 상대의 결과가 있어야 응답할 수 있음 | 동기로 호출하고, Timeout과 Retry 횟수부터 정함 |
+| 상대 Service가 계속 실패하거나 느림 | Circuit Breaker로 끊고 Fallback으로 응답 |
+| 나중에 처리해도 되는 후속 작업 | Event로 분리하고, 같은 Event를 두 번 받아도 되게 만듦 |
+| 저장한 Data와 Event가 어긋나면 안 됨 | Transactional Outbox |
+| 여러 Service의 변경을 함께 취소해야 함 | Saga와 Compensating Transaction |
+
+요청마다 여러 Service를 차례로 거치거나 Saga가 필요한 업무가 많다면, Pattern을 더하기 전에 Service Boundary부터 다시 확인한다.
+
+다음 글 [Kubernetes Resource 관리 1 - Node와 Namespace](/posts/kubernetes-1-node-namespace/)에서는 나눈 Service를 배포할 Kubernetes Cluster를 Node와 Namespace부터 다룬다.

@@ -2,12 +2,18 @@
 title: "EXPLAIN 읽는 법"
 date: 2026-07-31T00:18:46.491+09:00
 series: database
-description: "EXPLAIN과 EXPLAIN ANALYZE 출력에서 cost, rows, loops, Buffers를 읽는 순서와 의미."
+description: "PostgreSQL에서 실행계획을 출력하고 cost, rows, loops, Buffers를 읽어 어느 노드에서 일이 많았는지 찾는 방법."
 ---
 
-이 글에서는 PostgreSQL에서 실행계획을 출력하는 방법과, 출력에 나오는 cost, rows, loops, Buffers를 읽는 방법을 다룬다. 노드별 동작은 [실행계획의 스캔과 조인 노드](/posts/query-plan-scan-join/)와 [실행계획의 정렬, 집계, 서브쿼리 노드](/posts/query-plan-sort-aggregate/)에서, 문제를 찾아 고치는 순서는 [느린 쿼리 진단](/posts/query-plan-slow-query/)에서 다룬다.
+인덱스를 만들었는데도 쿼리가 느리면 데이터베이스가 그 인덱스를 사용했는지부터 궁금해진다. 쿼리 앞에 `EXPLAIN`을 붙이면 처리 방법이 나오지만, 들여쓰기된 노드와 cost, rows, loops 같은 숫자의 뜻을 모르면 어디에서 오래 걸렸는지 찾기 어렵다.
 
-## 실행계획이란?
+이 글에서는 실행계획이 만들어지는 과정과 출력하는 방법을 먼저 다루고, 출력에 나오는 cost, rows, loops, Buffers를 차례로 읽은 뒤 계획 하나를 처음부터 끝까지 읽어 본다. [인덱스 몰아보기](/posts/database-index/)에서 다룬 인덱스가 언제 쓰이고 언제 쓰이지 않는지도 이 출력에서 확인할 수 있다.
+
+실행계획은 네 편으로 나누어 다룬다. 이 글에서 읽는 법을 익힌 뒤 [실행계획의 스캔과 조인 노드](/posts/query-plan-scan-join/)와 [실행계획의 정렬, 집계, 서브쿼리 노드](/posts/query-plan-sort-aggregate/)에서 노드별 동작을 보고, [느린 쿼리 진단](/posts/query-plan-slow-query/)에서 문제를 찾아 고치는 순서로 이어진다.
+
+## 실행계획이 만들어지는 과정
+
+### 실행계획이 정하는 것
 
 SQL은 사용자가 원하는 결과를 선언하는 언어다. 다음 SQL은 어떤 데이터를 원하는지, 어떤 테이블을 연결하는지, 어떤 조건을 적용하는지만 표현한다.
 
@@ -82,7 +88,7 @@ GROUP BY department_id;
 | 집계 | HashAggregate, GroupAggregate, Plain Aggregate |
 | 정렬 | 메모리 Quicksort, Top-N Heapsort, Incremental Sort, 디스크 External Merge |
 
-## SQL이 실행되기까지의 과정
+### SQL이 실행되는 단계
 
 PostgreSQL에서 SQL은 대략 다음 단계를 거친다.
 
@@ -102,11 +108,7 @@ Executor
 결과 반환
 ```
 
-### Parser
-
 Parser는 SQL의 문법 구조를 분석한다. SELECT, FROM, WHERE 절과 연산자, 상수, 테이블명, 컬럼명을 구분하고, 문법이 잘못되면 이 단계에서 오류가 발생한다.
-
-### Analyzer
 
 Analyzer는 SQL에 등장한 객체와 자료형을 확인한다. `employee_id = 100`을 찾는 앞의 쿼리라면 다음을 확인한다.
 
@@ -116,8 +118,6 @@ Analyzer는 SQL에 등장한 객체와 자료형을 확인한다. `employee_id =
 
 문자열로 작성한 테이블명과 컬럼명이 실제 데이터베이스 객체와 연결된다. 테이블 접근 권한은 이 단계가 아니라 실행을 시작할 때 확인한다.
 
-### Rewriter
-
 Rewriter는 규칙과 뷰 정의 등을 바탕으로 쿼리를 다시 작성할 수 있다. 예를 들어 View를 조회하면 View 정의가 실제 기반 테이블 쿼리로 확장될 수 있다.
 
 ```text
@@ -126,7 +126,11 @@ View 조회
 → 기반 테이블을 대상으로 한 쿼리 생성
 ```
 
-### Planner / Optimizer
+Planner / Optimizer는 실행계획을 고른다. 고르는 방법은 아래에서 다룬다.
+
+Executor는 선택된 실행계획의 노드를 실제로 수행한다. 테이블 읽기, 인덱스 탐색, 조건 검사, 정렬, Hash Table 생성, 조인, 집계, 결과 반환이 이 단계에서 일어난다.
+
+### 비용 기반 최적화
 
 PostgreSQL에서 Planner와 Optimizer는 따로 실행되는 두 단계가 아니라 같은 단계를 가리킨다. 이 단계에서 스캔 방식, 조인 순서, 조인 알고리즘, 정렬 시점, 병렬 처리 여부를 바꿔 가며 실행 가능한 여러 계획을 탐색한다. 그리고 통계정보와 비용 모델을 이용하여 각 후보 계획의 비용을 계산한다. 계산에는 다음 정보를 활용한다.
 
@@ -146,13 +150,7 @@ PostgreSQL에서 Planner와 Optimizer는 따로 실행되는 두 단계가 아�
 
 다만 비용은 실제 실행시간이 아니라 **예측값**이다. 통계정보가 부정확하면 가장 낮은 비용으로 선택한 계획이 실제로는 느릴 수 있다.
 
-### Executor
-
-Executor는 선택된 실행계획의 노드를 실제로 수행한다. 테이블 읽기, 인덱스 탐색, 조건 검사, 정렬, Hash Table 생성, 조인, 집계, 결과 반환이 이 단계에서 일어난다.
-
-## 실행계획 확인 명령
-
-PostgreSQL에서는 `EXPLAIN`과 `EXPLAIN ANALYZE`를 이용해 실행계획을 확인한다.
+## 실행계획 출력하기
 
 ### EXPLAIN
 
@@ -196,6 +194,8 @@ FROM employees
 WHERE employee_id = 100;
 ```
 
+출력에는 `actual`로 시작하는 측정값과 전체 시간이 더해진다.
+
 ```text
 Index Scan using employees_pkey on employees
   (cost=0.29..8.31 rows=1 width=50)
@@ -215,7 +215,7 @@ Execution Time: 0.041 ms
 
 위 출력은 PostgreSQL 17까지의 모양이다. 18부터는 `Buffers` 줄이 기본으로 함께 나오고, 실제 행 수가 `rows=1.00`처럼 소수로 표시된다.
 
-### 데이터 변경 SQL 주의
+### 데이터를 변경하는 SQL에 사용할 때
 
 `EXPLAIN ANALYZE`는 실제로 SQL을 실행한다. 따라서 `INSERT`, `UPDATE`, `DELETE`, `MERGE`에 사용하면 실제 데이터가 변경된다. 테스트 목적으로 실행할 때는 트랜잭션에서 수행한 뒤 롤백할 수 있다.
 
@@ -232,7 +232,7 @@ ROLLBACK;
 
 단, Sequence 증가나 외부 함수 호출처럼 트랜잭션 롤백으로 완전히 복원되지 않는 부작용이 있을 수 있으므로 운영 환경에서는 주의해야 한다.
 
-## EXPLAIN 옵션
+### 함께 쓰는 옵션
 
 실행계획을 분석할 때 다음 형태가 유용하다.
 
@@ -269,7 +269,7 @@ EXPLAIN (ANALYZE, SETTINGS) SELECT ...;
 EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT ...;
 ```
 
-## 실행계획의 구조와 읽는 순서
+## 실행계획의 트리 구조
 
 실행계획은 위에서 아래로 실행되는 명령 목록이 아니다. 하위 노드가 데이터를 생성하고 상위 노드가 그 결과를 받는 트리다.
 
@@ -303,28 +303,16 @@ employees Seq Scan
 → 사용자에게 결과 반환
 ```
 
-실행계획을 볼 때 다음 순서가 유용하다.
+## 예상값 읽기
 
-1. 최상위 노드가 무엇인지 확인한다.
-2. 가장 깊은 자식 노드부터 읽는다.
-3. 각 노드가 몇 행을 만들었는지 확인한다.
-4. 예상 rows와 actual rows를 비교한다.
-5. loops가 큰 노드를 찾는다.
-6. Filter에서 많은 행이 제거되는지 확인한다.
-7. Sort나 Hash가 디스크로 내려갔는지 확인한다.
-8. Buffers에서 페이지 접근량을 확인한다.
-9. 전체 Planning Time과 Execution Time을 확인한다.
-
-## cost, rows, width
-
-다음 실행계획을 보자.
+괄호 안의 숫자는 예상값과 실측값으로 나뉜다. 먼저 `EXPLAIN`만으로도 나오는 예상값을 읽는다.
 
 ```text
 Index Scan using employees_pkey on employees
   (cost=0.29..8.31 rows=1 width=50)
 ```
 
-### Startup Cost
+### Startup Cost와 Total Cost
 
 cost의 앞쪽 값 `0.29`는 첫 번째 결과 행을 반환하기 전까지 필요한 예상 비용이다. 다음 작업은 Startup Cost가 클 수 있다.
 
@@ -343,8 +331,6 @@ LIMIT 10;
 ```
 
 모든 행을 처리하는 총비용보다 처음 10건을 얼마나 빨리 반환할 수 있는지가 중요하기 때문이다.
-
-### Total Cost
 
 cost의 뒤쪽 값 `8.31`은 해당 노드가 예상되는 모든 결과를 반환할 때까지의 총비용이다. Total Cost에는 Startup Cost가 포함되므로 두 값을 더하지 않는다. 위 노드의 전체 예상 비용은 `0.29 + 8.31`이 아니라 `8.31`이다.
 
@@ -379,7 +365,7 @@ Cost는 밀리초가 아니다. PostgreSQL 내부의 상대적인 비용 단위�
 
 이 가운데 네트워크 전송량은 cost에 반영되지 않는다. 불필요한 컬럼을 많이 조회하면 중간 행의 Width가 커질 수 있다. `SELECT *` 대신 필요한 컬럼만 조회하는 것이 실행 중 메모리와 데이터 이동 비용을 줄일 수 있다.
 
-## actual time, rows, loops
+## 실측값 읽기
 
 `EXPLAIN ANALYZE`에서는 다음 정보가 추가된다.
 
@@ -420,7 +406,7 @@ Nested Loop
 
 한 번의 Index Scan이 빠르더라도 반복 횟수가 매우 크면 전체 비용이 커질 수 있다.
 
-## Planning Time과 Execution Time
+### Planning Time과 Execution Time
 
 실행계획의 마지막에는 다음 정보가 표시될 수 있다.
 
@@ -429,17 +415,13 @@ Planning Time: 1.200 ms
 Execution Time: 35.500 ms
 ```
 
-### Planning Time
+Planning Time은 분석이 끝난 쿼리로 실행계획을 만들고 선택하는 데 걸린 시간이다. 후보 계획 탐색, 조인 순서 탐색, 비용 계산, 최종 계획 생성이 포함되고, 파싱과 재작성에 걸린 시간은 들어가지 않는다. 테이블과 조인이 많고 후보 계획이 복잡하면 Planning Time이 증가할 수 있다.
 
-분석이 끝난 쿼리로 실행계획을 만들고 선택하는 데 걸린 시간이다. 후보 계획 탐색, 조인 순서 탐색, 비용 계산, 최종 계획 생성이 포함되고, 파싱과 재작성에 걸린 시간은 들어가지 않는다. 테이블과 조인이 많고 후보 계획이 복잡하면 Planning Time이 증가할 수 있다.
+Execution Time은 선택된 실행계획을 수행하는 데 걸린 전체 시간이다. 스캔, 필터, 조인, 정렬, 집계, 결과 생성 시간이 포함된다. 다만 클라이언트가 전체 결과를 네트워크로 전달받고 화면에 표시하는 시간과 완전히 같지는 않다.
 
-### Execution Time
+## Buffers 읽기
 
-선택된 실행계획을 실제로 수행하는 데 걸린 전체 시간이다. 스캔, 필터, 조인, 정렬, 집계, 결과 생성 시간이 포함된다. 다만 클라이언트가 전체 결과를 네트워크로 전달받고 화면에 표시하는 시간과 완전히 같지는 않다.
-
-## Buffers
-
-`BUFFERS` 옵션을 켜면 노드마다 다음과 같은 줄이 붙는다.
+시간은 실행할 때마다 달라지지만, 어떤 페이지를 얼마나 읽었는지는 `BUFFERS` 옵션으로 확인할 수 있다. 옵션을 켜면 노드마다 다음과 같은 줄이 붙는다.
 
 ```text
 Buffers: shared hit=100 read=20
@@ -447,25 +429,19 @@ Buffers: shared hit=100 read=20
 
 상위 노드의 값에는 자식 노드가 사용한 페이지도 포함된다. 따라서 노드별 값을 더하지 않는다.
 
-### shared hit
+### shared
 
-필요한 페이지가 PostgreSQL Shared Buffer에 이미 존재해 메모리에서 찾은 횟수다. 같은 페이지를 여러 번 찾으면 그만큼 세므로, `shared hit=100`이 서로 다른 페이지 100개를 뜻하지는 않는다.
+`shared hit`은 필요한 페이지가 PostgreSQL Shared Buffer에 이미 존재해 메모리에서 찾은 횟수다. 같은 페이지를 여러 번 찾으면 그만큼 세므로, `shared hit=100`이 서로 다른 페이지 100개를 뜻하지는 않는다.
 
-### shared read
-
-필요한 페이지가 Shared Buffer에 없어 읽어 온 수다. 위 출력에서는 `read=20`이다. 주의할 점은 `shared read`가 반드시 물리 디스크에서 직접 읽었다는 뜻은 아니라는 것이다. 운영체제 파일 캐시에 존재했을 수도 있다.
-
-### shared dirtied와 shared written
+`shared read`는 필요한 페이지가 Shared Buffer에 없어 읽어 온 수다. 위 출력에서는 `read=20`이다. 주의할 점은 `shared read`가 반드시 물리 디스크에서 직접 읽었다는 뜻은 아니라는 것이다. 운영체제 파일 캐시에 존재했을 수도 있다.
 
 `shared dirtied=10`은 실행 중 페이지가 수정되어 Dirty 상태가 된 수이고, `shared written=5`는 Dirty 페이지가 실행 과정에서 기록된 수다.
 
-### local
+### local과 temp
 
-임시 테이블 등의 Local Buffer 사용량이다. shared와 마찬가지로 local hit, local read, local dirtied, local written으로 나뉜다.
+`local`은 임시 테이블 등의 Local Buffer 사용량이다. shared와 마찬가지로 local hit, local read, local dirtied, local written으로 나뉜다.
 
-### temp
-
-정렬, Hash, Materialize 등이 메모리를 초과하여 임시 파일을 사용한 경우 나타난다.
+`temp`는 정렬, Hash, Materialize 등이 메모리를 초과하여 임시 파일을 사용한 경우 나타난다.
 
 ```text
 Buffers: temp read=5000 written=5000
@@ -504,7 +480,23 @@ Buffers: temp read=5000 written=5000
 
 운영 환경의 실제 캐시 상태와 동시 부하도 고려해야 한다. Buffers는 실행시간보다 더 안정적으로 쿼리의 데이터 접근량을 보여줄 수 있다.
 
-## 실행계획 읽기 예제
+## 실행계획을 순서대로 읽기
+
+### 확인할 순서
+
+각 값의 뜻을 알았으니 이제 계획 전체를 읽는다. 다음 순서가 유용하다.
+
+1. 최상위 노드가 무엇인지 확인한다.
+2. 가장 깊은 자식 노드부터 읽는다.
+3. 각 노드가 몇 행을 만들었는지 확인한다.
+4. 예상 rows와 actual rows를 비교한다.
+5. loops가 큰 노드를 찾는다.
+6. Filter에서 많은 행이 제거되는지 확인한다.
+7. Sort나 Hash가 디스크로 내려갔는지 확인한다.
+8. Buffers에서 페이지 접근량을 확인한다.
+9. 전체 Planning Time과 Execution Time을 확인한다.
+
+### 예제 계획
 
 앞에서 본 조인 쿼리를 다시 보자.
 
@@ -543,7 +535,7 @@ Hash Join
             (actual rows=100 loops=1)
 ```
 
-### 읽는 순서
+### 노드별로 따라가기
 
 먼저 가장 안쪽의 `departments`를 읽는다.
 
@@ -577,6 +569,15 @@ Hash Join
 → 45,000행 결과 생성
 ```
 
-### 판단
+### 계획 판단하기
 
 예상 행 수는 50,000이고 실제 행 수는 45,000이라 추정이 크게 어긋나지 않는다. departments는 100행으로 작으므로 Sequential Scan과 Hash 생성이 합리적이다. employees 결과가 45%라면 인덱스로 수많은 Heap 페이지를 방문하는 것보다 Sequential Scan이 합리적일 수 있다. 따라서 이 계획에서 `Seq Scan`이 나타났다는 이유만으로 인덱스를 추가할 필요는 없다.
+
+## 정리
+
+- 데이터를 바꾸지 않고 오래 걸리지도 않는 쿼리는 `EXPLAIN (ANALYZE, BUFFERS)`로 바로 측정한다. 그렇지 않으면 `EXPLAIN`으로 계획부터 본다.
+- 가장 먼저 볼 값은 예상 행 수와 실제 행 수의 차이다. 차이가 크면 옵티마이저가 잘못된 예상으로 계획을 골랐을 수 있으므로 통계정보를 의심한다.
+- 예상이 맞는데도 느리면 반복 횟수까지 곱한 행 수와 페이지 수가 가장 큰 노드를 찾는다.
+- 고친 효과는 실행시간 한 번이 아니라 읽은 페이지 수가 줄었는지로 비교한다.
+
+다음 글 [실행계획의 스캔과 조인 노드](/posts/query-plan-scan-join/)에서는 트리를 이루는 노드 가운데 테이블을 읽고 연결하는 노드를 다룬다.

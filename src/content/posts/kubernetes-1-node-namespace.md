@@ -2,12 +2,18 @@
 title: "Kubernetes Resource 관리 1 - Node와 Namespace"
 date: 2025-11-29T17:38:59.859+09:00
 series: cloud-native
-description: "cordon, drain, taint와 toleration으로 Node를 관리하고 Namespace와 context 다루기."
+description: "cordon, drain, toleration으로 파드가 배치될 Node를 조절하고, Namespace와 context, ResourceQuota, LimitRange로 클러스터를 나눠 쓰는 방법."
 ---
 
-kubectl로 Node와 Namespace를 다룬다. Cordon, Drain, Toleration으로 파드가 배치될 노드를 조절하고, Context와 ResourceQuota, LimitRange를 사용한다.
+노드를 점검하려고 바로 재부팅하면 그 노드에서 실행 중이던 파드가 함께 멈춘다. 클러스터 하나를 여러 용도로 나눠 쓰면 한쪽의 파드가 CPU와 메모리를 차지해 다른 쪽의 파드가 실행되지 못할 수도 있다. 파드가 어느 노드에 배치되고 자원을 얼마나 쓸 수 있는지 정해 두어야 한다.
 
-## Node
+이 글에서는 kubectl로 Node와 Namespace를 다룬다. 먼저 Cordon, Drain, Toleration으로 파드가 배치될 노드를 조절한다. 이어서 Namespace와 Context로 작업할 범위를 나누고, ResourceQuota와 LimitRange로 네임스페이스가 쓸 수 있는 자원을 제한한다. Node와 Namespace가 클러스터에서 맡는 역할은 [Container Orchestration과 Kubernetes 이해하기](/posts/kubernetes-basics/)에서 다뤘다.
+
+## Node와 Taint
+
+### Master와 Worker
+
+클러스터는 전체를 관리하는 마스터 노드와 파드를 실행하는 워커 노드로 이루어진다.
 
 ![Cluster 안에서 Master 노드 하나와 Worker 노드 세 대가 서로 통신하는 구조](./images/kubernetes-1-node-namespace-1.svg)
 
@@ -17,7 +23,9 @@ kubectl로 Node와 Namespace를 다룬다. Cordon, Drain, Toleration으로 파�
 
 노드 머신은 클러스터에 따라 가상 머신일 수도 있고 물리 머신일 수도 있다.
 
-### 노드 관리
+### Taint와 Toleration
+
+마스터 노드의 상세 정보를 조회한다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl describe node mgr-cluster1
@@ -42,7 +50,7 @@ Lease:
   HolderIdentity:  mgr-cluster1
 ```
 
-마스터 노드의 상세 정보에서 Taint만 뽑으면 다음과 같다.
+여기서 Taint만 뽑으면 다음과 같다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl describe node mgr-cluster1 | grep Taint
@@ -51,9 +59,22 @@ Taints:             node-role.kubernetes.io/control-plane:NoSchedule
 
 `NoSchedule` Taint가 걸려 있어 일반 파드는 마스터 노드에 배치되지 않는다.
 
-#### Cordon
+- Toleration은 동일한 값의 Taint가 설정된 Node에도 배치될 수 있도록 Pod에 설정한다.
+- Toleration이 적용된 Pod는 Taint가 없는 Node에도 배치가 가능하다.
 
-- 특정 노드에 새로운 파드가 스케줄되지 않도록 막는다. 이미 실행 중인 파드에는 영향을 주지 않는다.
+Taint는 key, value, effect로 이뤄지고, 이 중 effect가 맞는 Toleration이 없는 Pod를 어떻게 다룰지 정한다.
+
+| Effect | 동작 |
+|---|---|
+| `NoSchedule` | 맞는 Toleration이 없는 Pod는 배치되지 않는다. |
+| `PreferNoSchedule` | 맞는 Toleration이 없는 Pod는 되도록 배치되지 않는다. 보장되는 것은 아니라서, 클러스터 리소스가 부족하면 배치될 수 있다. |
+| `NoExecute` | 맞는 Toleration이 없는 Pod는 배치되지 않고, 이미 동작 중이던 Pod도 종료된다. |
+
+## Node에 파드가 배치되지 않게 하기
+
+### Cordon
+
+Cordon은 특정 노드에 새로운 파드가 스케줄되지 않도록 막는다. 이미 실행 중인 파드에는 영향을 주지 않는다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl describe node mgr-cluster2 | grep Taint
@@ -101,6 +122,8 @@ spec:
           protocol: TCP
 ```
 
+배포한 뒤 파드가 배치된 노드를 조회한다.
+
 ```console
 ubuntu@mgr-cluster1:~/node$ vim node-deployment.yaml
 ubuntu@mgr-cluster1:~/node$ kubectl apply -f node-deployment.yaml
@@ -125,9 +148,9 @@ cordon한 mgr-cluster2에는 새 파드가 하나도 배치되지 않았다.
 
 출력에 나온 `would violate PodSecurity` 경고는 파드가 `restricted` 보안 기준에 맞지 않는다는 뜻이다. 경고만 하고 막지는 않으므로 파드는 그대로 만들어진다. 이어지는 실습에서 나오는 같은 경고도 마찬가지다.
 
-#### Uncordon
+### Uncordon
 
-- Cordon이 적용된 노드에 다시 파드가 스케줄되도록 한다.
+Uncordon은 Cordon이 적용된 노드에 다시 파드가 스케줄되도록 한다.
 
 ```console
 ubuntu@mgr-cluster1:~/node$ kubectl uncordon mgr-cluster2
@@ -142,7 +165,9 @@ mgr-cluster4   Ready    <none>          42d   v1.32.5
 
 이제 mgr-cluster2에도 다시 파드가 배치될 수 있다.
 
-#### Drain
+## Node에서 파드 내보내기
+
+Cordon은 이미 실행 중인 파드를 그대로 두므로, 노드를 비우려면 Drain을 사용한다.
 
 - 특정 노드를 유지보수하거나 점검하기 위해 실행 중인 파드를 내보낸다. Deployment처럼 컨트롤러가 관리하는 파드는 다른 노드에 새로 만들어진다.
 - Drain을 실행하면 해당 노드는 자동으로 Cordon되어 새로운 파드가 스케줄되지 않는다.
@@ -174,20 +199,9 @@ drain한 노드는 cordon 상태로 남는다. 확인이 끝나면 다시 스케
 $ kubectl uncordon mgr-cluster3
 ```
 
-#### Toleration
+## Taint가 있는 Node에 파드 배치하기
 
-- Toleration은 동일한 값의 Taint가 설정된 Node에도 배치될 수 있도록 Pod에 설정한다.
-- Toleration이 적용된 Pod는 Taint가 없는 Node에도 배치가 가능하다.
-
-Taint는 key, value, effect로 이뤄지고, 이 중 effect가 맞는 Toleration이 없는 Pod를 어떻게 다룰지 정한다.
-
-| Effect | 동작 |
-|---|---|
-| `NoSchedule` | 맞는 Toleration이 없는 Pod는 배치되지 않는다. |
-| `PreferNoSchedule` | 맞는 Toleration이 없는 Pod는 되도록 배치되지 않는다. 보장되는 것은 아니라서, 클러스터 리소스가 부족하면 배치될 수 있다. |
-| `NoExecute` | 맞는 Toleration이 없는 Pod는 배치되지 않고, 이미 동작 중이던 Pod도 종료된다. |
-
-cordon과 uncordon은 **노드** 단위로, toleration은 **파드** 단위로 설정한다. 파드의 toleration에는 노드에 걸린 Taint의 필드값을 적는다.
+cordon과 uncordon은 **노드** 단위로, toleration은 **파드** 단위로 설정한다. 파드의 toleration에는 노드에 걸린 Taint의 필드값을 적는다. 다음 파드는 마스터 노드에도 배치될 수 있다.
 
 ```yaml
 apiVersion: apps/v1                                    # 쿠버네티스 API 버전
@@ -217,16 +231,11 @@ spec:                                                  # Deployment의 상세 �
         effect: "NoSchedule"                           # Taint의 효과를 지정
 ```
 
-#### 리소스 삭제
+## Namespace로 클러스터 나누기
 
-[Kubernetes Resource 관리 2 - Pod, ReplicaSet, Deployment](/posts/kubernetes-2-pod-deployment/)에서 `secloudit-deployment`라는 이름을 다시 쓰므로, 실습이 끝나면 만든 Deployment를 지운다.
+### Namespace 만들기
 
-```bash
-$ kubectl delete deployment secloudit-deployment nginx-toleration --namespace default
-```
-
-
-## Namespace
+클러스터 하나를 용도별로 나누면 다음과 같은 모습이 된다.
 
 ![Cluster 하나를 monitoring과 test 네임스페이스로 나누고, 네임스페이스 안의 Service마다 Pod 세 개가 연결되는 구조](./images/kubernetes-1-node-namespace-2.svg)
 
@@ -236,7 +245,7 @@ $ kubectl delete deployment secloudit-deployment nginx-toleration --namespace de
 - kube-system 네임스페이스에는 쿠버네티스 시스템이 동작하는 데 필요한 리소스가 모여 있다.
 
 
-**생성**
+다음 명령으로 네임스페이스를 만든다.
 
 ```bash
 # kubectl create namespace {NAMESPACE_NAME}
@@ -244,7 +253,7 @@ $ kubectl create namespace secloudit-namespace
 ```
 
 
-**조회**
+만든 네임스페이스를 조회한다.
 
 ```bash
 # 목록 조회
@@ -256,17 +265,19 @@ $ kubectl describe namespace secloudit-namespace
 ```
 
 
-### Context
+### Context로 네임스페이스 바꾸기
 
 - Config 파일에 여러 클러스터를 등록해 두고 접근할 수 있다.
 - 사용할 클러스터, 사용자, 네임스페이스를 하나로 묶어 어떤 클러스터에 어떤 사용자로 접근할지 정한다.
 
-**생성**
+`secloudit-namespace`를 기본 네임스페이스로 쓰는 context를 만든다.
 
 ```bash
 # kubectl config set-context {CONTEXT_NAME} --cluster={CLUSTER_NAME} --user={USER_NAME} --namespace={NAMESPACE_NAME}
 $ kubectl config set-context secloudit-context --cluster=cluster.local --user=kubernetes-admin --namespace=secloudit-namespace
 ```
+
+내 클러스터에서는 네임스페이스를 `mgr-namespace`로 지정했다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl config set-context secloudit-context --cluster=cluster.local --user=kubernetes-admin --namespace=mgr-namespace
@@ -300,7 +311,7 @@ users:
 
 기존 context 외에 `secloudit-context`가 추가됐다.
 
-**Context 변경**
+사용할 context는 `use-context`로 바꾼다.
 
 ```bash
 # kubectl config use-context {CONTEXT_NAME}
@@ -317,7 +328,7 @@ secloudit-context
 ```
 
 
-**차이점 확인**
+두 context에서 같은 명령으로 파드를 조회하면 결과가 다르다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl get pods
@@ -333,20 +344,21 @@ spring-music-deployment-655d5b4bd4-ddmb6          1/1     Running   1          7
 spring-music-deployment-655d5b4bd4-x72wr          0/1     Error     0          21d
 ```
 
-새로 만든 context에서는 기본 네임스페이스가 mgr-namespace로 바뀌어, 기존 context의 리소스가 조회되지 않는다.
-접근 권한이 막힌 것은 아니라서, `--namespace`로 네임스페이스를 지정하면 그대로 조회된다.
+새로 만든 context에서는 기본 네임스페이스가 mgr-namespace로 바뀌어, 기존 context의 리소스가 조회되지 않는다. 접근 권한이 막힌 것은 아니라서, `--namespace`로 네임스페이스를 지정하면 그대로 조회된다.
 
 
-### 네임스페이스의 리소스 제한
+## Namespace가 쓸 수 있는 자원 제한하기
 
-#### ResourceQuota
+ResourceQuota는 네임스페이스 전체에, LimitRange는 파드나 컨테이너 하나에 적용된다.
 
 ![네임스페이스 안에서 ResourceQuota는 전체 requests와 limits를 제한하고, LimitRange는 값을 적지 않은 Container #2에 기본 requests와 limits를 넣어 주는 구조](./images/kubernetes-1-node-namespace-3.svg)
+
+### ResourceQuota
 
 - 특정 Namespace에서 사용할 수 있는 총 리소스 양을 제한한다.
 - 해당 Namespace에 만들 수 있는 리소스의 개수도 제한한다.
 
-**예시 yaml코드**
+다음은 할당량을 정한 ResourceQuota와, 할당량 안에 드는 파드와 넘는 파드의 예시다.
 
 ```yaml
 apiVersion: v1
@@ -408,14 +420,12 @@ spec:
 $ kubectl delete pod secloudit-resourcequota-pod --namespace secloudit-namespace
 ```
 
-#### LimitRange
+### LimitRange
 
-위 도식의 Container #2처럼 requests와 limits를 적지 않은 컨테이너에는 LimitRange에 정해 둔 기본 requests와 기본 limits가 들어간다.
-
-- 특정 Namespace에서 사용할 수 있는 리소스의 최소값과 최대값을 파드나 컨테이너 하나 단위로 정한다. 기본값은 컨테이너에만 정할 수 있다.
+특정 Namespace에서 사용할 수 있는 리소스의 최소값과 최대값을 파드나 컨테이너 하나 단위로 정한다. 기본값은 컨테이너에만 정할 수 있다. 위 도식의 Container #2처럼 requests와 limits를 적지 않은 컨테이너에는 LimitRange에 정해 둔 기본 requests와 기본 limits가 들어간다.
 
 
-**예시 yaml코드**
+LimitRange에도 범위 안에 드는 파드와 벗어나는 파드를 함께 적었다.
 
 ```yaml
 apiVersion: v1
@@ -478,8 +488,25 @@ spec:
         cpu: "2"
 ```
 
-`secloudit-namespace`는 다음 편에서도 쓰므로, 실습이 끝나면 파드와 제한을 지운다.
+## 실습 리소스 지우기
+
+[Kubernetes Resource 관리 3 - Service와 Ingress](/posts/kubernetes-3-service-ingress/)에서 `default` 네임스페이스에 `secloudit-deployment`라는 이름을 다시 쓰므로, 여기서 만든 Deployment를 지운다.
+
+```bash
+$ kubectl delete deployment secloudit-deployment nginx-toleration --namespace default
+```
+
+`secloudit-namespace`는 이어지는 글에서도 쓰므로 남겨 두고, 그 안의 파드와 제한만 지운다.
 
 ```bash
 $ kubectl delete pod/secloudit-limitrange-pod resourcequota/secloudit-resourcequota limitrange/secloudit-limitrange --namespace secloudit-namespace
 ```
+
+## 정리
+
+- 새 파드만 막으려면 cordon을, 재부팅처럼 노드를 비워야 하는 작업에는 drain을 쓴다. 작업이 끝나면 어느 쪽이든 uncordon까지 실행한다.
+- 정해진 파드만 받을 노드에는 Taint를 걸고, 받을 파드에 Toleration을 적는다. Toleration은 들어갈 자격만 주므로 그 파드가 다른 노드에 배치될 수도 있다.
+- 있어야 할 리소스가 조회되지 않으면 현재 context의 네임스페이스부터 확인한다.
+- 여러 용도가 네임스페이스를 나눠 쓰면 ResourceQuota로 전체 몫을 정하고, 파드 하나가 그 몫을 다 쓰지 않도록 LimitRange를 함께 둔다.
+
+다음 글 [Kubernetes Resource 관리 2 - Pod, ReplicaSet, Deployment](/posts/kubernetes-2-pod-deployment/)에서는 `secloudit-namespace`에 파드를 배포하고, 파드 수와 버전을 관리하는 방법을 다룬다.

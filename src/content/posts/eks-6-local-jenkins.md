@@ -5,7 +5,9 @@ series: eks
 description: "배포할 서비스를 고르고 승인한 뒤 배포하도록 CI를 GitHub Actions에서 로컬 Jenkins로 바꾼 이유와 DinD, 파이프라인 구성."
 ---
 
-[GitHub Actions와 ArgoCD로 배포하는 구조](/posts/eks-5-gitops-argocd/)에서는 `main`에 합칠 때마다 배포가 실행되었다. 이 글에서는 배포할 서비스와 시점을 직접 정하고 배포하기 전에 승인할 수 있도록, CI를 PC에서 실행하는 Jenkins로 바꾼다. 클러스터에 반영하는 역할은 그대로 ArgoCD가 맡는다. 도구와 실행 위치를 비교한 뒤 Jenkins 실행 환경과 파이프라인을 차례로 구성한다.
+[GitHub Actions와 ArgoCD로 배포하는 구조](/posts/eks-5-gitops-argocd/)에서는 `main`에 합칠 때마다 배포가 실행되었다. 여러 변경을 모아 한 번에 배포하거나, 만든 이미지를 확인한 뒤 배포하려면 사람이 시점을 정할 수 있어야 한다.
+
+이 글에서는 배포할 서비스를 직접 고르고 배포하기 전에 승인할 수 있도록, CI를 PC에서 실행하는 Jenkins로 바꾼다. 클러스터에 반영하는 역할은 그대로 ArgoCD가 맡는다. 도구와 실행 위치를 비교한 뒤 Jenkins 실행 환경과 파이프라인을 차례로 구성한다.
 
 ## 배포 시점 정하기
 
@@ -14,7 +16,7 @@ description: "배포할 서비스를 고르고 승인한 뒤 배포하도록 CI�
 - 배포할 서비스를 골라 직접 시작할 수 있어야 한다.
 - 이미지를 만든 뒤 배포하기 전에 버전을 확인하고 승인할 수 있어야 한다.
 
-## CI 도구 비교
+## CI 도구 비교하기
 
 두 조건을 기준으로 GitHub Actions에서 할 수 있는 방법과 Jenkins를 비교했다.
 
@@ -26,7 +28,7 @@ description: "배포할 서비스를 고르고 승인한 뒤 배포하도록 CI�
 
 수동 실행으로 배포 시점은 정할 수 있지만 중간에 승인하는 단계가 없다. GitHub Actions에는 배포 환경마다 승인할 사람을 지정하는 Environments 기능이 있지만, [무료 플랜의 비공개 저장소에서는 승인 기능을 사용할 수 없었다](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments). Jenkins는 직접 관리해야 하는 대신 두 조건을 모두 만족하므로 CI를 Jenkins로 바꿨다.
 
-## Jenkins를 실행할 위치 비교
+## 실행할 위치 비교하기
 
 Jenkins는 직접 실행해야 하므로 어디에서 실행할지도 정해야 한다.
 
@@ -134,7 +136,7 @@ $ docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 | `registry` | 이미지 push | 이미지 저장소 쓰기 |
 | `infra-write` | 이미지 태그 커밋 | 배포 저장소 쓰기 |
 
-## 파이프라인 구성
+## 파이프라인 구성하기
 
 Jenkins에서 `Pipeline` 유형의 항목을 만들고 다음 스크립트를 등록한다.
 
@@ -229,3 +231,14 @@ GitHub Actions를 끄면서 PR마다 실행되던 테스트도 함께 꺼졌기 
 $ kubectl get deployment \
     -o custom-columns='NAME:.metadata.name,IMAGE:.spec.template.spec.containers[0].image'
 ```
+
+## 정리
+
+CI 도구는 필요한 단계가 무엇인지에 따라 고른다.
+
+- 서비스를 골라 시작하는 것만 필요하면 GitHub Actions의 `workflow_dispatch`로 충분하다.
+- 배포 전에 승인도 필요하면 저장소의 공개 여부와 플랜에서 Environments 승인을 쓸 수 있는지 먼저 확인한다.
+- 쓸 수 없을 때 Jenkins를 고른다. 이때는 실행할 PC와 빌드용 Docker, Credentials까지 직접 관리해야 한다.
+- CI만 바꾸고 반영 방식을 그대로 두면, 되돌리는 방법과 배포 기록도 바뀌지 않는다.
+
+다음 글 [self-hosted runner로 EKS에 배포하기](/posts/eks-7-self-hosted-runner/)에서는 ArgoCD를 쓸 수 없는 환경에서 클러스터 반영까지 CI가 맡는 구성을 다룬다.

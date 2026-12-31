@@ -2,18 +2,22 @@
 title: "Container와 Docker 이해하기"
 date: 2026-08-23T02:42:52.665+09:00
 series: cloud-native
-description: "Container가 가벼운 이유와 Image Layer, Dockerfile, Volume, Docker CLI, Podman 정리하기."
+description: "Container가 VM보다 가벼운 이유와 Image Layer, Dockerfile로 Image를 만들고 실행하는 방법, 데이터를 보존하는 방법 정리하기. 부록으로 Docker CLI와 Podman."
 ---
 
-[클라우드 네이티브 이해하기](/posts/cloud-native-basics/)에서 Container와 Container Orchestration을 간단하게 알아봤다. 이 글에서는 Container가 VM보다 가벼운 이유, Docker Image와 Container의 관계, Dockerfile의 역할을 다룬다.
+같은 Application을 서버 여러 대에 올리려면 서버마다 OS를 준비하고 Runtime과 Library를 설치해야 한다. VM으로 서버를 나눠도 VM마다 같은 과정을 되풀이한다. Container는 실행 환경을 Image 하나로 묶어 이 과정을 줄이고, VM보다 빠르게 시작한다.
 
-## Container
+[클라우드 네이티브 이해하기](/posts/cloud-native-basics/)에서 Container와 Container Orchestration을 간단하게 알아봤다. 이 글에서는 Container가 VM보다 가벼운 이유, Docker Image와 Container의 관계, Dockerfile의 역할을 다루고, Container를 실행하고 데이터를 보존하는 방법으로 이어 간다. 자주 쓰는 Docker CLI 명령과 Podman은 부록에 모았다.
 
-### 정의
+## Container가 VM보다 가벼운 이유
+
+### Container의 정의
 
 Container는 Application과 실행에 필요한 환경을 **격리된 하나의 실행 단위**로 구성하는 기술이다. 이 단위에는 Application 코드와 함께 관련 구성 파일, 라이브러리, 실행에 필요한 종속성이 묶여 있다.
 
-### VM과 Container 비교
+### VM과 Container의 구조
+
+VM은 앱마다 Guest OS를 두고, Container는 앱과 실행에 필요한 파일만 둔다.
 
 ![VM은 Hypervisor 위에서 앱마다 Guest OS를 두고 Container는 Container Engine 위에서 앱과 Bin/Libs만 두는 구조 비교](./images/container-docker-1.svg)
 
@@ -45,7 +49,9 @@ Container는 VM처럼 실행 단위마다 자신의 Kernel을 하나씩 가지�
 
 Container Image에 들어가는 것은 Application, Runtime, Library, Binary, 각종 User Space File 등이다. Container를 실행하면 새로운 컴퓨터를 Boot하지 않고, 이미 실행 중인 Linux Kernel 위에 격리된 Application Process를 하나 더 실행한다. 그래서 일반적으로 VM에 비해 실행이 빠르고, 필요한 용량이 작으며, 하나의 Host에서 더 많은 실행 단위를 운영할 수 있다.
 
-### 항목별 비교
+### VM과 Container의 항목별 비교
+
+Hypervisor를 하드웨어 위에 바로 올리면 구조가 조금 달라진다.
 
 ![Hypervisor는 하드웨어를 가상화해 OS와 애플리케이션을 함께 올리고, Container는 호스트 OS 하나 위에서 Application과 실행 환경만 묶는다](./images/cloud-services-4.svg)
 
@@ -90,7 +96,7 @@ Linux Kernel
 
 Container가 반드시 VM을 요구하는 것은 아니다. Linux Container에 필요한 것은 Linux Kernel이므로, Linux Server에서는 Host Kernel을 그대로 사용한다. VM은 Infrastructure를 가상화하고 Container는 Application 실행 환경을 격리하므로, 둘은 서로 다른 계층의 문제를 해결한다.
 
-### 특징
+### Container의 특징
 
 이러한 구조를 바탕으로 Container는 다음과 같은 특징을 가진다.
 
@@ -119,9 +125,7 @@ Container Engine은 사용자가 Container를 편하게 다룰 수 있도록 API
 
 Container Runtime은 Engine으로부터 Root File System, 실행할 Process, Container 설정 등을 전달받고, Linux Kernel 기능을 이용해 격리 환경을 구성한 뒤 Process를 실행한다. `containerd`와 같은 상위 Runtime이 Container Lifecycle을 관리하고, OCI 표준을 구현하는 `runc`가 실제 Container Process를 생성한다. 이 계층은 [Container 깊게 알아보기](/posts/container-internals/)에서 자세히 다룬다.
 
-## Docker
-
-### 정의
+## Docker Image와 Container의 관계
 
 Docker는 Application과 실행 환경을 **Image로 만들고**, 이를 이용하여 Container를 생성하고 실행할 수 있도록 도와주는 Container Platform이다. Docker의 바탕이 되는 Docker Engine은 오픈 소스로 공개되어 있다. Docker의 전체 흐름은 크게 다음과 같다.
 
@@ -185,7 +189,7 @@ Docker Image
 
 Image는 실행 환경의 원본이고, Container는 그 위에 자신만의 변경 영역을 가진 실행 Instance다.
 
-## Dockerfile
+## Dockerfile로 Image 만들기
 
 ### Dockerfile 없이 환경을 만드는 과정
 
@@ -323,7 +327,7 @@ Nginx Base
 
 이를 통해 최종 Image 크기를 줄이고, 불필요한 Build Tool을 제거하며, Runtime Image의 구성을 단순하게 만들 수 있다.
 
-## Container의 실행
+## Container 실행하기
 
 ### docker run
 
@@ -335,9 +339,7 @@ docker run -it ubuntu /bin/bash
 
 이 명령은 Ubuntu Image를 준비하고 격리된 Container 환경을 구성한 뒤 `/bin/bash` Process를 실행한다. Container의 중심이 되는 Process가 종료되면 Container 역시 더 이상 실행 상태를 유지하지 않는다. 그래서 `/bin/bash`를 Main Process로 실행한 Container에서 `exit`를 입력하면 Bash가 종료되고 Container도 `Exited` 상태가 된다.
 
-#### `-it` 옵션
-
-각 부분의 의미는 다음과 같다.
+명령에서 `-it`와 `/bin/bash`의 의미는 다음과 같다.
 
 ```text
 -i
@@ -410,7 +412,9 @@ CMD
 → 기본 명령 또는 ENTRYPOINT에 전달할 기본 인자
 ```
 
-## Container와 데이터
+## Container의 데이터 보존하기
+
+### Container와 함께 삭제되는 데이터
 
 Application이 Container 내부의 `/app/data`에 파일을 저장하면 그 Container의 Writable Layer에 기록된다. Container를 삭제하면 Writable Layer도 함께 사라지므로 저장한 Data도 삭제된다.
 
@@ -449,6 +453,15 @@ MariaDB는 여전히 `/var/lib/mysql`에 데이터를 저장한다고 생각하�
 
 즉 Container는 언제든 다시 만들 수 있게 하고, **보존해야 할 State는 Volume이나 Host의 경로처럼 Container 외부로 분리한다.** 이 방식은 Kubernetes의 Pod와 Persistent Volume에도 그대로 이어진다.
 
+## 정리
+
+- OS를 직접 골라야 하거나 OS 단위로 완전히 분리해야 하면 VM을 쓴다. 같은 Kernel 위에서 Application을 자주 만들고 교체한다면 Container가 맞는다.
+- 실행 환경을 바꿀 때는 실행 중인 Container에 들어가 고치지 않고, Dockerfile을 고쳐 Image를 다시 만든다. Image가 크다면 Build에만 쓰는 도구가 마지막 Stage에 남아 있는지부터 확인한다.
+- Container를 실행하자마자 `Exited` 상태가 되면 Main Process가 무엇인지, 왜 끝났는지부터 확인한다.
+- Container를 삭제하기 전에는 잃으면 안 되는 파일이 어디에 저장되는지 확인한다. Volume이나 Bind Mount로 연결한 경로 밖에 있다면 먼저 옮긴다.
+
+다음 글 [Container 깊게 알아보기](/posts/container-internals/)에서는 Container를 격리하는 Linux Kernel 기능과, `docker run`을 실행했을 때 Container가 만들어지는 과정을 다룬다.
+
 ## 부록 1. Docker CLI 명령
 
 Docker CLI는 일반적으로 `docker [command] [options]` 형태로 사용한다. 명령은 Image를 다루는 것과 Container를 다루는 것으로 나눠 보면 된다.
@@ -469,7 +482,7 @@ Container
 └─ rm
 ```
 
-**버전 확인과 로그인**
+### 버전 확인과 로그인
 
 ```console
 # Docker 버전 정보를 표시
@@ -495,7 +508,7 @@ Login Succeeded
 
 `-u`를 적지 않고 Docker Hub에 로그인하면 최근 버전에서는 웹 브라우저로 인증하는 방식이 기본이다.
 
-**Image를 다루는 명령**
+### Image를 다루는 명령
 
 ```bash
 # Dockerfile을 사용하여 Image 빌드
@@ -529,7 +542,7 @@ $ docker push myregistryhost:5000/webserver:1.0
 $ docker push ${도커허브 ID}/webserver:1.0
 ```
 
-**Container를 다루는 명령**
+### Container를 다루는 명령
 
 ```bash
 # Image로 새 Container 실행
@@ -585,13 +598,19 @@ Podman은 Docker와 유사하게 Container와 Image를 관리할 수 있는 Cont
 
 ![Docker는 CLI가 Docker daemon을 거쳐 registry, image, container, kernel을 다루고 Podman은 daemon 없이 직접 다루는 구조 비교](./images/container-docker-5.svg)
 
-**Docker 방식**
+### Docker 방식
+
+Docker에서는 모든 요청이 Daemon을 거친다.
 
 ![docker build, pull, run 요청이 모두 docker daemon으로 모이고 daemon이 Registry에서 이미지를 받아 Images와 Containers를 관리하는 구조](./images/container-docker-6.svg)
 
-**Podman 방식**
+### Podman 방식
+
+Podman에서는 명령이 Image와 Container를 직접 다룬다.
 
 ![podman build와 pull은 Images로, podman run은 Containers로 바로 이어지고 Registry의 이미지가 Images를 거쳐 Container가 되는 구조](./images/container-docker-7.svg)
+
+### Docker와 다른 옵션
 
 Podman은 명령이 거의 같지만 옵션까지 모두 같지는 않다. 아래 옵션과 표기는 Podman에만 있고 Docker에서 그대로 쓰면 오류가 난다.
 

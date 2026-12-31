@@ -5,11 +5,15 @@ series: cloud-native
 description: "NHN Cloud에 인스턴스 5대를 만들고 K-PaaS 컨테이너 플랫폼으로 쿠버네티스 클러스터를 설치한 과정"
 ---
 
-NHN Cloud에 인스턴스 다섯 대를 만들어 컨트롤 플레인 1대, 워커 3대, NFS 서버 1대로 쓰고, 그 위에 K-PaaS 컨테이너 플랫폼으로 쿠버네티스 클러스터를 설치한다. 포털 설치와 애플리케이션 배포는 [Container Platform 설치와 애플리케이션 배포](/posts/container-platform-hands-on/)에서 이어진다.
+빈 서버로 쿠버네티스 클러스터를 만들려면 설치 스크립트를 실행하기 전에 네트워크, 노드 사이의 SSH 접속, 공유 스토리지가 준비되어 있어야 한다. 설치가 끝나 노드가 모두 `Ready`로 보여도, 외부 주소를 연결하지 않으면 클러스터 밖에서 Ingress로 들어올 수 없다.
 
-## NHN Cloud 구조
+이 글에서는 NHN Cloud에 인스턴스 다섯 대를 만들어 컨트롤 플레인 1대, 워커 3대, NFS 서버 1대로 쓰고, 그 위에 K-PaaS 컨테이너 플랫폼으로 쿠버네티스 클러스터를 설치한다. 노드 구성과 설치 조건을 먼저 확인한 뒤 인스턴스 생성, SSH 연결, NFS 서버 설치, 클러스터 설치, 외부 접속 연결 순서로 진행한다. 설치되는 소프트웨어의 역할은 [Kubernetes 기반 Container Platform 구성 이해하기](/posts/container-platform-architecture/)에서 다뤘다.
 
-NHN Cloud Architecture의 예시는 다음과 같다.
+## 전체 구성과 설치 순서
+
+### NHN Cloud 구조
+
+NHN Cloud에서 외부 요청을 받는 서비스를 구성하는 예시는 다음과 같다.
 
 ![External User의 요청이 Floating IP와 Internet Gateway, VPC-Hub의 Network Firewall, VPC Peering을 거쳐 VPC-Spoke의 WEB, WAS, DB로 차례로 전달되는 NHN Cloud 구조](./images/container-platform-architecture-5.svg)
 
@@ -17,7 +21,129 @@ NHN Cloud Architecture의 예시는 다음과 같다.
 
 VPC, Subnet, Compute Instance, Load Balancer, Storage, Network 같은 리소스를 먼저 구성하고, 그 위에 Kubernetes Cluster와 Container Platform을 올린다.
 
-## 환경 설정
+### 노드 구성
+
+클러스터를 이루는 인스턴스의 역할과 필요한 수는 다음과 같다.
+
+| 구분 | 필요한 수 | 참고 |
+| --- | --- | --- |
+| Install | 1개 | Install 인스턴스를 따로 두기를 권장하지만 Control Plane 인스턴스로 대신할 수 있다 |
+| Control Plane | 1개 이상 | 테스트 환경은 1개, 운영 환경은 3개 이상 권장 |
+| Worker | 1~3개 이상 | NFS 스토리지는 1개 이상, Rook-Ceph는 3개 이상 |
+| Storage | 1개 | NFS를 쓸 때 필요 |
+| Load Balancer | 1~2개 | HA Control Plane으로 구성할 때 필요 |
+
+단일 Control Plane에 NFS 스토리지를 쓰는 구성은 다음과 같다.
+
+![단일 Control Plane이 Node 세 개와 통신하고 세 Node가 별도의 NFS Storage를 함께 쓰는 구성](./images/iaas-kubernetes-install-5.svg)
+
+단일 Control Plane에 Rook-Ceph를 쓰면 볼륨이 각 Node 안에 있다.
+
+![단일 Control Plane이 Node 세 개와 통신하고 각 Node가 Rook-Ceph에 쓰는 볼륨을 직접 갖는 구성](./images/iaas-kubernetes-install-6.svg)
+
+이 밖의 구성은 K-PaaS GitHub 가이드에 나와 있다. 실습은 단일 Control Plane에 NFS 스토리지를 쓰는 구성으로 진행하고, Install 인스턴스는 따로 두지 않는다.
+
+### 설치 순서
+
+K-PaaS Container Platform은 다음 순서로 구축한다.
+
+![K-PaaS Container Platform을 인스턴스 환경 구성, 클러스터 설치, 포털 설치, 필요한 서비스 설치 순서로 구축하는 과정](./images/iaas-kubernetes-install-3.svg)
+
+이 글에서는 앞의 두 단계인 인스턴스 환경 구성과 클러스터 설치를 다룬다. IaaS 위에 클러스터를 올리고 리소스를 배포하는 흐름은 다음과 같다.
+
+![IaaS 위에 Kubespray와 Kubernetes Cluster를 올리고 클러스터 정보를 변경한 뒤 Container Platform 패키지를 배포해 리소스를 생성하는 흐름](./images/iaas-kubernetes-install-4.svg)
+
+이 흐름을 설치하는 순서로 적으면 다음과 같다.
+
+1. 시스템 환경 구성, (NFS) 서버 설치
+2. SSH KEY 생성 및 배포
+3. K-PaaS CP 클러스터 Deployment 다운로드 및 설치(Kubespray 설치)
+4. 환경변수 설정
+5. Shell 스크립트 배포
+6. 리소스 생성 확인
+
+## 설치 조건 확인하기
+
+### 운영체제와 사양
+
+노드 수는 앞의 표와 같고, 머신마다 아래 조건을 갖춰야 한다.
+
+- deb나 rpm 패키지를 쓰는 Linux OS. 지원 OS는 Ubuntu 22.04이므로 설치 전에 꼭 확인한다.
+- RAM 16 GB 이상 (최소 8 GB)
+- CPU 4개 이상 (최소 2개)
+- 클러스터의 모든 시스템이 서로 네트워크로 연결되고, 인터넷 연결도 원활해야 한다.
+
+### 소프트웨어 버전
+
+설치 스크립트가 사용하는 Python 패키지의 버전은 다음과 같다.
+
+| 이름 | 버전 |
+| --- | --- |
+| ansible | 7.6.0 |
+| cryptography | 41.0.1 |
+| jinja2 | 3.1.2 |
+| jmespath | 1.0.1 |
+| MarkupSafe | 2.1.3 |
+| netaddr | 0.8.0 |
+| pbr | 5.11.1 |
+| ruamel.yaml | 0.17.31 |
+| ruamel.yaml.clib | 0.2.7 |
+
+함께 설치되는 주요 소프트웨어의 버전은 다음과 같다.
+
+| 이름 | 버전 |
+| --- | --- |
+| Kubespray | 2.23.0 |
+| Kubernetes Native | 1.27.5 |
+| CRI-O | 1.27.1 |
+| MetalLB | 0.13.9 |
+| Ingress Nginx Controller | 1.8.2 |
+| Helm | 3.12.3 |
+| Istio | 1.19.0 |
+| Podman | 3.4.4 |
+| OpenTofu | 1.6.0 |
+| NFS Common | - |
+| nfs-provisioner | 4.0.2 |
+| Rook Ceph | 1.12.3 |
+| Kubeflow | 1.7.0 |
+
+두 표는 참고용이고, OpenTofu를 빼면 K-PaaS v1.5.0 가이드의 버전과 같다. 그 가이드에는 OpenTofu 자리에 Terraform 1.3.4가 있다. v1.6.1 가이드에는 Kubespray 2.27.0, Kubernetes 1.31.4로, v1.6.2 가이드에는 Kubespray 2.28.0, Kubernetes 1.32.5로 적혀 있다.
+
+### 방화벽
+
+노드 사이의 통신과 외부 접속에 필요한 포트는 반드시 열어야 한다.
+
+| 프로토콜 | 포트 | 여는 노드 | 용도 |
+| --- | --- | --- | --- |
+| TCP | 80, 443 | 모두 | Ingress Nginx Controller |
+| TCP | 111 | 모두 | NFS PortMapper |
+| TCP | 2049 | 모두 | NFS |
+| TCP | 2379-2380 | Control Plane | etcd server client API |
+| TCP | 6443 | Control Plane | Kubernetes API Server |
+| TCP | 10250 | 모두 | Kubelet API |
+| TCP | 10255 | 모두 | Read-Only Kubelet API |
+| TCP | 10257 | Control Plane | kube-controller-manager |
+| TCP | 10259 | Control Plane | kube-scheduler |
+| TCP | 30000-32767 | 모두 | NodePort Services |
+| UDP | 4789 | 모두 | Calico networking VXLAN |
+
+NHN Cloud에서는 인스턴스의 보안 그룹에서 이 포트를 연다. 10255는 K-PaaS 가이드의 표에 있지만, 가이드의 설치 스크립트는 인증 없이 읽을 수 있는 이 포트를 꺼 둔다(`kube_read_only_port: 0`).
+
+### External IP와 로드밸런서
+
+쿠버네티스 서비스의 External IP는 반드시 준비한다.
+
+- 포털 서비스를 Ingress로 외부에 노출하려면 Ingress Nginx Controller가 쓸 네트워크 인터페이스를 1개 만들고 Public IP를 할당해야 한다.
+- 가이드에는 NHN Cloud와 KT Cloud의 설정 예시가 있다.
+
+로드밸런서는 HA Control Plane으로 구성할 때만 필요하다.
+
+- Public 클라우드에서는 각 CSP의 로드밸런서 서비스를 쓴다.
+- Private 환경에서는 Keepalived와 HAProxy로 로드밸런서 인스턴스를 구성한다.
+- HA Control Plane이 아니면 이 과정은 건너뛴다.
+- 가이드에는 Public과 Private 각각의 설정 예시가 있다.
+
+## NHN Cloud에 인스턴스 만들기
 
 쿠버네티스를 올릴 IaaS는 다음 순서로 설정한다.
 
@@ -25,15 +151,13 @@ VPC, Subnet, Compute Instance, Load Balancer, Storage, Network 같은 리소스�
 
 네트워크 인터페이스 설정은 컨트롤 플레인으로 쓸 인스턴스에 ingress-nginx의 IP를 등록하는 작업이라, 클러스터를 설치한 뒤에 진행한다.
 
-### 대시보드
-
-![NHN Cloud 콘솔 위쪽에서 조직 이노그리드 클라우드 OPA와 프로젝트 숭실대학교1을 고른 화면](./images/iaas-kubernetes-install-2.png)
+### 조직과 프로젝트 선택
 
 실습은 조직 OPA, 프로젝트 숭실대학교1에서 진행했다.
 
-### 네트워크 설정
+![NHN Cloud 콘솔 위쪽에서 조직 이노그리드 클라우드 OPA와 프로젝트 숭실대학교1을 고른 화면](./images/iaas-kubernetes-install-2.png)
 
-#### 서브넷 생성
+### 서브넷 생성
 
 1. Network > Subnet으로 들어간다.
 2. **+ 서브넷 생성**을 누르고 아래 값을 넣는다.
@@ -59,11 +183,9 @@ VPC에서 서브넷으로 트래픽 경로가 이어지려면 서브넷이 **라
 2. 연결할 라우팅 테이블을 고른다(예: `vpc-5bc5ca0c-b696`). 같은 VPC 안에 있는 라우팅 테이블에만 연결할 수 있다.
 3. **확인**을 누른다.
 
-### 인스턴스 설정
+### 이미지 선택
 
 Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
-
-#### 이미지 선택
 
 - 인스턴스 템플릿은 **사용 안 함**으로 둔다.
 - 공용 이미지에서 `ubuntu`를 검색하면 빨리 찾을 수 있다. **Ubuntu Server 22.04 LTS**를 고른다.
@@ -72,7 +194,9 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 | --- | --- | --- | --- |
 | Ubuntu Server 22.04 LTS | Ubuntu Server 22.04.3 LTS (2024.02.20) | 20 GB | 64 Bit |
 
-#### 인스턴스 정보 입력
+### 인스턴스 정보 입력
+
+인스턴스 정보에는 다음 값을 넣는다.
 
 | 항목 | 입력값 | 참고 |
 | --- | --- | --- |
@@ -88,7 +212,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 
 실습에서는 미리 만들어 둔 키 페어를 등록해 썼다. 키 페어는 인스턴스에 접속할 때 반드시 필요하므로 잃어버리지 않게 보관한다.
 
-#### 인스턴스 네트워크 선택
+### 인스턴스 네트워크 선택
 
 1. 네트워크 설정에서 **네트워크 인터페이스 생성**을 고른다.
 2. **설정 변경**을 누른다.
@@ -98,7 +222,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 - 인스턴스 하나에 여러 VPC의 서브넷을 연결할 수도 있다. 여러 네트워크를 연결하면 eth0이 기본 게이트웨이가 된다.
 - Windows 이미지(MS-SQL 포함)는 정품 인증을 받아야 하므로 인터넷 게이트웨이가 연결된 서브넷을 eth0으로 둔다.
 
-#### 플로팅 IP 설정
+### 플로팅 IP 연결
 
 1. 인스턴스 목록에서 컨트롤 플레인으로 쓸 cluster1을 고르고 **플로팅 IP 관리**를 누른다.
 2. 쓸 수 있는 플로팅 IP가 없으면 **+ 생성**으로 만든다.
@@ -109,7 +233,9 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 - 플로팅 IP는 연결하지 않아도 만들어 두면 요금이 나온다. 쓰지 않는 것은 지우는 편이 좋다.
 - 다른 리전의 VPC와 통신하면 요금이 나온다. 리전 피어링을 쓰지 않으면 인터넷 트래픽으로, 쓰면 다른 리전 VPC 피어링 트래픽으로 계산되며 리전 피어링을 쓰는 쪽이 비용을 줄일 수 있다.
 
-### 인스턴스 접속
+## SSH로 노드 연결하기
+
+### 컨트롤 플레인 노드에 접속
 
 접속 프로그램에는 아래 값을 넣는다.
 
@@ -122,7 +248,7 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
 | 사용자 이름 | `ubuntu` | `ubuntu` (Specify username) |
 | 인증 | 사용자 인증에서 Public Key를 고르고 `K-PaaS-Key.pem` 지정 | Advanced SSH settings에서 Use private key를 켜고 `K-PaaS-Key.pem` 지정 |
 
-#### SSH 생성 및 배포
+### SSH 키 생성과 배포
 
 플로팅 IP가 없는 인스턴스에는 컨트롤 플레인 노드에서 SSH로 접속한다. 컨트롤 플레인에서 RSA 키를 만들고, 그 공개키를 각 워커 노드에 등록한다. 설치 스크립트가 쓰는 Ansible도 이 키로 각 노드에 접속한다. 그다음 NFS 서버만 NFS 인스턴스에 접속해 설치하고, 나머지 과정은 모두 **Control Plane Node**에서 진행한다.
 
@@ -203,11 +329,9 @@ Compute > Instance로 들어가 **+ 인스턴스 생성**을 누른다.
    ubuntu@mgr-cluster3:~$
    ```
 
-### NFS 서버 설치
+## NFS 서버 설치하기
 
 NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그대로 두고, `sudo ssh ubuntu@{inner-ip} -i {앞선 .pem파일}`로 접속한다. 이때 에러가 나면 `$ chmod 600 {pem파일}`로 pem 파일의 권한을 바꾼다. NFS 서버 설치까지 마치면 컨트롤 플레인 노드에 복사해 둔 pem 파일은 지운다.
-
-#### 설치 가이드
 
 1. k-paas container platform 레포지토리 v1.6.1 접속
 
@@ -262,131 +386,15 @@ NFS 서버는 워커 노드로 쓰지 않으므로 authorized_keys 파일은 그
 
    가이드에 실린 예시 출력이다. `<world>`는 모든 주소에 허용했다는 뜻이고, 위처럼 노드마다 적었다면 이 자리에 노드의 IP가 나온다.
 
-## 컨테이너 플랫폼 구축
+## 클러스터 설치하기
 
-### 설치 과정
-
-![K-PaaS Container Platform을 인스턴스 환경 구성, 클러스터 설치, 포털 설치, 필요한 서비스 설치 순서로 구축하는 과정](./images/iaas-kubernetes-install-3.svg)
-
-첫 단계인 인스턴스 환경 구성은 앞에서 마쳤다. 이 글에서는 클러스터 설치까지 다룬다.
-
-### 클러스터 설치 준비
-
-#### 배포 흐름
-
-![IaaS 위에 Kubespray와 Kubernetes Cluster를 올리고 클러스터 정보를 변경한 뒤 Container Platform 패키지를 배포해 리소스를 생성하는 흐름](./images/iaas-kubernetes-install-4.svg)
-
-이 흐름을 설치하는 순서로 적으면 다음과 같다.
-
-1. 시스템 환경 구성, (NFS) 서버 설치
-2. SSH KEY 생성 및 배포
-3. K-PaaS CP 클러스터 Deployment 다운로드 및 설치(Kubespray 설치)
-4. 환경변수 설정
-5. Shell 스크립트 배포
-6. 리소스 생성 확인
-
-#### 시스템 구성
-
-| 구분 | 필요한 수 | 참고 |
-| --- | --- | --- |
-| Install | 1개 | Install 인스턴스를 따로 두기를 권장하지만 Control Plane 인스턴스로 대신할 수 있다 |
-| Control Plane | 1개 이상 | 테스트 환경은 1개, 운영 환경은 3개 이상 권장 |
-| Worker | 1~3개 이상 | NFS 스토리지는 1개 이상, Rook-Ceph는 3개 이상 |
-| Storage | 1개 | NFS를 쓸 때 필요 |
-| Load Balancer | 1~2개 | HA Control Plane으로 구성할 때 필요 |
-
-단일 Control Plane에 NFS 스토리지를 쓰는 구성은 다음과 같다.
-
-![단일 Control Plane이 Node 세 개와 통신하고 세 Node가 별도의 NFS Storage를 함께 쓰는 구성](./images/iaas-kubernetes-install-5.svg)
-
-단일 Control Plane에 Rook-Ceph를 쓰면 볼륨이 각 Node 안에 있다.
-
-![단일 Control Plane이 Node 세 개와 통신하고 각 Node가 Rook-Ceph에 쓰는 볼륨을 직접 갖는 구성](./images/iaas-kubernetes-install-6.svg)
-
-이 밖의 구성은 K-PaaS GitHub 가이드에 나와 있다.
-
-- 실습은 NFS 스토리지 구성의 단일 Control Plane 으로 진행한다.
-
-#### 설치 조건
-
-노드 수는 위 표와 같고, 머신마다 아래 조건을 갖춰야 한다.
-
-- deb나 rpm 패키지를 쓰는 Linux OS. 지원 OS는 Ubuntu 22.04이므로 설치 전에 꼭 확인한다.
-- RAM 16 GB 이상 (최소 8 GB)
-- CPU 4개 이상 (최소 2개)
-- 클러스터의 모든 시스템이 서로 네트워크로 연결되고, 인터넷 연결도 원활해야 한다.
-
-##### Python 패키지 버전 (참고)
-
-| 이름 | 버전 |
-| --- | --- |
-| ansible | 7.6.0 |
-| cryptography | 41.0.1 |
-| jinja2 | 3.1.2 |
-| jmespath | 1.0.1 |
-| MarkupSafe | 2.1.3 |
-| netaddr | 0.8.0 |
-| pbr | 5.11.1 |
-| ruamel.yaml | 0.17.31 |
-| ruamel.yaml.clib | 0.2.7 |
-
-##### 주요 소프트웨어 버전 (참고)
-
-| 이름 | 버전 |
-| --- | --- |
-| Kubespray | 2.23.0 |
-| Kubernetes Native | 1.27.5 |
-| CRI-O | 1.27.1 |
-| MetalLB | 0.13.9 |
-| Ingress Nginx Controller | 1.8.2 |
-| Helm | 3.12.3 |
-| Istio | 1.19.0 |
-| Podman | 3.4.4 |
-| OpenTofu | 1.6.0 |
-| NFS Common | - |
-| nfs-provisioner | 4.0.2 |
-| Rook Ceph | 1.12.3 |
-| Kubeflow | 1.7.0 |
-
-두 표는 OpenTofu를 빼면 K-PaaS v1.5.0 가이드의 버전과 같다. 그 가이드에는 OpenTofu 자리에 Terraform 1.3.4가 있다. v1.6.1 가이드에는 Kubespray 2.27.0, Kubernetes 1.31.4로, v1.6.2 가이드에는 Kubespray 2.28.0, Kubernetes 1.32.5로 적혀 있다.
-
-##### 방화벽 (필수 설정)
-
-| 프로토콜 | 포트 | 여는 노드 | 용도 |
-| --- | --- | --- | --- |
-| TCP | 80, 443 | 모두 | Ingress Nginx Controller |
-| TCP | 111 | 모두 | NFS PortMapper |
-| TCP | 2049 | 모두 | NFS |
-| TCP | 2379-2380 | Control Plane | etcd server client API |
-| TCP | 6443 | Control Plane | Kubernetes API Server |
-| TCP | 10250 | 모두 | Kubelet API |
-| TCP | 10255 | 모두 | Read-Only Kubelet API |
-| TCP | 10257 | Control Plane | kube-controller-manager |
-| TCP | 10259 | Control Plane | kube-scheduler |
-| TCP | 30000-32767 | 모두 | NodePort Services |
-| UDP | 4789 | 모두 | Calico networking VXLAN |
-
-NHN Cloud에서는 인스턴스의 보안 그룹에서 이 포트를 연다. 10255는 K-PaaS 가이드의 표에 있지만, 가이드의 설치 스크립트는 인증 없이 읽을 수 있는 이 포트를 꺼 둔다(`kube_read_only_port: 0`).
-
-##### 쿠버네티스 서비스의 External IP (필수 설정)
-
-- 포털 서비스를 Ingress로 외부에 노출하려면 Ingress Nginx Controller가 쓸 네트워크 인터페이스를 1개 만들고 Public IP를 할당해야 한다.
-- 가이드에는 NHN Cloud와 KT Cloud의 설정 예시가 있다.
-
-##### 로드밸런서 (HA Control Plane으로 구성할 때 필수)
-
-- Public 클라우드에서는 각 CSP의 로드밸런서 서비스를 쓴다.
-- Private 환경에서는 Keepalived와 HAProxy로 로드밸런서 인스턴스를 구성한다.
-- HA Control Plane이 아니면 이 과정은 건너뛴다.
-- 가이드에는 Public과 Private 각각의 설정 예시가 있다.
-
-### 클러스터 설치
+클러스터 설치 작업은 일곱 단계로 이어진다.
 
 ![환경 구성, NFS 서버 설치, SSH key 생성 및 배포, Deployment 다운로드, 환경변수 입력, 쉘 스크립트 배포, 설치 확인으로 이어지는 일곱 단계](./images/iaas-kubernetes-install-7.svg)
 
 앞서 환경 구성, NFS 서버 설치, SSH key 생성 및 배포를 완료했으므로 Deployment 다운로드부터 진행한다.
 
-#### Deployment 다운로드
+### Deployment 다운로드
 
 여기부터의 작업은 v1.6.1 tag가 아닌, 실습 당시의 master branch에서 진행했다. 2026년 12월 기준 master는 v1.7.0이고 환경변수 파일의 구성이 아래와 다르므로, 따라 할 때는 v1.6.x 브랜치를 받는다.
 
@@ -396,7 +404,7 @@ git clone https://github.com/K-PaaS/cp-deployment.git -b branch_v1.6.x
 
 받은 저장소에는 `applications`, `edge`, `multi`, `single`, `standalone`, `zim` 폴더가 있다.
 
-#### 환경변수 정의
+### 환경변수 정의
 
 설치 스크립트가 쓸 환경변수를 먼저 정의한다.
 
@@ -495,13 +503,58 @@ v1.6.0부터는 위 표의 마지막 변수 이름이 `INGRESS_NGINX_IP`다. v1.
 
 v1.6.2부터 있는 `CSP_TYPE`은 비워 둔다. `NHN`을 넣으면 MetalLB 대신 로드밸런서 컨트롤러가 설치되어, 아래에서 네트워크 인터페이스를 추가하는 방식과 맞지 않는다.
 
-#### 쉘 스크립트 배포
+### 설치 스크립트 실행
 
 `$ source deploy-cp-cluster.sh`를 실행한다. 스크립트가 필요한 패키지 설치, 클러스터 설치 환경변수 설정, Ansible playbook을 통한 컨테이너 플랫폼 클러스터 설치를 차례로 진행한다. 로그에 나오는 skipping은 실행 조건에 맞지 않아 건너뛴 작업이라 무시해도 된다.
 
-여기까지 하면 클러스터 설치는 끝난다. 외부에서 Ingress로 들어오려면 네트워크 인터페이스를 하나 더 붙여야 한다.
+### 설치 확인
 
-#### 네트워크 인터페이스 추가
+아래 두 출력은 Kubernetes 1.28.6으로 설치한 클러스터의 결과다. 받은 버전에 따라 `VERSION`과 파드 목록이 다르게 나온다.
+
+먼저 노드가 모두 `Ready`인지 확인한다.
+
+```console
+ubuntu@edu1-cluster1:~$ kubectl get nodes
+NAME            STATUS   ROLES           AGE   VERSION
+edu1-cluster1   Ready    control-plane   93m   v1.28.6
+edu1-cluster2   Ready    <none>          92m   v1.28.6
+edu1-cluster3   Ready    <none>          92m   v1.28.6
+edu1-cluster4   Ready    <none>          92m   v1.28.6
+```
+
+이어서 `kube-system` 네임스페이스의 Pod가 모두 `Running`인지 확인한다.
+
+```console
+ubuntu@edu1-cluster1:~$ kubectl get pods -n kube-system
+NAME                                      READY   STATUS    RESTARTS       AGE
+calico-kube-controllers-648dffd99-bdmbn   1/1     Running   0              163m
+calico-node-7l4r8                         1/1     Running   0              164m
+calico-node-ctdff                         1/1     Running   0              164m
+calico-node-j757z                         1/1     Running   0              164m
+calico-node-qhh45                         1/1     Running   0              164m
+coredns-77f7cc69db-9wvn6                  1/1     Running   0              163m
+coredns-77f7cc69db-q6dgp                  1/1     Running   0              163m
+dns-autoscaler-8576bb9f5b-hgzpj           1/1     Running   0              163m
+kube-apiserver-edu1-cluster1              1/1     Running   0              160m
+kube-controller-manager-edu1-cluster1     1/1     Running   3 (160m ago)   165m
+kube-proxy-k8m2v                          1/1     Running   0              164m
+kube-proxy-mfngc                          1/1     Running   0              164m
+kube-proxy-tf2jt                          1/1     Running   0              164m
+kube-proxy-wk7bh                          1/1     Running   0              164m
+kube-scheduler-edu1-cluster1              1/1     Running   3 (160m ago)   165m
+metrics-server-bd6df7764-5nfg4            1/1     Running   0              163m
+nginx-proxy-edu1-cluster2                 1/1     Running   0              164m
+nginx-proxy-edu1-cluster3                 1/1     Running   0              164m
+nginx-proxy-edu1-cluster4                 1/1     Running   0              164m
+nodelocaldns-5tkfm                        1/1     Running   0              163m
+nodelocaldns-m8zwr                        1/1     Running   0              163m
+nodelocaldns-txd6z                        1/1     Running   0              163m
+nodelocaldns-xhvzx                        1/1     Running   0              163m
+```
+
+## 외부에서 접속하도록 연결하기
+
+여기까지 하면 클러스터 설치는 끝난다. 외부에서 Ingress로 들어오려면 네트워크 인터페이스를 하나 더 붙여야 한다.
 
 먼저 `$ kubectl get svc -n ingress-nginx`로, 환경변수에 넣은 IP가 ingress-nginx 서비스에 붙어 있는지 확인한다.
 
@@ -542,52 +595,9 @@ NGINX Ingress Controller는 바깥에서 들어오는 트래픽을 내부 서비
 
 마지막으로 새 인터페이스에 플로팅 IP를 연결한다.
 
-#### 클러스터 설치 확인
+## 리소스를 만들고 지울 때의 주의 사항
 
-아래 두 출력은 Kubernetes 1.28.6으로 설치한 클러스터의 결과다. 받은 버전에 따라 `VERSION`과 파드 목록이 다르게 나온다.
-
-##### 노드 확인
-
-```console
-ubuntu@edu1-cluster1:~$ kubectl get nodes
-NAME            STATUS   ROLES           AGE   VERSION
-edu1-cluster1   Ready    control-plane   93m   v1.28.6
-edu1-cluster2   Ready    <none>          92m   v1.28.6
-edu1-cluster3   Ready    <none>          92m   v1.28.6
-edu1-cluster4   Ready    <none>          92m   v1.28.6
-```
-
-##### kube-system 네임스페이스의 Pod 확인
-
-```console
-ubuntu@edu1-cluster1:~$ kubectl get pods -n kube-system
-NAME                                      READY   STATUS    RESTARTS       AGE
-calico-kube-controllers-648dffd99-bdmbn   1/1     Running   0              163m
-calico-node-7l4r8                         1/1     Running   0              164m
-calico-node-ctdff                         1/1     Running   0              164m
-calico-node-j757z                         1/1     Running   0              164m
-calico-node-qhh45                         1/1     Running   0              164m
-coredns-77f7cc69db-9wvn6                  1/1     Running   0              163m
-coredns-77f7cc69db-q6dgp                  1/1     Running   0              163m
-dns-autoscaler-8576bb9f5b-hgzpj           1/1     Running   0              163m
-kube-apiserver-edu1-cluster1              1/1     Running   0              160m
-kube-controller-manager-edu1-cluster1     1/1     Running   3 (160m ago)   165m
-kube-proxy-k8m2v                          1/1     Running   0              164m
-kube-proxy-mfngc                          1/1     Running   0              164m
-kube-proxy-tf2jt                          1/1     Running   0              164m
-kube-proxy-wk7bh                          1/1     Running   0              164m
-kube-scheduler-edu1-cluster1              1/1     Running   3 (160m ago)   165m
-metrics-server-bd6df7764-5nfg4            1/1     Running   0              163m
-nginx-proxy-edu1-cluster2                 1/1     Running   0              164m
-nginx-proxy-edu1-cluster3                 1/1     Running   0              164m
-nginx-proxy-edu1-cluster4                 1/1     Running   0              164m
-nodelocaldns-5tkfm                        1/1     Running   0              163m
-nodelocaldns-m8zwr                        1/1     Running   0              163m
-nodelocaldns-txd6z                        1/1     Running   0              163m
-nodelocaldns-xhvzx                        1/1     Running   0              163m
-```
-
-#### 리소스 이름의 주의 사항
+### 쓰지 말아야 할 이름
 
 리소스를 직접 만들 때 아래 이름은 접두어(prefix)로 쓰지 않는다.
 
@@ -600,7 +610,7 @@ nodelocaldns-xhvzx                        1/1     Running   0              163m
 | LimitRanges | `cp-low-limitrange`, `cp-medium-limitrange`, `cp-high-limitrange` |
 | Pod | `nodes`, `resources` |
 
-#### 리소스 삭제
+### 리소스 삭제
 
 YAML 파일로 만든 리소스는 만들 때 쓴 파일을 지정해 지운다.
 
@@ -609,6 +619,14 @@ kubectl delete -f deployment.yaml -f service.yaml
 ```
 
 위 명령을 실행하면 `deployment.yaml`의 Deployment 객체와 `service.yaml`의 Service 객체가 지워지고, Deployment가 관리하던 파드도 함께 지워진다. `kubectl delete pod {pod name}`은 직접 만든 파드를 지울 때 쓰고, Deployment가 관리하는 파드는 이 명령으로 지워도 다시 만들어진다.
+
+## 정리
+
+- 실습이나 테스트라면 컨트롤 플레인 1대와 NFS로 시작하고, 운영 환경이라면 컨트롤 플레인 3대와 로드밸런서부터 준비한다.
+- 설치 스크립트를 실행하기 전에 두 가지를 확인한다. 컨트롤 플레인에서 모든 워커로 SSH 접속이 되는지, 받은 브랜치의 환경변수 파일에 빠진 변수가 없는지다.
+- 노드는 `Ready`인데 외부에서 접속되지 않으면 ingress-nginx의 `EXTERNAL-IP`, 그 IP를 등록한 네트워크 인터페이스, 플로팅 IP, 보안 그룹 순서로 확인한다.
+
+다음 글 [Container Platform 설치와 애플리케이션 배포](/posts/container-platform-hands-on/)에서는 이 클러스터에 포털을 설치하고 애플리케이션을 배포한다.
 
 ## 참고: AWS의 퍼블릭 서브넷과 프라이빗 서브넷
 

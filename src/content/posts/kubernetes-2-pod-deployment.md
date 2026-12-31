@@ -2,18 +2,20 @@
 title: "Kubernetes Resource 관리 2 - Pod, ReplicaSet, Deployment"
 date: 2025-12-09T00:14:49.510+09:00
 series: cloud-native
-description: "kubectl로 Pod, ReplicaSet, Deployment를 만들고 조회하며, Scale과 롤링 업데이트, 롤백까지 실습하기."
+description: "Pod, ReplicaSet, Deployment를 차례로 만들며 맡는 일을 비교하고, 파드 수 조절과 롤링 업데이트, 되돌리기를 실습하는 방법."
 ---
 
-kubectl로 Pod, ReplicaSet, Deployment를 만들고 조회한다. ReplicaSet의 파드 수를 바꾸고, Deployment로 롤링 업데이트와 되돌리기를 실행한다.
+파드를 직접 만들면 애플리케이션은 실행되지만, 그 파드가 삭제되었을 때 다시 만들어 주는 것이 없다. 파드를 여러 개로 늘리거나 이미지를 새 버전으로 바꾸는 일도 하나씩 직접 해야 한다.
 
-## Pod
+이 글에서는 Pod, ReplicaSet, Deployment를 차례로 만들며 각 리소스가 어디까지 대신해 주는지 확인한다. ReplicaSet의 파드 수를 바꾸고, Deployment로 이미지를 업데이트한 뒤 이전 버전으로 되돌린다. 실습은 [Kubernetes Resource 관리 1 - Node와 Namespace](/posts/kubernetes-1-node-namespace/)에서 만든 `secloudit-namespace`에서 진행한다.
 
-### Pod 만들기
+## Pod 만들기
 
-![Pod 하나 안에 Container 두 개가 들어 있는 구조](./images/kubernetes-2-pod-deployment-1.svg)
+### 파드 하나 배포하기
 
 Pod는 쿠버네티스에서 배포하는 가장 기본적인 단위로, 1개 이상의 컨테이너를 묶은 것이다.
+
+![Pod 하나 안에 Container 두 개가 들어 있는 구조](./images/kubernetes-2-pod-deployment-1.svg)
 
 **YAML 템플릿**
 
@@ -53,7 +55,7 @@ $ kubectl describe pod secloudit-pod --namespace secloudit-namespace
 ```
 
 
-#### yaml 파일을 통한 동작 구성
+### 파드에 명령과 환경변수 넣기
 
 파드에 명령을 넣어 로그로 출력되게 한다. 아래 파드는 앞에서 만든 파드와 이름이 같다. 파드는 이미지 같은 몇 가지 필드만 고칠 수 있어 그대로 적용하면 거부되므로, 앞의 파드를 먼저 지운다.
 
@@ -89,6 +91,8 @@ Platform as a service!
 Platform as a service!
 ```
 
+### 컨테이너 여러 개 띄우기
+
 파드 하나에 여러 컨테이너를 띄울 수도 있다. 이번에도 같은 명령으로 앞의 `secloudit-pod`를 지우고 배포한다.
 
 ```yaml
@@ -110,9 +114,11 @@ spec:
 ```
 
 
-## ReplicaSet
+## ReplicaSet으로 파드 수 유지하기
 
 ### ReplicaSet 만들기
+
+파드를 직접 만들면 삭제되었을 때 다시 만들어지지 않는다. ReplicaSet으로 만들면 정해 둔 수가 유지된다.
 
 ![replicas가 2인 ReplicaSet이 Pod 두 개만 유지하고 남는 Pod 하나를 종료하는 구조](./images/kubernetes-2-pod-deployment-2.svg)
 
@@ -159,16 +165,7 @@ $ kubectl create --filename replicaset.yaml
 $ kubectl get replicaset --namespace secloudit-namespace
 ```
 
-레플리카셋만 배포하면 파드의 수는 유지되지만, 템플릿의 이미지를 바꿔도 이미 떠 있는 파드는 교체되지 않는다. 그래서 보통은 디플로이먼트를 배포하고, 레플리카셋은 디플로이먼트가 만들어 관리하게 한다.
-
-| 기능 | ReplicaSet | Deployment |
-|---|---|---|
-| 주요 역할 | 파드의 수를 관리 | ReplicaSet을 생성 및 관리, 고급 배포 기능 제공 |
-| 롤링 업데이트 | 지원하지 않음 | 지원 (중단 없는 애플리케이션 업데이트) |
-| 이전 버전으로 되돌리기 | 지원하지 않음 | 지원 |
-
-
-### Scale 관리
+### 파드 수 바꾸기
 
 scale 명령은 다른 리소스에도 쓸 수 있다. 여기서는 레플리카셋의 파드 수를 바꾼다.
 
@@ -177,7 +174,7 @@ scale 명령은 다른 리소스에도 쓸 수 있다. 여기서는 레플리카
 $ kubectl scale replicaset secloudit-replicaset --replicas 5 --namespace secloudit-namespace
 ```
 
-#### 실습
+다음 레플리카셋을 배포한 뒤 파드를 3개에서 6개로 늘린다.
 
 ```yaml
 apiVersion: apps/v1
@@ -229,7 +226,7 @@ spring-music-deployment-655d5b4bd4-ddmb6          1/1     Running             2 
 spring-music-deployment-655d5b4bd4-x72wr          0/1     Error               0          27d
 ```
 
-**scale** 명령으로 레플리카셋의 파드가 3개에서 6개로 늘었다.
+**scale** 명령을 실행하자 새 파드 세 개가 만들어졌다.
 
 확인이 끝나면 레플리카셋을 지운다. 뒤의 Deployment 예제가 같은 `app: nginx` 라벨을 쓰는데, 라벨이 맞고 소유자가 없는 레플리카셋이 남아 있으면 Deployment가 자기 것으로 가져가기 때문이다.
 
@@ -238,9 +235,21 @@ $ kubectl delete replicaset secloudit-replicaset --namespace secloudit-namespace
 $ kubectl delete replicaset mgr-replicaset
 ```
 
-## Deployment
+## Deployment로 배포하기
+
+### ReplicaSet과의 차이
+
+레플리카셋만 배포하면 파드의 수는 유지되지만, 템플릿의 이미지를 바꿔도 이미 떠 있는 파드는 교체되지 않는다. 그래서 보통은 디플로이먼트를 배포하고, 레플리카셋은 디플로이먼트가 만들어 관리하게 한다.
+
+| 기능 | ReplicaSet | Deployment |
+|---|---|---|
+| 주요 역할 | 파드의 수를 관리 | ReplicaSet을 생성 및 관리, 고급 배포 기능 제공 |
+| 롤링 업데이트 | 지원하지 않음 | 지원 (중단 없는 애플리케이션 업데이트) |
+| 이전 버전으로 되돌리기 | 지원하지 않음 | 지원 |
 
 ### Deployment 만들기
+
+Deployment를 만들면 그 아래에 ReplicaSet과 파드가 함께 만들어진다.
 
 ![Deployment가 ReplicaSet 두 개를 관리하고 각 ReplicaSet이 Pod 세 개를 관리하며 Pod마다 Container 두 개와 Volume이 있는 구조](./images/kubernetes-2-pod-deployment-3.svg)
 
@@ -297,13 +306,9 @@ $ kubectl get deployment --namespace secloudit-namespace
 $ kubectl describe deployment secloudit-deployment --namespace secloudit-namespace
 ```
 
-### 업데이트와 되돌리기
+## 새 버전으로 업데이트하기
 
-레플리카셋에는 없는 **롤링 업데이트**를 실행하고, 이전 버전으로 되돌린다.
-
-#### RollingUpdate
-
-1. Deployment를 배포한다. 앞에서 만든 `secloudit-deployment`는 이름이 같으므로 먼저 지운다.
+레플리카셋에는 없는 **롤링 업데이트**를 실행한다. 먼저 업데이트할 Deployment를 배포한다. 앞에서 만든 `secloudit-deployment`는 이름이 같으므로 먼저 지운다.
 
 ```bash
 $ kubectl delete deployment secloudit-deployment --namespace secloudit-namespace
@@ -312,13 +317,15 @@ $ kubectl delete deployment secloudit-deployment --namespace secloudit-namespace
 $ kubectl create deployment secloudit-deployment --image=nginx:1.14 --replicas=2 --port 80 --namespace secloudit-namespace
 ```
 
+내 클러스터에서는 이름을 `mgr-deployment`로 바꿔 만들었다.
+
 ```console
 ubuntu@mgr-cluster1:~$ kubectl create deploy mgr-deployment --image=nginx:1.14 --replicas 2 --port 80
 Warning: would violate PodSecurity "restricted:v1.32": allowPrivilegeEscalation != false (container "nginx" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "nginx" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "nginx" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "nginx" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
 deployment.apps/mgr-deployment created
 ```
 
-2. set 명령으로 이미지 버전을 바꾸고 이력을 남긴다.
+set 명령으로 이미지 버전을 바꾸고 이력을 남긴다.
 
 ```bash
 # kubectl set image deployment {DEPLOYMENT_NAME} {CONTAINER_NAME}={IMAGE}:{NEW_VERSION} --record --namespace {NAMESPACE}
@@ -332,7 +339,7 @@ Warning: would violate PodSecurity "restricted:v1.32": allowPrivilegeEscalation 
 deployment.apps/mgr-deployment image updated
 ```
 
-3. 이력을 조회해 변경이 반영됐는지 확인한다.
+이력을 조회해 변경이 반영됐는지 확인한다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl rollout history deploy mgr-deployment
@@ -361,11 +368,13 @@ REVISION  CHANGE-CAUSE
 
 > 출력에 나오듯 `--record`는 없어질 예정인 옵션이다. 지금은 `kubernetes.io/change-cause` 애노테이션으로 변경 이유를 남기는 방법을 쓴다.
 
-#### RollBack
+## 이전 버전으로 되돌리기
 
-기록된 이전 버전으로 되돌린다.
+업데이트한 버전에 문제가 있으면 이력에 기록된 이전 버전으로 되돌린다.
 
-방법 1. 직전 버전으로 돌아가기.
+### 직전 버전으로 되돌리기
+
+버전을 적지 않으면 바로 앞의 버전으로 돌아간다.
 
 ```bash
 # kubectl rollout undo deployment {DEPLOYMENT_NAME} --namespace {NAMESPACE_NAME}
@@ -393,7 +402,9 @@ REVISION  CHANGE-CAUSE
 5         kubectl set image deploy mgr-deployment nginx=nginx:1.16 --record=true
 ```
 
-방법 2. 명시한 버전으로 돌아가기.
+### 버전을 지정해 되돌리기
+
+`--to-revision`에 이력의 번호를 적으면 그 버전으로 돌아간다.
 
 ```bash
 # kubectl rollout undo deployment {DEPLOYMENT_NAME} --to-revision {NUMBER} --namespace {NAMESPACE_NAME}
@@ -419,10 +430,23 @@ REVISION  CHANGE-CAUSE
 6         kubectl set image deploy mgr-deployment nginx=nginx:1.15 --record=true
 ```
 
-두 방법 모두 되돌린 상태가 새로운 revision으로 기록된다. 방법 1은 현재 revision 직전의 revision으로, 방법 2는 명시한 revision으로 돌아간다. 이때 그 revision의 ReplicaSet을 다시 쓰면서 번호만 새로 매기므로 원래 번호는 이력에서 사라진다. 처음 배포한 1.14로 이미지를 다시 바꿨을 때 1번이 없어지고 4번이 생긴 것도 같은 이유다.
+### 되돌린 뒤의 이력
 
-[Kubernetes Resource 관리 3 - Service와 Ingress](/posts/kubernetes-3-service-ingress/)에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
+두 방법 모두 되돌린 상태가 새로운 revision으로 기록된다. 이때 돌아갈 revision의 ReplicaSet을 다시 쓰면서 번호만 새로 매기므로 원래 번호는 이력에서 사라진다. 처음 배포한 1.14로 이미지를 다시 바꿨을 때 1번이 없어지고 4번이 생긴 것도 같은 이유다.
+
+## 실습 리소스 지우기
+
+[Kubernetes Resource 관리 3 - Service와 Ingress](/posts/kubernetes-3-service-ingress/)에서 같은 이름을 다시 쓰므로, 남은 파드와 Deployment를 지운다.
 
 ```bash
 $ kubectl delete pod/secloudit-pod deployment/secloudit-deployment --namespace secloudit-namespace
 ```
+
+## 정리
+
+- 명령이나 이미지를 한 번 시험해 볼 때는 파드를 직접 만들어도 된다. 계속 실행할 애플리케이션은 Deployment로 배포하고, ReplicaSet은 직접 만들지 않는다.
+- 부하에 맞춰 파드 수만 조절할 때는 scale로 충분하고, 실행할 내용이 바뀔 때는 새 이미지로 업데이트한다.
+- 되돌리기 전에 `kubectl rollout history`로 이력을 먼저 조회한다. 되돌릴 때마다 번호가 바뀌므로 전에 본 번호를 그대로 쓰지 않는다.
+- 이력만 보고 돌아갈 버전을 고를 수 있도록 업데이트할 때마다 변경 이유를 남겨 둔다.
+
+다음 글 [Kubernetes Resource 관리 3 - Service와 Ingress](/posts/kubernetes-3-service-ingress/)에서는 이렇게 배포한 파드에 클러스터 안팎에서 접속하는 방법을 다룬다.

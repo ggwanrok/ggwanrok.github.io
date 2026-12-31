@@ -2,10 +2,10 @@
 title: "Spring Boot 백엔드 이해하기 6 - JPA와 영속성 컨텍스트"
 date: 2026-08-17T00:19:36.738+09:00
 series: spring-boot
-description: "ORM과 JPA, Hibernate, Entity, EntityManager와 Persistence Context."
+description: "Entity와 연관관계를 정의하고, Persistence Context가 Entity의 변경을 Database에 반영하는 과정."
 ---
 
-지난 글 [DTO와 Validation](/posts/spring-boot-5-dto-validation/)에서 DTO가 외부와 데이터를 주고받기 위한 객체라면, **Entity**는 Application 내부의 데이터를 표현하면서 Database와 연결되는 객체라고 했다. 그런데 아직 중요한 질문이 남아 있다. 다음 코드를 보자.
+지난 글 [DTO와 Validation](/posts/spring-boot-5-dto-validation/)에서 DTO가 외부와 데이터를 주고받기 위한 객체라면, **Entity**는 Application 내부의 데이터를 표현하면서 Database와 연결되는 객체라고 했다. 다음은 이 Entity의 이름을 바꾸는 코드다.
 
 ```java
 @Transactional
@@ -30,7 +30,9 @@ SET email = ?, name = ?
 WHERE id = ?;
 ```
 
-심지어 변경한 객체를 다시 `userRepository.save(user);` 하지도 않았다. 그런데 Transaction이 정상적으로 종료되면 Database의 `name`이 변경될 수 있다. 우리가 한 일이라고는 `user.changeName(newName);`으로 **Java Object의 상태를 변경한 것뿐이다.** 어떻게 객체의 변경이 Database의 변경으로 이어지는 걸까? 이번 글에서는 이 질문을 중심으로 JPA를 살펴본다. 이름만 바꿨는데 SQL에 `email`도 들어 있는 이유는 Dirty Checking에서 설명한다.
+심지어 변경한 객체를 다시 `userRepository.save(user);` 하지도 않았다. 그런데 Transaction이 정상적으로 종료되면 Database의 `name`이 변경될 수 있다. 우리가 한 일이라고는 `user.changeName(newName);`으로 **Java Object의 상태를 변경한 것뿐이다.** 어떻게 객체의 변경이 Database의 변경으로 이어지는 걸까? 이름만 바꿨는데 SQL에 `email`은 왜 들어 있을까?
+
+이 글에서는 먼저 객체와 Table을 Entity로 연결하고, Entity 사이의 관계를 정의하는 방법을 본다. 이어서 JPA가 Entity를 관리하는 Persistence Context에서 두 질문의 답을 찾고, 그 관리가 Transaction과 어떻게 이어지는지 다룬다.
 
 ## Java Object와 관계형 Database
 
@@ -109,7 +111,7 @@ WHERE id = 1;
 
 Java에서는 객체를 중심으로 개발하고 싶은데 Database와 이야기할 때마다 다시 Table, Column, Foreign Key, SQL의 관점으로 내려가야 한다. 이 둘 사이를 연결하기 위해 등장한 것이 **ORM**이다.
 
-## ORM과 JPA
+## 객체와 Table을 연결하는 ORM
 
 ORM은 **Object-Relational Mapping**의 약자다. 말 그대로 객체와 관계형 Database를 연결한다. 예를 들어 Java에 다음 객체가 있다고 하자.
 
@@ -383,6 +385,10 @@ String userName =
 
 이처럼 연관된 객체를 Reference를 따라 탐색하는 것을 **객체 그래프 탐색**이라고 한다. Database에서는 Foreign Key로 표현되는 관계를 Application에서는 `Product → User`라는 객체 관계로 사용할 수 있다.
 
+연관관계가 없다면 앞에서 본 것처럼 다른 Entity가 필요할 때 ID를 꺼내 다시 Repository를 호출해야 한다.
+
+반면 연관관계가 Mapping되어 있다면 Domain의 관계를 그대로 따라갈 수 있다. 즉 Application의 사고방식이 Product → userId → Repository → User에서 Product → User로 바뀐다. `product.getUser()`처럼 Domain의 관계가 코드에 그대로 드러나면서, 개발자는 Foreign Key를 직접 추적하기보다 객체 그래프를 따라 비즈니스 로직을 작성할 수 있게 된다.
+
 ### ManyToOne과 관계의 방향
 
 한 User가 여러 Product를 등록할 수 있다고 하자.
@@ -517,12 +523,6 @@ User.products도 함께 변경
 
 **DB에 관계를 두 번 저장하는 것이 아니다.** 실제 데이터베이스에는 연관관계의 주인만을 기준으로 반영된다.
 
-### 연관관계와 객체 중심의 코드
-
-연관관계가 없다면 앞에서 본 것처럼 다른 Entity가 필요할 때 ID를 꺼내 다시 Repository를 호출해야 한다.
-
-반면 연관관계가 Mapping되어 있다면 Domain의 관계를 그대로 따라갈 수 있다. 즉 Application의 사고방식이 Product → userId → Repository → User에서 Product → User로 바뀐다. `product.getUser()`처럼 Domain의 관계가 코드에 그대로 드러나면서, 개발자는 Foreign Key를 직접 추적하기보다 객체 그래프를 따라 비즈니스 로직을 작성할 수 있게 된다.
-
 ### 지연 로딩
 
 연관관계를 만들면 `product.getUser();`로 User를 바로 볼 수 있어 상당히 편해진다. 하지만 Product를 조회한다고 해서 항상 User 정보까지 필요한 것은 아니다.
@@ -617,7 +617,38 @@ User user = new User("Alice");
 
 영속 상태가 중요한 이유는 **JPA가 이 Entity의 상태를 계속 관리하기 시작하기 때문**이다. 반대로 `em.detach(user);` 하면 특정 Entity를 관리 대상에서 제외할 수 있고, `em.clear();` 하면 현재 Persistence Context를 비울 수 있다. 객체 자체가 사라지는 것은 아니지만 더 이상 현재 Persistence Context가 상태를 추적하지 않는다.
 
-### 왜 Entity를 관리할까?
+### Repository 뒤의 EntityManager
+
+우리가 실제 Application에서 직접 `EntityManager`를 사용하는 경우는 많지 않을 수 있다. 보통 다음처럼 Repository를 사용한다.
+
+```java
+userRepository.save(user);
+```
+
+그 아래에서는 EntityManager가 동작한다.
+
+```text
+UserRepository
+      │
+      ▼
+Spring Data JPA
+      │
+      ▼
+EntityManager
+JPA API, 구현은 Hibernate
+      │
+      └─ Persistence Context: Entity를 보관하고 상태를 추적
+      │
+      ▼
+JDBC
+      │
+      ▼
+Database
+```
+
+즉 Spring Data JPA가 EntityManager나 Persistence Context를 없앤 것이 아니다. 개발자가 편하게 사용할 수 있도록 그 위에 Repository라는 추상화를 제공한 것이다. Hibernate는 EntityManager 아래에 따로 있는 단계가 아니라 EntityManager와 Persistence Context를 구현한 것이다.
+
+## Persistence Context가 Entity를 관리하는 이유
 
 Persistence Context가 굳이 Entity를 계속 관리하는 이유가 있다. 대표적으로 다음 기능이 가능해진다.
 
@@ -629,7 +660,7 @@ Persistence Context가 굳이 Entity를 계속 관리하는 이유가 있다. �
 
 이 기능들은 따로 떨어진 기능처럼 보이지만 사실 모두 **JPA가 Entity를 일회성 데이터가 아니라 관리 중인 객체로 취급한다.**는 하나의 특징에서 나온다.
 
-#### 1차 Cache와 동일성
+### 1차 Cache와 동일성
 
 다음 Entity를 조회한다고 하자.
 
@@ -680,7 +711,7 @@ User(id = 1)
 
 이것이 **1차 Cache**다. Redis처럼 여러 요청이 공유하는 별도의 Cache와는 다르다. 현재 Persistence Context 안에서 Entity를 관리하기 위한 Cache다. 또 같은 Persistence Context에서 같은 PK를 조회하면 하나의 관리 Entity를 사용한다. 그래서 앞의 `user1`과 `user2`는 일반적으로 `user1 == user2`가 성립한다. Database의 `users.id = 1`이라는 하나의 Record를 Application에서도 하나의 Entity Instance로 관리하는 것이다.
 
-#### Dirty Checking
+### Dirty Checking
 
 이제 글 처음에 본 `changeName`으로 돌아가자. 조회된 `user`는 현재 Persistence Context가 관리하는 **Managed Entity**다. 처음 조회한 User의 상태가 `name = Alice`였다고 하자. Service에서 `user.changeName("Bob");`을 실행한다. 현재 객체의 상태는 User, `name = Bob`으로 바뀐다. JPA는 Managed Entity의 상태를 추적하고 있기 때문에 이 변경을 발견할 수 있다.
 
@@ -710,7 +741,7 @@ WHERE id = ?;
 
 이름만 바꿨지만 Hibernate는 기본으로 수정할 수 있는 컬럼을 모두 UPDATE에 넣는다. 바뀐 컬럼만 넣으려면 Entity에 `@DynamicUpdate`를 붙인다.
 
-#### Write-Behind와 Flush
+### Write-Behind와 Flush
 
 Entity를 변경했다고 해서 SQL이 항상 즉시 Database로 전달되는 것도 아니다. JPA는 Persistence Context 안에서 변경 사항을 관리하고 적절한 시점에 Database와 동기화할 수 있다.
 
@@ -755,6 +786,8 @@ Dirty Checking
 UPDATE SQL
 ```
 
+### Flush와 Commit의 차이
+
 **Flush와 Commit은 다르다.** Flush는 현재 변경 사항을 Database에 전달해 Persistence Context와 Database의 상태를 맞춘다.
 
 ```text
@@ -782,37 +815,6 @@ flush
 commit
 → Transaction 결과 최종 확정
 ```
-
-## Repository 뒤의 EntityManager
-
-우리가 실제 Application에서 직접 `EntityManager`를 사용하는 경우는 많지 않을 수 있다. 보통 다음처럼 Repository를 사용한다.
-
-```java
-userRepository.save(user);
-```
-
-그 아래에서는 EntityManager가 동작한다.
-
-```text
-UserRepository
-      │
-      ▼
-Spring Data JPA
-      │
-      ▼
-EntityManager
-JPA API, 구현은 Hibernate
-      │
-      └─ Persistence Context: Entity를 보관하고 상태를 추적
-      │
-      ▼
-JDBC
-      │
-      ▼
-Database
-```
-
-즉 Spring Data JPA가 EntityManager나 Persistence Context를 없앤 것이 아니다. 개발자가 편하게 사용할 수 있도록 그 위에 Repository라는 추상화를 제공한 것이다. Hibernate는 EntityManager 아래에 따로 있는 단계가 아니라 EntityManager와 Persistence Context를 구현한 것이다.
 
 ## Persistence Context와 Transaction
 
@@ -844,4 +846,13 @@ JPA에서 `@Transactional`은 Persistence Context가 Entity를 하나의 업무 
 
 Spring Boot 웹 애플리케이션에서는 Open EntityManager in View가 기본으로 켜져 있어, Transaction이 끝난 뒤에도 요청이 끝날 때까지 Persistence Context가 열려 있다. `spring.jpa.open-in-view=false`로 끄면 Transaction이 끝난 뒤의 Lazy Loading은 `LazyInitializationException`으로 실패한다.
 
-Transaction의 전파 방식이나 Rollback 규칙, 동시성 제어는 다음 글 [Transaction과 동시성 제어](/posts/spring-boot-7-transaction/)에서 다룬다.
+## 정리
+
+`changeName`에 UPDATE SQL도 `save()`도 없는 것은, 조회한 `user`를 Persistence Context가 추적하다가 Transaction이 끝날 때 바뀐 값을 SQL로 보내기 때문이다. 저장하거나 수정하는 코드를 쓸 때는 다음을 확인한다.
+
+- 같은 Transaction 안에서 조회한 Entity를 고친다면 `save()`를 부르지 않는다. 새로 만든 객체에는 `save()`가 필요하다.
+- 변경이 반영되지 않으면 그 객체가 Managed 상태인지, Method가 Transaction 안에서 실행되는지 차례로 본다.
+- 관계를 바꿨는데 Foreign Key가 그대로라면 연관관계의 주인인 Field를 바꿨는지 본다.
+- 목록을 조회할 때는 연관 Entity까지 쓰는지 먼저 정하고, 쓴다면 fetch join으로 함께 가져온다.
+
+다음 글 [Transaction과 동시성 제어](/posts/spring-boot-7-transaction/)에서는 Transaction의 전파 방식과 Rollback 규칙, 여러 요청이 같은 데이터를 수정할 때의 동시성 제어를 다룬다.

@@ -5,7 +5,9 @@ series: ai
 description: "모델 호출 앞뒤의 공통 처리를 맡는 Advisor의 구조와 실행 순서, RAG와 Memory 조립."
 ---
 
-[Tool Calling](/posts/tool-calling-agent-mcp/)과 [AI Agent와 MCP](/posts/ai-agent-mcp/)에서는 주로 **모델이 어떤 기능을 사용할 수 있는가?**를 살펴봤다. 이 글에서는 모델 호출 앞뒤의 공통 처리를 맡는 Spring AI의 Advisor를 다루고, 마지막에 RAG, Tool, Agent, MCP, Advisor를 합친 전체 구조를 본다. 이 글의 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이다.
+모델을 호출하는 Service Method마다 안전 검사, 대화 이력 조회, 문서 검색, 사용량 기록을 적으면 같은 코드가 여러 곳에 흩어진다. 한곳에 모으더라도 순서를 잘못 두면 차단할 입력이 대화 이력에 먼저 저장될 수 있다.
+
+[Tool Calling](/posts/tool-calling-agent-mcp/)과 [AI Agent와 MCP](/posts/ai-agent-mcp/)에서는 주로 **모델이 어떤 기능을 사용할 수 있는가?**를 다뤘다. 이 글에서는 모델 호출 앞뒤의 공통 처리를 맡는 Spring AI의 Advisor를 다룬다. Advisor의 구조와 구현을 먼저 보고, 실행 순서를 정한 뒤 RAG와 Memory를 조립한다. 마지막에는 RAG, Tool, Agent, MCP, Advisor를 합친 전체 구조를 본다. 이 글의 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이다.
 
 ## Advisor의 역할
 
@@ -85,7 +87,7 @@ Spring AI Advisor
 
 두 기능의 구현 구조가 같다는 의미는 아니다. 핵심 기능에서 Logging, Memory, Safety 같은 공통 관심사를 분리한다는 설계 관점이 비슷하다는 뜻이다.
 
-## before와 after
+## Advisor 구현: before와 after
 
 직접 Advisor를 만들 수도 있다.
 
@@ -170,9 +172,9 @@ TermGlossaryAdvisor
 Model
 ```
 
-`after()`는 모델 응답 이후의 처리를 담당할 수 있다. 즉 Framework가 이 Advisor는 전처리인지 후처리인지를 추측하는 것이 아니다. Advisor가 요청과 응답의 처리 지점을 각각 정의한다.
+`after()`는 모델 응답 이후의 처리를 담당할 수 있다. Framework가 이 Advisor는 전처리인지 후처리인지를 추측하는 것이 아니라, Advisor가 요청과 응답의 처리 지점을 각각 정의한다.
 
-## 실행 순서
+## Advisor의 실행 순서
 
 Advisor가 하나라면 순서가 크게 문제되지 않는다. 하지만 실제 Application에서는 여러 Advisor가 함께 붙을 수 있다.
 
@@ -182,6 +184,8 @@ Advisor가 하나라면 순서가 크게 문제되지 않는다. 하지만 실�
 - Logging
 
 이때는 **어떤 Advisor가 먼저 실행되는가**가 실제 동작을 바꾼다. 예를 들어 위험한 입력을 Memory에 저장하기 전에 차단하려면 Safety를 Memory보다 먼저 실행해야 한다. 반대로 Memory → Safety라면 이후 요청을 차단하더라도 이미 Memory에 기록된 뒤일 수 있다.
+
+### order로 순서 정하기
 
 Spring AI에서는 `order` 값으로 Advisor의 순서를 정할 수 있다. 코드에 적은 차례가 아니라 `order`가 순서를 정한다.
 
@@ -231,11 +235,15 @@ Audit
 Response
 ```
 
+### ToolCallingAdvisor의 위치
+
 `ChatClient`에는 Tool 실행을 맡는 `ToolCallingAdvisor`도 자동으로 들어간다. 기본값이 `Ordered.HIGHEST_PRECEDENCE + 300`이라 위 표에서는 Memory와 RAG 사이에 놓이고, Tool Call이 있을 때마다 뒤에 있는 RAG와 Logger를 다시 실행한다. 검색을 요청마다 한 번만 하려면 RAG의 `order`를 `Ordered.HIGHEST_PRECEDENCE + 250`처럼 Memory와 `ToolCallingAdvisor` 사이의 값으로 준다.
 
 따라서 Advisor의 `order`는 단순한 실행 순번이 아니다. **AI 요청 Pipeline이 어떤 의미를 가지는지를 결정하는 정책**이다.
 
-## RAG와 Memory
+## RAG와 Memory 조립
+
+### ChatClient에 Advisor 추가
 
 RAG와 Chat Memory도 Advisor로 이 Pipeline에 넣을 수 있다. RAG의 기본 흐름은 다음과 같다.
 
@@ -320,6 +328,8 @@ LLM
 
 여기서 순서를 바꾸면 모델에게 전달되는 Context를 구성하는 방식 역시 달라질 수 있다.
 
+### 대화와 문서가 어긋날 때의 우선순위
+
 이전 대화와 검색한 문서가 서로 어긋날 때 무엇을 앞세울지도 정해야 한다. Memory는 대화의 대상을 복원하는 데 쓰고, 현재 확인할 수 있는 근거는 RAG가 가져온 문서에서 찾는다. 앞세우는 순서는 다음과 같다.
 
 1. 현재 요청의 권한과 정책
@@ -334,3 +344,17 @@ LLM
 Advisor를 거친 요청에 앞의 두 글에서 본 Tool과 MCP까지 더하면 다음 순서로 처리된다.
 
 ![사용자 요청이 Controller, Service, ChatClient와 Advisor Chain을 거쳐 LLM에 가고, Tool이 필요하면 Local, Search, MCP Tool을 실행한 뒤 LLM이 다시 판단해 최종 응답을 만드는 전체 흐름](./images/tool-calling-agent-mcp-3.svg)
+
+## 정리
+
+새로운 처리를 추가할 때는 먼저 어디에 둘지 정한다.
+
+| 처리의 성격 | 둘 곳 |
+| --- | --- |
+| 모델을 호출할 때마다 반복됨 | Advisor |
+| 모델이 필요할 때 골라서 실행함 | Tool |
+| 권한과 업무 규칙을 지켜야 함 | Service와 Repository |
+
+Advisor로 정했다면 다음으로 `order`를 확인한다. 입력을 차단하는 처리가 저장하는 처리보다 앞에 있는지, `ToolCallingAdvisor` 뒤에 둔 처리가 한 요청에서 여러 번 실행되어도 괜찮은지를 본다.
+
+RAG Advisor가 찾은 문서를 답변의 근거로 쓰는 방법은 [검색된 문서가 있어도 답변이 틀리는 이유](/posts/rag-grounded-generation/)에서 다룬다.

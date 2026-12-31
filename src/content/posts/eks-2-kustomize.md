@@ -5,13 +5,13 @@ series: eks
 description: "Deployment, Service, Ingress 매니페스트를 작성하고 Kustomize로 묶어 네임스페이스에 적용하는 방법."
 ---
 
-[네임스페이스 권한으로 EKS 배포 환경 준비하기](/posts/eks-1-namespace-permission/)에서 준비한 네임스페이스에 서비스를 배포한다. 이 글에서는 `backend`를 예로 Deployment와 Service, Ingress를 작성하고, Kustomize로 묶어 적용하는 과정을 다룬다. 이 글과 이어지는 [자원](/posts/eks-3-requests-limits/), [프로브](/posts/eks-4-probe-rolling-update/) 글의 설정은 서비스 다섯 개를 모두 배포한 마지막 구성을 기준으로 한다.
+서비스마다 Deployment와 Service가 있고 이미지 태그는 배포할 때마다 바뀐다. 파일을 하나씩 `kubectl apply -f`로 적용하면 빠뜨리기 쉽고, 네임스페이스와 이미지 주소도 파일마다 반복해서 적어야 한다.
+
+이 글에서는 [네임스페이스 권한으로 EKS 배포 환경 준비하기](/posts/eks-1-namespace-permission/)에서 준비한 네임스페이스에 서비스를 배포한다. `backend`를 예로 Deployment와 Service, Ingress를 작성하고, Kustomize로 묶어 한 번에 적용한다. 이 글과 이어지는 [자원](/posts/eks-3-requests-limits/), [프로브](/posts/eks-4-probe-rolling-update/) 글의 설정은 서비스 다섯 개를 모두 배포한 마지막 구성을 기준으로 한다.
 
 ## Kustomize를 쓴 이유
 
-서비스마다 Deployment와 Service가 있고 이미지 태그는 배포할 때마다 바뀐다. 파일을 하나씩 `kubectl apply -f`로 적용하면 빠뜨리기 쉽고, 네임스페이스와 이미지 주소도 파일마다 반복해서 적어야 한다.
-
-Helm은 값을 넣는 자리를 만들어 둔 템플릿으로 매니페스트를 생성하고, Kustomize는 완성된 YAML을 그대로 두고 바꿀 부분만 따로 적는다. Kustomize도 개발, 스테이징처럼 환경별로 다른 값을 overlay로 나눌 수 있지만, 환경마다 구조까지 달라진다면 Helm의 템플릿이 유용하다. 여기서는 배포할 환경이 하나라서 템플릿으로 나눌 값이 거의 없으므로 Kustomize를 사용한다. Kustomize는 `kubectl`에 포함되어 있어 따로 설치하지 않아도 된다.
+여러 매니페스트를 묶어 관리하는 도구로는 Helm과 Kustomize를 많이 쓴다. Helm은 값을 넣는 자리를 만들어 둔 템플릿으로 매니페스트를 생성하고, Kustomize는 완성된 YAML을 그대로 두고 바꿀 부분만 따로 적는다. Kustomize도 개발, 스테이징처럼 환경별로 다른 값을 overlay로 나눌 수 있지만, 환경마다 구조까지 달라진다면 Helm의 템플릿이 유용하다. 여기서는 배포할 환경이 하나라서 템플릿으로 나눌 값이 거의 없으므로 Kustomize를 사용한다. Kustomize는 `kubectl`에 포함되어 있어 따로 설치하지 않아도 된다.
 
 ## 디렉토리 구성
 
@@ -36,7 +36,7 @@ infra
 
 서비스마다 파일을 하나씩 두고 Deployment와 Service를 함께 적었다. 모니터링은 애플리케이션을 배포할 때 함께 바뀌지 않도록 폴더를 나눴다.
 
-## Deployment와 Service
+## Deployment와 Service 작성하기
 
 `backend.yaml`은 다음과 같다. 서비스 간 토큰처럼 같은 형식으로 추가하는 환경변수는 생략했다.
 
@@ -160,7 +160,7 @@ env:
 
 `readinessProbe`와 `livenessProbe`는 파드가 요청을 받을 수 있는지, 멈추지 않았는지 확인하는 설정이다. `resources`는 파드가 쓸 CPU와 메모리를 정한다. 두 설정은 각각 [프로브와 롤링 업데이트 설정하기](/posts/eks-4-probe-rolling-update/)와 [ResourceQuota에 맞춰 requests와 limits 정하기](/posts/eks-3-requests-limits/)에서 다룬다.
 
-## Ingress
+## Ingress 작성하기
 
 외부 요청은 주소에 따라 `backend`와 `frontend`로 나눈다.
 
@@ -223,7 +223,7 @@ Ingress를 두 개로 나눈 이유는 어노테이션이 Ingress 전체에 적�
 
 ingress-nginx는 [2026년 3월에 유지보수가 종료](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/)되었으므로, 클러스터를 새로 구성한다면 Gateway API를 지원하는 컨트롤러를 선택한다.
 
-## kustomization.yaml
+## kustomization.yaml로 묶기
 
 작성한 파일들은 `kustomization.yaml`에서 묶는다.
 
@@ -313,3 +313,18 @@ $ kubectl get pods,service,ingress
 ```bash
 $ curl -i https://app.example.com/api/v1/generations
 ```
+
+## 정리
+
+배포한 뒤에는 무엇을 바꾸는지에 따라 고칠 파일이 정해진다.
+
+| 바꾸려는 것 | 고칠 파일 |
+| --- | --- |
+| 배포할 버전 | `kustomization.yaml`의 `newTag` |
+| 환경변수, 프로브, 자원 | 서비스의 YAML |
+| 외부에 공개할 경로 | `ingress.yaml` |
+| 새 서비스 | 서비스의 YAML과 `kustomization.yaml`의 `resources` |
+
+어느 파일을 고쳐도 `kubectl diff -k base`로 차이를 본 뒤 `kubectl apply -k base`로 적용한다. 의도하지 않은 항목이 차이에 나오면 적용하지 않고 파일부터 다시 확인한다.
+
+다음 글 [ResourceQuota에 맞춰 requests와 limits 정하기](/posts/eks-3-requests-limits/)에서는 여기서 넘어간 `resources`의 값을 쿼터에 맞춰 정한다.

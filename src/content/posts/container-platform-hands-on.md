@@ -5,11 +5,15 @@ series: cloud-native
 description: "K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고 spring-music과 MSA 샘플을 파이프라인으로 배포한 과정"
 ---
 
-[IaaS 환경 구성과 Kubernetes Cluster 설치](/posts/iaas-kubernetes-install/)에서 만든 클러스터에 K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치한다. 그다음 포털에서 Deployment와 Service를 만들고, 파이프라인으로 spring-music을 빌드해 NodePort로 접속하는 데까지 간다. 마지막으로 마이크로서비스 네 개를 따로 빌드해 배포하고 게이트웨이 하나로 묶는다.
+쿠버네티스 클러스터만 있으면 애플리케이션을 배포할 때마다 이미지를 빌드해 올리고, YAML을 작성해 `kubectl`로 적용해야 한다. 애플리케이션이 여러 서비스로 나뉘어 있으면 같은 작업을 서비스 수만큼 되풀이한다.
 
-## 포털과 서비스 설치
+이 글에서는 [IaaS 환경 구성과 Kubernetes Cluster 설치](/posts/iaas-kubernetes-install/)에서 만든 클러스터에 K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고, 이 과정을 웹 화면에서 처리한다. 먼저 포털에서 Deployment와 Service를 만들고, 파이프라인으로 spring-music을 빌드해 NodePort로 접속하는 데까지 간다. 마지막으로 마이크로서비스 네 개를 따로 빌드해 배포하고 게이트웨이 하나로 묶는다.
 
-### 시스템 구성도
+## 설치할 서비스와 순서
+
+### 시스템 구성
+
+클러스터 위에 올라가는 서비스와 스토리지의 구성은 다음과 같다.
 
 ![master와 여러 node로 된 Kubernetes Cluster에 Portal, Pipeline, Source Control, Harbor, Keycloak, Kubeflow, Vault가 올라가고 NFS나 Ceph를 쓰는 Storage Class가 연결된 구성](./images/iaas-kubernetes-install-9.svg)
 
@@ -27,9 +31,9 @@ description: "K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고 s
 
 이 가운데 portal, pipeline, source control을 설치한다. 마스터 노드와 워커 노드에 열어 둘 포트는 앞 글의 설치 조건에 적은 방화벽 표와 같다.
 
-### 설치 진행방식
+### 설치 가이드
 
-가이드의 Single Cloud 배포 항목에는 다음 문서와 파일이 있다.
+K-PaaS GitHub 저장소에 있는 가이드의 Single Cloud 배포 항목에는 다음 문서와 파일이 있다.
 
 | 구분 | 문서와 파일 |
 | --- | --- |
@@ -38,9 +42,11 @@ description: "K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고 s
 | 서비스 설치 | 파이프라인 설치 가이드, 소스 컨트롤 설치 가이드 |
 | Kubeflow 튜토리얼 | Kubeflow 파이프라인 튜토리얼 가이드 |
 
-클러스터를 설치할 때처럼 K-PaaS GitHub 저장소의 가이드를 따라 설치한다.
+클러스터를 설치할 때처럼 이 가이드를 따라 포털을 먼저 설치하고, 이어서 파이프라인과 소스 컨트롤을 설치한다.
 
-### 포털 설치
+## 포털 설치하기
+
+### 배포 파일 받기
 
 포털 설치 가이드의 순서대로 배포 파일을 내려받아 압축을 푼다.
 
@@ -82,7 +88,7 @@ description: "K-PaaS 포털, 파이프라인, 소스 컨트롤을 설치하고 s
   └── istio_mc        # 서비스 메시 관련 파일 위치
   ```
 
-#### 변수 파일 수정
+### 변수 파일 수정과 배포
 
 포털을 설치할 때 넣는 변수는 다음과 같다.
 
@@ -118,7 +124,7 @@ chmod +x deploy-cp-portal.sh
 ./deploy-cp-portal.sh
 ```
 
-#### 설치 확인
+### 설치 확인
 
 `$ kubectl get pods -n {네임스페이스명}`으로 설치된 리소스가 정상적으로 동작하는지 확인한다. 포털의 사용자 인증을 관리하는 **Keycloak**을 조회하면 다음과 같다.
 
@@ -147,6 +153,8 @@ K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 
 
 포털에는 관리자 계정 `admin`으로 로그인한다. 처음에는 Keycloak 관리 콘솔의 `cp-realm`에서 이 계정의 비밀번호를 초기화해야 하며, 콘솔에 들어가는 계정과 초기화 방법은 포털 설치 가이드의 관리자 계정 로그인 항목에 있다. 로그인한 뒤에는 리소스의 CRUD를 대시보드에서 처리한다.
 
+## 파이프라인과 소스 컨트롤 설치하기
+
 ### 파이프라인 서비스
 
 파이프라인 서비스로 CI/CD를 구성한다. 배포에서 말하는 파이프라인은 소스를 빌드해 운영 환경에 올리기까지의 단계다.
@@ -168,7 +176,7 @@ K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 
 - 변경을 관리해 무절제한 변경을 막고 변경에 따른 부작용을 줄인다.
 - 가시성과 추적성을 보장해 생산성, 안정성, 품질을 높이고 유지보수를 쉽게 한다.
 
-### 파이프라인, 소스 컨트롤 설치
+### 두 서비스 설치
 
 포털과 같은 방식으로 설치한다. `script` 폴더의 변수 파일(`cp-pipeline-vars.sh`, `cp-source-control-vars.sh`)에서 `HOST_DOMAIN`을 포털에 넣은 값으로 바꾸고, 같은 폴더의 `deploy-cp-pipeline.sh`와 `deploy-cp-source-control.sh`를 실행한다.
 
@@ -192,7 +200,7 @@ K-PaaS v1.6.1.1 가이드부터는 Vault 자리에 Vault에서 갈라져 나온 
   └── values_orig   # 컨테이너 플랫폼 소스 컨트롤 Helm Charts values.yaml 파일 위치
   ```
 
-## 사용 전 준비
+## 사용 전 준비하기
 
 ### OpenBao 잠금 해제
 
@@ -360,7 +368,7 @@ NAME               TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
 soongsil-service   NodePort   10.233.9.241   <none>        80:30007/TCP   88s
 ```
 
-## 파이프라인으로 애플리케이션 배포
+## 파이프라인으로 애플리케이션 배포하기
 
 파이프라인도 포털처럼 ingress 주소로 접속한다. 배포할 애플리케이션은 spring-music 저장소에 있다.
 
@@ -368,11 +376,13 @@ soongsil-service   NodePort   10.233.9.241   <none>        80:30007/TCP   88s
 
 Pipeline new creation 화면에서 필수 항목인 pipeline name에 `spring-music`을 넣고 Create를 누른다. Pipeline description은 선택 항목이라 비워 뒀다.
 
-### 1. Build job
+### Build job 추가
+
+새 파이프라인은 비어 있다.
 
 ![pipeline이 0개이고 Click here to add a new task 버튼만 있는 새 파이프라인 화면](./images/container-platform-hands-on-5.png)
 
-새 파이프라인은 비어 있다. 'Click here to add a new task'를 눌러 첫 작업으로 **Build job**을 고른다. 빌드를 수행할 환경을 정하는 작업이다. 사용할 저장소가 Gradle 기반이고 Kubernetes 환경이므로 Configuration Detail 화면에 다음과 같이 입력했다.
+'Click here to add a new task'를 눌러 첫 작업으로 **Build job**을 고른다. 빌드를 수행할 환경을 정하는 작업이다. 사용할 저장소가 Gradle 기반이고 Kubernetes 환경이므로 Configuration Detail 화면에 다음과 같이 입력했다.
 
 | 항목 | 입력값 |
 |---|---|
@@ -412,7 +422,7 @@ ENTRYPOINT ["java","-jar","$buildFile"]
 
 save 버튼을 누르면 Build job이 생성된다. Build job 아래의 add 버튼을 누르면 이 작업이 끝난 뒤 실행할 다음 작업을 추가할 수 있다.
 
-### 2. Static analysis
+### Static analysis 추가
 
 정적 분석 작업에는 소스코드의 품질 기준을 검사하는 Quality Gate가 들어가므로 먼저 하나 만든다. Quality control 메뉴에는 Quality issues, Coding rules, Quality profile, Quality Gate가 있다.
 
@@ -435,7 +445,7 @@ JACOCO plugin script의 GRADLE, MAVEN을 클릭하면, 그에 대응되는 JACOC
 
 트리거도 디폴트 값으로 두고 생성한다.
 
-### 3. JUnit-Test
+### JUnit-Test 추가
 
 테스트 작업은 기본값으로 만든다.
 
@@ -447,7 +457,7 @@ JACOCO plugin script의 GRADLE, MAVEN을 클릭하면, 그에 대응되는 JACOC
 | Input type | 1. Build job |
 | Job Trigger | Trigger when previous job is complete (이전 작업이 끝나면 실행) |
 
-### 4. Deployment
+### Deployment 추가
 
 파이프라인이 내 클러스터를 인식하고 배포하려면 **kubeconfig file**을 등록해야 한다. 내용은 `$ cat .kube/config` 명령으로 확인하고, Management -> KubeInfo Management에 등록한다.
 
@@ -493,11 +503,13 @@ Build job을 실행하면 뒤의 작업이 차례로 이어서 진행된다.
 
 ![Spring Music 앱에 접속해 앨범 카드 목록이 나온 화면](./images/container-platform-hands-on-10.png)
 
-## MSA 애플리케이션 배포
+## MSA 애플리케이션 배포하기
 
 서비스 네 개로 나뉜 MSA 애플리케이션을 배포한다. 실습에 사용할 저장소는 https://github.com/K-PaaS/msa-sample 이다.
 
 ### 서비스 구성
+
+사용자가 UI에 접속하면 요청이 게이트웨이를 거쳐 두 API로 나뉜다.
 
 ![사용자가 msa-sample-ui에 접속하면 msa-sample-gateway를 거쳐 msa-sample-api와 msa-sample-sd-api로 요청이 나뉘는 구조](./images/container-platform-msa-deploy-1.svg)
 
@@ -531,6 +543,8 @@ data:
 
 ![포털의 Configs, ConfigMaps 화면에서 Create를 눌러 네임스페이스를 default로 두고 ConfigMap YAML을 입력한 창](./images/container-platform-msa-deploy-2.png)
 
+등록한 ConfigMap은 목록에서 확인한다.
+
 ![default 네임스페이스의 ConfigMap 목록에 kpaas-msa-configmap이 등록된 화면](./images/container-platform-msa-deploy-3.png)
 
 ### 저장소 생성
@@ -554,11 +568,6 @@ data:
 
 3. 내려받은 폴더(예: `msa-sample-api.git`)로 이동해 `git push --mirror {만들어진 저장소의 주소}` 명령으로 저장소에 푸시한다.
 
-### 실행 전 확인 사항
-
-- 네 서비스 모두 도커파일의 베이스 이미지를 앞의 Build job에서처럼 `eclipse-temurin:8-jdk-alpine`으로 바꿔 빌드한다. 파이프라인이 만드는 도커파일을 그대로 쓰면 베이스 이미지를 받지 못해 배포되지 않는다.
-- 클러스터를 설치할 때 cp-cluster-vars 파일의 INSTALL_KYVERNO를 Y로 두었으므로, 플랫폼이 제공하는 네임스페이스를 뺀 나머지에는 다른 네임스페이스의 파드에서 들어오는 요청을 막는 네트워크 격리 정책이 적용된다. 이 때문에 실습 중에 오류가 날 수 있다.
-
 ### 파이프라인 설정
 
 앞의 단일 프로젝트와 같은 방식으로 서비스마다 Build job과 Deployment job을 만든다. 알아둘 점은 다음과 같다.
@@ -567,7 +576,16 @@ data:
 - 포털에 등록한 ConfigMap의 환경변수는 YAML의 **envFrom** 필드로 가져온다.
 - 형상관리 정보를 입력할 때, 포털에 등록해둔 저장소의 id/pw 정보를 입력한다.
 
+서비스마다 작업을 두 개씩 등록하면 다음과 같이 모두 8개가 된다.
+
 ![msa-sample-pipeline에 UI, GATEWAY, SD-API, API마다 Build job과 Deployment job이 하나씩, 모두 8개 등록된 화면](./images/container-platform-msa-deploy-4.png)
+
+### 실행 전 확인 사항
+
+- 네 서비스 모두 도커파일의 베이스 이미지를 앞의 Build job에서처럼 `eclipse-temurin:8-jdk-alpine`으로 바꿔 빌드한다. 파이프라인이 만드는 도커파일을 그대로 쓰면 베이스 이미지를 받지 못해 배포되지 않는다.
+- 클러스터를 설치할 때 cp-cluster-vars 파일의 INSTALL_KYVERNO를 Y로 두었으므로, 플랫폼이 제공하는 네임스페이스를 뺀 나머지에는 다른 네임스페이스의 파드에서 들어오는 요청을 막는 네트워크 격리 정책이 적용된다. 이 때문에 실습 중에 오류가 날 수 있다.
+
+### 접속 확인
 
 모두 실행한 뒤 `{K8S_MASTER_NODE_IP}:30011/hello`로 접속하면 K-PaaS 소개 화면이 나온다. 화면의 각 부분은 서로 다른 서비스가 준 정보로 채워진다.
 
@@ -577,7 +595,9 @@ data:
 | side | Project, Tags 카드의 Container Platform, Application Platform | msa-sample-sd-api |
 | 그 밖 | 맨 위 제목(K-PaaS, Welcome to K-PaaS), Project under progress 카드 | msa-sample-ui |
 
-## 설치한 서비스 삭제
+## 실습 리소스 지우기
+
+실습을 마치면 설치한 서비스를 하나씩 지운다. 서비스마다 삭제 스크립트가 따로 있다.
 
 - 파이프라인
 
@@ -607,3 +627,12 @@ data:
   ```
 
   이 스크립트는 포털 운영에 필요한 리소스를 모두 지우므로, 포털을 쓰고 있을 때는 실행하지 않는다.
+
+## 정리
+
+- 이미 있는 이미지를 띄워 볼 때는 포털에 YAML을 넣는 것으로 충분하다. 소스가 바뀔 때마다 빌드, 검사, 배포를 되풀이한다면 파이프라인을 만든다.
+- 서비스를 나누면 저장소와 파이프라인 작업도 서비스 수만큼 늘어난다. 서비스 주소는 ConfigMap 한 곳에 모으고, 여기에 적은 포트가 각 `service.yml`과 같은지 확인한다.
+- 배포에 실패하면 도커파일의 `FROM`과 Java 버전, 등록한 kubeconfig, 네트워크 격리 정책 순서로 확인한다.
+- 파드가 다시 시작된 뒤 포털에 문제가 생기면 OpenBao 파드가 `0/1`인지부터 본다.
+
+다음 글 [국내 클라우드 구축과 도입 방식](/posts/cloud-adoption-korea/)에서는 국내 공공 시스템을 이런 플랫폼으로 옮기는 정책과 사례를 다룬다.

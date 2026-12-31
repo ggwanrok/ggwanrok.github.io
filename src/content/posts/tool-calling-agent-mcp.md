@@ -5,15 +5,13 @@ series: ai
 description: "LLM이 Application의 기능을 골라 쓰는 Tool Calling의 구조와 Spring AI 구현, 실행 통제."
 ---
 
-[RAG의 기본 구조와 Spring AI 구현](/posts/rag-pipeline/)에서는 RAG를 통해 LLM에게 외부 지식을 가져오는 방법을 살펴봤다. 그런데 **정보를 안다고 해서 일을 할 수 있는 것은 아니다.**
+"배송 규정이 어떻게 돼?"라는 질문은 문서를 검색하면 답할 수 있다. 반면 "내 주문 지금 어디야?"는 현재 주문 데이터를 조회해야 하고, "그럼 취소해줘."는 실제 시스템의 기능을 실행해야 한다. **정보를 안다고 해서 일을 할 수 있는 것은 아니다.**
 
-> "배송 규정이 어떻게 돼?"
-
-이런 질문은 문서를 검색하면 된다. 반면 "내 주문 지금 어디야?", "그럼 취소해줘."는 다르다. 첫 번째 질문은 현재 주문 데이터를 조회해야 하고, 두 번째 요청은 실제 시스템의 기능을 실행해야 한다. RAG가 LLM에게 **지식**을 붙여주는 과정이었다면, 이번에는 LLM에게 **행동할 수 있는 수단**을 붙여본다.
-
-이 글에서는 Tool Calling을 다루고, Tool을 반복해서 쓰는 Agent와 외부 Tool을 연결하는 MCP는 [AI Agent와 MCP](/posts/ai-agent-mcp/)에서, 모델 호출 앞뒤의 공통 처리는 [Spring AI Advisor](/posts/spring-ai-advisor/)에서 이어서 다룬다.
+[RAG의 기본 구조와 Spring AI 구현](/posts/rag-pipeline/)이 LLM에게 **지식**을 붙여주는 과정이었다면, 이번에는 **행동할 수 있는 수단**을 붙여본다. 이 글에서는 모델의 판단과 Application의 실행을 나누는 Tool Calling의 구조를 먼저 보고, Spring AI로 Tool을 정의해 연결한 뒤, 모델에게 맡기지 않을 값과 작업을 정하는 방법을 다룬다. 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이다.
 
 ## 판단과 실행의 분리
+
+### Tool Calling의 흐름
 
 Tool Calling은 LLM이 Application에 존재하는 기능을 선택해서 사용할 수 있도록 만드는 방식이다. 다만 한 가지를 먼저 분명히 해야 한다.
 
@@ -64,7 +62,7 @@ LLM
 최종 답변
 ```
 
-즉 Tool Calling은 LLM이 직접 DB나 API를 사용하는 구조가 아니다. 모델의 판단과 Application의 실행을 연결하는 것이 Tool Calling의 출발점이다.
+Tool Calling은 LLM이 직접 DB나 API를 사용하는 구조가 아니다. 모델의 판단과 Application의 실행을 연결하는 것이 Tool Calling의 출발점이다.
 
 이 흐름의 Tool Result를 답변의 근거로 쓸 때는 문서 검색 결과와 구분해야 한다. 근거에 다음과 같은 종류를 붙일 수 있다.
 
@@ -75,9 +73,43 @@ LLM
 
 답변에 어떤 종류의 근거가 사용되었는지 표시해야 사용자가 정책 문서와 실시간 업무 데이터와 외부 검색 결과를 구분할 수 있다.
 
-## Tool 정의
+### 기존 Application과의 경계
 
-Spring AI에서는 일반 Java Method에 `@Tool`을 붙여 모델이 사용할 수 있는 기능으로 노출할 수 있다. 이 글의 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이다.
+사용자의 요청은 자연어다.
+
+> "주문 12345 지금 어디야?"
+
+하지만 Application은 자연어 자체를 가지고 업무 Method를 실행하지 않는다.
+
+```text
+자연어 요청
+"주문 12345 지금 어디야?"
+  ▼
+LLM의 판단
+  ▼
+구조화된 Tool Call
+getOrderStatus({ "orderId": "12345" })
+  ▼
+Application
+```
+
+LLM이 다루는 비정형적인 자연어가 Application 영역으로 넘어오는 순간 어떤 기능인지, 어떤 Parameter가 필요한지, 어떤 값을 전달할 것인지가 명확해진다. Tool은 **LLM의 비정형적인 판단을 기존 Application의 정형화된 기능과 연결하는 경계**다. 기존 Application의 Service나 Repository를 버리고 AI가 새로운 업무 로직을 대신하는 것이 아니다.
+
+```text
+LLM
+      ↓
+    Tool
+      ↓
+Service
+      ↓
+Repository / API
+```
+
+## Tool 정의와 연결
+
+### @Tool: Java Method를 Tool로 정의
+
+Spring AI에서는 일반 Java Method에 `@Tool`을 붙여 모델이 사용할 수 있는 기능으로 노출할 수 있다.
 
 ```java
 @Component
@@ -148,7 +180,7 @@ chatClient.prompt()
 → Ticket Tool
 ```
 
-## Tool Schema
+### Tool Schema: 모델이 보는 정보
 
 모델은 `getOrderStatus()`의 Java 구현을 직접 읽지 않는다. 모델에게 필요한 것은 이 Tool을 **어떻게 사용해야 하는지에 대한 정보**다. 대략 다음과 같은 형태다.
 
@@ -163,7 +195,7 @@ parameters
 → orderId : String
 ```
 
-즉 모델 입장에서는 어떤 기능인지, 언제 사용하는지, 어떤 값을 넣어야 하는지만 알면 된다. 그래서 `description`은 단순한 코드 설명용 주석이 아니다. `@Tool(description = "조회한다.")`처럼 애매하게 작성하면 모델 입장에서도 이 Tool을 언제 사용해야 하는지 판단하기 어렵다. 반대로 다음과 같이 사용 목적을 명확하게 적으면 Tool 선택의 근거가 분명해진다.
+모델 입장에서는 어떤 기능인지, 언제 사용하는지, 어떤 값을 넣어야 하는지만 알면 된다. 그래서 `description`은 단순한 코드 설명용 주석이 아니다. `@Tool(description = "조회한다.")`처럼 애매하게 작성하면 모델 입장에서도 이 Tool을 언제 사용해야 하는지 판단하기 어렵다. 반대로 다음과 같이 사용 목적을 명확하게 적으면 Tool 선택의 근거가 분명해진다.
 
 ```java
 @Tool(
@@ -174,39 +206,7 @@ parameters
 
 **Tool Schema가 모델과 Application 사이의 Interface**가 된다.
 
-## Tool의 경계
-
-사용자의 요청은 자연어다.
-
-> "주문 12345 지금 어디야?"
-
-하지만 Application은 자연어 자체를 가지고 업무 Method를 실행하지 않는다.
-
-```text
-자연어 요청
-"주문 12345 지금 어디야?"
-  ▼
-LLM의 판단
-  ▼
-구조화된 Tool Call
-getOrderStatus({ "orderId": "12345" })
-  ▼
-Application
-```
-
-LLM이 다루는 비정형적인 자연어가 Application 영역으로 넘어오는 순간 어떤 기능인지, 어떤 Parameter가 필요한지, 어떤 값을 전달할 것인지가 명확해진다. Tool은 **LLM의 비정형적인 판단을 기존 Application의 정형화된 기능과 연결하는 경계**다. 기존 Application의 Service나 Repository를 버리고 AI가 새로운 업무 로직을 대신하는 것이 아니다.
-
-```text
-LLM
-      ↓
-    Tool
-      ↓
-Service
-      ↓
-Repository / API
-```
-
-## ToolCallback
+### ToolCallback: Tool을 다루는 공통 형태
 
 모델이 반환하는 것은 Java Method 호출이 아니라 Tool Call이다. Spring AI 입장에서는 이것을 실제 실행 코드와 연결할 수 있어야 한다. Tool 하나에는 크게 두 종류의 정보가 필요하다.
 
@@ -241,7 +241,7 @@ public String getOrderStatus(String orderId) {
 
 이처럼 Method를 Tool로 만들고 `.tools()`에 제공하면 Spring AI가 필요한 연결을 처리한다.
 
-`ToolCallback`이 중요한 이유는 Tool의 형태가 항상 로컬의 `@Tool` Method만 있는 것은 아니기 때문이다. Local Method, Function, 외부 MCP Tool처럼 출처가 달라질 수 있다. Spring AI는 이런 Tool들을 공통된 형태로 다룰 수 있다.
+`ToolCallback`이 필요한 이유는 Tool의 형태가 항상 로컬의 `@Tool` Method만 있는 것은 아니기 때문이다. Local Method, Function, 외부 MCP Tool처럼 출처가 달라질 수 있다. Spring AI는 이런 Tool들을 공통된 형태로 다룰 수 있다.
 
 ```text
 개발자가 보는 Tool
@@ -261,7 +261,7 @@ ToolCallback
 ChatClient
 ```
 
-즉 `@Tool`과 `ToolCallback`은 서로 경쟁하는 기능이 아니다. 둘의 관계는 다음과 같다.
+`@Tool`과 `ToolCallback`은 서로 경쟁하는 기능이 아니다. 둘의 관계는 다음과 같다.
 
 ```text
 @Tool
@@ -271,7 +271,11 @@ ToolCallback
 → Tool을 더 낮은 수준에서 표현하고 실행하기 위한 단위
 ```
 
-## ToolContext
+## 실행 통제
+
+Tool을 연결하면 모델의 판단이 Application의 코드 실행으로 이어진다. 그래서 모델에게 맡길 값과 맡기지 않을 값, 바로 실행할 작업과 확인을 거칠 작업을 나눠야 한다.
+
+### ToolContext: 신뢰 정보 전달
 
 Tool Calling을 사용하면 모델이 Tool의 Argument도 결정한다. 그렇다고 모든 값을 모델에게 맡겨도 되는 것은 아니다. 다음 Tool을 생각해보자.
 
@@ -370,24 +374,12 @@ Application이 알고 있는 신뢰 정보
 
 예를 들면 다음과 같다.
 
-**Tool Argument**
-
-- orderId
-- 검색어
-- 도시
-- 조회 기간
-
-**ToolContext**
-
-- userId
-- tenantId
-- role
-- requestId
-- 인증 정보
+- Tool Argument: orderId, 검색어, 도시, 조회 기간
+- ToolContext: userId, tenantId, role, requestId, 인증 정보
 
 Tool Schema에 포함시키지 않아도 되는 값까지 굳이 모델에게 넘길 필요가 없는 것이다.
 
-## 실행 통제
+### 권한과 업무 규칙 검증
 
 `ToolContext`로 신뢰할 수 있는 `userId`를 전달했다고 해서 보안 처리가 끝난 것은 아니다. ToolContext의 역할은 Application이 알고 있는 값을 Tool 실행까지 안전하게 전달하는 것이다. 실제로 사용자가 해당 주문을 조회하거나 수정할 수 있는지는 기존 업무 계층에서 다시 검증해야 한다. 예를 들어 `repository.findById(orderId);`로 주문을 찾은 뒤 소유자를 비교하기보다 다음과 같이 애초에 소유권 조건을 함께 적용할 수 있다.
 
@@ -416,7 +408,7 @@ Service / Repository
 
 모델이 Tool을 선택했다고 해서 그 행동을 무조건 실행해야 하는 것은 아니다. Application은 여전히 이 사용자가 실행 가능한지, 현재 상태에서 가능한 작업인지, 업무 규칙에 위배되지 않는지를 판단해야 한다.
 
-## HITL
+### HITL: 사람의 확인을 거친 실행
 
 조회 기능은 상대적으로 위험이 적다. 하지만 다음과 같은 Tool은 이야기가 달라진다.
 
@@ -485,3 +477,18 @@ Tool 호출
     ↓
 결과와 변경 상태 기록
 ```
+
+## 정리
+
+Tool을 하나 추가할 때는 다음을 차례로 확인한다.
+
+| 확인할 것 | 정할 곳 |
+| --- | --- |
+| 모델이 이 Tool을 고를 상황이 분명한가 | `description` |
+| 모델이 지어내면 안 되는 입력이 있는가 | `ToolContext` |
+| 다른 사용자의 데이터에 닿을 수 있는가 | Service와 Repository의 권한 조건 |
+| 실행한 뒤 되돌리기 어려운가 | 승인 요청까지만 만드는 Tool |
+
+조회 Tool은 앞의 세 가지로 충분한 경우가 많고, 상태를 바꾸는 Tool은 네 번째까지 정한 뒤 연결한다.
+
+다음 글 [AI Agent와 MCP](/posts/ai-agent-mcp/)에서는 Tool을 반복해서 쓰는 Agent와 외부 Tool을 연결하는 MCP를 다룬다. 모델 호출 앞뒤의 공통 처리는 [Spring AI Advisor](/posts/spring-ai-advisor/)에서 이어서 다룬다.

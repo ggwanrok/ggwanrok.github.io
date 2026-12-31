@@ -2,14 +2,16 @@
 title: "Kubernetes Resource 관리 3 - Service와 Ingress"
 date: 2025-12-10T21:29:07.082+09:00
 series: cloud-native
-description: "NodePort, ClusterIP, LoadBalancer Service와 Ingress로 클러스터 안팎에서 Pod에 접속하기."
+description: "ClusterIP, NodePort, LoadBalancer 타입의 Service로 Pod에 접속하고, Ingress로 주소와 경로에 따라 여러 Service를 나누는 방법."
 ---
 
-![서버 외부의 요청이 nodePort, 서비스의 port, 파드의 targetPort를 차례로 거쳐 Nginx의 컨테이너 포트에 닿는 구조](./images/kubernetes-3-service-ingress-1.svg)
+Deployment로 파드를 여러 개 배포해도 어디로 접속해야 하는지는 정해지지 않는다. 파드의 IP는 파드가 다시 만들어질 때마다 바뀌고, 파드마다 IP가 달라 요청을 나눠 보내기도 어렵다.
 
-외부 요청은 nodePort, Service의 port, 컨테이너의 targetPort를 차례로 거쳐 파드에 닿는다. 먼저 Service를 NodePort로 붙여 접속하고, 로드밸런서와 Ingress를 통한 외부 접근까지 다룬다.
+이 글에서는 [Kubernetes Resource 관리 2 - Pod, ReplicaSet, Deployment](/posts/kubernetes-2-pod-deployment/)에서 다룬 Deployment에 Service를 붙여 접속한다. ClusterIP, NodePort, LoadBalancer 타입으로 접속할 수 있는 범위를 클러스터 안에서 밖으로 넓히고, Ingress로 주소와 경로에 따라 여러 Service를 나눈다. 실습은 `default`와 `secloudit-namespace` 네임스페이스에서 진행한다.
 
-## Service
+## Service의 역할과 타입
+
+Service는 여러 파드 앞에서 요청을 받아 나눠 보낸다.
 
 ![Service 하나가 Pod 세 개로 요청을 나눠 보내고, 각 Pod에는 Container 두 개와 Volume이 있는 구조](./images/kubernetes-3-service-ingress-2.svg)
 
@@ -17,54 +19,11 @@ description: "NodePort, ClusterIP, LoadBalancer Service와 Ingress로 클러스�
 - 클러스터 내부에서 고정된 IP를 갖는다. Pod가 바뀌어도 서비스의 IP는 변하지 않기 때문에 클러스터 내/외부와의 통신이 계속 유지된다.
 - Pod 간의 로드밸런싱을 지원하고, 포트를 여러 개 여는 멀티 포트도 지원한다.
 
-### 실습 1 : NodePort를 이용한 Nginx 접속
-
-**Deployment 생성**
-
-```bash
-# kubectl create deployment {DEPLOYMENT_NAME} --image={IMAGE_NAME}:{VERSION} --port={PORT} --replicas={REPLICAS_NUMBER} --namespace {NAMESPACE_NAME}
-$ kubectl create deployment secloudit-deployment --image=nginx:1.26 --port=80 --replicas=2 --namespace secloudit-namespace
-```
-
-**Deployment 조회**
-
-```bash
-# kubectl get deployment --namespace {NAMESPACE_NAME}
-$ kubectl get deployment --namespace secloudit-namespace
-```
-
-상세 조회 명령은 [Kubernetes Resource 관리 2 - Pod, ReplicaSet, Deployment](/posts/kubernetes-2-pod-deployment/)와 같다.
-
-**Service 생성**
-
-```bash
-# kubectl expose deployment {DEPLOYMENT_NAME} --type={SERVICE_TYPE} --port={PORT_NUMBER} --target-port={TARGET_PORT_NUMBER} --name={SERVICE_NAME} --namespace {NAMESPACE_NAME}
-$ kubectl expose deployment secloudit-deployment --type=NodePort --port 80 --target-port=80 --name=secloudit-service --namespace secloudit-namespace
-```
-
-**Service 조회**
-
-```bash
-# 목록 조회
-# kubectl get service --namespace {NAMESPACE_NAME}
-$ kubectl get service --namespace secloudit-namespace
-
-# 상세 조회
-# kubectl describe service {SERVICE_NAME} --namespace {NAMESPACE_NAME}
-$ kubectl describe service secloudit-service --namespace secloudit-namespace
-```
-
-`kubectl get svc`로 서비스의 노드포트 번호를 확인하고, 브라우저에서 `{KUBERNETES_IP}:{NODE_PORT}`로 접속하면 nginx 기본 화면(`Welcome to nginx!`)이 나온다. 여기서 `KUBERNETES_IP`는 서비스의 ClusterIP가 아니라 노드의 IP다.
-
-클러스터 밖에서 접속하려면 워커 노드에 플로팅 IP가 필요할 수 있다. 플로팅 IP는 인스턴스에 1:1로 연결하는 공인 IP다. 워커 노드에 달면 외부에서 그 노드에 바로 접속할 수 있지만, 외부에 열리는 지점도 그만큼 늘어나므로 필요한 노드에만 연결한다.
-
-노드포트 번호는 `kubectl edit svc {service name}`으로 바꿀 수 있다.
-
-### 실습 2 : ClusterIP 타입 사용
+## ClusterIP로 클러스터 안에서 접속하기
 
 **ClusterIP**는 클러스터 안의 파드끼리 통신할 때 쓰는 타입이다.
 
-- Deployment
+먼저 접속을 받을 Deployment를 작성한다.
 
 ```yaml
 apiVersion: apps/v1
@@ -93,7 +52,7 @@ spec:
           protocol: TCP
 ```
 
-- Service
+Service는 `app: hello` 라벨이 붙은 파드를 골라 8080 포트로 받은 요청을 파드의 80 포트로 보낸다.
 
 ```yaml
 apiVersion: v1
@@ -208,15 +167,64 @@ URI: /
 Request ID: 4166e864841360186623e8ddaf86af63
 ```
 
-### 실습 3 : LoadBalancer 타입 사용
+## NodePort로 클러스터 밖에서 접속하기
 
-실습 2와 리소스 이름은 같고 라벨은 다르다. Deployment의 selector는 만든 뒤 바꿀 수 없어 그대로 적용하면 거부되므로, 실습 2에서 만든 것을 먼저 지운다.
+NodePort는 모든 노드에 같은 포트를 열어 클러스터 밖의 요청을 받는 타입이다.
+
+![서버 외부의 요청이 nodePort, 서비스의 port, 파드의 targetPort를 차례로 거쳐 Nginx의 컨테이너 포트에 닿는 구조](./images/kubernetes-3-service-ingress-1.svg)
+
+외부 요청은 nodePort, Service의 port, 컨테이너의 targetPort를 차례로 거쳐 파드에 닿는다.
+
+**Deployment 생성**
+
+```bash
+# kubectl create deployment {DEPLOYMENT_NAME} --image={IMAGE_NAME}:{VERSION} --port={PORT} --replicas={REPLICAS_NUMBER} --namespace {NAMESPACE_NAME}
+$ kubectl create deployment secloudit-deployment --image=nginx:1.26 --port=80 --replicas=2 --namespace secloudit-namespace
+```
+
+**Deployment 조회**
+
+```bash
+# kubectl get deployment --namespace {NAMESPACE_NAME}
+$ kubectl get deployment --namespace secloudit-namespace
+```
+
+상세 조회 명령은 [Kubernetes Resource 관리 2 - Pod, ReplicaSet, Deployment](/posts/kubernetes-2-pod-deployment/)와 같다.
+
+**Service 생성**
+
+```bash
+# kubectl expose deployment {DEPLOYMENT_NAME} --type={SERVICE_TYPE} --port={PORT_NUMBER} --target-port={TARGET_PORT_NUMBER} --name={SERVICE_NAME} --namespace {NAMESPACE_NAME}
+$ kubectl expose deployment secloudit-deployment --type=NodePort --port 80 --target-port=80 --name=secloudit-service --namespace secloudit-namespace
+```
+
+**Service 조회**
+
+```bash
+# 목록 조회
+# kubectl get service --namespace {NAMESPACE_NAME}
+$ kubectl get service --namespace secloudit-namespace
+
+# 상세 조회
+# kubectl describe service {SERVICE_NAME} --namespace {NAMESPACE_NAME}
+$ kubectl describe service secloudit-service --namespace secloudit-namespace
+```
+
+`kubectl get svc`로 서비스의 노드포트 번호를 확인하고, 브라우저에서 `{KUBERNETES_IP}:{NODE_PORT}`로 접속하면 nginx 기본 화면(`Welcome to nginx!`)이 나온다. 여기서 `KUBERNETES_IP`는 서비스의 ClusterIP가 아니라 노드의 IP다.
+
+클러스터 밖에서 접속하려면 워커 노드에 플로팅 IP가 필요할 수 있다. 플로팅 IP는 인스턴스에 1:1로 연결하는 공인 IP다. 워커 노드에 달면 외부에서 그 노드에 바로 접속할 수 있지만, 외부에 열리는 지점도 그만큼 늘어나므로 필요한 노드에만 연결한다.
+
+노드포트 번호는 `kubectl edit svc {service name}`으로 바꿀 수 있다.
+
+## LoadBalancer로 External-IP 받기
+
+ClusterIP 실습과 리소스 이름은 같고 라벨은 다르다. Deployment의 selector는 만든 뒤 바꿀 수 없어 그대로 적용하면 거부되므로, 그때 만든 것을 먼저 지운다.
 
 ```bash
 $ kubectl delete deployment/secloudit-deployment service/secloudit-service --namespace default
 ```
 
-- Deployment
+Deployment를 다시 작성한다.
 
 ```yaml
 apiVersion: apps/v1
@@ -243,7 +251,7 @@ spec:
         - containerPort: 80
 ```
 
-- Service
+Service의 `type`에는 `LoadBalancer`를 적는다.
 
 ```yaml
 apiVersion: v1
@@ -276,7 +284,7 @@ ClusterIP 타입과 달리 **EXTERNAL-IP**에 값이 있다. 로드밸런서 서
 
 외부에서 접속하려면 이 IP로 네트워크 인터페이스를 만들어 마스터 노드에 연결하고, 그 인터페이스에 플로팅 IP를 할당한다.
 
-**실습 자료**
+다음 `lb-service`의 External-IP를 외부에 연결한다.
 
 ```console
 NAME         TYPE           CLUSTER-IP      EXTERNAL-IP     PORT(S)        AGE
@@ -303,7 +311,9 @@ Ingress 실습에서 같은 이름을 다시 쓰므로 지우고 넘어간다.
 $ kubectl delete deployment/secloudit-deployment service/secloudit-service --namespace default
 ```
 
-## Ingress
+## Ingress의 역할
+
+Service를 하나씩 외부에 여는 대신, Ingress 하나로 요청을 받아 여러 Service로 나눌 수 있다.
 
 ![외부 트래픽이 Ingress로 들어와 경로에 따라 SERVICE-1과 SERVICE-2로 나뉘고, 각 Service가 Pod 세 개로 이어지는 구조](./images/kubernetes-3-service-ingress-3.svg)
 
@@ -320,25 +330,27 @@ ingress-nginx-controller             LoadBalancer   10.233.26.180   192.168.9.22
 ingress-nginx-controller-admission   ClusterIP      10.233.18.235   <none>          443/TCP                      14d
 ```
 
-### 실습 1 : Nginx 접속하기
+## Ingress로 Service 하나 연결하기
 
-hosts 파일에 사용할 도메인 주소를 먼저 등록해야 한다. 등록하기 어렵다면 실습 1은 건너뛰어도 된다.
+hosts 파일에 사용할 도메인 주소를 먼저 등록해야 한다. 등록하기 어렵다면 이 절은 건너뛰어도 된다.
 
-#### Deployment 배포
+### Deployment와 Service 만들기
+
+Ingress가 요청을 보낼 Deployment와 ClusterIP 타입의 Service를 만든다.
 
 ```bash
 # kubectl create deployment {DEPLOYMENT_NAME} --image={IMAGE_NAME}:{VERSION} --port={PORT} --replicas={REPLICAS_NUMBER}
 $ kubectl create deployment secloudit-deployment --image=nginx --port 80 --replicas 3
 ```
 
-#### Service 배포
-
 ```bash
 # kubectl expose deployment {DEPLOYMENT_NAME} --port={PORT_NUMBER} --target-port={TARGET_PORT_NUMBER} --name={SERVICE_NAME} --type={SERVICE_TYPE}
 $ kubectl expose deployment secloudit-deployment --port 80 --target-port 80 --name secloudit-service --type=ClusterIP
 ```
 
-#### Ingress 배포
+### Ingress 만들기
+
+도메인으로 들어온 요청을 앞에서 만든 Service에 연결한다.
 
 ```bash
 # kubectl create ingress secloudit-ingress --class=nginx --rule="{HOST}/{PATH}={SERVICE}:{PORT}"
@@ -349,13 +361,15 @@ $ kubectl create ingress secloudit-ingress --class=nginx --rule="secloudit.ingre
   - `/*` : 루트 주소와 그 아래 경로 전체를 뜻한다. `*`를 빼면 pathType이 Exact가 되어 `/` 하나만 맞는다.
   - `=` 뒤 : 연계될 서비스와 접근 포트번호
 
-#### 접속
+### 도메인으로 접속하기
 
 Ingress에서 설정한 도메인 주소를 사용하여 브라우저에서 `http://{DOMAIN}`으로 접속하면 nginx 기본 화면이 나온다.
 
-### 실습 2 : Ingress를 통한 여러 Service 연계
+## Ingress로 여러 Service 나누기
 
-#### 실습 2부터 실습 5까지 사용할 Deployment, Service
+### Deployment와 Service 준비하기
+
+이 절에서 계속 사용할 Grafana, hello, httpd의 Deployment와 Service를 배포한다.
 
 ```yaml
 apiVersion: apps/v1
@@ -476,7 +490,9 @@ spec:
     app: "httpd"
 ```
 
-#### Ingress 배포
+### 경로로 나누기
+
+주소의 경로에 따라 `/hello`, `/`, `/httpd`를 서로 다른 Service에 연결한다.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -522,6 +538,8 @@ spec:
 - `rules`의 하위 필드로 접근 URL마다 연결할 서비스를 정한다.
   - grafana는 기본적으로 루트로 요청을 받아 `/login`으로 리다이렉트하는 구조라서 루트에 배치했다.
 
+경로를 바꿔 요청하면 서로 다른 서비스가 응답한다.
+
 ```console
 ubuntu@mgr-cluster1:~/prac$ curl <공인 IP>:31080/hello
 Server address: <Pod IP>:80
@@ -543,7 +561,9 @@ ubuntu@mgr-cluster1:~/prac$ curl <공인 IP>:31080/grafana
 <a href="/login?redirectTo=%2Fgrafana">Found</a>.
 ```
 
-### 실습 3 : host를 지정한 Ingress
+### host로 나누기
+
+서비스마다 다른 도메인 주소를 쓰려면 규칙마다 `host`를 적는다.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -587,11 +607,13 @@ spec:
               name: http
 ```
 
-`host`에 적은 grafana 주소로 접속하면 `/login`으로 넘어가면서 Grafana 로그인 화면이 나온다. 주소에 노드의 공인 IP를 적었다면 실습 2처럼 노드포트 `:31080`을 붙이고, ingress-nginx의 External-IP에 연결한 공인 IP를 적었다면 포트 없이 접속한다.
+`host`에 적은 grafana 주소로 접속하면 `/login`으로 넘어가면서 Grafana 로그인 화면이 나온다. 주소에 노드의 공인 IP를 적었다면 앞의 요청처럼 노드포트 `:31080`을 붙이고, ingress-nginx의 External-IP에 연결한 공인 IP를 적었다면 포트 없이 접속한다.
 
 ![Welcome to Grafana 문구 아래 사용자 이름과 비밀번호 입력칸이 있는 Grafana 로그인 화면](./images/kubernetes-3-service-ingress-4.png)
 
-### 실습 4 : 공통된 Host 를 사용하여 세부 주소로 서비스를 분할하는 경우
+### 하나의 host에서 경로로 나누기
+
+`host` 하나를 함께 쓰고, 그 아래 경로로 서비스를 나눌 수도 있다.
 
 ```yaml
 apiVersion: networking.k8s.io/v1
@@ -630,17 +652,17 @@ spec:
 
 ```
 
-`host`에 적은 주소로 접속하면 루트(`/`)에 연결한 Grafana로 이어져, 실습 3과 같은 로그인 화면이 `/login`에서 나온다.
+`host`에 적은 주소로 접속하면 루트(`/`)에 연결한 Grafana로 이어져, 앞과 같은 로그인 화면이 `/login`에서 나온다.
 
-### 실습 5 : 서비스 추가하기
+### 서비스 추가하기
 
-추가할 서비스를 배포한 뒤 Ingress 경로에 그 service.name을 적어 적용한다. 여기서는 Nginx를 추가한다. 실습 1에서 만든 Service와 이름이 같으므로, 실습 1을 했다면 그때 만든 것을 먼저 지운다.
+추가할 서비스를 배포한 뒤 Ingress 경로에 그 service.name을 적어 적용한다. 여기서는 Nginx를 추가한다. `secloudit.ingress.com`에 연결했던 Service와 이름이 같으므로, 그 실습을 했다면 그때 만든 것을 먼저 지운다.
 
 ```bash
 $ kubectl delete deployment/secloudit-deployment service/secloudit-service ingress/secloudit-ingress --namespace default
 ```
 
-- Deployment & Service
+Deployment와 Service를 배포한다.
 
 ```yaml
 apiVersion: apps/v1
@@ -682,7 +704,7 @@ spec:
     targetPort: 80
 ```
 
-- Ingress: 실습 4의 `paths` 끝에 다음 경로를 더해 다시 적용한다.
+Ingress는 하나의 host에서 경로로 나눈 앞의 YAML을 사용한다. `paths` 끝에 다음 경로를 더해 다시 적용한다.
 
 ```yaml
       - path: /nginx
@@ -698,7 +720,9 @@ spec:
 
 ![Welcome to nginx! 제목과 설치 안내 문구가 나온 nginx 기본 화면](./images/kubernetes-3-service-ingress-5.png)
 
-[Kubernetes Resource 관리 4 - Volume](/posts/kubernetes-4-volume/)에서 같은 이름을 다시 쓰고, Grafana는 초기 관리자 계정 그대로 외부에 열려 있으므로 실습이 끝나면 지운다.
+## 실습 리소스 지우기
+
+[Kubernetes Resource 관리 4 - Volume](/posts/kubernetes-4-volume/)에서 같은 이름을 다시 쓰고, Grafana는 초기 관리자 계정 그대로 외부에 열려 있으므로 만든 리소스를 모두 지운다.
 
 ```bash
 $ kubectl delete deployment/secloudit-deployment service/secloudit-service --namespace secloudit-namespace
@@ -706,3 +730,12 @@ $ kubectl delete deployment/secloudit-deployment service/secloudit-service ingre
 $ kubectl delete ingress/path ingress/host deployment/grafana deployment/hello deployment/httpd deployment/nginx-deployment --ignore-not-found --namespace default
 $ kubectl delete service/grafana service/hello service/httpd pod/secloudit-pod-test --ignore-not-found --namespace default
 ```
+
+## 정리
+
+- 클러스터 안의 파드끼리만 호출하는 서비스는 ClusterIP로 둔다. Ingress 뒤에 두는 Service도 이 타입이면 된다.
+- 외부에서 잠깐 확인할 때는 NodePort를 쓰고, 노드의 IP 대신 따로 받은 IP로 서비스를 열어야 하면 LoadBalancer를 쓴다.
+- 외부에 열 HTTP 서비스가 둘 이상이면 Ingress를 앞에 둔다. 서비스가 루트 경로를 써야 하면 `host`로, 주소를 하나만 쓸 수 있으면 경로로 나눈다.
+- 접속되지 않으면 Service의 `selector`와 파드의 라벨, `targetPort`와 컨테이너의 포트, Ingress에 적은 Service와 포트의 이름을 차례로 맞춰 본다.
+
+다음 글 [Kubernetes Resource 관리 4 - Volume](/posts/kubernetes-4-volume/)에서는 파드가 사라져도 데이터가 남도록 저장소를 연결하는 방법을 다룬다.

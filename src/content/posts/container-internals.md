@@ -2,14 +2,12 @@
 title: "Container 깊게 알아보기"
 date: 2026-08-25T16:40:52.241+09:00
 series: cloud-native
-description: "OverlayFS, Namespace, Cgroup, Network, PID 1, runc로 Container의 격리 원리 정리하기."
+description: "같은 Linux Kernel을 쓰는 Process가 독립된 컴퓨터처럼 보이는 원리를 OverlayFS, Namespace, Cgroup, Network, PID 1, runc로 정리하기."
 ---
-
-[Container와 Docker 이해하기](/posts/container-docker/)에서는 Container가 Guest OS를 새로 띄우지 않고 Host의 Linux Kernel을 공유하며 Application을 실행한다는 것을 알아봤다.
 
 Image Layer는 Read-Only인데 Container에서는 파일을 자유롭게 만들고 수정할 수 있다. Host에서는 수천 번대 PID를 가진 Process가 Container 안에서는 PID 1이라고 나오고, 자기만의 `/`, IP, Network Interface까지 가진 것처럼 보인다. CPU와 Memory도 Container마다 따로 제한할 수 있다.
 
-이 글에서는 Linux Kernel이 제공하는 File System, Namespace, Cgroup, Network, Security 기능들이 어떻게 하나의 Container 실행 환경으로 조합되는지 다룬다.
+[Container와 Docker 이해하기](/posts/container-docker/)에서는 Container가 Guest OS를 새로 띄우지 않고 Host의 Linux Kernel을 공유하며 Application을 실행한다는 것을 알아봤다. 이 글에서는 같은 Kernel을 쓰는 Process가 어떻게 독립된 컴퓨터처럼 보이는지 다룬다. Linux Kernel이 제공하는 File System, Namespace, Cgroup, Network, Security 기능들이 어떻게 하나의 Container 실행 환경으로 조합되는지 차례로 보고, `docker run` 한 줄이 이 기능들을 쓰는 순서로 마무리한다.
 
 ## Container와 Linux Process
 
@@ -91,7 +89,7 @@ Container RootFS
 
 Container마다 새로운 Disk가 하나 생기는 것이 아니라, Image Layer와 Writable Layer를 조합한 File System View를 Process의 Root로 보여준다.
 
-## Container의 격리
+## Container의 격리와 Resource 제한
 
 File System만 나누면 Host의 Process 목록이 그대로 보이고 Hostname이나 Mount 구성도 같다. 이것까지 분리할 때 사용하는 것이 **Linux Namespace**다.
 
@@ -147,13 +145,33 @@ Network Namespace는 Process가 바라보는 Network 환경을 분리한다. 각
 
 그래서 두 Container가 `172.18.0.2:8080`과 `172.18.0.3:8080`처럼 모두 `8080` Port를 사용해도 충돌하지 않는다.
 
-하지만 Container의 Network가 Host와 분리되었으니 Host나 다른 Container와 통신할 경로도 필요하다. 이를 다시 연결하기 위해 사용하는 것이 `veth pair`다.
+### veth pair
+
+Container의 Network가 Host와 분리되었으니 Host나 다른 Container와 통신할 경로도 필요하다. 이를 다시 연결하기 위해 사용하는 것이 `veth pair`다.
 
 `veth`는 Virtual Ethernet Interface로, 두 개의 Interface가 한 쌍으로 연결되어 있다. 쉽게 말하면 양쪽 끝이 연결된 가상의 Network Cable이다. Docker는 한쪽을 Container의 Network Namespace 안으로 넣어 `eth0`로 사용하고, 반대쪽은 Host Network Namespace에 남긴다.
 
 ![Container Network Namespace의 eth0과 Host Network Namespace의 vethXXXX가 veth pair로 이어지고 Linux Bridge에 연결되는 구조](./images/container-internals-2.svg)
 
 Container가 `eth0`를 통해 Packet을 보내면 veth pair의 반대편인 Host의 veth로 전달된다.
+
+### Container 사이의 통신
+
+Container A와 Container B는 서로 다른 Network Namespace를 사용하고, Network Namespace 자체를 공유하지 않는다. 대신 각 Container의 `eth0`와 연결된 veth pair의 반대쪽 끝이 Host Network Namespace에 존재한다. 그리고 Host 쪽 veth들을 **Linux Bridge**에 연결한다. Linux Bridge는 여러 Network Interface를 연결하는 가상의 Switch와 비슷하다.
+
+![Container A와 B의 eth0이 각각 veth pair로 Host의 vethA, vethB에 이어지고 둘이 Linux Bridge로 연결되는 구조](./images/container-internals-3.svg)
+
+Docker의 기본 `bridge` Network에서는 `docker0` Bridge를 통해 Container끼리 IP 기반으로 통신할 수 있다. 하지만 기본 `bridge` Network에서는 Container 이름을 이용한 자동 DNS Resolution이 기본적으로 제공되지 않는다. 여러 Container를 함께 구성할 때는 보통 User-defined Bridge Network를 만든다.
+
+```bash
+docker network create app-net
+```
+
+그리고 여러 Container를 `app-net` Network에 연결하면 각자의 Network Namespace와 IP를 유지한 상태로 같은 Bridge Network를 통해 통신한다.
+
+User-defined Bridge Network에서는 Docker의 Embedded DNS도 사용할 수 있다. 예를 들어 Backend와 MariaDB Container가 같은 `app-net` Network에 있다면, `backend → mariadb:3306`처럼 Container 이름이나 Network Alias를 이용해 접근할 수 있다.
+
+Docker DNS가 이름을 상대 Container의 IP로 변환해주기 때문이다.
 
 ### 외부 요청의 전달 경로
 
@@ -192,25 +210,7 @@ Application :8080
 
 Container의 `172.18.0.2` 같은 IP를 관리하고 할당하는 것은 Docker Network의 **IPAM**이고, NAT는 이미 구성된 Network 사이에서 **주소를 변환**하는 역할을 한다. Dockerfile의 `EXPOSE 8080`은 Container가 어떤 Port를 사용할지 나타내는 Metadata이고, 실제로 Host Port와 Container Port를 연결하는 것은 `-p 8888:8080`과 같은 Port Publishing이다.
 
-### Container 사이의 통신
-
-Container A와 Container B는 서로 다른 Network Namespace를 사용하고, Network Namespace 자체를 공유하지 않는다. 대신 각 Container의 `eth0`와 연결된 veth pair의 반대쪽 끝이 Host Network Namespace에 존재한다. 그리고 Host 쪽 veth들을 **Linux Bridge**에 연결한다. Linux Bridge는 여러 Network Interface를 연결하는 가상의 Switch와 비슷하다.
-
-![Container A와 B의 eth0이 각각 veth pair로 Host의 vethA, vethB에 이어지고 둘이 Linux Bridge로 연결되는 구조](./images/container-internals-3.svg)
-
-Docker의 기본 `bridge` Network에서는 `docker0` Bridge를 통해 Container끼리 IP 기반으로 통신할 수 있다. 하지만 기본 `bridge` Network에서는 Container 이름을 이용한 자동 DNS Resolution이 기본적으로 제공되지 않는다. 여러 Container를 함께 구성할 때는 보통 User-defined Bridge Network를 만든다.
-
-```bash
-docker network create app-net
-```
-
-그리고 여러 Container를 `app-net` Network에 연결하면 각자의 Network Namespace와 IP를 유지한 상태로 같은 Bridge Network를 통해 통신한다.
-
-User-defined Bridge Network에서는 Docker의 Embedded DNS도 사용할 수 있다. 예를 들어 Backend와 MariaDB Container가 같은 `app-net` Network에 있다면, `backend → mariadb:3306`처럼 Container 이름이나 Network Alias를 이용해 접근할 수 있다.
-
-Docker DNS가 이름을 상대 Container의 IP로 변환해주기 때문이다.
-
-## Container Process
+## Main Process와 종료 Signal
 
 RootFS, Namespace, Cgroup, Network가 준비되면 그 안에서 실제 Application Process를 실행한다.
 
@@ -413,3 +413,16 @@ PID 1
 Network는 runc가 Network Namespace를 먼저 만든 뒤에 연결한다. Docker가 veth의 한쪽을 넣을 Network Namespace가 있어야 하므로 이 순서가 된다. Application Process는 마지막에 실행된다.
 
 Kubernetes도 Runtime을 통해 Linux Process를 만들기 때문에 같은 원리를 쓴다. Pod의 Network는 Network Namespace와 veth 같은 Linux Network 기능 위에서 만들어지고, `securityContext`는 Linux User와 Capability 설정으로 이어진다.
+
+## 정리
+
+Container가 독립된 컴퓨터처럼 보이는 것은 Linux Process 하나에 Kernel 기능을 겹쳐 적용했기 때문이다. 그래서 문제가 생기면 그 증상을 맡은 기능부터 확인한다.
+
+| 증상 | 먼저 확인할 것 |
+| --- | --- |
+| 실행 중에 느려지거나 갑자기 종료된다 | Cgroup에 설정한 CPU와 Memory 한도 |
+| `docker stop`이 10초씩 걸린다 | PID 1이 Shell인지 Application인지 |
+| Host의 Port로 접속되지 않는다 | `EXPOSE`만 적고 `-p`를 빠뜨렸는지 |
+| 다른 Container를 이름으로 찾지 못한다 | 기본 `bridge` Network에 연결되어 있는지 |
+
+다음 글 [Container Orchestration과 Kubernetes 이해하기](/posts/kubernetes-basics/)에서는 이런 Container가 여러 서버로 늘어났을 때 Kubernetes가 배포와 복구, 연결을 맡는 방법을 다룬다.

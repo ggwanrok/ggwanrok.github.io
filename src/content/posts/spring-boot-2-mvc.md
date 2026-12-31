@@ -2,7 +2,7 @@
 title: "Spring Boot 백엔드 이해하기 2 - Spring MVC와 요청 처리 흐름"
 date: 2026-08-15T01:08:07.539+09:00
 series: spring-boot
-description: "HTTP 요청이 Tomcat과 DispatcherServlet을 거쳐 Controller Method 호출이 되기까지의 과정."
+description: "HTTP 요청이 Tomcat과 DispatcherServlet을 거쳐 Controller Method 호출이 되기까지의 과정과, Controller, Service, Repository로 나누는 이유."
 ---
 
 지난 글 [REST API](/posts/spring-boot-1-rest-api/)에서는 클라이언트와 서버가 어떤 방식으로 통신하는지 살펴봤다. 이번에는 한 단계 안쪽으로 들어가 보자. 클라이언트가 다음과 같은 요청을 보냈다고 하자.
@@ -29,7 +29,13 @@ public class UserController {
 
 코드만 보면 자연스럽다. 하지만 조금만 생각해보면 이상하다. 브라우저는 Java의 `getUser()`라는 Method를 모른다. Tomcat도 우리가 만든 `@GetMapping("/users/{id}")`이라는 Spring Annotation의 의미를 직접 알고 있는 것은 아니다.
 
-그런데 어떻게 `GET /api/users/10`이라는 **HTTP Request**가 `getUser(10L)`이라는 **Java Method 호출**로 연결되는 걸까? 이 과정의 중심에 **Spring MVC**가 있다. Spring Boot 백엔드 전체 흐름을 먼저 보면 다음과 같다.
+그런데 어떻게 `GET /api/users/10`이라는 **HTTP Request**가 `getUser(10L)`이라는 **Java Method 호출**로 연결되는 걸까? 이 과정의 중심에 **Spring MVC**가 있다.
+
+이 글에서는 HTTP Request 하나가 Tomcat에서 Controller까지 가는 과정을 먼저 따라간다. 이어서 Request의 값이 Method의 Parameter로 들어오는 방법과, Controller 뒤를 Service와 Repository로 나누는 이유를 다룬다.
+
+## 요청 처리의 전체 흐름
+
+Spring Boot 백엔드 전체 흐름을 먼저 보면 다음과 같다. 이 글에서는 Repository까지 다룬다.
 
 ```text
 사용자
@@ -73,11 +79,9 @@ JDBC
 DB
 ```
 
-이번 글에서는 HTTP Request 하나가 이 구조를 어떻게 통과하는지 따라가 본다.
+요청이 들어오는 순간 갑자기 `UserController`와 `UserService` 객체가 만들어지는 것은 아니다. Spring이 애플리케이션을 시작할 때 미리 만들어 두고 관리하며, 이런 객체를 **Bean**이라고 한다.
 
-요청이 들어오는 순간 갑자기 `UserController`와 `UserService` 객체가 만들어지는 것은 아니다. Spring이 애플리케이션을 시작할 때 미리 만들어 두고 관리하며, 이런 객체를 **Bean**이라고 한다. Spring이 Bean을 찾고 만들고 연결하는 과정은 다음 글 [IoC와 DI](/posts/spring-boot-3-ioc-di/)에서 다룬다.
-
-## Spring MVC
+## Spring MVC란?
 
 MVC는 **Model - View - Controller**의 약자다. Spring만의 개념은 아니며 각 역할을 분리하기 위한 전통적인 Architecture Pattern이다. 기본 구조는 다음과 같다.
 
@@ -194,7 +198,7 @@ HTTP Response
 
 지난 글에서 살펴본 REST의 **Representation**이 실제 Spring MVC 안에서는 이런 방식으로 만들어진다. 크게 보면 `@Controller`는 ViewResolver와 View를 거쳐 HTML을 응답하고, `@RestController`는 HttpMessageConverter를 거쳐 JSON을 응답한다.
 
-## HTTP Request 처리 과정
+## Request가 Controller에 도달하는 과정
 
 애플리케이션이 실행된 상태에서 다음 요청이 들어왔다고 하자.
 
@@ -231,8 +235,6 @@ HTTP Parsing
 
 그리고 HTTP Request와 Response를 Java 환경에서 다룰 수 있도록 Servlet API 객체를 준비한다. 대표적인 것이 HttpServletRequest, HttpServletResponse다.
 
-#### HttpServletRequest
-
 다음 HTTP Request를 생각해보자.
 
 ```http
@@ -264,8 +266,6 @@ HttpServletRequest
 
 즉 이후 Spring MVC가 GET, `/api/users/10`, `detail=true`, Authorization 같은 정보를 Java 환경에서 다룰 수 있게 된다.
 
-#### HttpServletResponse
-
 반대로 Client에게 반환할 HTTP Response를 표현하는 객체가 `HttpServletResponse`다. Response에는 대표적으로 HTTP Status, Header, Body 등이 들어간다. 전체 흐름은 다음과 같다.
 
 ```text
@@ -283,8 +283,6 @@ HTTP Response
      ▼
 Client
 ```
-
-#### Tomcat은 @GetMapping을 모른다
 
 여기서 중요한 경계가 하나 있다. Tomcat은 TCP, HTTP, Servlet 영역을 담당한다. 하지만 `@GetMapping("/users/{id}")`이라는 Spring MVC Annotation의 의미를 직접 처리하는 것은 아니다. 그래서 Tomcat이 받은 Request는 Spring MVC의 핵심 Servlet에게 전달된다. 바로 **DispatcherServlet**이다.
 
@@ -365,7 +363,17 @@ HandlerAdapter
 → 그 Handler를 어떻게 실행할 것인가?
 ```
 
-### Controller
+`userController.getUser(10L);`처럼 Controller Method를 직접 호출하는 코드는 어디에도 없다. HandlerMapping이 찾은 Controller Method 정보를 HandlerAdapter가 받아 Parameter를 준비하고, Java의 **Reflection**으로 실행한다. Reflection은 **실행 중인 Java 프로그램이 클래스나 Method의 정보를 확인하고 동적으로 다룰 수 있도록 제공하는 기능**이다. 개념적인 형태는 다음과 같다.
+
+```java
+Method method = ...;
+
+method.invoke(controller, arguments);
+```
+
+Reflection은 다음 글에서 IoC와 DI의 내부 동작을 볼 때 다시 다룬다.
+
+## Controller와 Mapping Annotation
 
 Controller는 **HTTP Request와 Application 내부 로직을 연결하는 진입점**이다. 예를 들어 다음과 같은 Controller가 있다고 하자.
 
@@ -401,7 +409,7 @@ Client가 `GET /api/users/10`을 요청하면 Spring MVC가 이 Request를 위 M
 
 반대로 실제 비즈니스 규칙이나 DB 접근 로직까지 Controller에 몰아넣는 것은 피하는 것이 좋다.
 
-#### HTTP Request와 Controller Method 연결하기
+### HTTP Method를 나타내는 Annotation
 
 Controller 안에는 여러 Method가 존재할 수 있다.
 
@@ -452,7 +460,7 @@ DELETE
 
 지난 글에서 본 것처럼 URI는 Resource를, HTTP Method는 Resource에 대한 행위를 나타낸다. Spring MVC에서는 이 HTTP Method와 URI를 Mapping Annotation으로 코드에 표현하는 것이다.
 
-##### @RequestMapping
+### 공통 Path를 지정하는 @RequestMapping
 
 `@RequestMapping`은 HTTP Request를 Controller와 연결하는 가장 기본적인 Mapping Annotation이다. 예를 들어 다음 선언은 `@GetMapping("/users")`과 같은 Request를 처리할 수 있다.
 
@@ -477,7 +485,7 @@ GET /api/users
 
 즉 클래스에는 `@RequestMapping("/api")`처럼 공통 영역을, 각 Method에는 `@GetMapping("/users")`처럼 실제 Resource를 지정하는 방식이다.
 
-#### HTTP 데이터와 Parameter Binding
+## HTTP 데이터와 Parameter Binding
 
 앞의 `getUser(@PathVariable Long id)`를 다시 보자. Client가 실제로 보내는 것은 Java의 `Long` 타입이 아니다. `GET /api/users/10`이라는 HTTP Message 안에 `10`이라는 값이 들어 있을 뿐이다. 그런데 Controller Method가 실행될 때는 `Long id = 10L;`처럼 Java에서 사용할 수 있는 값이 들어온다. 즉 Spring MVC가 HTTP Request의 데이터를 읽어 **Controller Method의 Parameter에 연결해주는 과정**이 필요하다. 이것을 **Parameter Binding**이라고 한다.
 
@@ -497,7 +505,7 @@ Long id = 10L
 
 개발자는 HTTP Request를 직접 Parsing하지 않고 Annotation을 이용해서 어떤 값을 받을지만 선언하면 된다.
 
-##### @PathVariable
+### @PathVariable
 
 URL Path 자체에 포함된 값을 받는다.
 
@@ -540,7 +548,7 @@ Long id = 100
 
 REST에서 Path를 통해 특정 Resource를 식별했던 것과 자연스럽게 연결된다.
 
-##### @RequestParam
+### @RequestParam
 
 Query Parameter를 받기 위해 사용한다.
 
@@ -574,7 +582,7 @@ Query Parameter는 보통 검색, 필터, 정렬, Paging 같은 조건을 전달
 @RequestParam(defaultValue = "all") String type
 ```
 
-##### @RequestBody
+### @RequestBody
 
 POST나 PUT처럼 데이터를 전달해야 하는 Request에서는 HTTP Body가 많이 사용된다. 예를 들어 다음과 같은 요청이 들어온다고 하자.
 
@@ -626,9 +634,9 @@ request.name();
 request.email();
 ```
 
-응답은 반대 방향으로 같은 HttpMessageConverter를 거쳐 Java Object가 JSON으로 바뀐다.
+응답은 반대 방향으로 같은 HttpMessageConverter를 거쳐 Java Object가 JSON으로 바뀐다. 이때 Status Code를 따로 정하지 않으면 `200 OK`가 된다. 생성했다는 뜻의 `201 Created`로 응답하려면 Method에 `@ResponseStatus(HttpStatus.CREATED)`를 붙인다.
 
-##### 그 밖의 Request 데이터
+### 그 밖의 Request 데이터
 
 HTTP Header를 받아야 하는 경우에는 `@RequestHeader`를 사용할 수 있다.
 
@@ -662,18 +670,6 @@ Controller Method에서 **필요한 데이터가 무엇인지 선언하기만 �
 | `@CookieValue`    | Cookie                      |
 | `@ModelAttribute` | Query/Form 데이터를 객체에 Binding |
 
-#### Spring의 Controller Method 실행 방법
-
-`userController.getUser(10L);`처럼 Controller Method를 직접 호출하는 코드는 어디에도 없다. HandlerMapping이 찾은 Controller Method 정보를 HandlerAdapter가 받아 Parameter를 준비하고, Java의 **Reflection**으로 실행한다. Reflection은 **실행 중인 Java 프로그램이 클래스나 Method의 정보를 확인하고 동적으로 다룰 수 있도록 제공하는 기능**이다. 개념적인 형태는 다음과 같다.
-
-```java
-Method method = ...;
-
-method.invoke(controller, arguments);
-```
-
-Reflection은 다음 글에서 IoC와 DI의 내부 동작을 볼 때 다시 다룬다.
-
 ## Framework 영역과 개발자 영역
 
 이 흐름은 우리가 직접 구현하는 영역과 Tomcat, Spring MVC가 대신 처리하는 영역으로 나뉜다.
@@ -681,8 +677,6 @@ Reflection은 다음 글에서 IoC와 DI의 내부 동작을 볼 때 다시 다�
 ![Servlet Container인 Tomcat 다음에 Spring MVC의 DispatcherServlet, HandlerMapping, HandlerAdapter가 이어지고, Controller, Service, Repository는 개발자 영역이라는 구분](./images/spring-boot-2-mvc-4.svg)
 
 내부에서는 그림보다 더 많은 Component가 동작한다. Framework가 HTTP Request를 우리가 작성한 Controller Method까지 연결해주고, 그 이후부터 우리가 작성한 Controller, Service, Repository가 Application의 기능을 수행한다.
-
-### Spring MVC를 직접 만든다면?
 
 Socket 연결과 HTTP Parsing은 Tomcat이 맡는다. Spring MVC 없이 Servlet만으로 만든다면 개발자가 그 뒤의 다음 작업들을 직접 구현해야 한다.
 
@@ -750,8 +744,6 @@ Service
 
 즉 Service에서는 **무엇을 해야 하는가**에 집중한다.
 
-#### Service는 여러 작업을 조합한다
-
 하나의 비즈니스 기능이 하나의 데이터만 사용하는 것은 아니다. 예를 들어 주문 처리에는 User, Product, Order 정보가 모두 필요할 수 있다. Service는 필요한 데이터 접근 객체들을 조합해서 하나의 업무를 완성한다.
 
 ![Controller가 부른 Service가 UserRepository, ProductRepository, OrderRepository를 조합해 쓰는 구조](./images/spring-boot-2-mvc-3.svg)
@@ -785,8 +777,6 @@ Repository
 ```
 
 Service는 데이터를 **왜 필요한지**에 집중하고, Repository는 데이터를 **어떻게 가져올지**를 담당한다.
-
-#### Repository의 역할
 
 Repository는 Application과 데이터 저장소 사이의 경계다.
 
@@ -918,3 +908,13 @@ public class UserNotFoundException
 ```
 
 Entity인 `User`를 그대로 반환하지 않고 `UserResponse`로 바꾼다. User가 없으면 `UserNotFoundException`이 발생하고, Spring MVC는 `@ResponseStatus`를 보고 `404 Not Found`로 응답한다. `null`을 그대로 반환하면 없는 User를 조회해도 `200 OK`가 나간다.
+
+## 정리
+
+`getUser(10L)`을 부르는 코드를 직접 쓰지 않아도 되는 것은 Spring MVC가 실행할 Method를 찾고 Parameter를 채워 실행하는 일을 맡기 때문이다. 요청이 예상대로 처리되지 않거나 코드를 둘 곳이 헷갈리면 다음과 같이 나누어 본다.
+
+- Controller Method가 실행되지 않으면 클래스의 공통 Path까지 합친 URI와 HTTP Method가 요청과 같은지 먼저 확인한다. 같다면 그 앞의 Filter에서 요청이 끝났는지 본다.
+- Method는 실행되는데 값이 다르면 그 값이 Path, Query, Body, Header 중 어디에 있는지 보고 Annotation을 맞춘다.
+- 새 코드가 HTTP를 알아야 하면 Controller, 업무 규칙이면 Service, 데이터를 가져오는 방법이면 Repository에 둔다.
+
+다음 글 [IoC와 DI](/posts/spring-boot-3-ioc-di/)에서는 Spring이 이 객체들을 찾고 만들고 연결하는 과정을 다룬다.

@@ -2,12 +2,14 @@
 title: "Spring Boot 백엔드 이해하기 1 - REST API"
 date: 2026-08-14T23:57:50.427+09:00
 series: spring-boot
-description: "Web Server와 WAS, Frontend와 Backend의 분리, REST의 개념."
+description: "REST가 Resource, URI, HTTP Method로 요청을 나타내는 방법과 6가지 제약 조건, REST API 서버의 위치."
 ---
 
-이 시리즈는 HTTP 요청 하나가 들어와 DB에 도달하고 다시 HTTP 응답으로 나가기까지 **Spring이 어떤 일을 대신해주는가**를 따라간다. Tomcat부터 DB까지의 전체 흐름은 다음 글 [Spring MVC와 요청 처리 흐름](/posts/spring-boot-2-mvc/)에서 본다.
+10번 사용자를 조회하는 API의 주소는 `/getUser?id=10`으로도, `/users/10`으로도 만들 수 있다. 둘 다 동작하지만 REST API에서는 뒤의 방식을 쓴다. 주소에 동작을 적지 않으면 무엇을 하는 요청인지 어떻게 알 수 있고, 왜 이런 규칙을 따를까?
 
-첫 번째는 **REST API**다. Spring Boot를 이용해 우리가 주로 만드는 것이 **HTTP를 통해 클라이언트와 데이터를 주고받는 REST API 서버**이기 때문이다. 이 글에서는 REST가 무엇인지, 왜 URI에 행위가 아니라 Resource를 쓰는지, REST의 6가지 제약 조건이 서버 구조와 어떻게 이어지는지 정리한다.
+이 글에서는 REST가 Resource, URI, HTTP Method, Representation으로 요청과 응답을 나타내는 방법을 먼저 본다. 이어서 REST의 6가지 제약 조건이 서버 구조와 어떻게 이어지는지, 이 API를 제공하는 서버가 웹 애플리케이션의 어디에 있는지 다룬다.
+
+이 시리즈는 HTTP 요청 하나가 들어와 DB에 도달하고 다시 HTTP 응답으로 나가기까지 **Spring이 어떤 일을 대신해주는가**를 따라간다. Spring Boot로 주로 만드는 것이 **HTTP를 통해 클라이언트와 데이터를 주고받는 REST API 서버**이므로 REST API부터 시작한다.
 
 ## REST란?
 
@@ -57,13 +59,13 @@ JSON
 → Response Representation
 ```
 
-### Resource
+## Resource를 식별하는 URI
 
 Resource는 서버가 제공하고 클라이언트가 조작할 수 있는 대상을 의미한다. 예를 들어 User, Product, Article, Order, Review, Image 등이 Resource가 될 수 있다. REST API는 행동이 아니라 이 **자원**을 중심으로 설계한다.
 
 예를 들어 사용자 조회 기능을 만든다고 해서 `getUser`라는 동작 자체를 Resource로 생각하는 것이 아니다. Resource는 `User`이고, 조회라는 행위는 HTTP Method가 담당한다.
 
-#### URI와 Resource 식별
+### 명사로 적는 URI
 
 Resource가 있다면 각각의 Resource를 구분할 방법이 필요하다. REST에서는 이를 URI로 표현한다. 예를 들어 `/users`는 User Resource의 집합을 의미할 수 있고, `/users/10`은 10번 User를 의미할 수 있다.
 
@@ -104,9 +106,47 @@ URI는 계속 `/users`, `/users/10`이라는 Resource를 가리킨다. 달라지
 
 > **URI는 명사, 행위는 HTTP Method.**
 
-### HTTP Method
+### 관계를 나타내는 URI
 
-URI로 Resource를 지정했다면 이제 그 Resource에 어떤 행동을 할지 결정해야 한다. REST에서는 HTTP Method를 이용한다. 대표적으로 CRUD와 다음과 같이 대응된다.
+Resource 사이 관계도 URI로 표현할 수 있다.
+
+```text
+/users/10/orders
+```
+
+이는 **10번 User의 Order 목록**이라는 관계를 자연스럽게 표현한다. 좀 더 구체적으로는 `/users/10/orders/3`처럼 표현할 수도 있다.
+
+### 조회 조건을 나타내는 Query Parameter
+
+같은 Resource 집합에서 **조회 조건만 달라진다면 Query Parameter**를 사용할 수 있다. 예를 들어 `GET /users?age=20`은 users라는 Resource 집합 중 age가 20인 데이터를 조회한다는 의미다. 정렬 역시 마찬가지다.
+
+```http
+GET /users?sort=name
+```
+
+여러 조건을 함께 사용할 수도 있다.
+
+```http
+GET /users?age=20&sort=name
+```
+
+URI 표준에서는 Query도 Path와 함께 Resource를 식별하는 값이지만, REST API에서는 일반적으로 다음과 같이 나누어 쓴다.
+
+```text
+Path
+→ Resource 식별
+
+Query Parameter
+→ 검색 / 필터 / 정렬 조건
+```
+
+## 행위를 나타내는 HTTP Method
+
+URI로 Resource를 지정했다면 이제 그 Resource에 어떤 행동을 할지 결정해야 한다. REST에서는 HTTP Method를 이용한다.
+
+### CRUD와 HTTP Method
+
+HTTP Method는 대표적으로 CRUD와 다음과 같이 대응된다.
 
 | 기능    | HTTP Method | 예시                 |
 | ----- | ----------- | ------------------ |
@@ -131,7 +171,7 @@ Content-Type: application/json
 }
 ```
 
-#### PUT과 PATCH
+### PUT과 PATCH
 
 둘 다 Resource를 수정할 때 사용한다. 다만 의미에 차이가 있다.
 
@@ -178,6 +218,10 @@ PUT /users/10
 }
 ```
 
+## 응답을 나타내는 Representation과 Status Code
+
+URI와 HTTP Method로 무엇을 할지 정했다면, 데이터를 어떤 형태로 주고받고 처리 결과를 어떻게 알릴지 정한다.
+
 ### Representation
 
 REST의 이름에는 **Representational**이라는 단어가 들어간다. 서버에 존재하는 Resource 자체가 네트워크를 통해 이동하는 것은 아니다. 예를 들어 서버 내부에 Java 객체가 있다고 생각해보자.
@@ -207,6 +251,39 @@ User user = new User(10L, "Alice");
 - PDF
 
 Spring Boot REST API에서는 일반적으로 JSON을 가장 많이 사용한다. 개발자는 Controller에서 Java 객체를 반환하지만 실제 HTTP Response에서는 JSON Representation이 전달된다. 이 변환은 다음 글에서 살펴볼 Spring MVC가 대신 처리해준다.
+
+### HTTP Status Code
+
+REST API는 요청 처리 결과도 HTTP가 제공하는 표준을 활용한다. 대표적으로 다음과 같은 상태 코드가 있다.
+
+```text
+200 OK
+→ 요청 성공
+
+201 Created
+→ Resource 생성 성공
+
+400 Bad Request
+→ 잘못된 요청
+
+404 Not Found
+→ Resource를 찾을 수 없음
+```
+
+예를 들어 새로운 User를 성공적으로 생성했다면 다음과 같이 응답할 수 있다.
+
+```http
+HTTP/1.1 201 Created
+Location: /users/10
+Content-Type: application/json
+```
+
+HTTP 메시지 자체만 보더라도 다음 내용을 어느 정도 파악할 수 있게 만드는 것이다.
+
+- 요청이 성공했는가?
+- Resource가 생성되었는가?
+- 어디에 생성되었는가?
+- 어떤 형태의 데이터인가?
 
 ## REST의 6가지 제약 조건
 
@@ -258,8 +335,6 @@ Authorization: Bearer eyJ...
 ```
 
 그러면 서버는 "이 사용자가 이전 요청에서 로그인했었나?"를 기억하는 대신 "이번 Request가 가진 인증 정보가 유효한가?"를 확인한다.
-
-#### Stateless와 서버 확장
 
 Stateless의 장점은 서버를 여러 대로 확장할 때 더욱 명확해진다.
 
@@ -331,74 +406,7 @@ REST에서 Uniform Interface는 다음 네 가지 조건으로 이루어진다.
 
 이 글의 JSON 예시에는 링크가 없으므로 마지막 조건까지 지킨 것은 아니다.
 
-아래 규칙은 이 네 가지 조건 자체가 아니라, HTTP API를 일관되게 만들기 위해 널리 쓰는 관례다. 예를 들어 User API가 `GET /users/10`인데 Product API는 `/getProduct?id=10`처럼 전혀 다른 규칙으로 만들어져 있다면 API를 사용하는 입장에서 구조를 예측하기 어렵다. 그래서 Resource와 HTTP 표준을 중심으로 일관성 있는 인터페이스를 만들려고 한다. 앞에서 본 것처럼 URI에 명사로 Resource를 적고 행위를 HTTP Method로 표현하는 것이 대표적이다. 그 밖에 다음과 같은 관례가 있다.
-
-#### 관계를 나타내는 URI
-
-Resource 사이 관계도 URI로 표현할 수 있다.
-
-```text
-/users/10/orders
-```
-
-이는 **10번 User의 Order 목록**이라는 관계를 자연스럽게 표현한다. 좀 더 구체적으로는 `/users/10/orders/3`처럼 표현할 수도 있다.
-
-#### Query Parameter
-
-같은 Resource 집합에서 **조회 조건만 달라진다면 Query Parameter**를 사용할 수 있다. 예를 들어 `GET /users?age=20`은 users라는 Resource 집합 중 age가 20인 데이터를 조회한다는 의미다. 정렬 역시 마찬가지다.
-
-```http
-GET /users?sort=name
-```
-
-여러 조건을 함께 사용할 수도 있다.
-
-```http
-GET /users?age=20&sort=name
-```
-
-URI 표준에서는 Query도 Path와 함께 Resource를 식별하는 값이지만, REST API에서는 일반적으로 다음과 같이 나누어 쓴다.
-
-```text
-Path
-→ Resource 식별
-
-Query Parameter
-→ 검색 / 필터 / 정렬 조건
-```
-
-#### HTTP Status Code
-
-REST API는 요청 처리 결과도 HTTP가 제공하는 표준을 활용한다. 대표적으로 다음과 같은 상태 코드가 있다.
-
-```text
-200 OK
-→ 요청 성공
-
-201 Created
-→ Resource 생성 성공
-
-400 Bad Request
-→ 잘못된 요청
-
-404 Not Found
-→ Resource를 찾을 수 없음
-```
-
-예를 들어 새로운 User를 성공적으로 생성했다면 다음과 같이 응답할 수 있다.
-
-```http
-HTTP/1.1 201 Created
-Location: /users/10
-Content-Type: application/json
-```
-
-HTTP 메시지 자체만 보더라도 다음 내용을 어느 정도 파악할 수 있게 만드는 것이다.
-
-- 요청이 성공했는가?
-- Resource가 생성되었는가?
-- 어디에 생성되었는가?
-- 어떤 형태의 데이터인가?
+앞에서 본 URI와 Query Parameter, Status Code의 사용 방법은 이 네 가지 조건 자체가 아니라, HTTP API를 일관되게 만들기 위해 널리 쓰는 관례다. 예를 들어 User API가 `GET /users/10`인데 Product API는 `/getProduct?id=10`처럼 전혀 다른 규칙으로 만들어져 있다면 API를 사용하는 입장에서 구조를 예측하기 어렵다. 그래서 Resource와 HTTP 표준을 중심으로 일관성 있는 인터페이스를 만들려고 한다. URI에 명사로 Resource를 적고 행위를 HTTP Method로 표현하는 것이 대표적이다.
 
 ### Layered System
 
@@ -473,6 +481,54 @@ JavaScript  → Node.js
 
 Spring Boot도 **클라이언트의 HTTP 요청을 받아 필요한 로직을 수행하고 결과를 HTTP 응답으로 돌려주는 서버 애플리케이션**이다.
 
+### Frontend와 Backend의 분리
+
+전통적인 웹 애플리케이션에서는 서버가 HTML까지 만들어 전달하는 경우가 많았다.
+
+```text
+Browser
+   ↓
+Server
+   ↓
+HTML 생성
+   ↓
+Browser
+```
+
+하지만 React나 Vue 같은 Frontend Framework를 사용하는 구조에서는 조금 다르다. 최초에는 HTML, JavaScript, CSS 같은 정적 Resource를 내려받고, 이후 데이터가 필요할 때 Backend API를 호출한다.
+
+```text
+Browser
+   │
+   │ HTML / JS / CSS
+   ▼
+Frontend Application
+   │
+   │ HTTP Request
+   ▼
+Backend REST API
+   │
+   ▼
+DB
+```
+
+예를 들어 Vue나 React에서 다음 요청을 보낸다고 하자.
+
+```javascript
+fetch("/api/users/10")
+```
+
+Backend는 다음과 같은 JSON을 반환할 수 있다.
+
+```json
+{
+  "id": 10,
+  "name": "Alice"
+}
+```
+
+Frontend는 이 데이터를 이용해 화면을 구성한다. Backend가 어떤 언어와 DB로 만들어졌는지는 몰라도 되고, 약속된 API로 데이터를 요청하고 약속된 형태의 응답만 받으면 된다. 앞에서 본 Client-Server 제약 조건이 이런 역할 분리를 말한다.
+
 ### Web Server와 WAS
 
 웹 서버 구조를 보다 보면 **Web Server**와 **WAS**라는 용어를 자주 만나게 된다. 둘의 가장 큰 차이는 무엇을 처리하느냐다.
@@ -541,50 +597,13 @@ java -jar myapp.jar
 
 Spring Boot 애플리케이션이 실행되면서 내부 Tomcat도 같이 실행되고 HTTP 요청을 기다리게 된다.
 
-### Frontend와 Backend의 분리
+## 정리
 
-전통적인 웹 애플리케이션에서는 서버가 HTML까지 만들어 전달하는 경우가 많았다.
+주소만 보고 대상을, HTTP Method만 보고 동작을 알 수 있으면 API를 쓰는 쪽이 다른 API의 모양도 예측할 수 있다. 기능 하나를 API로 만들 때는 이 기준으로 다음과 같이 정한다.
 
-```text
-Browser
-   ↓
-Server
-   ↓
-HTML 생성
-   ↓
-Browser
-```
+- 동작이 아니라 다룰 대상을 먼저 찾아 Path로 적는다. Path에 동사가 들어가려 하면 HTTP Method로 옮길 수 있는지 확인한다.
+- 대상 하나를 가리키는 값은 Path에, 목록을 거르거나 정렬하는 값은 Query Parameter에 둔다.
+- 수정할 때 보내지 않은 값을 그대로 두려면 PATCH, 보낸 내용으로 통째로 바꾸려면 PUT을 고른다.
+- 서버를 여러 대로 늘려야 한다면 앞선 요청의 상태가 서버 한 대에만 남아 있지 않은지 확인한다.
 
-하지만 React나 Vue 같은 Frontend Framework를 사용하는 구조에서는 조금 다르다. 최초에는 HTML, JavaScript, CSS 같은 정적 Resource를 내려받고, 이후 데이터가 필요할 때 Backend API를 호출한다.
-
-```text
-Browser
-   │
-   │ HTML / JS / CSS
-   ▼
-Frontend Application
-   │
-   │ HTTP Request
-   ▼
-Backend REST API
-   │
-   ▼
-DB
-```
-
-예를 들어 Vue나 React에서 다음 요청을 보낸다고 하자.
-
-```javascript
-fetch("/api/users/10")
-```
-
-Backend는 다음과 같은 JSON을 반환할 수 있다.
-
-```json
-{
-  "id": 10,
-  "name": "Alice"
-}
-```
-
-Frontend는 이 데이터를 이용해 화면을 구성한다. Backend가 어떤 언어와 DB로 만들어졌는지는 몰라도 되고, 약속된 API로 데이터를 요청하고 약속된 형태의 응답만 받으면 된다. 앞에서 본 Client-Server 제약 조건이 이런 역할 분리를 말한다.
+다음 글 [Spring MVC와 요청 처리 흐름](/posts/spring-boot-2-mvc/)에서는 Tomcat이 받은 HTTP 요청이 Controller의 Method 호출로 이어지는 과정을 다룬다.

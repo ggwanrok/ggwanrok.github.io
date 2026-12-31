@@ -2,10 +2,16 @@
 title: "Kubernetes Resource 관리 6 - ConfigMap, Secret"
 date: 2025-12-10T00:48:10.842+09:00
 series: cloud-native
-description: "ConfigMap과 Secret을 만들어 환경변수와 볼륨으로 Pod에 넣는 방법, base64가 암호화가 아닌 이유까지 정리하기."
+description: "ConfigMap과 Secret으로 설정과 비밀번호를 이미지에서 분리하고, 환경변수와 볼륨으로 Pod에 넣는 방법."
 ---
 
-## ConfigMap
+데이터베이스 주소나 비밀번호를 이미지 안에 넣으면 값이 바뀔 때마다 이미지를 다시 만들어야 한다. 이미지를 내려받을 수 있는 사람은 비밀번호까지 볼 수 있다. 같은 이미지를 환경마다 다른 값으로 실행하려면 설정을 이미지 밖에 두고 파드에 넣어야 한다.
+
+이 글에서는 일반 설정은 ConfigMap에, 비밀번호 같은 민감한 값은 Secret에 저장한다. 각각 환경변수로 하나씩 넣는 방법과 한 번에 넣는 방법을 실습하고, 마지막에는 볼륨으로 마운트해 파일로 넣는다. 실습은 [Kubernetes Resource 관리 1 - Node와 Namespace](/posts/kubernetes-1-node-namespace/)에서 만든 `secloudit-namespace`에서 진행한다.
+
+## ConfigMap 만들기
+
+ConfigMap에 저장한 설정은 파드를 실행할 때 컨테이너에 전달된다.
 
 ![Secret과 ConfigMap이 Pod에 전달되고 이 정보가 K8s API Server를 거쳐 etcd에 저장되는 구조, ConfigMap 강조](./images/kubernetes-6-configmap-secret-1.svg)
 
@@ -24,12 +30,12 @@ data:
 
 `data` 필드에 사용할 데이터를 key-value 형태로 적는다.
 
+위 YAML을 배포하는 대신 CLI로 ConfigMap을 만들 수도 있다. 이름이 같으므로 둘 중 하나만 실행한다.
+
 ```bash
 # kubectl create configmap {CONFIG_MAP_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
 $ kubectl create configmap secloudit-configmap --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
 ```
-
-위 YAML을 배포하는 대신 CLI로 ConfigMap을 만들 수도 있다. 이름이 같으므로 둘 중 하나만 실행한다.
 
 내 클러스터에서는 이름을 `mgr-configmap`으로 바꿔 만들었다.
 
@@ -50,7 +56,9 @@ $ kubectl get configmap --namespace=secloudit-namespace
 $ kubectl get configmap secloudit-configmap --namespace=secloudit-namespace
 ```
 
-### configMapKeyRef를 사용한 방식
+## ConfigMap을 환경변수로 넣기
+
+### configMapKeyRef로 하나씩 가져오기
 
 파드에서 ConfigMap의 key 하나를 지정해 환경변수로 가져온다.
 
@@ -73,6 +81,8 @@ spec:
     command: ["/bin/sh"]
     args: ["-c", "while true; do echo $(SECLOUDIT_ENV); sleep 10;done"]
 ```
+
+내 클러스터에서는 `mgr-pod`라는 이름으로 배포했다.
 
 ```console
 ubuntu@mgr-cluster1:~$ vim 243p.yaml
@@ -114,7 +124,7 @@ hello from configmap
 hello from configmap
 ```
 
-### configMapRef를 사용한 방식
+### configMapRef로 한 번에 가져오기
 
 앞의 방식은 특정 key-value만 가져오고, 이 방식은 ConfigMap에 등록된 모든 key-value를 가져온다.
 
@@ -124,6 +134,8 @@ hello from configmap
 $ kubectl delete pod secloudit-pod --namespace secloudit-namespace
 $ kubectl delete configmap secloudit-configmap --namespace secloudit-namespace
 ```
+
+key-value가 두 개인 ConfigMap을 CLI나 YAML로 만든다.
 
 ```bash
 # kubectl create configmap {CONFIG_MAP_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
@@ -141,7 +153,7 @@ data:
   PaaS: "Secloudit"
 ```
 
-위 두 방식 중 하나로 ConfigMap을 만든 뒤, 파드에서 envFrom으로 가져온다.
+둘 중 하나로 ConfigMap을 만든 뒤, 파드에서 envFrom으로 가져온다.
 
 ```yaml
 apiVersion: v1
@@ -183,11 +195,11 @@ PaaS=Secloudit
 > 다만 `$(VAR)`에 정의되지 않은 이름을 적으면 쿠버네티스가 치환하지 않고 그대로 넘기고,
 > 셸은 이를 "VAR라는 명령을 실행하라"는 뜻으로 해석해서 `not found` 에러가 난다.
 
-## Secret
+## Secret 만들기
+
+비밀번호(Password), 인증 토큰(Auth Token), SSH Key처럼 민감한 정보를 저장하는 용도로 사용한다.
 
 ![Secret과 ConfigMap이 Pod에 전달되고 이 정보가 K8s API Server를 거쳐 etcd에 저장되는 구조, Secret 강조](./images/kubernetes-6-configmap-secret-2.svg)
-
-- 비밀번호(Password), 인증 토큰(Auth Token), SSH Key처럼 민감한 정보를 저장하는 용도로 사용한다.
 
 ```yaml
 apiVersion: v1
@@ -203,12 +215,12 @@ data:
 - YAML을 배포하면 Secret이 클러스터(etcd)에 저장된다.
 - YAML로 작성할 때 `data` 필드의 value는 base64로 인코딩해서 적어야 한다.
 
+CLI로 만들 때는 value를 인코딩하지 않고 넣는다. 위 YAML과 이름이 같으므로 둘 중 하나만 실행한다.
+
 ```bash
 # kubectl create secret generic {SECRET_NAME} --from-literal={KEY}={VALUE} --namespace={NAMESPACE_NAME}
 $ kubectl create secret generic secloudit-secret --from-literal=SECLOUDIT="Platform as a service!" --namespace=secloudit-namespace
 ```
-
-CLI로 만들 때는 value를 인코딩하지 않고 넣는다. 위 YAML과 이름이 같으므로 둘 중 하나만 실행한다.
 
 만든 Secret은 다음과 같이 조회한다.
 
@@ -221,6 +233,8 @@ $ kubectl get secret --namespace=secloudit-namespace
 # kubectl get secret {SECRET_NAME} --namespace={NAMESPACE_NAME}
 $ kubectl get secret secloudit-secret --namespace=secloudit-namespace
 ```
+
+내 클러스터에서는 `mgr-secret`이라는 이름으로 만들었다.
 
 ```console
 ubuntu@mgr-cluster1:~$ kubectl create secret generic mgr-secret --from-literal=SECLOUDIT="sample-secret-value-for-pod"
@@ -273,7 +287,11 @@ Events:  <none>
 > Secret을 조회할 수 있는 권한을 RBAC으로 제한하고, etcd에 저장할 때 암호화하도록 설정하는 것이 실제 보호 수단이다.
 > 같은 이유로 Secret yaml 파일을 Git 저장소나 블로그에 그대로 올리면 값이 공개된 것과 같다.
 
-### 파드에서 사용하기
+## Secret을 환경변수로 넣기
+
+Secret도 ConfigMap처럼 여러 방식으로 환경변수를 불러올 수 있다.
+
+### secretKeyRef로 하나 가져오기
 
 만든 secret은 아래와 같이 파드에서 사용한다. 앞의 `secloudit-pod`를 지우고 배포한다.
 
@@ -300,6 +318,8 @@ spec:
     command: ["/bin/sh"]
     args: ["-c", "while true; do echo $(SECLOUDIT_ENV); sleep 10;done"]
 ```
+
+배포한 뒤 파드가 실행 중인지 조회한다.
 
 ```bash
 # 목록 조회
@@ -329,9 +349,9 @@ ubuntu@mgr-cluster1:~$ kubectl exec -it mgr-scr-pod -- sh
 SECLOUDIT_ENV=sample-secret-value-for-pod
 ```
 
-### 여러 값 넣기
+### secretKeyRef로 여러 개 가져오기
 
-Secret도 ConfigMap처럼 여러 방식으로 환경변수를 불러올 수 있다. 먼저 key-value가 여러 개인 Secret을 준비한다.
+먼저 key-value가 여러 개인 Secret을 준비한다.
 
 ```yaml
 apiVersion: v1
@@ -346,8 +366,6 @@ data:
   # sample-password-1234
   MOON: c2FtcGxlLXBhc3N3b3JkLTEyMzQ=
 ```
-
-#### secretKeyRef로 하나씩 가져오기
 
 `env`에서 key마다 `secretKeyRef`를 적어 가져온다. 앞의 `secloudit-pod`를 지우고 배포한다.
 
@@ -376,7 +394,7 @@ spec:
     args: ["-c", "while true; do echo $(SECLOUDIT_ENV); echo $(MOON_ENV); echo ; sleep 10; done"]
 ```
 
-#### envFrom으로 한번에 가져오기
+### secretRef로 한 번에 가져오기
 
 `envFrom`으로 Secret의 모든 key-value를 한 번에 가져온다. 여기서도 앞의 `secloudit-pod`를 지우고 배포한다.
 
@@ -398,7 +416,7 @@ spec:
     args: ["-c", "while true; do echo \"User: $(SECLOUDIT)\"; echo \"Password: $(MOON)\"; sleep 10; done"]
 ```
 
-#### ConfigMap과 Secret 함께 사용하기
+### ConfigMap과 Secret 함께 사용하기
 
 한 컨테이너에 Secret의 값과 ConfigMap의 값을 각각 환경변수로 넣을 수도 있다.
 
@@ -440,11 +458,11 @@ spec:
         args: ["-c", "while true; do echo Secret: ${SECRET_ENV}, Config: ${CONFIG_ENV}; sleep 10;done"]
 ```
 
-## 볼륨으로 마운트하기
+## 볼륨으로 마운트해 파일로 넣기
 
 직접 개발한 애플리케이션은 환경변수를 읽도록 만들면 된다. 하지만 Redis, Nginx, MySQL처럼 이미 만들어진 소프트웨어는 대부분 환경변수가 아니라 **설정 파일**을 읽는다. Secret이나 ConfigMap을 볼륨으로 마운트하면 그 내용이 컨테이너 안에 **파일**로 나타나므로, 이미지를 수정하지 않고 설정을 넣을 수 있다.
 
-앞에서 만든 `secloudit-pod`와 `secloudit-secret`을 지우고, 처음과 같은 값으로 secret을 다시 만든다. 마지막 명령 대신 앞의 Secret 절에 있는 첫 YAML을 배포해도 된다.
+앞에서 만든 `secloudit-pod`와 `secloudit-secret`을 지우고, 처음과 같은 값으로 secret을 다시 만든다. 마지막 명령 대신 Secret 만들기 절의 첫 YAML을 배포해도 된다.
 
 ```bash
 $ kubectl delete pod secloudit-pod --namespace secloudit-namespace
@@ -493,8 +511,19 @@ Secret의 key가 파일 이름, value가 파일 내용이 된다. 파일에는 b
 
 Secret이나 ConfigMap을 고치면 볼륨으로 마운트한 파일은 잠시 뒤 새 값으로 바뀐다. 환경변수로 넣은 값과 `subPath`로 마운트한 파일은 파드를 다시 만들어야 바뀐다.
 
-[Kubernetes Resource 관리 8 - NetworkPolicy, RBAC](/posts/kubernetes-8-networkpolicy-rbac/)에서 같은 이름을 다시 쓰므로, 실습이 끝나면 지운다.
+## 실습 리소스 지우기
+
+[Kubernetes Resource 관리 8 - NetworkPolicy, RBAC](/posts/kubernetes-8-networkpolicy-rbac/)에서 같은 이름을 다시 쓰므로, 만든 리소스를 모두 지운다.
 
 ```bash
 $ kubectl delete pod/secloudit-pod secret/secloudit-secret configmap/secloudit-configmap deployment/secloudit-deployment --namespace secloudit-namespace
 ```
+
+## 정리
+
+- 공개되어도 되는 설정은 ConfigMap에, 비밀번호와 토큰은 Secret에 둔다. Secret에 넣었다고 안전해지는 것은 아니므로 조회할 수 있는 사람부터 제한한다.
+- 일부 값만 쓰거나 환경변수의 이름을 바꾸려면 key를 지정해 가져오고, 저장한 key를 모두 그대로 쓰려면 한 번에 가져온다.
+- 설정 파일을 읽는 소프트웨어이거나 파드를 다시 만들지 않고 값을 바꿔야 하면 볼륨으로 마운트한다. 그 밖에는 환경변수로 충분하다.
+- 값을 고쳤는데 파드에 반영되지 않으면 환경변수나 `subPath`로 넣은 값인지 먼저 확인한다.
+
+다음 글 [Kubernetes Resource 관리 7 - Job, CronJob](/posts/kubernetes-7-job-cronjob/)에서는 한 번 실행하고 끝나는 작업과 정해진 시각마다 반복하는 작업을 실행하는 방법을 다룬다.

@@ -12,9 +12,13 @@ RAG에서 가장 먼저 구현하는 검색은 보통 Vector Search다. 질문�
 - 상위 결과가 모두 같은 내용을 반복한다.
 - 오래된 문서가 최신 문서보다 높은 순위에 올라온다.
 
-따라서 Retrieval은 Vector Search 하나만으로 완성되는 것이 아니다. 이번 글에서는 Dense Retrieval, Sparse Retrieval, Hybrid Search, MMR, Re-ranking과 Query Transformation을 비교해 본다.
+따라서 Retrieval은 Vector Search 하나만으로 완성되는 것이 아니다.
 
-## Vector Search
+[문서를 어떻게 나눌 것인가](/posts/rag-chunking/)에서는 문서를 검색하기 좋은 Chunk로 나눠 저장했다. 이 글에서는 그 Chunk를 찾는 Vector Search와 Keyword Search를 비교하고 둘을 합치는 Hybrid Search를 구성한다. 이어서 Metadata로 검색 범위를 좁히고, MMR과 Re-ranking으로 결과를 추리고, Query를 검색에 맞게 바꾸는 방법을 다룬다. 마지막 표에서는 검색이 실패한 모습에 따라 먼저 적용할 방법을 고른다.
+
+## 의미로 찾는 Vector Search
+
+### 잘 찾는 질문과 놓치는 질문
 
 Vector Search는 질문과 문서를 같은 Embedding 공간으로 변환한 뒤 의미적 유사도를 계산한다. Dense Retrieval이라고도 한다.
 
@@ -52,7 +56,7 @@ Vector Search의 장점은 표현이 다른 질문과 문서를 연결할 수 �
 
 이런 값들은 의미가 비슷한지보다 정확하게 포함되어 있는지가 중요하다.
 
-### 유사도는 확률이 아니다
+### Score를 해석하는 방법
 
 Vector Search의 Score는 문서가 정답일 확률이 아니다. 일반적으로 질문 Vector와 문서 Vector 사이의 거리를 변환한 값이므로, 같은 Score라도 Embedding Model과 데이터 분포와 거리 함수에 따라 의미가 달라진다.
 
@@ -66,7 +70,7 @@ Vector Search의 Score는 문서가 정답일 확률이 아니다. 일반적으�
 
 두 질문의 Score를 서로 비교해 “A가 B보다 0.19만큼 더 정답에 가깝다”고 해석할 수는 없다. Score는 같은 검색 조건 안에서 후보를 정렬하는 신호로 사용하고, 실제 관련성은 평가 질문과 근거 내용을 통해 확인해야 한다. 또한 질문과 문서에 서로 다른 Embedding Model을 사용하거나, 적재 당시의 모델과 검색 당시의 모델이 달라지면 같은 공간에서 비교한다는 전제가 깨진다.
 
-## Keyword Search
+## 단어로 찾는 Keyword Search
 
 Keyword Search는 질문에 포함된 단어가 문서에 어떻게 등장하는지를 기준으로 검색한다. Sparse Retrieval에 속하며, 대표적인 방식으로 BM25가 있다.
 
@@ -86,6 +90,10 @@ BM25는 단어의 등장 빈도와 문서 전체에서의 희소성과 문서 �
 그래서 오류 코드와 제품 번호와 조항 번호처럼 정확한 문자열이 중요한 검색에 강하다. 반대로 `신청`, `등록`, `접수`처럼 표현이 다른 단어를 같은 의미로 연결하지는 못한다.
 
 한국어 문서에서는 단어를 나누는 방법도 중요하다. 공백으로만 자르면 조사가 붙은 `휴가를`과 `휴가`가 서로 다른 단어가 되어 BM25가 둘을 잇지 못한다. 문서를 색인할 때와 질문을 처리할 때 모두 형태소 분석기를 써야 같은 단어로 잡힌다.
+
+## 두 검색을 합치는 Hybrid Search
+
+### 두 검색 방식 비교하기
 
 다음 질문을 생각해 보자.
 
@@ -109,7 +117,7 @@ Keyword Search
 → 정확한 단어와 숫자와 고유명사를 찾는다.
 ```
 
-## Hybrid Search
+### 두 검색을 함께 실행하기
 
 Vector Search와 Keyword Search를 함께 사용하는 방식이 Hybrid Search다.
 
@@ -150,7 +158,7 @@ Candidate
 └─ metadata
 ```
 
-### 결과를 합치는 방법
+### 순위로 결과 합치기
 
 Dense Search와 Sparse Search의 Score는 계산 방식이 다르다.
 
@@ -184,7 +192,7 @@ Score를 정규화하거나 결과의 순위를 이용해 결합하는 방법을
 
 어떤 결합 방식이 좋은지는 데이터와 질문 유형에 따라 달라진다. 정확한 코드 질문과 자연어 질문을 같은 비율로 섞어 평가해야 결합 전략의 효과를 확인할 수 있다.
 
-## Metadata Filter
+## 검색 범위를 좁히는 Metadata Filter
 
 질문과 관련된 모든 Vector를 탐색할 필요가 없는 경우 Metadata를 통해 검색 범위를 제한할 수 있다.
 
@@ -202,7 +210,7 @@ Vector Search
 
 필터를 적용하는 시점은 Vector Store마다 다르다. [pgvector](/posts/pgvector/)에서 HNSW나 IVFFlat 같은 근사 인덱스를 쓰면 인덱스를 읽은 뒤에 조건을 적용하므로, 설정에 따라 결과가 Top-K보다 적을 수 있다.
 
-## 검색 결과를 조정하기
+## 검색 결과를 추리는 후처리
 
 ### Top-K와 Similarity Threshold
 
@@ -221,7 +229,7 @@ results = [
 
 Threshold는 임베딩 모델과 데이터와 거리 함수에 따라 분포가 달라진다. 따라서 0.8이라는 값을 모든 데이터에 동일하게 적용할 수는 없다. 앞의 질문 A와 B처럼 Score와 실제 관련성을 함께 확인하면서 기준을 정해야 한다.
 
-### Recall과 Context 예산 사이의 균형
+### 후보 수와 최종 문서 수
 
 검색 단계의 Top-K와 LLM에 전달하는 최종 문서 수는 같은 값일 필요가 없다.
 
@@ -249,7 +257,7 @@ Retrieval은 후보를 넓게 확보하고, Post-Retrieval은 Context 예산 안
 → 근거성 유지
 ```
 
-### MMR
+### 비슷한 결과를 줄이는 MMR
 
 유사도만 기준으로 Top-K를 가져오면 비슷한 문서들이 결과를 독점할 수 있다.
 
@@ -277,7 +285,7 @@ MMR 점수
 
 MMR은 여러 조건을 포함한 질문이나 서로 다른 출처를 비교해야 하는 질문에서 유용할 수 있다. 하지만 정답이 하나의 문서에만 있는 질문이라면 관련성이 높은 인접 Chunk가 여러 개 선택되는 편이 더 나을 수 있다. 다양성과 관련성 사이의 균형도 질문 세트로 확인해야 한다.
 
-### Re-ranking
+### 순위를 다시 매기는 Re-ranking
 
 Vector Search의 순위가 실제 질문에 가장 유용한 순위와 항상 같은 것은 아니다. 따라서 먼저 후보를 넓게 가져온 뒤, 별도의 Re-ranker로 다시 평가할 수 있다.
 
@@ -293,9 +301,9 @@ Top 4
 LLM
 ```
 
-Vector Search는 빠르게 후보를 찾는 역할을 하고, Re-ranker는 후보 중 실제로 중요한 근거를 선별하는 역할을 담당한다. 즉 넓게 찾고 좁게 넣는 방식이다. Re-ranking은 검색 품질을 높일 수 있지만 추가 지연 시간과 비용이 발생한다. 모든 문서를 다시 평가하기보다 1차 검색에서 후보를 충분히 확보한 뒤 최종 Context에 들어갈 문서만 선별하는 방식이 일반적이다.
+Vector Search는 빠르게 후보를 찾는 역할을 하고, Re-ranker는 후보 중 실제로 중요한 근거를 선별하는 역할을 담당한다. 넓게 찾고 좁게 넣는 방식이다. Re-ranking은 검색 품질을 높일 수 있지만 추가 지연 시간과 비용이 발생한다. 모든 문서를 다시 평가하기보다 1차 검색에서 후보를 충분히 확보한 뒤 최종 Context에 들어갈 문서만 선별하는 방식이 일반적이다.
 
-### Context Compression
+### 필요한 문장만 남기는 Context Compression
 
 Context Compression을 사용하면 문서 전체가 아니라 질문과 관련된 문장만 남길 수 있다. 다만 압축 과정에서 조건과 예외가 사라질 수 있으므로, 답변 품질과 함께 평가해야 한다. 가장 관련성이 높은 문장만 남기는 압축이 항상 좋은 것은 아니다. 정책 문서에서는 짧은 결론보다 그 결론의 적용 조건과 예외가 더 중요할 수 있다.
 
@@ -319,9 +327,9 @@ Context Compression
 최종 근거
 ```
 
-## Query를 검색에 맞게 바꾸기
+## 질문을 검색에 맞게 바꾸는 Query 변환
 
-### Query Rewrite
+### 질문을 다시 쓰는 Query Rewrite
 
 사용자가 항상 검색 시스템이 이해하기 좋은 질문을 작성하는 것은 아니다.
 
@@ -354,7 +362,7 @@ Rewrite 과정에서 원래 질문에 없는 내용을 추가하면 안 된다. 
 
 Spring AI에서는 `QueryTransformer` 구성 요소로 이러한 Query 변환 과정을 Retrieval Pipeline에 넣을 수 있다. 위 예시처럼 이전 대화와 이어지는 질문을 합쳐 독립된 질문으로 만들 때는 `CompressionQueryTransformer`를, 장황하거나 모호한 질문 하나를 검색에 맞게 다듬을 때는 `RewriteQueryTransformer`를 사용한다.
 
-### Multi-Query
+### 여러 표현으로 찾는 Multi-Query
 
 하나의 질문을 여러 관점으로 표현해 검색할 수도 있다.
 
@@ -374,7 +382,7 @@ Spring AI에서는 `QueryTransformer` 구성 요소로 이러한 Query 변환 �
 
 Multi-Query는 Recall을 높일 수 있지만 검색 횟수가 늘어난다. 검색 결과가 부족한 질문에만 조건부로 적용하거나, 검색 결과를 합친 뒤 중복 제거와 Re-ranking을 함께 적용하는 것이 좋다. Spring AI에서는 `MultiQueryExpander`를 통해 이러한 구조를 조립할 수 있다.
 
-### HyDE
+### 가상의 답변으로 찾는 HyDE
 
 HyDE는 사용자 질문을 바로 검색하지 않고, LLM에게 가상의 답변을 먼저 만들게 한 뒤 그 답변으로 검색한다.
 
@@ -400,7 +408,7 @@ Vector Search
 
 사용자의 구어체 질문보다 LLM이 생성한 가상의 답변이 문서 표현과 더 가까울 수 있다. HyDE의 가상 답변은 최종 답으로 사용되지 않는다. 검색을 위한 중간 표현으로만 사용된다.
 
-### Query Decomposition
+### 질문을 나누는 Query Decomposition
 
 질문이 복잡하다면 하위 질문으로 나누는 Query Decomposition을 사용할 수도 있다.
 
@@ -443,3 +451,12 @@ Vector Search
 표의 순서는 실행 순서가 아니다. 문서 단계의 기법은 질문이 들어온 뒤가 아니라 문서를 색인할 때 적용하며 [문서를 어떻게 나눌 것인가](/posts/rag-chunking/)에서 다뤘다. 실행 흐름은 [Self-RAG, Corrective RAG, Agentic RAG](/posts/self-corrective-agentic-rag/)에서 다룬다.
 
 이것은 모든 시스템에 그대로 적용하는 규칙이 아니다. 질문의 형태와 문서의 특성과 평가 결과에 따라 필요한 전략을 선택해야 한다. 단순한 질문은 한 번의 Vector Search로 처리할 수 있고, 기능을 많이 추가한다고 검색 품질이 자동으로 좋아지는 것도 아니다.
+
+## 정리
+
+- 찾는 Chunk가 후보에 들어왔는지부터 본다. 후보에 없으면 검색 방식이나 Query를 바꾸고, 후보에는 있지만 최종 Context에서 빠졌으면 Re-ranking과 최종 문서 수를 조정한다.
+- 제품 코드나 조항 번호로 묻는 사용자가 많으면 Hybrid Search부터 적용한다. 질문이 대부분 자연어 문장이면 Vector Search로 시작하고 놓친 질문을 모은다.
+- Query 변환과 Re-ranking은 요청마다 모델 호출을 늘린다. 모든 질문에 넣기 전에 실패한 질문에서 효과가 있는지 확인한다.
+- 권한을 거르는 Metadata Filter는 검색 품질을 비교해 고르는 기능이 아니다. 어떤 전략을 쓰더라도 처음부터 넣는다.
+
+다음 글 [검색된 문서가 있어도 답변이 틀리는 이유](/posts/rag-grounded-generation/)에서는 찾은 Chunk를 답변의 근거로 연결하는 방법을 다룬다.

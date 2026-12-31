@@ -2,10 +2,10 @@
 title: "Kubernetes 기반 Container Platform 구성 이해하기"
 date: 2026-08-23T13:23:50.125+09:00
 series: cloud-native
-description: "K-PaaS Container Platform의 배포 방식과 이를 이루는 Software를 역할별로 나눠 정리한다."
+description: "Kubernetes만으로 채워지지 않는 기능을 K-PaaS Container Platform의 전체 구성과 배포 방식, 역할별 Software로 나눠 정리한다."
 ---
 
-[Container Orchestration과 Kubernetes 이해하기](/posts/kubernetes-basics/)에서는 Kubernetes가 여러 Container 기반 Workload를 Cluster 단위에서 어떻게 관리하는지 살펴봤다. 실제 운영 환경에서는 Kubernetes 외에도 여러 기능이 필요하다.
+Kubernetes Cluster를 만들었다고 바로 서비스를 운영할 수 있는 것은 아니다. 실제 운영 환경에서는 Kubernetes 외에도 다음과 같은 기능이 필요하다.
 
 - Container Image 저장
 - Kubernetes Cluster 설치
@@ -15,11 +15,11 @@ description: "K-PaaS Container Platform의 배포 방식과 이를 이루는 Sof
 - Secret과 사용자 인증 관리
 - Application 배포 자동화
 
-이 글에서는 이런 기능을 모은 **Container Platform의 구성**을 실습에서 사용할 **K-PaaS Container Platform** 중심으로 다룬다.
+[Container Orchestration과 Kubernetes 이해하기](/posts/kubernetes-basics/)에서는 Kubernetes가 여러 Container 기반 Workload를 Cluster 단위에서 어떻게 관리하는지 다뤘다. 이 글에서는 이런 기능을 모은 **Container Platform의 구성**을 실습에서 사용할 **K-PaaS Container Platform** 중심으로 다룬다. 전체 구성을 여섯 층으로 나눠 보고, 층마다 어떤 Software가 어떤 일을 맡는지 설명한다.
 
-## Container Platform
+## Container Platform의 역할
 
-### 정의
+### Container Platform의 정의
 
 **Container Platform**은 Kubernetes와 같은 Container Orchestrator를 중심으로 Container Runtime, Network, Storage, Registry, Security, Deployment 등의 기술을 결합하여 **Container 기반 Application을 개발·배포·운영할 수 있도록 구성한 통합 환경**이다.
 
@@ -46,6 +46,8 @@ Container Runtime은 Container 자체를 실행하고, Kubernetes는 **많은 Co
 
 ## K-PaaS Container Platform
 
+### K-PaaS의 목적과 구성
+
 Container Platform은 목적과 운영 환경에 따라 다양한 구성으로 만들어질 수 있다. 이 시리즈에서는 그중 **K-PaaS Container Platform**을 이용하여 실제 Container Platform 환경을 구성하고 사용한다.
 
 **K-PaaS(Korean PaaS)** 는 Cloud Infrastructure 위에서 Software나 Service를 개발하고 실행하고 운영하고 관리하는 기반 Software 환경이다. Cloud Native Application을 위한 Platform Service의 주요 기능을 담고 있고, 여러 상용 PaaS 사이의 호환성을 보장하기 위해 공통된 기능을 Open Source로 개발해 공개한다.
@@ -56,21 +58,19 @@ K-PaaS Container Platform 역시 Kubernetes를 중심으로 여러 Open Source S
 
 ![Storage Class인 NFS와 Ceph를 쓰는 Kubernetes Cluster 위에 Portal, Pipeline, Source Control, Harbor, KeyCloak, Kubeflow, Vault가 배포된 구성](./images/container-platform-architecture-1.svg)
 
-## K-PaaS Container Platform 배포 방식
-
 K-PaaS Container Platform에서는 환경에 따라 여러 형태로 Platform을 배포할 수 있다.
 
 ### 단독형 배포
 
-![Kubernetes를 배포해 만든 Kubernetes Cluster의 정보로 컨테이너 플랫폼 패키지를 그 Cluster에 배포하는 단독형 배포 구조](./images/container-platform-architecture-2.svg)
-
 하나의 독립적인 Kubernetes Cluster를 구성하여 Container Platform을 단독으로 운영하는 방식이다. 일반적인 Cloud나 Data Center 환경에 적용한다.
+
+![Kubernetes를 배포해 만든 Kubernetes Cluster의 정보로 컨테이너 플랫폼 패키지를 그 Cluster에 배포하는 단독형 배포 구조](./images/container-platform-architecture-2.svg)
 
 ### Edge 배포
 
-![Kubernetes를 배포한 Cluster에 KubeEdge의 CloudCore와 EdgeCore를 배포하고, 그 Cluster 정보로 컨테이너 플랫폼 패키지를 배포하는 Edge 배포 구조](./images/container-platform-architecture-3.svg)
-
 KubeEdge는 Cloud 쪽의 CloudCore와 Edge 쪽의 EdgeCore로 나뉜다. Cloud에 만든 Kubernetes Cluster에 Edge Node를 연결하는 구조다.
+
+![Kubernetes를 배포한 Cluster에 KubeEdge의 CloudCore와 EdgeCore를 배포하고, 그 Cluster 정보로 컨테이너 플랫폼 패키지를 배포하는 Edge 배포 구조](./images/container-platform-architecture-3.svg)
 
 중앙 Cloud와 떨어진 현장 가까이에서 Application을 실행하고 Data를 처리하므로, Network 지연을 줄여야 하는 환경에 활용한다.
 
@@ -87,7 +87,15 @@ Edge Node (EdgeCore)
 Application
 ```
 
-## Container Platform 주요 Software
+## Container Platform의 전체 구성
+
+### 층별 구성
+
+K-PaaS Container Platform을 이루는 Software를 맡는 일에 따라 여섯 층으로 나누면 다음과 같다.
+
+![Container Platform을 인프라, 클러스터와 런타임, 네트워크와 트래픽, 스토리지, 애플리케이션과 배포, 플랫폼 서비스 여섯 층으로 나누고 층마다 쓰는 도구를 적은 구조](./images/container-platform-architecture-8.svg)
+
+### 주요 Software와 라이선스
 
 K-PaaS Container Platform에는 다양한 Open Source Software가 사용된다.
 
@@ -115,7 +123,7 @@ K-PaaS Container Platform에는 다양한 Open Source Software가 사용된다.
 * NFS는 Protocol 이름이고, 표의 라이선스는 Kubernetes에 NFS를 연결하는 `nfs-subdir-external-provisioner`의 것이다.
 * Rook Ceph의 Apache License 2.0은 Rook의 라이선스이고, Ceph 자체는 LGPL 2.1 또는 3.0을 따른다.
 
-## Infrastructure / Provisioning
+## Cluster를 만들고 실행하는 Software
 
 Container Platform을 만들기 위해서는 먼저 Kubernetes가 올라갈 Infrastructure가 필요하다. Container Platform도 Compute, Network, Storage라는 IaaS Resource 위에 구축된다.
 
@@ -143,8 +151,6 @@ Kubespray
 → 그 Infrastructure 위에
   Kubernetes Cluster 구성
 ```
-
-## Cluster / Container Runtime
 
 Infrastructure와 Cluster가 준비되었다면 실제 Workload를 관리하고 Container를 실행해야 한다.
 
@@ -181,7 +187,7 @@ OCI Runtime (runc, crun)
 Container
 ```
 
-## Network / Traffic
+## Traffic을 전달하는 Software
 
 Container Platform에서는 여러 Pod와 Service가 서로 통신해야 하며 외부 Traffic도 Cluster 내부로 전달해야 한다.
 
@@ -251,7 +257,29 @@ Application이 MSA 구조로 커지면 Service 사이의 통신 자체를 관리
 
 플랫폼에 독립적으로 설계되어 Cloud와 On-Premise 환경에서 모두 쓸 수 있다. Control Plane은 Kubernetes에서 실행되고, 다른 Cluster나 VM까지 Mesh에 넣을 수 있다.
 
-## Application / Deployment
+## Data를 저장하는 Software
+
+Pod는 언제든지 재생성될 수 있기 때문에 Application과 Data의 생명주기를 분리할 Storage가 필요하다.
+
+K-PaaS Container Platform에서는 이를 위한 다양한 Storage Solution을 사용할 수 있다.
+
+### NFS
+
+> Network를 통해 여러 Host가 File을 공유할 수 있도록 하는 Network File System
+
+Kubernetes는 Container의 File 손실을 막고 Container끼리 File을 공유하기 위해 Volume이라는 추상화를 사용하고, 여러 종류의 Network Volume을 Pod에 Mount할 수 있다. NFS도 그중 하나로, 여러 Node의 Pod가 공통 Storage에 접근할 수 있다.
+
+![Node 안 여러 Pod의 Container Volume이 네트워크로 NFS Server의 /dev/sdb를 함께 쓰는 구조](./images/container-platform-architecture-4.svg)
+
+NFS(Network File System)는 1984년 Sun Microsystems가 개발한 분산 File System이다. 대부분의 운영체제에서 쓸 수 있고, 여러 Client가 동시에 Mount할 수 있다. 여러 Storage를 Clustering하는 솔루션보다 안정성은 떨어질 수 있지만, Server 하나로 간편하게 구성하고 Local Storage처럼 사용할 수 있다.
+
+### Rook / Ceph
+
+> Kubernetes 환경에서 분산 Storage를 구성하기 위한 Rook과 Ceph
+
+Ceph는 대규모 Production Cluster에 배포되는 분산 Storage로, 확장성이 높고 Block, File, Object Storage를 지원한다. Rook은 Cloud 환경에 맞춰 Ceph를 관리하는 Open Source 도구다. Kubernetes에서 동작하는 Operator로서 Ceph의 배포, 구성, Provisioning, 확장, Upgrade, Monitoring을 자동화해 스스로 관리하고 확장하고 복구하는 Storage Service를 만든다. CNCF Graduated 프로젝트다.
+
+## Application을 배포하는 Software
 
 Container Platform에서는 Application을 반복적으로 빌드하고 배포하기 위한 도구도 필요하다.
 
@@ -305,29 +333,7 @@ Registry
 Kubernetes
 ```
 
-## Storage
-
-Pod는 언제든지 재생성될 수 있기 때문에 Application과 Data의 생명주기를 분리할 Storage가 필요하다.
-
-K-PaaS Container Platform에서는 이를 위한 다양한 Storage Solution을 사용할 수 있다.
-
-### NFS
-
-> Network를 통해 여러 Host가 File을 공유할 수 있도록 하는 Network File System
-
-Kubernetes는 Container의 File 손실을 막고 Container끼리 File을 공유하기 위해 Volume이라는 추상화를 사용하고, 여러 종류의 Network Volume을 Pod에 Mount할 수 있다. NFS도 그중 하나로, 여러 Node의 Pod가 공통 Storage에 접근할 수 있다.
-
-![Node 안 여러 Pod의 Container Volume이 네트워크로 NFS Server의 /dev/sdb를 함께 쓰는 구조](./images/container-platform-architecture-4.svg)
-
-NFS(Network File System)는 1984년 Sun Microsystems가 개발한 분산 File System이다. 대부분의 운영체제에서 쓸 수 있고, 여러 Client가 동시에 Mount할 수 있다. 여러 Storage를 Clustering하는 솔루션보다 안정성은 떨어질 수 있지만, Server 하나로 간편하게 구성하고 Local Storage처럼 사용할 수 있다.
-
-### Rook / Ceph
-
-> Kubernetes 환경에서 분산 Storage를 구성하기 위한 Rook과 Ceph
-
-Ceph는 대규모 Production Cluster에 배포되는 분산 Storage로, 확장성이 높고 Block, File, Object Storage를 지원한다. Rook은 Cloud 환경에 맞춰 Ceph를 관리하는 Open Source 도구다. Kubernetes에서 동작하는 Operator로서 Ceph의 배포, 구성, Provisioning, 확장, Upgrade, Monitoring을 자동화해 스스로 관리하고 확장하고 복구하는 Storage Service를 만든다. CNCF Graduated 프로젝트다.
-
-## Platform 운영 Software
+## Platform을 운영하는 Software
 
 Kubernetes Cluster가 동작하더라도 Platform 운영을 위해서는 Image 저장, Secret 관리, 사용자 인증 등의 기능이 추가로 필요하다.
 
@@ -387,10 +393,19 @@ MySQL에서 갈라져 나온 Database다. MySQL의 Data File과 Table 정의 Fil
 
 MySQL처럼 Table마다 다른 Storage Engine을 고를 수 있고, `SEQUENCE` Storage Engine처럼 MySQL에 없는 것도 있다. K-PaaS Container Platform에서는 Portal 등 Platform 구성 요소가 필요한 관계형 Data를 저장하기 위한 Database로 사용된다.
 
-## Container Platform 전체 구성
+## 정리
 
-앞의 Software를 층별로 나누면 다음과 같다.
+여섯 층을 처음부터 모두 갖출 필요는 없다. Cluster를 먼저 만들고, 지금 비어 있는 기능부터 더한다.
 
-![Container Platform을 인프라, 클러스터와 런타임, 네트워크와 트래픽, 스토리지, 애플리케이션과 배포, 플랫폼 서비스 여섯 층으로 나누고 층마다 쓰는 도구를 적은 구조](./images/container-platform-architecture-8.svg)
+| 상황 | 고를 것 |
+| --- | --- |
+| Cloud가 아닌 곳에서 `LoadBalancer` Service를 써야 한다 | MetalLB |
+| HTTP 요청을 Host와 Path에 따라 나눠야 한다 | Ingress Controller |
+| Service 사이의 통신과 암호화까지 관리해야 한다 | Istio |
+| 여러 Pod가 File을 함께 쓰고, 간편한 구성이 우선이다 | NFS |
+| Storage도 스스로 확장하고 복구해야 한다 | Rook Ceph |
+| 외부 Registry에 접근할 수 없다 | Harbor |
 
-이 구성을 NHN Cloud에 직접 설치하는 과정은 [IaaS 환경 구성과 Kubernetes Cluster 설치](/posts/iaas-kubernetes-install/)에서 다룬다.
+같은 일을 하는 Software가 여럿이면 라이선스와 유지보수 기간부터 확인한다. `ingress-nginx`는 유지보수가 끝났으므로 새로 구성한다면 다른 Ingress Controller도 함께 검토한다.
+
+다음 글 [IaaS 환경 구성과 Kubernetes Cluster 설치](/posts/iaas-kubernetes-install/)에서는 NHN Cloud에 인스턴스를 만들고, 이 구성의 바탕이 되는 Kubernetes Cluster를 직접 설치한다.

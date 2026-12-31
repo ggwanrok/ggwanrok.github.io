@@ -5,7 +5,9 @@ series: eks
 description: "공유 EKS 클러스터에서 네임스페이스 권한을 확인해 배포와 모니터링 방법을 정하고, 배포 전에 쿼터, Secret, ServiceAccount를 준비하는 과정."
 ---
 
-여러 팀이 함께 쓰는 EKS 클러스터에서 네임스페이스 하나를 받아 서비스를 배포했다. 네임스페이스 권한으로는 클러스터 전체에 설치하는 도구를 추가할 수 없으므로, 할 수 있는 작업을 먼저 확인하고 그 안에서 배포와 모니터링 방법을 정해야 한다. 이 글에서는 권한에 맞춰 구성을 정하고 쿼터와 Secret, ServiceAccount를 준비한다. 매니페스트는 [Kustomize로 배포 구성하기](/posts/eks-2-kustomize/)에서 작성한다. 이 서비스의 실시간 알림을 구현한 과정은 [SSE로 작업 완료 알림 보내기](/posts/realtime-1-sse/)부터 다룬다.
+여러 팀이 함께 쓰는 EKS 클러스터에서 네임스페이스 하나를 받아 서비스를 배포했다. 클러스터 전체를 관리할 수 있을 때와 달리, 네임스페이스 권한으로는 클러스터에 설치하는 도구를 추가할 수 없고 쓸 수 있는 자원의 양도 정해져 있다. 많이 쓰는 구성을 그대로 따라 하면 설치 단계에서 막힌다.
+
+이 글에서는 할 수 있는 작업을 먼저 확인해 배포와 모니터링 방법을 정하고, 서비스를 띄우기 전에 필요한 쿼터와 Secret, S3 접근 권한을 준비한다. 이 서비스의 실시간 알림을 구현한 과정은 [SSE로 작업 완료 알림 보내기](/posts/realtime-1-sse/)부터 다룬다.
 
 ## 전체 구조
 
@@ -23,7 +25,7 @@ description: "공유 EKS 클러스터에서 네임스페이스 권한을 확인�
 
 외부 요청은 Ingress를 거쳐 `frontend`와 `backend`로만 들어온다. `ai-agent`와 `cv`는 `backend`가 클러스터 안에서 Service 이름으로 호출한다. 데이터베이스와 파일은 클러스터 밖의 RDS와 S3에 두고, RDS는 `ai-agent`도 함께 사용한다.
 
-## 네임스페이스에서 할 수 있는 작업
+## 할 수 있는 작업 확인하기
 
 ### 플랫폼과 팀의 역할
 
@@ -166,6 +168,8 @@ $ kubectl describe secret backend-secrets
 
 ## S3 접근 권한 연결하기
 
+### ServiceAccount에 IAM Role 연결
+
 `backend`는 업로드한 파일을 S3에 저장한다. AWS Access Key를 만들어 Secret에 넣을 수도 있지만, 이 키는 폐기할 때까지 계속 쓸 수 있어 유출되면 위험하다. EKS에서는 [IRSA(IAM Roles for Service Accounts)](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html)로 키 없이 접근할 수 있다.
 
 ```text
@@ -205,3 +209,14 @@ Deployment에서는 `serviceAccountName`에 이 이름만 적으면 된다. AWS 
 presigned URL의 유효 시간은 서명에 사용한 자격 증명보다 길 수 없다. IRSA로 받는 자격 증명은 임시로 발급되므로 URL의 유효 시간을 길게 적어도 자격 증명이 만료되면 함께 만료된다.
 
 URL을 아는 사람은 로그인하지 않아도 파일을 받을 수 있으므로 로그에 남지 않게 한다. HTTP 클라이언트인 `httpx`는 요청한 주소 전체를 INFO 로그로 남기므로, `ai-agent`와 `cv`에서는 `httpx`의 로그를 WARNING부터 남기도록 설정했다.
+
+## 정리
+
+공유 클러스터에서는 매니페스트를 쓰기 전에 다음을 정해 두면 배포 도중에 구성을 바꾸지 않아도 된다.
+
+- CRD와 Role을 만들 수 있는지부터 본다. 결과에 따라 배포와 모니터링에 쓸 도구가 달라진다.
+- 쿼터는 합계만 보지 않고, 앞으로 띄울 서비스의 requests와 limits까지 더해 본다.
+- 접속 정보를 새로 만들기 전에 플랫폼이 넣어 둔 것을 찾고, 직접 만든 값은 Git 밖에 둔다.
+- AWS 권한은 원본을 써야 하는 서비스에만 연결하고, 읽기만 하는 서비스에는 파일 하나짜리 주소를 준다.
+
+다음 글 [Kustomize로 배포 구성하기](/posts/eks-2-kustomize/)에서는 이 네임스페이스에 적용할 매니페스트를 작성한다.

@@ -2,12 +2,16 @@
 title: "실행계획의 스캔과 조인 노드"
 date: 2026-07-31T00:18:46.491+09:00
 series: database
-description: "Sequential Scan, Index Scan, Bitmap Scan과 Nested Loop, Hash Join, Merge Join이 동작하는 방식과 유리한 상황."
+description: "Sequential Scan, Index Scan, Bitmap Scan과 Nested Loop, Hash Join, Merge Join이 동작하는 방식, 유리한 상황, 노드마다 확인할 값."
 ---
 
-이 글에서는 PostgreSQL 실행계획에 나오는 스캔 노드와 조인 노드가 어떻게 동작하고, 언제 유리하며, 무엇을 확인해야 하는지 다룬다. cost, rows, loops, Buffers를 읽는 방법은 [EXPLAIN 읽는 법](/posts/postgresql-query-plan/)에 있다.
+인덱스가 있는 테이블인데 실행계획에 `Seq Scan`이 나오거나, 비슷한 조인 쿼리인데 어떤 때는 Nested Loop가, 어떤 때는 Hash Join이 나오기도 한다. 노드 이름만 보면 잘못된 계획처럼 보이지만, 행 수와 데이터가 놓인 모양에 따라 그 선택이 가장 빠를 수 있다.
 
-## Sequential Scan
+[EXPLAIN 읽는 법](/posts/postgresql-query-plan/)에서는 cost, rows, loops, Buffers를 읽었다. 이 글에서는 그 값이 붙는 노드 가운데 테이블을 읽는 스캔 노드를 먼저 다루고, 읽은 행을 연결하는 조인 노드를 이어서 다룬다. 노드마다 어떻게 동작하고 언제 유리한지 알면, 계획에 나온 노드가 적절한지 판단할 수 있다.
+
+## 테이블을 직접 읽는 스캔
+
+### Sequential Scan
 
 Sequential Scan은 테이블의 페이지를 처음부터 끝까지 순차적으로 읽는다. 실행계획에는 `Seq Scan on employees`로 나타나고, 조건이 있으면 다음과 같이 표시된다.
 
@@ -16,7 +20,7 @@ Seq Scan on employees
   Filter: (salary >= 5000)
 ```
 
-### 적합한 경우
+다음과 같은 경우에 적합하다.
 
 - 테이블이 작음
 - 조회 대상이 전체에서 차지하는 비율이 큼
@@ -37,6 +41,8 @@ Seq Scan on employees
 
 ### Filter와 Rows Removed by Filter
 
+조건으로 제거한 행 수는 `Rows Removed by Filter`에 나온다.
+
 ```text
 Seq Scan on employees
   Filter: (salary >= 5000)
@@ -53,11 +59,9 @@ Seq Scan on employees
 
 `Rows Removed by Filter`가 많다고 무조건 인덱스가 필요한 것은 아니다. 전체 1억 건 중 9천만 건을 제거하고 1천만 건을 반환한다면 여전히 Sequential Scan이 합리적일 수 있다.
 
-## Parallel Sequential Scan과 Gather
+### Parallel Sequential Scan과 Gather
 
 대용량 테이블은 여러 Worker가 나누어 읽을 수 있다. 각 Worker가 만든 결과는 `Gather` 또는 `Gather Merge`가 수집한다.
-
-### Gather
 
 ```text
 Gather
@@ -74,7 +78,7 @@ Leader와 Worker가 테이블 블록을 나누어 읽음
 → Gather가 결과를 모음
 ```
 
-### Gather Merge
+`Gather Merge`는 각 Worker의 정렬된 결과를 전체 정렬 순서를 유지하면서 병합한다. `ORDER BY` 결과를 병렬로 처리할 때 나타날 수 있다.
 
 ```text
 Gather Merge
@@ -83,9 +87,7 @@ Gather Merge
        → Parallel Seq Scan
 ```
 
-각 Worker의 정렬된 결과를 전체 정렬 순서를 유지하면서 병합한다. `ORDER BY` 결과를 병렬로 처리할 때 나타날 수 있다.
-
-### 병렬 처리에서 확인할 항목
+병렬 처리에서는 다음 항목을 확인한다.
 
 - Workers Planned
 - Workers Launched
@@ -95,7 +97,19 @@ Gather Merge
 
 병렬 처리는 항상 빠른 것은 아니다. 테이블이 작거나 결과가 매우 적을 때, 병렬 프로세스를 시작하거나 Leader가 결과를 모으는 비용이 클 때는 단일 프로세스가 더 효율적일 수 있다.
 
-## Index Scan
+### TID Scan
+
+TID Scan은 행의 물리적 위치를 직접 지정했을 때 사용할 수 있는 특수한 스캔이고, 실행계획에는 `Tid Scan on employees`로 나타난다. `ctid`는 행이 갱신되거나 테이블이 재작성되면 변경될 수 있으므로 영구적인 식별자로 사용하면 안 되고, 일반적인 업무 SQL에서 자주 사용할 방식도 아니다.
+
+```sql
+SELECT *
+FROM employees
+WHERE ctid = '(10,3)';
+```
+
+## 인덱스를 사용하는 스캔
+
+### Index Scan
 
 Index Scan은 인덱스에서 조건에 맞는 행의 위치를 찾고 해당 Heap 페이지로 이동한다.
 
@@ -114,11 +128,21 @@ Index Scan using idx_employees_department
 → 행 반환
 ```
 
-### Index Cond
+조회 행이 많고 데이터가 여러 Heap 페이지에 흩어져 있다면 무작위 페이지 접근이 증가한다.
+
+```text
+인덱스에서 TID 확인
+→ Heap Page 10
+→ Heap Page 915
+→ Heap Page 42
+→ Heap Page 700
+```
+
+이 경우 Sequential Scan이나 Bitmap Scan이 더 효율적일 수 있다.
+
+### Index Cond와 Filter
 
 `Index Cond: (department_id = 10)`은 인덱스 안에서 검사하는 조건이다. 이처럼 인덱스의 첫 컬럼에 걸린 조건은 인덱스를 읽는 범위를 좁힌다. 복합 인덱스에서 앞쪽 컬럼에 동등 조건이 없으면, 뒤쪽 컬럼의 조건은 `Index Cond`에 나오더라도 테이블 접근만 줄이고 인덱스를 읽는 범위는 줄이지 못할 수 있다. 실제로 읽은 페이지 수는 `Buffers`로 확인한다.
-
-### Filter
 
 `Filter: (salary >= 5000)`은 인덱스에서 후보 행을 찾고 Heap 행을 읽은 뒤 적용한 조건이다. 두 조건이 함께 나오면 다음처럼 처리된다.
 
@@ -135,21 +159,7 @@ department_id = 10인 인덱스 범위 탐색
 
 `Filter`에서 많은 행이 제거된다면 복합 인덱스나 부분 인덱스, SQL 조건 재구성을 검토할 수 있다. 다만 Filter가 존재한다고 무조건 문제가 있는 것은 아니다.
 
-### 비효율적일 수 있는 경우
-
-조회 행이 많고 데이터가 여러 Heap 페이지에 흩어져 있다면 무작위 페이지 접근이 증가한다.
-
-```text
-인덱스에서 TID 확인
-→ Heap Page 10
-→ Heap Page 915
-→ Heap Page 42
-→ Heap Page 700
-```
-
-이 경우 Sequential Scan이나 Bitmap Scan이 더 효율적일 수 있다.
-
-## Index Only Scan
+### Index Only Scan
 
 Index Only Scan은 필요한 컬럼을 인덱스에서 모두 얻을 수 있을 때 사용될 수 있다.
 
@@ -164,7 +174,7 @@ Index Only Scan using idx_employees_department_cover
 - 결과 반환에 필요한 컬럼도 인덱스에 있음
 - 인덱스 접근 방식이 Index Only Scan을 지원함
 
-### MVCC 가시성 확인과 Heap Fetches
+### Heap Fetches와 Visibility Map
 
 PostgreSQL에서는 인덱스 엔트리만 보고 행의 가시성을 항상 판단할 수 있는 것은 아니다. 따라서 Heap 페이지가 Visibility Map에서 `all-visible`로 표시되어 있지 않으면 Heap을 확인해야 한다.
 
@@ -175,7 +185,7 @@ Index Only Scan
 
 `Heap Fetches`가 많다면 실행계획 이름은 Index Only Scan이지만 실제 Heap 접근이 많이 발생한 것이다. 이상적인 형태는 `Heap Fetches: 0`이다. VACUUM이 적절히 수행되어 Visibility Map이 관리되면 Heap Fetches를 줄일 수 있다.
 
-## Bitmap Index Scan과 Bitmap Heap Scan
+### Bitmap Index Scan과 Bitmap Heap Scan
 
 Bitmap Scan은 조회 결과가 적지도 많지도 않은 중간 영역에서 유리할 수 있다.
 
@@ -235,19 +245,9 @@ Rows Removed by Index Recheck: 1000
 
 `work_mem`이 너무 작거나 후보 행이 지나치게 많을 때 Lossy Bitmap이 증가할 수 있다.
 
-## TID Scan
+## 조인 종류와 조인 알고리즘
 
-TID Scan은 행의 물리적 위치를 직접 지정했을 때 사용할 수 있는 특수한 스캔이고, 실행계획에는 `Tid Scan on employees`로 나타난다. `ctid`는 행이 갱신되거나 테이블이 재작성되면 변경될 수 있으므로 영구적인 식별자로 사용하면 안 되고, 일반적인 업무 SQL에서 자주 사용할 방식도 아니다.
-
-```sql
-SELECT *
-FROM employees
-WHERE ctid = '(10,3)';
-```
-
-## 조인의 종류와 알고리즘
-
-조인에는 서로 다른 두 분류가 있다.
+스캔으로 읽은 행은 조인 노드에서 연결된다. 조인에는 서로 다른 두 분류가 있다.
 
 | 분류 | 정하는 것 | 해당하는 것 |
 | --- | --- | --- |
@@ -293,7 +293,7 @@ Nested Loop
        Index Cond: (department_id = d.department_id)
 ```
 
-### 적합한 상황
+### Nested Loop Join이 적합한 상황
 
 - 외부 결과 행 수가 적음
 - 내부 테이블의 조인 컬럼에 적절한 인덱스가 있음
@@ -307,9 +307,9 @@ CREATE INDEX idx_employees_department_id
 ON employees(department_id);
 ```
 
-부서 한 행을 읽을 때마다 전체 직원 테이블을 처음부터 찾는 것이 아니라 인덱스를 이용해 해당 부서의 직원만 찾을 수 있다. 이를 Index Nested Loop Join이라고 볼 수 있다.
+부서 한 행을 읽을 때마다 전체 직원 테이블을 처음부터 찾는 것이 아니라 인덱스를 이용해 해당 부서의 직원만 찾을 수 있다. 이를 Index Nested Loop Join이라고 한다.
 
-### 위험 신호
+### 반복 횟수가 커지는 경우
 
 외부 테이블의 행이 많고 내부 테이블에서 인덱스를 사용할 수 없다면 반복적인 탐색 비용이 커진다. 최악의 경우 다음처럼 매우 많은 비교가 발생할 수 있다.
 
@@ -332,7 +332,7 @@ Index Scan
 
 한 번의 인덱스 탐색은 빠르더라도 50만 번 수행하면 전체 비용이 커진다.
 
-### Materialize
+### Materialize와 Memoize
 
 내부 결과가 반복적으로 필요하지만 매번 다시 계산할 필요가 없다면 `Materialize`가 나타날 수 있다. 자식 노드의 결과를 임시로 저장해 이후 반복에서 다시 사용한다.
 
@@ -344,8 +344,6 @@ Nested Loop
 ```
 
 Nested Loop의 내부 결과를 반복 사용할 때 외에도, 자식 계획을 매번 다시 실행하는 것보다 저장이 저렴하거나 재스캔 가능한 결과가 필요할 때 나타날 수 있다. 결과가 메모리를 초과하면 임시 파일을 사용할 수 있다. Materialize가 있다고 무조건 나쁜 것은 아니다. 반복 계산을 줄여 전체 성능을 높일 수 있다.
-
-### Memoize
 
 같은 파라미터를 이용한 내부 조회가 반복되는 경우 `Memoize`가 사용될 수 있다.
 
@@ -397,7 +395,7 @@ employees.department_id = 20
 → Marketing과 결합
 ```
 
-### 적합한 상황
+### Hash Join이 적합한 상황
 
 - 동등 조인
 - 대량 데이터 조인
@@ -419,6 +417,8 @@ ON e.salary > g.minimum_salary
 
 ### Buckets, Batches, Memory Usage
 
+`Hash` 노드에는 Hash Table의 크기와 사용한 메모리가 나온다.
+
 ```text
 Hash
   Buckets: 65536  Batches: 1  Memory Usage: 2048kB
@@ -426,7 +426,7 @@ Hash
 
 `Batches: 1`이면 Hash Table이 한 번에 메모리에서 처리되었다는 의미다. 메모리가 부족하면 `Batches: 8`처럼 여러 Batch로 나뉠 수 있다. 이 경우 임시 디스크 I/O가 발생하고 성능이 크게 저하될 수 있다.
 
-### Startup Cost
+### Hash Table을 만드는 비용
 
 Hash Join은 Probe 입력을 처리하기 전에 Build 입력으로 Hash Table을 만들어야 한다.
 
@@ -488,7 +488,7 @@ Merge Join
 
 이미 지나간 값을 다시 처음부터 검색할 필요가 없다.
 
-### 적합한 상황
+### Merge Join이 적합한 상황
 
 - 조인 조건이 동등 비교(=)
 - 양쪽 입력이 이미 조인 키 순서로 정렬됨
@@ -522,6 +522,8 @@ Merge 수행
 
 ## 조인 알고리즘 비교
 
+세 알고리즘은 유리한 상황과 비용이 드는 곳이 서로 다르다.
+
 | 구분 | Nested Loop Join | Hash Join | Merge Join |
 | --- | --- | --- | --- |
 | 기본 원리 | 행마다 상대 테이블 탐색 | 해시 테이블 생성 후 탐색 | 양쪽을 정렬한 뒤 병합 |
@@ -551,7 +553,11 @@ JOIN departments d
 - 컬럼 값의 분포
 - DBMS가 보유한 통계 정보
 
-## Join Filter와 Rows Removed by Join Filter
+## Join Filter와 Semi Join, Anti Join
+
+조인 노드에는 추가로 적용한 조건이 붙기도 하고, 짝이 있는지만 확인하는 조인이 나타나기도 한다.
+
+### Join Filter
 
 조인 노드에 다음과 같은 줄이 함께 나타날 수 있다.
 
@@ -577,7 +583,7 @@ Hash Cond로 후보 결합
 - 조건을 더 이른 단계에 적용할 수 있는가?
 - 잘못된 조인으로 중간 결과가 폭증하는가?
 
-## Semi Join
+### Semi Join
 
 Semi Join은 왼쪽 행에 대해 오른쪽에 일치하는 행이 존재하는지만 확인한다. 대표적인 SQL은 `EXISTS`다.
 
@@ -599,7 +605,7 @@ WHERE EXISTS (
 → 추가 오른쪽 행 탐색 불필요
 ```
 
-## Anti Join
+### Anti Join
 
 Anti Join은 왼쪽 행에 대해 오른쪽에 일치하는 행이 없는 경우만 반환한다. 대표적인 SQL은 `NOT EXISTS`다.
 
@@ -626,3 +632,19 @@ WHERE t.employee_id IS NULL;
 ```
 
 안티 조인을 표현하려는 경우 `NOT IN`보다 `NOT EXISTS`가 의미적으로 더 안전하고 명확하다. `NOT IN`은 서브쿼리 결과에 NULL이 있으면 한 행도 반환하지 않기 때문이다. 자세한 이유는 [SQL 실전 코드](/posts/sql-practice/)의 "NOT IN과 NULL 주의점"에 있다.
+
+## 정리
+
+노드마다 먼저 볼 값과 그 값이 클 때 검토할 것이 다르다.
+
+| 노드 | 먼저 볼 값 | 값이 클 때 검토할 것 |
+| --- | --- | --- |
+| Seq Scan | `Rows Removed by Filter` | 남은 행의 비율이 작으면 인덱스 |
+| Index Scan | `Filter`로 제거한 행 | 복합 인덱스나 부분 인덱스 |
+| Index Only Scan | `Heap Fetches` | VACUUM |
+| Bitmap Heap Scan | `lossy` 페이지 수 | `work_mem`과 후보 행 수 |
+| Nested Loop | 내부 노드의 `loops` | 외부 행 수의 예상, 내부 인덱스 |
+| Hash Join | `Batches` | Hash Table을 만드는 입력의 크기 |
+| Merge Join | 자식 Sort의 행 수 | 정렬된 순서로 읽을 인덱스 |
+
+다음 글 [실행계획의 정렬, 집계, 서브쿼리 노드](/posts/query-plan-sort-aggregate/)에서는 읽고 연결한 행을 정렬하고 묶는 노드를 다룬다.

@@ -5,7 +5,9 @@ series: cicd
 description: "dev 브랜치에 push하면 테스트, 이미지 빌드, GHCR push, EC2 배포까지 실행되는 deploy.yml과 GitHub Secrets, 토큰 설정."
 ---
 
-[EC2와 Docker Compose 배포 환경 구성](/posts/cicd-4-ec2/)에서 준비한 서버에 GitHub Actions와 GHCR로 자동 배포를 연결한다. 전체 구조 그림은 그 글에 있다. 이 글에서는 CI/CD를 도입한 이유를 먼저 보고, `deploy.yml`의 각 부분과 배포에 필요한 GitHub Secrets, 토큰 설정을 다룬다.
+코드를 고칠 때마다 EC2에 접속해 `git pull`과 빌드를 하고 jar 파일을 다시 실행하면, 명령 하나만 빠뜨려도 배포가 잘못된다. 서버에서 빌드하는 동안에는 실행 중인 애플리케이션과 메모리를 나눠 쓴다.
+
+이 글에서는 [EC2와 Docker Compose 배포 환경 구성](/posts/cicd-4-ec2/)에서 준비한 서버에 GitHub Actions와 GHCR로 자동 배포를 연결한다. 전체 구조 그림은 그 글에 있다. CI/CD를 도입한 이유와 `deploy.yml` 전체를 먼저 보고, 실행 조건, 빌드와 테스트, GitHub Secrets와 토큰, 이미지 push, EC2 배포를 차례로 다룬다.
 
 ## CI/CD를 도입한 이유
 
@@ -38,9 +40,9 @@ java -jar app.jar
 
 즉, EC2는 빌드 서버가 아니라 실행 서버로만 사용한다.
 
-## workflow 파일
+## workflow 파일 전체
 
-CI/CD의 핵심은 `.github/workflows/deploy.yml` 파일이다. 이 파일은 GitHub Actions가 어떤 조건에서 실행되고, 어떤 순서로 작업을 수행할지 정의한다.
+배포 과정은 `.github/workflows/deploy.yml` 파일에 적는다. 이 파일은 GitHub Actions가 어떤 조건에서 실행되고, 어떤 순서로 작업을 수행할지 정의한다.
 
 ```yaml
 name: Deploy
@@ -327,7 +329,7 @@ ghcr.io/solvesyncproject/solve_sync_spring_server:abc123
 
 따라서 `latest`는 운영 편의성을 위한 태그이고, `github.sha`는 추적성과 롤백 가능성을 높이기 위한 태그다. 이전 버전으로 되돌리려면 EC2의 `docker-compose.yml`에서 `latest`를 해당 커밋의 SHA로 바꾸고 `docker compose up -d`를 다시 실행한다.
 
-## EC2 배포
+## EC2에 배포하기
 
 마지막 단계는 GitHub Actions가 EC2에 SSH로 접속해 실제 서버를 갱신하는 부분이다.
 
@@ -400,13 +402,23 @@ MySQL, RabbitMQ 볼륨은 유지
 Spring Boot 애플리케이션 재시작
 ```
 
+`docker compose up -d`가 기존 `app` 컨테이너를 중지한 뒤 새로 만들기 때문에, 그동안 애플리케이션이 멈춘다.
+
 `up -d`는 컨테이너를 시작한 뒤 바로 끝난다. 그래서 Spring Boot가 시작하다가 종료되어도 workflow는 성공으로 표시된다. 이 workflow의 성공은 컨테이너를 시작했다는 뜻이지 애플리케이션이 정상이라는 뜻은 아니다. `app`에 healthcheck를 정의하고 `docker compose up -d --wait`를 사용하면 정상 상태가 될 때까지 기다리고, 정상이 되지 않으면 배포 단계도 실패로 끝난다.
 
-## 남은 문제
+## 정리
 
-소규모 프로젝트의 초기 운영 환경으로는 쓸 수 있지만, 아직 개선할 부분이 남아 있다.
+배포가 실패하면 멈춘 단계에 맞춰 확인한다. 이미지 push에서 멈추면 workflow의 `permissions`를, SSH 접속에서 멈추면 보안 그룹의 22번 포트와 `EC2_SSH_KEY`를, 이미지 pull에서 멈추면 `GHCR_PAT`의 권한을 본다.
 
-- 무중단 배포: `docker compose up -d`가 기존 `app` 컨테이너를 중지한 뒤 새로 만들기 때문에, 그동안 애플리케이션이 멈춘다.
-- healthcheck: `app`과 MySQL에 healthcheck가 없다. 그래서 배포가 성공으로 끝나도 애플리케이션이 정상인지는 알 수 없고, `app`은 MySQL이 준비될 때까지 기다리지 않는다.
-- SSH 보안 강화: `StrictHostKeyChecking=no`를 쓰고 있어 배포할 때마다 서버가 맞는지 확인하지 않는다.
-- DB 마이그레이션: JPA의 `ddl-auto: update`로 스키마를 갱신한다. Flyway나 Liquibase 같은 마이그레이션 도구를 사용하는 것이 더 안전하다.
+자동 배포를 연결한 뒤에는 필요한 순서대로 다음을 갖춘다. 배포의 성공 여부를 알 수 있어야 나머지도 확인할 수 있으므로 healthcheck부터 넣는다.
+
+| 필요한 때 | 이어서 갖출 것 |
+|---|---|
+| 배포가 성공으로 끝났는지 믿을 수 있어야 할 때 | `app`과 MySQL의 healthcheck, `docker compose up -d --wait` |
+| 접속하는 서버가 맞는지 확인해야 할 때 | `StrictHostKeyChecking=no` 대신 `known_hosts`로 검증 |
+| 지우면 안 되는 데이터가 쌓일 때 | JPA의 `ddl-auto: update` 대신 Flyway나 Liquibase로 스키마 변경을 파일로 관리 |
+| 배포하는 동안에도 요청을 받아야 할 때 | 새 컨테이너가 준비된 뒤 기존 컨테이너를 멈추는 무중단 배포 |
+
+마이그레이션을 배포 과정에 넣는 방법은 쿠버네티스 기준으로 [배포할 때 데이터베이스 마이그레이션 실행하기](/posts/eks-8-db-migration/)에서 다룬다.
+
+다음 글 [EC2에 Swap 메모리 설정하기](/posts/cicd-8-swap-memory/)에서는 메모리가 작은 EC2에서 컨테이너가 강제로 종료되는 문제를 줄인다.

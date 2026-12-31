@@ -2,14 +2,16 @@
 title: "Container Orchestration과 Kubernetes 이해하기"
 date: 2026-08-23T03:06:41.289+09:00
 series: cloud-native
-description: "Container Orchestration이 필요한 이유와 Kubernetes의 구조, Resource, 선언적 관리 방식 이해하기."
+description: "Container Orchestration이 필요한 이유와 Kubernetes가 원하는 상태를 유지하는 방식, Cluster 구조, Resource, Manifest와 kubectl 이해하기."
 ---
 
-앞의 두 글에서는 하나의 Application 실행 환경을 Image로 만들고 Container로 실행하는 과정을 다뤘다. Container 몇 개 정도라면 `docker run`, `docker stop`, `docker start`로 직접 관리하는 것도 어렵지 않다.
+Container 몇 개 정도라면 `docker run`, `docker stop`, `docker start`로 직접 관리하는 것도 어렵지 않다. 하지만 실제 서비스에서는 Frontend, Backend, AI Server가 여러 개씩 뜨고 Cache, Database, Monitoring도 함께 실행된다. Container가 여러 Server에 걸쳐 실행되면 실행 위치와 개수, 장애 복구, 확장, 새 Version 배포, Container 사이의 통신을 관리해야 한다. 이런 일을 맡는 것이 **Container Orchestration**이고, 이를 대표하는 플랫폼이 **Kubernetes**다.
 
-하지만 실제 서비스에서는 Frontend, Backend, AI Server가 여러 개씩 뜨고 Cache, Database, Monitoring도 함께 실행된다. Container가 여러 Server에 걸쳐 실행되면 실행 위치와 개수, 장애 복구, 확장, 새 Version 배포, Container 사이의 통신을 관리해야 한다. 이런 일을 맡는 것이 **Container Orchestration**이고, 이를 대표하는 플랫폼이 **Kubernetes**다.
+[Container와 Docker 이해하기](/posts/container-docker/)와 [Container 깊게 알아보기](/posts/container-internals/)에서는 하나의 Application 실행 환경을 Image로 만들고 Container로 실행하는 과정을 다뤘다. 이 글에서는 Kubernetes가 여러 Container를 원하는 상태로 유지하는 방법을 다룬다. 관리 방식과 Cluster 구조, Resource를 차례로 보고, Deployment 하나가 Pod로 실행되는 과정을 따라간 뒤 Manifest와 `kubectl` 사용법으로 넘어간다.
 
-## Container Orchestration
+## Container Orchestration과 Kubernetes
+
+### Container Orchestration이 맡는 일
 
 `Orchestration`은 여러 요소를 하나의 목적에 맞게 **조율하고 관리하는 것**을 의미한다. Container 환경에서는 여러 Container의 배치와 상태를 조정하며, 다음과 같은 일을 맡는다.
 
@@ -22,7 +24,7 @@ description: "Container Orchestration이 필요한 이유와 Kubernetes의 구�
 * Storage 연결
 * Lifecycle 관리
 
-## Kubernetes
+### Kubernetes의 기능
 
 **Kubernetes(K8s)** 는 Container 기반 Application의 배포와 운영을 자동화하기 위한 **Open Source Container Orchestration Platform**이다. Container화된 Application을 자동으로 배포하고 스케일링하고 관리해 주며, 이식성이 있고 확장할 수 있다.
 
@@ -49,7 +51,7 @@ Kubernetes
 
 Kubernetes는 사용자가 선언한 상태를 계속 유지한다.
 
-## Kubernetes의 관리 방식
+## 원하는 상태를 유지하는 관리 방식
 
 ### 명령형과 선언형
 
@@ -91,7 +93,9 @@ Desired State로 수렴
 
 이처럼 **현재 상태와 원하는 상태의 차이를 계속 줄여가는 과정**을 `Reconciliation`이라고 한다. 이러한 구조를 기반으로 Kubernetes의 Self-Healing, Replica 유지, Scaling, Rolling Update 등이 가능해진다.
 
-## Kubernetes Cluster
+## Kubernetes Cluster의 구조
+
+### Control Plane과 Worker Node
 
 Kubernetes가 Workload를 관리하는 전체 운영 단위를 **Cluster**라고 한다. Container화된 Application을 실행하는 Node들의 집합이고, 크게 두 영역으로 나누어 볼 수 있다.
 
@@ -106,7 +110,9 @@ Kubernetes가 Workload를 관리하는 전체 운영 단위를 **Cluster**라고
 
 Node는 반드시 물리 Server일 필요는 없다. Physical Server, Virtual Machine, Cloud VM 등이 Node가 될 수 있다.
 
-## Cluster 내부 구성요소
+### 구성요소의 연결
+
+두 영역 안의 구성요소는 다음과 같이 연결된다.
 
 ![kubectl, Control Plane 구성요소, Cloud, Worker Node 세 대의 kubelet과 kube-proxy가 kube-apiserver를 중심으로 연결된 구조](./images/kubernetes-basics-2.svg)
 
@@ -146,23 +152,7 @@ Linux Kernel
 → Process 실행
 ```
 
-## Cluster 전체 동작 흐름
-
-각 Component를 하나의 흐름으로 연결하면 다음과 같다.
-
-![사용자가 원하는 상태를 kube-apiserver에 전달하면 etcd에 저장되고, Controller가 Pod를 만들고 Scheduler가 Node를 정하고 Worker Node의 kubelet이 Container Runtime으로 Pod를 실행하며, 세 구성요소가 모두 kube-apiserver를 지켜보고 결과를 알리는 구조](./images/kubernetes-basics-8.svg)
-
-Controller, Scheduler, kubelet은 서로 직접 명령하지 않는다. 각자 kube-apiserver를 지켜보다가 자기가 할 일이 생기면 처리하고, 결과를 다시 kube-apiserver에 알린다. 그림에서 세 화살표가 kube-apiserver를 향하는 이유다.
-
-Backend Pod 3개를 유지하는 Deployment를 만든다면 다음 순서로 진행된다. Deployment와 ReplicaSet은 뒤의 Workload Resource에서 다룬다.
-
-1. 사용자가 원하는 상태를 전달하면 kube-apiserver가 요청을 검사하고 etcd에 저장한다.
-2. Deployment Controller가 ReplicaSet을 만들고, ReplicaSet Controller가 Pod 3개를 만든다. 이때 Pod에는 아직 Node가 정해져 있지 않다.
-3. Scheduler가 Node가 정해지지 않은 Pod를 찾아 실행할 Node를 정한다.
-4. 그 Node의 kubelet이 자기 Node에 배정된 Pod를 보고 Container Runtime에 실행을 맡긴 뒤, Pod의 상태를 보고한다.
-5. Pod 하나가 사라지면 ReplicaSet Controller가 원하는 상태와의 차이를 확인하고 Pod를 다시 만든다.
-
-## Kubernetes의 관리 단위
+## Pod와 Namespace
 
 ### Pod
 
@@ -202,6 +192,8 @@ Namespace는 다음과 같은 용도로 쓴다.
 
 ## Kubernetes Resource
 
+### Resource의 종류
+
 Kubernetes에서는 Application 운영에 필요한 요소를 **Resource**라는 형태로 표현한다. 각 Resource는 **Application 운영에서 서로 다른 문제를 담당**하고, 이들을 조합해 Application의 상태를 표현한다.
 
 ![Namespace 안에서 Service가 Deployment의 ReplicaSet이 관리하는 Pod 두 개로 연결되고 두 Pod가 Volume을 쓰는 구조](./images/kubernetes-basics-5.svg)
@@ -217,9 +209,11 @@ Storage Resource는 Docker에서 Container와 Data의 생명주기를 나눴던 
 
 ### Resource 사이의 관계
 
+Container를 담은 Pod부터 Deployment까지는 포함 관계로 이어진다.
+
 ![Container, Container 세 개를 담은 Pod, Pod를 담은 ReplicaSet, ReplicaSet을 담은 Deployment로 커지는 포함 관계](./images/kubernetes-basics-6.svg)
 
-Deployment의 Pod 템플릿을 바꾸면 새 ReplicaSet이 만들어지고, 이전 ReplicaSet의 Pod가 새 ReplicaSet의 Pod로 조금씩 교체된다.
+Deployment의 Pod 템플릿을 바꾸면 새 ReplicaSet이 만들어지고, 이전 ReplicaSet의 Pod가 새 ReplicaSet의 Pod로 조금씩 교체된다. 다른 Resource까지 함께 놓으면 다음과 같다.
 
 ![Ingress와 Service가 Pod를 노출하고, Pod는 ConfigMap, Secret, PVC를 쓰며, Deployment 등 다섯 가지 Resource가 Pod 실행을 제어하는 관계](./images/kubernetes-basics-7.svg)
 
@@ -227,7 +221,25 @@ Pod 실행을 제어하는 Resource 가운데 Deployment는 ReplicaSet을, CronJ
 
 각 Resource의 동작과 사용 방법은 [Kubernetes Resource 관리 1 - Node와 Namespace](/posts/kubernetes-1-node-namespace/)부터 이어지는 여덟 편에서 하나씩 다룬다.
 
-## Kubernetes Manifest
+## Deployment가 Pod로 실행되는 과정
+
+앞에서 본 구성요소와 Resource를 하나의 흐름으로 연결하면 다음과 같다.
+
+![사용자가 원하는 상태를 kube-apiserver에 전달하면 etcd에 저장되고, Controller가 Pod를 만들고 Scheduler가 Node를 정하고 Worker Node의 kubelet이 Container Runtime으로 Pod를 실행하며, 세 구성요소가 모두 kube-apiserver를 지켜보고 결과를 알리는 구조](./images/kubernetes-basics-8.svg)
+
+Controller, Scheduler, kubelet은 서로 직접 명령하지 않는다. 각자 kube-apiserver를 지켜보다가 자기가 할 일이 생기면 처리하고, 결과를 다시 kube-apiserver에 알린다. 그림에서 세 화살표가 kube-apiserver를 향하는 이유다.
+
+Backend Pod 3개를 유지하는 Deployment를 만든다면 다음 순서로 진행된다.
+
+1. 사용자가 원하는 상태를 전달하면 kube-apiserver가 요청을 검사하고 etcd에 저장한다.
+2. Deployment Controller가 ReplicaSet을 만들고, ReplicaSet Controller가 Pod 3개를 만든다. 이때 Pod에는 아직 Node가 정해져 있지 않다.
+3. Scheduler가 Node가 정해지지 않은 Pod를 찾아 실행할 Node를 정한다.
+4. 그 Node의 kubelet이 자기 Node에 배정된 Pod를 보고 Container Runtime에 실행을 맡긴 뒤, Pod의 상태를 보고한다.
+5. Pod 하나가 사라지면 ReplicaSet Controller가 원하는 상태와의 차이를 확인하고 Pod를 다시 만든다.
+
+## Manifest와 kubectl로 Resource 다루기
+
+### Manifest의 구성
 
 원하는 Resource의 상태는 일반적으로 YAML 또는 JSON 형태의 **Manifest**로 정의한다.
 
@@ -279,9 +291,9 @@ NAME    READY   STATUS    RESTARTS   AGE
 nginx   1/1     Running   0          10s
 ```
 
-선언형으로 관리할 때는 같은 파일에 `kubectl apply -f nginx.yaml`을 사용한다. 두 명령의 차이는 뒤의 `kubectl` 절에서 본다.
+선언형으로 관리할 때는 같은 파일에 `kubectl apply -f nginx.yaml`을 사용한다. 두 명령의 차이는 뒤의 리소스 생성과 변경에서 본다.
 
-대표적인 구조는 다음과 같다.
+Manifest의 대표적인 구조는 다음과 같다.
 
 | 항목 | 답하는 질문 | 내용 |
 | --- | --- | --- |
@@ -294,7 +306,7 @@ ConfigMap과 Secret처럼 `spec` 없이 `data`에 값을 적는 Resource도 있�
 
 Manifest에는 작업 순서가 아니라 Kubernetes Resource가 가져야 할 원하는 상태를 적는다.
 
-## kubectl
+### kubectl의 역할
 
 Kubernetes Cluster와 통신할 때 사용하는 대표적인 CLI가 **kubectl**이다. Kubernetes API를 호출해 Resource의 생성, 조회, 수정, 삭제를 요청하고 Cluster 상태를 확인하는 Kubernetes API Client다.
 
@@ -373,6 +385,17 @@ $ kubectl logs -f nginx-559d75d76b-4zhsz
 
 `-f`를 붙이면 새로 쌓이는 로그를 계속 출력한다.
 
+`edit`은 Editor를 열어 Cluster에 있는 리소스를 바로 고친다.
+
 ```bash
 $ kubectl edit deployment nginx
 ```
+
+## 정리
+
+- Server 한 대에서 Container 몇 개를 실행한다면 Docker로 충분하다. 여러 Server에 나눠 실행하면서 장애가 나도 개수를 유지해야 할 때 Kubernetes를 쓴다.
+- Resource를 바꿀 때는 Manifest를 고쳐 `kubectl apply`로 적용한다. `kubectl edit`으로 고친 내용은 Manifest 파일에 남지 않는다.
+- Pod가 실행되지 않으면 `kubectl describe`로 Node가 정해졌는지부터 확인한다. 정해지지 않았다면 Scheduler의 배치 조건을, 정해졌다면 그 Node의 kubelet과 Container Runtime을 살핀다. 실행된 뒤의 오류는 `kubectl logs`에서 찾는다.
+- 삭제한 Pod가 다시 생기면 Pod가 아니라 Pod를 관리하는 Deployment를 바꾼다.
+
+다음 글 [Kubernetes 기반 Container Platform 구성 이해하기](/posts/container-platform-architecture/)에서는 Kubernetes에 Network, Storage, 인증, 배포 도구를 더해 하나의 플랫폼으로 구성하는 방법을 다룬다.

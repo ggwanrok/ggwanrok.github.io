@@ -5,7 +5,9 @@ series: eks
 description: "GitHub Actions가 이미지를 올리고 배포 저장소의 태그를 바꾸면 ArgoCD가 클러스터에 반영하는 GitOps 구성과 마이그레이션, 롤백 방법."
 ---
 
-`main` 브랜치에 코드가 합쳐지면 GitHub Actions가 이미지를 만들어 올리고, ArgoCD가 그 이미지를 클러스터에 반영하도록 구성했다. 이 글에서는 전체 흐름을 먼저 보고 GitHub Actions와 ArgoCD 설정을 차례로 다룬다. 마지막에는 배포를 확인하고 되돌리는 방법을 정리한다.
+CI가 클러스터에 직접 배포하려면 클러스터를 바꿀 수 있는 권한을 CI에 줘야 한다. 어떤 버전을 언제 배포했는지도 CI의 실행 기록을 뒤져야 알 수 있다.
+
+아키피디아의 첫 배포 구성에서는 `main` 브랜치에 코드가 합쳐지면 GitHub Actions가 이미지를 만들어 올리고, ArgoCD가 그 이미지를 클러스터에 반영하도록 역할을 나눴다. 이 글에서는 전체 흐름을 먼저 보고 GitHub Actions와 ArgoCD 설정, 배포를 확인하고 되돌리는 방법을 차례로 다룬다.
 
 ## 전체 구조
 
@@ -29,7 +31,7 @@ GitOps는 클러스터에 배포할 상태를 Git에 적어 두고, 클러스터
 
 GitHub Actions는 배포 저장소의 이미지 태그를 바꾸는 커밋까지만 한다. ArgoCD는 배포 저장소가 바뀐 것을 감지해 매니페스트를 클러스터에 적용한다. CI가 클러스터에 접근하지 않으므로 CI에 클러스터 권한을 줄 필요가 없다. 어떤 버전을 언제 배포했는지는 배포 저장소의 커밋으로 남는다.
 
-## GitHub Actions 구성
+## GitHub Actions 구성하기
 
 ### workflow 파일
 
@@ -165,7 +167,7 @@ GitHub은 커밋에 적힌 이메일로 작성자의 계정을 찾는다. `ci@lo
 
 클러스터가 이미지를 받을 때도 이미지 저장소에 로그인해야 한다. 계정을 담은 Secret을 만들어 Deployment와 마이그레이션 Job의 `imagePullSecrets`에 지정한다.
 
-## ArgoCD 구성
+## ArgoCD 구성하기
 
 ### Application 등록
 
@@ -231,7 +233,7 @@ spec:
 
 Job이 실패하면 동기화가 멈추고 기존 파드가 계속 요청을 처리한다. Job은 만든 뒤에 이미지를 바꿀 수 없으므로 `BeforeHookCreation`으로 다음 배포 직전에 이전 Job을 지우고 새로 만든다. 그때까지는 Job이 남아 있어 로그를 확인할 수 있다.
 
-## 배포 확인과 롤백
+## 배포 확인하고 되돌리기
 
 GitHub Actions의 성공은 배포 저장소에 태그를 커밋했다는 뜻이다. 클러스터에 반영되었는지는 ArgoCD에서 Application의 상태가 `Synced`, `Healthy`인지로 확인한다. `main`에 합친 뒤 태그가 커밋될 때까지는 짧으면 1분(`frontend`), 길면 7분(`backend`) 정도 걸렸다.
 
@@ -245,3 +247,13 @@ $ git push origin main
 `kubectl rollout undo`로 되돌리면 Git에는 새 태그가 그대로 남아 있어, 다음 커밋이 반영될 때 새 버전으로 다시 바뀐다.
 
 새 마이그레이션이 들어간 배포는 이 방법으로 되돌릴 수 없다. 이전 이미지에는 데이터베이스에 기록된 새 마이그레이션 버전의 파일이 없어 `PreSync` Job이 `Can't locate revision` 오류로 실패한다. 이때는 수정한 코드를 새로 배포한다.
+
+## 정리
+
+GitOps에서는 문제가 생겼을 때 볼 곳이 둘로 나뉜다.
+
+- 배포 저장소에 새 커밋이 없으면 GitHub Actions의 테스트, 빌드, 토큰 권한을 본다.
+- 커밋은 있는데 파드가 그대로면 ArgoCD Application의 상태와 `PreSync` Job의 로그를 본다.
+- 되돌리기 전에는 그 배포에 새 마이그레이션이 있었는지 본다. 있었다면 커밋을 되돌리지 않고 다음 배포에서 고친다.
+
+합칠 때마다 배포되므로, 배포할 시점을 사람이 정해야 하는 서비스에는 단계가 하나 더 필요하다. 다음 글 [로컬 Jenkins로 CI와 승인 단계 구성하기](/posts/eks-6-local-jenkins/)에서는 ArgoCD는 그대로 두고 CI에 승인 단계를 넣는다.

@@ -5,7 +5,9 @@ series: cicd
 description: "EC2 한 대에 Docker Compose로 Spring Boot, MySQL, RabbitMQ, Dozzle을 띄우는 배포 환경의 전체 구조와 Dockerfile, 서버 준비, 설정 파일."
 ---
 
-EC2 한 대에 Docker Compose로 애플리케이션과 의존 서비스를 함께 실행하는 배포 환경을 구성했다. 이 글에서는 전체 구조를 먼저 보고, Dockerfile, EC2 서버 준비, `docker-compose.yml`과 `application.yml` 구성을 순서대로 다룬다. 이 서버에 자동으로 배포하는 workflow는 [GitHub Actions와 GHCR 자동 배포](/posts/cicd-3-github-actions/)에서 다룬다.
+로컬에서 실행하던 Spring Boot 애플리케이션을 그대로 EC2의 컨테이너로 옮기면 데이터베이스에 연결하지 못한다. 컨테이너 안의 `localhost`는 MySQL이 아니라 애플리케이션 컨테이너 자신을 가리키기 때문이다. 데이터를 컨테이너 안에만 저장하면 컨테이너를 교체할 때 데이터도 함께 사라질 수 있다.
+
+EC2 한 대에 Docker Compose로 애플리케이션과 의존 서비스를 함께 실행하는 배포 환경을 구성했다. 이 글에서는 전체 구조를 먼저 보고, Dockerfile, EC2 서버 준비, `docker-compose.yml`과 `application.yml` 구성을 순서대로 다룬다. 이미지에 넣을 것과 서버에 둘 것을 나누고, 외부에 열 포트를 정하는 기준도 함께 본다.
 
 ## 전체 구조
 
@@ -56,7 +58,7 @@ Docker Containers
 | EC2 `~/solvesync` | `application.yml` | 운영 환경 설정 파일 |
 | EC2 `~/solvesync` | `.env` | `docker-compose.yml`에서 쓰는 MySQL 비밀번호 |
 
-## Dockerfile
+## Dockerfile로 이미지 만들기
 
 Spring Boot 애플리케이션을 Docker 이미지로 만들기 위해 프로젝트 루트에 `Dockerfile`을 작성했다.
 
@@ -120,7 +122,7 @@ build/libs/solve-sync-spring-server-0.0.1-SNAPSHOT.jar
 
 `ENTRYPOINT`는 컨테이너가 실행될 때 수행할 기본 명령어를 지정한다. 이 Docker 이미지로 컨테이너가 실행되면 내부적으로 `java -jar app.jar`가 실행되어 Spring Boot 애플리케이션이 시작된다.
 
-## EC2 서버 준비
+## EC2 서버 준비하기
 
 GitHub Actions 파일만 작성한다고 자동 배포가 되는 것은 아니다. EC2에도 Docker 기반 배포를 위한 준비가 필요하다. EC2에서 수행한 작업은 크게 다음과 같다.
 
@@ -133,6 +135,8 @@ GitHub Actions 파일만 작성한다고 자동 배포가 되는 것은 아니�
 7. `application.yml` 작성
 8. 필요한 환경 변수 또는 .env 파일 구성
 9. GHCR 이미지 pull 가능 여부 확인
+
+이 절에서는 배포 디렉토리를 만드는 데까지 다루고, 그 안에 둘 파일과 이미지 pull은 다음 절부터 다룬다.
 
 ### 보안 그룹 설정
 
@@ -218,7 +222,7 @@ cd ~/solvesync
 └── .env
 ```
 
-## docker-compose.yml 구성
+## docker-compose.yml로 컨테이너 구성하기
 
 EC2에는 `~/solvesync/docker-compose.yml` 파일을 작성했다. 예시는 다음과 같다.
 
@@ -288,12 +292,14 @@ docker compose pull app
 
 ### application.yml 마운트
 
+EC2에 있는 `application.yml`을 컨테이너 내부 `/app/config/application.yml`로 마운트한다.
+
 ```yaml
 volumes:
   - ./application.yml:/app/config/application.yml:ro
 ```
 
-EC2에 있는 `application.yml`을 컨테이너 내부 `/app/config/application.yml`로 마운트한다.
+두 파일은 다음과 같이 이어진다.
 
 ```text
 EC2
@@ -309,13 +315,15 @@ Spring Boot는 실행한 디렉토리 아래 `config/`에 있는 설정 파일�
 
 ### depends_on
 
+`app` 컨테이너가 `mysql`, `rabbitmq` 컨테이너보다 뒤에 실행되도록 설정한다.
+
 ```yaml
 depends_on:
   - mysql
   - rabbitmq
 ```
 
-`app` 컨테이너가 `mysql`, `rabbitmq` 컨테이너보다 뒤에 실행되도록 설정한다. 다만 주의할 점이 있다. `depends_on`은 컨테이너의 시작 순서를 보장하지만, MySQL이나 RabbitMQ가 완전히 준비된 상태인지까지 보장하지는 않는다. 즉, 다음 차이를 이해해야 한다.
+다만 주의할 점이 있다. `depends_on`은 컨테이너의 시작 순서를 보장하지만, MySQL이나 RabbitMQ가 완전히 준비된 상태인지까지 보장하지는 않는다. 즉, 다음 차이를 이해해야 한다.
 
 ```text
 depends_on이 보장하는 것
@@ -363,7 +371,7 @@ Dozzle은 Docker 컨테이너 로그를 웹에서 확인할 수 있게 해주는
 
 `docker.sock`을 연결하는 것 자체도 위험하다. `:ro`로 연결해도 Docker API 호출은 막히지 않으므로, Dozzle 컨테이너가 뚫리면 서버의 root 권한을 내주는 것과 같다. 로그가 보이는 것보다 큰 위험이므로 외부에 공개하지 않는 것이 더 중요하다.
 
-## application.yml 구성
+## application.yml로 운영 설정하기
 
 ### DB와 RabbitMQ 주소
 
@@ -422,3 +430,12 @@ spring:
 ```
 
 `update`는 엔티티 변경사항을 기반으로 스키마를 일부 갱신하므로 초기 운영이나 개발 서버에서는 편리하다. 다만 예측하기 어려운 변경이 생길 수 있어 완전한 운영용 스키마 관리 방식은 아니다. 실제 운영 단계에서는 스키마 변경을 migration 파일로 명시하는 Flyway나 Liquibase 같은 DB 마이그레이션 도구를 사용하는 것이 더 안전하다.
+
+## 정리
+
+- 값을 이미지에 넣을지 서버에 둘지는 환경이 바뀔 때 함께 바뀌는지로 정한다. 바뀌는 값과 비밀번호는 서버의 `application.yml`과 `.env`에 둔다.
+- 컨테이너를 추가할 때는 누가 접속하는지부터 본다. 서버 안에서만 접속하면 `127.0.0.1`에 연결하고, 다른 컨테이너만 접속하면 `ports`를 넣지 않는다.
+- 데이터를 저장하는 컨테이너는 지웠다가 다시 만들어도 데이터가 남는지 확인한다. RabbitMQ처럼 volume 말고 `hostname`까지 고정해야 하는 것도 있다.
+- 애플리케이션이 데이터베이스에 연결하지 못하면 접속 주소가 `localhost`로 되어 있는지 먼저 보고, 다음으로 MySQL이 준비되기 전에 시작했는지 확인한다.
+
+다음 글 [GitHub Actions와 GHCR 자동 배포](/posts/cicd-3-github-actions/)에서는 이 서버에 자동으로 배포하는 workflow를 다룬다.

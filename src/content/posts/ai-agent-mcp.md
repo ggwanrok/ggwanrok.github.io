@@ -2,12 +2,14 @@
 title: "AI Agent와 MCP"
 date: 2026-08-22T19:22:23.091+09:00
 series: ai
-description: "Tool 결과를 보고 다음 행동을 정하는 Agent의 반복 구조와 실행 제한, 외부 Tool을 연결하는 MCP."
+description: "Tool 결과를 보고 다음 행동을 정하는 Agent의 반복 구조와 실행 제한, 외부 Tool을 연결하는 MCP의 구조와 Spring AI 구현."
 ---
 
-[Tool Calling](/posts/tool-calling-agent-mcp/)에서는 모델이 고른 Tool을 Application이 실행하는 구조를 살펴봤다. 이 글에서는 Tool의 결과를 보고 다음 행동을 다시 정하는 Agent와, Tool을 Application 밖과 연결하는 MCP를 다룬다. 이 글의 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이다.
+"배송이 아직 시작되지 않았다면 취소 가능한지 확인해줘."라는 요청은 주문 상태를 조회하고, 그 결과를 본 뒤 취소 규정을 찾아야 답할 수 있다. Tool을 한 번 호출하는 것으로는 끝나지 않는다. 같은 Tool을 사내 Chatbot과 IDE Agent에서 함께 쓰려고 하면 Application마다 연동을 다시 구현해야 하는 문제도 생긴다.
 
-## AI Agent
+[Tool Calling](/posts/tool-calling-agent-mcp/)에서는 모델이 고른 Tool을 Application이 실행하는 구조를 다뤘다. 이 글에서는 Tool의 결과를 보고 다음 행동을 다시 정하는 Agent의 구조와 실행 제한을 먼저 보고, Tool을 Application 밖과 연결하는 MCP의 구조와 구현을 이어서 다룬다. 이 글의 코드는 Spring AI 2.0.0, Spring Boot 4.1.0 기준이다.
+
+## Agent의 반복 구조
 
 한 번의 Tool Calling은 비교적 단순하다.
 
@@ -54,7 +56,7 @@ LLM
 
 Tool의 실행 결과를 바탕으로 다음 행동을 다시 선택한다. 이 반복이 Agent의 기본 구조다.
 
-### ReAct
+### ReAct: 판단과 행동의 반복
 
 Agent의 대표적인 패턴 중 하나가 `ReAct`다. 이름 그대로 Reasoning과 Acting의 반복이다.
 
@@ -72,9 +74,9 @@ Tool 실행
 다음 행동
 ```
 
-Agent를 단순히 **스스로 생각하는 AI**라고 표현하면 실제 구조가 잘 보이지 않는다. Application 관점에서는 **행동 결과를 새로운 Context로 받아 다음 행동을 계속 결정하는 실행 구조**라고 보는 편이 명확하다.
+Agent를 **스스로 생각하는 AI**라고 표현하면 구조가 잘 보이지 않는다. Application 관점에서는 **행동 결과를 새로운 Context로 받아 다음 행동을 계속 결정하는 실행 구조**다.
 
-### Context
+### Context: 다음 판단에 쓰는 결과
 
 Agent가 다음 행동을 결정할 수 있는 이유는 이전 Tool의 결과가 다음 판단의 Context가 되기 때문이다. 첫 번째 Step에서는 다음 정보로 판단한다.
 
@@ -130,7 +132,13 @@ Context 갱신
 재판단
 ```
 
-### 실행 제한
+### Agentic RAG: 검색도 Tool로 쓰는 Agent
+
+검색도 Tool로 만들면 검색 여부와 다음 검색을 Application의 고정된 흐름 대신 모델이 결정하는 Agentic RAG가 된다. 검색 Tool의 코드와 고정된 RAG Pipeline과의 장단점 비교는 [Self-RAG, Corrective RAG, Agentic RAG](/posts/self-corrective-agentic-rag/)에서 다룬다.
+
+## Agent의 실행 제한
+
+### 반복 횟수와 비용
 
 반복적으로 판단하고 행동할 수 있게 되면 새로운 문제도 생긴다.
 
@@ -177,6 +185,8 @@ Spring AI 2.0.0은 Tool Call이 없어질 때까지 반복하고 횟수 상한�
 
 Agent Loop의 상한은 단순한 성능 최적화가 아니다. **비용과 안정성을 통제하기 위한 실행 정책**이다.
 
+### 실패와 중복 실행
+
 Tool 실패도 고려해야 한다.
 
 ```text
@@ -203,11 +213,7 @@ Agent에서는 **어떤 행동을 할 수 있는가?** 뿐 아니라 다음 내�
 - 같은 행동을 다시 실행해도 되는가?
 - 언제 목표가 달성되었다고 볼 것인가?
 
-### Agentic RAG
-
-검색도 Tool로 만들면 검색 여부와 다음 검색을 Application의 고정된 흐름 대신 모델이 결정하는 Agentic RAG가 된다. 검색 Tool의 코드와 고정된 RAG Pipeline과의 장단점 비교는 [Self-RAG, Corrective RAG, Agentic RAG](/posts/self-corrective-agentic-rag/)에서 다룬다.
-
-## MCP
+## MCP의 구조
 
 Tool을 한 Application 내부에서만 사용한다면 `@Tool`로도 많은 기능을 만들 수 있다. 그런데 같은 기능을 여러 AI Application에서 사용하기 시작하면 문제가 생긴다.
 
@@ -243,8 +249,6 @@ Tool / Resource / Prompt
 
 MCP가 새로운 주문 조회나 파일 읽기 기능을 만드는 것은 아니다. 이미 존재하는 기능을 AI Application이 어떻게 발견하고, 어떤 형식으로 호출하고, 어떤 형식으로 결과를 받을 것인가에 대한 연결 규칙을 맞추는 것이다.
 
-### Consumer와 Provider
-
 MCP가 가져오는 중요한 변화는 Tool 구현과 AI Application을 분리할 수 있다는 점이다. 기존 구조에서는 AI Application 안에서 각각의 외부 시스템을 직접 연결하므로, 다른 Agent가 같은 기능을 사용하려면 다시 연결해야 한다. MCP를 사용하면 외부 기능을 별도의 Server가 제공할 수 있다.
 
 ![Chatbot이 MCP로 Jira MCP Server와 DB MCP Server에 연결되고, IDE Agent도 MCP로 연결되는 구조](./images/tool-calling-agent-mcp-4.svg)
@@ -261,7 +265,9 @@ MCP Server
 
 Tool 구현을 특정 AI Application에 종속시키지 않고 여러 Client가 사용할 수 있는 외부 Capability로 만들 수 있는 것이다.
 
-### MCP Client
+## Spring AI의 MCP 구현
+
+### MCP Client: 외부 Tool 사용
 
 Spring AI Application이 외부 MCP Server의 Tool을 사용한다고 해보자.
 
@@ -321,7 +327,7 @@ ChatClient mcpChatClient(
 
 Tool이 어디서 왔든 `ChatClient`가 사용할 수 있는 공통 형태로 연결할 수 있다.
 
-### MCP Server
+### MCP Server: Tool 제공
 
 반대 방향도 가능하다. 우리 Application이 가지고 있는 Tool을 다른 AI Application에게 제공할 수 있다. 예를 들어 다음 Tool들이 있다고 해보자.
 
@@ -387,3 +393,11 @@ ToolCallbackProvider
 ```
 
 MCP Server에서는 **이 Server가 어떤 Tool들을 외부에 제공하는가?**라는 Tool 집합이 필요하므로 Provider 구조가 자연스럽게 연결된다.
+
+## 정리
+
+- Tool을 부르는 순서를 미리 알면 코드로 정하고, 앞의 결과를 봐야 다음 행동을 알 수 있을 때 Agent를 사용한다.
+- Agent를 연결하기 전에 멈추는 조건부터 정한다. 조회 Tool만 있다면 횟수와 비용을 제한하고, 상태를 바꾸는 Tool이 있다면 두 번 실행되어도 괜찮은지까지 확인한다.
+- Tool을 쓰는 AI Application이 하나라면 `@Tool`로 시작하고, 둘 이상이 같은 기능을 쓰게 되면 MCP Server로 분리한다.
+
+다음 글 [Spring AI Advisor](/posts/spring-ai-advisor/)에서는 대화 Memory, 검색, Logging처럼 모델 호출 앞뒤에서 반복되는 처리를 다룬다.
