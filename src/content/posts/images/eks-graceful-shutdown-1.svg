@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 236" width="556" height="236" role="img" aria-label="종료 신호를 받은 파드가 유예 시간 안에 작업을 마치면 바로 종료되고, 유예 시간이 지나도 끝나지 않으면 SIGKILL로 강제 종료되는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="88" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">제때 끝남</text>
+<text x="2" y="152" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">끝나지 않음</text>
+<rect x="98" y="62" width="102" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="149" y="88" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">작업 처리</text>
+<rect x="204" y="62" width="150" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="279" y="88" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">하던 작업 마침</text>
+<path d="M392 83L383 87.5L383 78.5Z" fill="#6b7280"/>
+<path d="M354 83 L385 83" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="398" y="88" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">종료</text>
+<rect x="98" y="126" width="102" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="149" y="152" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">작업 처리</text>
+<rect x="204" y="126" width="250" height="42" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="329" y="152" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">작업이 계속됨</text>
+<path d="M488 147L479 151.5L479 142.5Z" fill="#b5473e"/>
+<path d="M456 147 L481 147" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="494" y="152" font-size="14" font-weight="600" fill="#b5473e" text-anchor="start">중단</text>
+<path d="M202 30 L202 178" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="202" y="18" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SIGTERM</text>
+<path d="M456 30 L456 178" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="456" y="18" font-size="14" font-weight="600" fill="#b5473e" text-anchor="middle">SIGKILL</text>
+<path d="M202 190 L202 202 L456 202 L456 190" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="297.9" y="193" width="62.2" height="18" fill="#ffffff"/>
+<text x="329" y="206.5" font-size="13" fill="#4b5563" text-anchor="middle">유예 시간</text>
+</svg>

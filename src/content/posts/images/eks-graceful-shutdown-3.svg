@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 236" width="556" height="236" role="img" aria-label="기존 파드는 SIGTERM을 받으면 처리 중인 작업 1을 마치고 종료하며 기다리던 작업 2는 시작하지 않고, API 서버가 5분 뒤 작업 2를 새 파드로 다시 보내는 시간 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="62" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">기존 파드</text>
+<text x="2" y="166" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">새 파드</text>
+<rect x="84" y="34" width="150" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="159" y="59" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">작업 1 처리</text>
+<rect x="238" y="34" width="142" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="309" y="59" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">마치고 결과 보고</text>
+<path d="M412 54L403 58.5L403 49.5Z" fill="#6b7280"/>
+<path d="M380 54 L405 54" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="418" y="59" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">종료</text>
+<rect x="84" y="80" width="150" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="159" y="105" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">작업 2 대기</text>
+<rect x="84" y="140" width="144" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="156" y="165" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">시작, 준비</text>
+<rect x="424" y="140" width="130" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="489" y="165" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">작업 2 처리</text>
+<path d="M236 24 L236 188" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<text x="236" y="15" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">SIGTERM</text>
+<path d="M489 140L484.5 131L493.5 131Z" fill="#6b7280"/>
+<path d="M234 100 L489 100 L489 133" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<rect x="289.2" y="91" width="165.6" height="18" fill="#ffffff"/>
+<text x="372" y="104.5" font-size="13" fill="#4b5563" text-anchor="middle">5분 뒤 API 서버가 다시 보냄</text>
+<path d="M554 212L545 216.5L545 207.5Z" fill="#6b7280"/>
+<path d="M84 212 L547 212" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="301.8" y="203" width="34.4" height="18" fill="#ffffff"/>
+<text x="319" y="216.5" font-size="13" fill="#4b5563" text-anchor="middle">시간</text>
+</svg>

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 556 262" width="556" height="262" role="img" aria-label="uvicorn이 종료 과정을 등록한 뒤 OCR 모델을 불러오면서 Paddle의 처리로 바뀌면 SIGTERM을 받고 바로 종료되고, 종료 과정을 다시 등록하면 하던 작업을 마치고 종료되는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="250" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="127.0" y="27.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">uvicorn 시작</text>
+<text x="127.0" y="45.8" font-size="13" fill="#3f5a9e" text-anchor="middle">SIGTERM에 종료 과정을 등록</text>
+<rect x="304" y="2" width="250" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="429.0" y="27.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">OCR 모델 불러오기</text>
+<text x="429.0" y="45.8" font-size="13" fill="#4b5563" text-anchor="middle">Paddle의 처리로 바뀜</text>
+<path d="M304 32L295 36.5L295 27.5Z" fill="#6b7280"/>
+<path d="M252 32 L297 32" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M429 100L424.5 91L433.5 91Z" fill="#6b7280"/>
+<path d="M429 62 L429 93" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M127 100L122.5 91L131.5 91Z" fill="#6b7280"/>
+<path d="M429 80 L127 80 L127 93" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="2" y="100" width="250" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="127.0" y="125.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">종료 과정을 다시 등록</text>
+<text x="127.0" y="143.8" font-size="13" fill="#3f5a9e" text-anchor="middle">uvicorn의 처리로 되돌림</text>
+<rect x="304" y="100" width="250" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="429.0" y="125.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">그대로 둠</text>
+<text x="429.0" y="143.8" font-size="13" fill="#4b5563" text-anchor="middle">Paddle의 처리가 남음</text>
+<path d="M127 200L122.5 191L131.5 191Z" fill="#6b7280"/>
+<path d="M127 160 L127 193" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="96.8" y="170" width="60.4" height="18" fill="#ffffff"/>
+<text x="127" y="183.5" font-size="13" fill="#4b5563" text-anchor="middle">SIGTERM</text>
+<path d="M429 200L424.5 191L433.5 191Z" fill="#b5473e"/>
+<path d="M429 160 L429 193" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="398.8" y="170" width="60.4" height="18" fill="#ffffff"/>
+<text x="429" y="183.5" font-size="13" fill="#b5473e" text-anchor="middle">SIGTERM</text>
+<rect x="2" y="200" width="250" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="127.0" y="225.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">종료 과정 실행</text>
+<text x="127.0" y="243.8" font-size="13" fill="#3f5a9e" text-anchor="middle">하던 작업을 마치고 종료</text>
+<rect x="304" y="200" width="250" height="60" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="429.0" y="225.9" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">바로 종료</text>
+<text x="429.0" y="243.8" font-size="13" fill="#b5473e" text-anchor="middle">작업이 사라짐</text>
+</svg>

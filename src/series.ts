@@ -24,8 +24,8 @@ export const series = {
     name: '[ArchiPedia] EKS 배포와 운영',
     order: [
       'eks-1-namespace-permission', 'eks-docker-image', 'eks-2-kustomize', 'eks-3-requests-limits',
-      'eks-4-probe-rolling-update', 'eks-5-gitops-argocd', 'eks-6-local-jenkins', 'eks-7-self-hosted-runner',
-      'eks-8-db-migration', 'eks-9-prometheus', 'eks-10-grafana', 'eks-11-troubleshooting',
+      'eks-4-probe-rolling-update', 'eks-graceful-shutdown', 'eks-5-gitops-argocd', 'eks-6-local-jenkins',
+      'eks-7-self-hosted-runner', 'eks-8-db-migration', 'eks-9-prometheus', 'eks-10-grafana', 'eks-11-troubleshooting',
     ],
   },
   'spring-boot': { area: 'Dev', name: '스프링부트 실행 과정' },
