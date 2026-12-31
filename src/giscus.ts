@@ -4,5 +4,5 @@ export const giscus = {
   repo: 'ggwanrok/ggwanrok.github.io',
   repoId: 'R_kgDOWiQSJA',
   category: 'Announcements',
-  categoryId: '',
+  categoryId: 'DIC_kwDOWiQSJM4DO1AA',
 };
