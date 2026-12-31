@@ -44,7 +44,7 @@ $ aws eks update-kubeconfig --name <클러스터 이름> --region ap-northeast-2
 $ kubectl config set-context --current --namespace=team-a
 ```
 
-`kubectl auth can-i --list`는 현재 계정이 네임스페이스에서 할 수 있는 작업을 모두 보여 준다. 특정 작업이 가능한지만 확인하려면 동작과 리소스를 적는다.
+`kubectl auth can-i --list`는 현재 계정이 네임스페이스에서 할 수 있는 작업을 보여 준다. EKS의 [access policy](https://docs.aws.amazon.com/eks/latest/userguide/access-policies.html)로 받은 권한은 이 목록에 나오지 않으므로, 필요한 작업은 동작과 리소스를 적어 하나씩 확인한다.
 
 ```console
 $ kubectl auth can-i --list
@@ -135,7 +135,7 @@ ServiceAccount app-s3
 
 ### 필요한 Secret 생성
 
-Redis 비밀번호, 서비스 간 토큰, LLM API 키, Grafana 관리자 계정을 담을 Secret은 팀에서 만든다. 쿠버네티스에서는 [NetworkPolicy](/posts/kubernetes-8-networkpolicy-rbac/)로 막지 않으면 다른 네임스페이스의 파드도 Service에 접속할 수 있다. 그래서 외부에 공개하지 않는 Redis에도 비밀번호를 걸고, 서비스끼리 호출할 때는 토큰을 확인한다.
+Redis 비밀번호, 서비스 간 토큰, LLM API 키, Grafana 관리자 계정을 담을 Secret은 팀에서 만든다. 쿠버네티스에서는 [NetworkPolicy](/posts/kubernetes-8-networkpolicy-rbac/)로 막지 않으면 다른 네임스페이스의 파드도 Service에 접속할 수 있다. 그래서 외부에 공개하지 않는 Redis에도 비밀번호를 걸고, 서비스끼리 호출할 때는 [토큰을 확인](/posts/backend-7-service-token/)한다.
 
 Redis에 필요한 Secret은 다음과 같다.
 
@@ -219,4 +219,4 @@ URL을 아는 사람은 로그인하지 않아도 파일을 받을 수 있으므
 - 접속 정보를 새로 만들기 전에 플랫폼이 넣어 둔 것을 찾고, 직접 만든 값은 Git 밖에 둔다.
 - AWS 권한은 원본을 써야 하는 서비스에만 연결하고, 읽기만 하는 서비스에는 파일 하나짜리 주소를 준다.
 
-다음 글 [Kustomize로 배포 구성하기](/posts/eks-2-kustomize/)에서는 이 네임스페이스에 적용할 매니페스트를 작성한다.
+다음 글 [Docker 이미지 빌드 구성하기](/posts/eks-docker-image/)에서는 이 네임스페이스에 배포할 이미지를 만든다.

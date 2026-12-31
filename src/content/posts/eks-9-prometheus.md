@@ -25,7 +25,7 @@ description: "네임스페이스 안에 Prometheus와 blackbox_exporter를 배�
 
 Prometheus 파드에 쿠버네티스 API를 조회할 권한을 줄 수 없으므로, 수집할 대상의 Service 이름을 설정 파일에 적었다. 서비스가 다섯 개이고 이름도 바뀌지 않아 직접 적어도 관리하기 어렵지 않다. Service 이름으로 HTTP 요청을 보내는 데에는 별도의 권한이 필요 없다.
 
-![prometheus 파드 안에 prometheus와 blackbox 컨테이너가 함께 있고, prometheus는 backend의 지표와 ai-agent, cv의 작업 지표를 직접 수집하며 blackbox는 frontend, redis, ai-agent, cv에 요청을 보내 응답을 확인하는 구조](./images/eks-9-prometheus-1.svg)
+![grafana가 prometheus를 조회하고, prometheus 파드 안의 prometheus는 backend의 지표와 ai-agent, cv의 작업 지표를 직접 수집하며 blackbox는 frontend, redis, ai-agent, cv에 요청을 보내 응답을 확인하는 구조](./images/eks-9-prometheus-1.svg)
 
 수집하는 방법은 서비스에 따라 두 가지로 나뉜다.
 
@@ -77,7 +77,7 @@ http_requests_total{handler="/v1/knowledge/{document_id}",method="GET",status="2
 
 ### 직접 추가한 지표
 
-자동으로 기록되지 않는 값은 `prometheus_client`로 추가한다. `backend`에는 열려 있는 SSE 연결 수를 추가했다.
+자동으로 기록되지 않는 값은 `prometheus_client`로 추가한다. `backend`에는 열려 있는 SSE 연결 수와 대기 중인 AI 작업 수를 추가했다.
 
 ```python
 from prometheus_client import Gauge
@@ -95,6 +95,24 @@ def total(self) -> int:
 ```
 
 지표는 요청을 처리하는 이벤트 루프와 다른 스레드에서 계산하므로, 연결 목록을 `list`로 복사한 뒤에 센다.
+
+대기 중인 작업 수는 데이터베이스에 저장한 작업의 상태로 센다. `/metrics`를 호출할 때마다 데이터베이스를 조회하면 데이터베이스가 느려졌을 때 다른 지표까지 수집하지 못한다. 그래서 [1분마다 실행되는 정리 작업](/posts/backend-3-job-recovery/)에서 대기 중인 작업을 세어 저장해 둔다.
+
+```python
+JOBS_WAITING = Gauge("jobs_waiting", "시작을 기다리는 작업 수", ["kind"])
+
+
+async def count_waiting_jobs(state) -> None:
+    async with state.sessionmaker() as session:
+        rows = await session.execute(
+            select(Job.kind, func.count()).where(Job.status == "queued").group_by(Job.kind)
+        )
+        waiting = {kind: count for kind, count in rows}
+    for kind in JOB_KINDS:
+        JOBS_WAITING.labels(kind).set(waiting.get(kind, 0))
+```
+
+`JOB_KINDS`는 작업 종류의 목록이다. 대기 중인 작업이 없는 종류는 조회 결과에 나오지 않으므로 0을 직접 넣는다. 넣지 않으면 작업이 모두 끝난 뒤에도 마지막 값이 남는다.
 
 `ai-agent`와 `cv`에는 작업의 처리 시간을 추가했다. 다음은 `ai-agent`의 코드다.
 

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 310" width="540" height="310" role="img" aria-label="file_deletions에 경로를 먼저 커밋하고, 다음 트랜잭션에서 기록 삭제와 S3 복사와 초안 저장을 함께 처리해, 커밋되면 기록이 사라져 파일이 유지되고 실패하면 기록이 남아 정리 작업이 파일을 삭제하는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="120" y="2" width="300" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="270.0" y="28.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">file_deletions에 경로 기록</text>
+<path d="M270 90L274.5 81L265.5 81Z" fill="#6b7280"/>
+<path d="M270 44 L270 83" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="252.8" y="57.5" width="34.4" height="18" fill="#ffffff"/><text x="270" y="71.0" font-size="13" fill="#4b5563" text-anchor="middle">커밋</text>
+<rect x="2" y="90" width="536" height="96" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="18" y="115" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">트랜잭션</text>
+<rect x="18" y="128" width="152" height="42" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="94.0" y="154.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">기록 삭제</text>
+<path d="M194 149L185 153.5L185 144.5Z" fill="#6b7280"/><path d="M170 149 L187 149" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="194" y="128" width="152" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="270.0" y="154.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">S3에 복사</text>
+<path d="M370 149L361 153.5L361 144.5Z" fill="#6b7280"/><path d="M346 149 L363 149" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="370" y="128" width="152" height="42" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="446.0" y="154.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">초안 저장</text>
+<path d="M130 248L134.5 239L125.5 239Z" fill="#6b7280"/>
+<path d="M130 186 L130 241" fill="none" stroke="#6b7280" stroke-width="1.5"/>
+<rect x="112.8" y="207.5" width="34.4" height="18" fill="#ffffff"/><text x="130" y="221.0" font-size="13" fill="#4b5563" text-anchor="middle">커밋</text>
+<path d="M410 248L414.5 239L405.5 239Z" fill="#b5473e"/>
+<path d="M410 186 L410 241" fill="none" stroke="#b5473e" stroke-width="1.5" stroke-dasharray="5 4"/>
+<rect x="345.2" y="207.5" width="129.6" height="18" fill="#ffffff"/><text x="410" y="221.0" font-size="13" fill="#b5473e" text-anchor="middle">저장 실패, 서버 종료</text>
+<rect x="2" y="248" width="256" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="130.0" y="273.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">기록이 사라짐</text>
+<text x="130.0" y="291.8" font-size="13" fill="#4b5563" text-anchor="middle">복사한 파일 유지</text>
+<rect x="282" y="248" width="256" height="60" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="410.0" y="273.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">기록이 남음</text>
+<text x="410.0" y="291.8" font-size="13" fill="#3f5a9e" text-anchor="middle">정리 작업이 파일 삭제</text>
+</svg>

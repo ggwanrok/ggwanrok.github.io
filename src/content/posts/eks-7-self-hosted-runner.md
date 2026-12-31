@@ -11,6 +11,8 @@ description: "정해진 네트워크의 PC에서 GitHub Actions runner를 실행
 
 ## 바뀐 배포 환경
 
+배포 방식을 바꾸게 한 변화는 네 가지다.
+
 | 구분 | 이전 | 이후 |
 | --- | --- | --- |
 | 클러스터 반영 | ArgoCD | ArgoCD를 사용할 수 없음 |
@@ -24,9 +26,11 @@ description: "정해진 네트워크의 PC에서 GitHub Actions runner를 실행
 
 ## 전체 흐름
 
+테스트와 배포를 서로 다른 runner에서 실행한다.
+
 ![main에 push하면 GitHub이 제공하는 runner에서 테스트를 실행하고, 정해진 네트워크의 PC에서 실행한 runner가 GitHub에서 배포 job을 받아 IAM Role의 권한으로 ECR에 이미지를 올리고 EKS의 Deployment를 교체하는 구조](./images/eks-7-self-hosted-runner-1.svg)
 
-테스트는 GitHub이 제공하는 runner에서 실행한다. Jenkins를 쓰는 동안 꺼 두었던 PR의 테스트도 다시 켰다. `main`에서 테스트가 통과하면 PC의 runner가 AWS 자격 증명을 받아 이미지를 빌드하고, 마이그레이션을 실행한 뒤 Deployment의 이미지를 교체한다. 새 파드가 준비된 것까지 확인하면 배포가 끝난다.
+테스트는 네트워크의 제한이 없으므로 GitHub이 제공하는 runner에 맡긴다. Jenkins를 쓰는 동안 꺼 두었던 PR의 테스트도 다시 켰다. `main`에서 테스트가 통과하면 PC의 runner가 AWS 자격 증명을 받아 이미지를 빌드하고, 마이그레이션을 실행한 뒤 Deployment의 이미지를 교체한다. 새 파드가 준비된 것까지 확인하면 배포가 끝난다.
 
 앞 단계가 실패하면 뒤 단계는 실행되지 않고, 기존 파드가 계속 요청을 처리한다. 마이그레이션까지 끝난 뒤에 실패하면 데이터베이스는 새 스키마이고 실행 중인 코드는 이전 버전이다. 그래서 마이그레이션은 이전 코드도 함께 동작하도록 작성한다.
 
@@ -69,6 +73,7 @@ on:
   pull_request:
     paths:
       - "backend/**"
+      - "ai-agent/openapi.json"
       - ".github/workflows/backend.yml"
   push:
     branches: [main]
@@ -150,7 +155,9 @@ jobs:
 
 `test`는 GitHub이 제공하는 runner에서, `release`는 `deploy` 라벨을 붙인 PC의 runner에서 실행된다. PR에서는 `test`만 실행되므로 PC에서는 `main`에 합친 코드만 실행된다. `KUBECONFIG`를 임시 폴더로 지정한 것은 runner로 쓰는 PC의 `~/.kube/config`를 바꾸지 않기 위해서다.
 
-`paths`에 `backend` 폴더를 적어 다른 서비스의 코드만 바뀌었을 때는 실행되지 않게 했다. ArgoCD를 사용할 때 `true`였던 `cancel-in-progress`는 PR에서만 `true`가 되도록 바꿨다. 이제 `main`의 workflow는 마이그레이션까지 실행하므로 도중에 취소되면 마이그레이션이 끝났는지 따로 확인해야 한다. `main`에서는 배포 중에 새 커밋이 들어와도 진행 중인 배포를 끊지 않고, 끝난 뒤에 이어서 실행한다.
+`paths`에 `backend` 폴더를 적어 다른 서비스의 코드만 바뀌었을 때는 실행되지 않게 했다. PR에만 있는 `ai-agent/openapi.json`은 [`backend`의 테스트가 요청의 형식을 검사할 때 읽는 파일](/posts/backend-5-contract-test/)이다.
+
+ArgoCD를 사용할 때 `true`였던 `cancel-in-progress`는 PR에서만 `true`가 되도록 바꿨다. 이제 `main`의 workflow는 마이그레이션까지 실행하므로 도중에 취소되면 마이그레이션이 끝났는지 따로 확인해야 한다. `main`에서는 배포 중에 새 커밋이 들어와도 진행 중인 배포를 끊지 않고, 끝난 뒤에 이어서 실행한다.
 
 runner가 꺼져 있는 동안 여러 번 합치면 첫 번째 배포가 runner를 기다리고, 그 뒤에 합친 것은 마지막 커밋만 남는다. runner를 켜면 두 배포가 차례로 실행된다.
 
@@ -186,7 +193,7 @@ Role은 플랫폼이 제공한 것을 사용했다. 이 Role은 `main` 브랜치
 
 ## 이미지 빌드
 
-runner가 Mac이면 arm64 이미지가 만들어진다. 클러스터의 노드는 amd64이므로 그대로 배포하면 컨테이너가 실행되지 않는다. `--platform linux/amd64`를 적어 어디에서 빌드하든 amd64 이미지가 나오게 했다.
+서비스마다 [Dockerfile](/posts/eks-docker-image/)이 있고, workflow에서는 이 파일로 이미지를 만들어 ECR에 올린다. runner가 Mac이면 arm64 이미지가 만들어진다. 클러스터의 노드는 amd64이므로 그대로 배포하면 컨테이너가 실행되지 않는다. `--platform linux/amd64`를 적어 어디에서 빌드하든 amd64 이미지가 나오게 했다.
 
 ECR은 태그를 덮어쓸 수 없도록 설정되어 있어 태그 하나가 항상 같은 이미지를 가리킨다. 같은 커밋으로 workflow를 다시 실행하면 이미 있는 태그라 push가 거절되므로, `imagetools inspect`로 먼저 확인하고 없을 때만 빌드한다.
 
@@ -197,15 +204,16 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 # 모델의 이름과 버전이 적힌 폴더만 먼저 복사한다
+ENV EMBED_CACHE_DIR=/srv/models
 COPY src/app/__init__.py ./src/app/
 COPY src/app/embedding ./src/app/embedding
-RUN PYTHONPATH=src .venv/bin/python -m app.embedding.download
+RUN PYTHONPATH=src .venv/bin/python -m app.embedding.download && chmod -R a+rX /srv/models
 
 COPY src ./src
 RUN uv sync --frozen --no-dev
 ```
 
-의존성과 `embedding` 폴더가 그대로라면 다른 코드를 고쳐도 모델을 다시 받지 않는다. 같은 PC에서 계속 빌드하므로 이전 빌드의 캐시도 그대로 사용할 수 있다.
+의존성과 `embedding` 폴더가 그대로라면 다른 코드를 고쳐도 모델을 다시 받지 않는다. 모델은 root로 내려받으므로 `chmod`로 실행 계정도 읽을 수 있게 한다. 같은 PC에서 계속 빌드하므로 이전 빌드의 캐시도 그대로 사용할 수 있다.
 
 ## 데이터베이스 마이그레이션
 

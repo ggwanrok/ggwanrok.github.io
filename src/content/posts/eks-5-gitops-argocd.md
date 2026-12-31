@@ -202,7 +202,7 @@ CI가 태그를 커밋한 뒤 ArgoCD의 동기화를 직접 호출하면 기다�
 
 ### 마이그레이션 먼저 실행하기
 
-새 코드가 새 칼럼을 사용한다면 파드를 교체하기 전에 스키마를 먼저 바꿔야 한다. 마이그레이션 Job에 [`PreSync` 훅](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/)을 지정하면 ArgoCD가 다른 리소스보다 먼저 실행한다.
+새 코드가 새 컬럼을 사용한다면 파드를 교체하기 전에 스키마를 먼저 바꿔야 한다. 마이그레이션 Job에 [`PreSync` 훅](https://argo-cd.readthedocs.io/en/stable/user-guide/sync-waves/)을 지정하면 ArgoCD가 다른 리소스보다 먼저 실행한다.
 
 ```yaml
 apiVersion: batch/v1

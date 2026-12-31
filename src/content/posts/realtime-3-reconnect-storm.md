@@ -18,7 +18,7 @@ SSE로 알림을 보내는 서비스에서 목록 조회가 최대 30초까지 �
 ```python
 MAX_CONNECTIONS_PER_USER = 5
 
-def add(self, user_id: str) -> Connection:
+def add(self, user_id: UUID) -> Connection:
     conn = Connection(user_id)
     conns = self._connections.setdefault(user_id, [])
     conns.append(conn)
@@ -67,7 +67,7 @@ $ kubectl logs deployment/backend --since=10m \
 
 ### 목록 조회가 느려진 이유
 
-다시 연결된 탭은 `ready` 이벤트를 받고 화면에 열려 있는 데이터를 모두 다시 조회한다. 이때 요청이 한 번만 나가는 것은 아니다. 예를 들어 결과 화면은 근거로 쓰인 문서의 제목을 표시하려고 문서 목록을 50개씩 끝까지 조회한다. 문서가 300개면 재연결 한 번에 목록 요청만 여섯 번이 나간다.
+다시 연결된 탭은 `ready` 이벤트를 받고 화면에 열려 있는 데이터를 모두 다시 조회한다. 이때 요청이 한 번만 나가는 것은 아니었다. 예를 들어 결과 화면은 문서 목록을 50개씩 나눠 모두 조회했으므로, 문서가 300개면 재연결 한 번에 목록 요청만 여섯 번이 나갔다.
 
 이 요청은 모두 AI 서버의 데이터베이스 조회로 이어진다. AI 서버의 연결 풀은 최대 10개라 재연결이 이어지는 동안 모두 사용되었다. 연결을 얻지 못한 요청이 기다리면서 응답은 더 느려지고, 제한 시간을 넘긴 요청은 502로 끝났다.
 
@@ -140,14 +140,15 @@ if not isinstance(event, dict):
 
 ### 화면에서 재연결 멈추기
 
-화면은 `closed` 이벤트를 받으면 `EventSource`를 직접 닫는다. `close()`를 호출하면 자동 재연결도 멈춘다. 이후 사용자가 그 탭으로 돌아왔을 때 다시 연결한다.
+화면은 `closed` 이벤트를 받으면 `EventSource`를 직접 닫는다. `close()`를 호출하면 자동 재연결도 멈춘다. 이후 사용자가 그 탭으로 돌아왔을 때 다시 연결한다. [SSE로 작업 완료 알림 보내기](/posts/realtime-1-sse/)에서 만든 `connect`에 `closed`를 처리하는 코드를 더한다.
 
 ![탭 6이 연결하면 탭 1은 closed 이벤트를 받고 재연결을 멈추며, 사용자가 탭 1로 돌아왔을 때 다시 연결하고 탭 2가 멈추는 과정](./images/realtime-3-reconnect-storm-2.svg)
 
 ```ts
-source.addEventListener('closed', () => {
-  source.close();
-  onReturn(() => connect());
+// connect() 안에 추가
+opened.addEventListener('closed', () => {
+  opened.close();
+  onReturn(connect);
 });
 
 function onReturn(back: () => void) {
@@ -164,7 +165,7 @@ function onReturn(back: () => void) {
 
 보고 있지 않은 탭은 알림을 바로 받지 않아도 된다. 탭으로 돌아오면 다시 연결하고 `ready` 이벤트를 받아 목록을 조회하므로 최신 상태가 표시된다. 이때 다른 탭의 연결이 닫힐 수 있지만, 그 탭도 `closed`를 받고 멈추므로 반복되지 않는다.
 
-계정 하나를 여러 사람이 함께 쓰면 보고 있는 탭의 연결이 닫힐 수도 있다. 이 탭은 다른 창에 다녀올 때까지 알림을 받지 못하므로, 연결 수 제한은 동시에 열리는 탭의 수보다 넉넉하게 정한다.
+계정 하나를 여러 사람이 함께 쓰면 보고 있는 탭만으로도 제한을 넘길 수 있으므로, 연결 수 제한은 동시에 열리는 탭의 수보다 넉넉하게 정한다.
 
 ### 다시 연결해야 하는 경우
 
@@ -177,23 +178,41 @@ function onReturn(back: () => void) {
 | 큐가 가득 참 | 보내지 않음 | 3초 뒤 다시 연결 |
 | 서버 종료 | 보내지 않음 | 3초 뒤 새 서버로 연결 |
 
+### 다시 조회하는 문서 줄이기
+
+재연결이 반복되지 않아도, 배포하면 열려 있던 탭이 모두 다시 연결하면서 화면을 조회한다. 그래서 재연결 한 번에 나가는 요청도 줄였다.
+
+결과 화면이 문서 목록을 모두 조회한 것은 초안의 근거로 쓰인 문서의 제목을 표시하기 위해서였다. 필요한 문서는 몇 개뿐이고 ID는 초안에 들어 있다. 목록 API가 문서의 ID를 여러 개 받을 수 있게 하고, 화면은 그 문서만 요청한다.
+
+```text
+바꾸기 전 (문서 300개)
+GET /api/v1/knowledge?size=50&page=1
+GET /api/v1/knowledge?size=50&page=2
+... page=6까지
+
+바꾼 뒤 (근거로 쓰인 문서 2개)
+GET /api/v1/knowledge?size=50&document_id=DOC-012&document_id=DOC-184
+```
+
+이제 문서가 늘어나도 요청 수는 늘지 않는다. 근거로 쓰인 문서가 50개를 넘을 때만 나눠서 요청한다.
+
 ### 연결을 관리하는 전체 코드
 
 [SSE 구현](/posts/realtime-1-sse/)에서 만든 `Hub`와 스트림 응답에 연결 수 제한과 `closed` 이벤트까지 반영한 코드는 다음과 같다. Redis에 발행하고 구독하는 코드는 [이전 글](/posts/realtime-2-redis-pubsub/)과 같다.
 
 ```python
 class Connection:
-    def __init__(self, user_id: str):
+    def __init__(self, user_id: UUID):
         self.user_id = user_id
         self.queue = asyncio.Queue(maxsize=100)
 
 
 class Hub:
     def __init__(self, max_per_user: int):
-        self._connections: dict[str, list[Connection]] = {}
+        self._connections: dict[UUID, list[Connection]] = {}
         self._max_per_user = max_per_user
 
-    def add(self, user_id: str) -> Connection:
+    def add(self, user_id: UUID) -> Connection:
         conn = Connection(user_id)
         conns = self._connections.setdefault(user_id, [])
         conns.append(conn)
@@ -212,7 +231,7 @@ class Hub:
         if not conns:
             self._connections.pop(conn.user_id, None)
 
-    def deliver(self, user_id: str, event: dict) -> None:
+    def deliver(self, user_id: UUID, event: dict) -> None:
         for conn in list(self._connections.get(user_id, [])):
             try:
                 conn.queue.put_nowait(event)
@@ -288,6 +307,7 @@ NOTIFY_MAX_CONNECTIONS_PER_USER=2
 
 - 다시 연결하면 같은 이유로 또 끊길 연결에는 이유를 보내 멈추게 한다.
 - 배포나 인증 확인처럼 다시 연결해야 하는 연결은 이유 없이 닫아 자동 재연결에 맡긴다.
+- 다시 연결할 때마다 실행되는 조회는 화면에 필요한 것만 가져온다. 정상적인 재연결도 배포할 때는 한꺼번에 몰린다.
 - 연결 풀이 부족하다는 오류가 나오면 크기를 늘리기 전에 접속한 사용자 수와 요청 수를 비교한다. 사용자에 비해 요청이 많으면 요청이 반복되는 곳을 찾는다.
 
 알림을 만드는 작업이 중복되거나 멈췄을 때의 처리는 [작업이 중복되거나 사라지지 않게 처리하기](/posts/backend-3-job-recovery/)에서 다룬다.

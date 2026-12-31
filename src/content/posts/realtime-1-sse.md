@@ -50,7 +50,7 @@ retry: 3000
 
 id: 10170f01-2fb2-4dc2-9cb5-c95ddd991511
 event: job.finished
-data: {"event_id": "10170f01-...", "type": "job.finished", "payload": {"job_id": "42", "generation_id": "17", "status": "succeeded"}, ...}
+data: {"event_id": "10170f01-...", "type": "job.finished", "payload": {"job_id": "3f2a91c4-...", "generation_id": "b7d05e18-...", "status": "succeeded"}, ...}
 
 : hb
 
@@ -99,16 +99,16 @@ source.addEventListener('job.finished', (e) => {
 
 ```python
 class Connection:
-    def __init__(self, user_id: str):
+    def __init__(self, user_id: UUID):
         self.user_id = user_id
         self.queue = asyncio.Queue(maxsize=100)
 
 
 class Hub:
     def __init__(self):
-        self._connections: dict[str, list[Connection]] = {}
+        self._connections: dict[UUID, list[Connection]] = {}
 
-    def add(self, user_id: str) -> Connection:
+    def add(self, user_id: UUID) -> Connection:
         conn = Connection(user_id)
         self._connections.setdefault(user_id, []).append(conn)
         return conn
@@ -120,7 +120,7 @@ class Hub:
         if not conns:
             self._connections.pop(conn.user_id, None)
 
-    def deliver(self, user_id: str, event: dict) -> None:
+    def deliver(self, user_id: UUID, event: dict) -> None:
         for conn in self._connections.get(user_id, []):
             conn.queue.put_nowait(event)
 ```
@@ -163,7 +163,7 @@ async def stream(user: CurrentUserDep):
     )
 ```
 
-`CurrentUserDep`은 세션 쿠키로 로그인한 사용자를 확인하는 의존성이다. 연결되면 먼저 `ready` 이벤트를 보내고, 이후에는 큐에 알림이 들어올 때까지 기다린다. `await conn.queue.get()`으로 기다리는 동안 이벤트 루프는 다른 요청을 처리하므로 연결마다 스레드를 차지하지 않는다. 화면이 호출하는 `/api/v1/stream`은 [Ingress에서 `/api`가 제거](/posts/eks-2-kustomize/)되어 서버의 `/v1/stream`으로 전달된다.
+`CurrentUserDep`은 [세션 쿠키로 로그인한 사용자를 확인](/posts/backend-6-session-login/)하는 의존성이다. 연결되면 먼저 `ready` 이벤트를 보내고, 이후에는 큐에 알림이 들어올 때까지 기다린다. `await conn.queue.get()`으로 기다리는 동안 이벤트 루프는 다른 요청을 처리하므로 연결마다 스레드를 차지하지 않는다. 화면이 호출하는 `/api/v1/stream`은 [Ingress에서 `/api`가 제거](/posts/eks-2-kustomize/)되어 서버의 `/v1/stream`으로 전달된다.
 
 `finally`는 사용자가 탭을 닫아 연결이 끊겼을 때도 실행된다. 여기서 연결을 제거하지 않으면 끊긴 연결이 목록에 계속 쌓인다.
 
@@ -174,15 +174,15 @@ Spring MVC에서는 컨트롤러가 `SseEmitter`를 반환하는 방식이 이�
 AI 서버가 결과를 보고하면 저장한 뒤 `deliver`를 호출한다.
 
 ```python
-async def finish_job(job_id: str, result: dict) -> None:
+async def finish_job(job_id: UUID, result: dict) -> None:
     job = await save_result(job_id, result)
-    hub.deliver(job.user_id, {
+    hub.deliver(job.requested_by, {
         "event_id": str(uuid.uuid4()),
         "type": "job.finished",
         "occurred_at": datetime.now(UTC).isoformat(),
         "payload": {
-            "job_id": job.id,
-            "generation_id": job.generation_id,
+            "job_id": str(job.id),
+            "generation_id": str(job.generation_id),
             "status": job.status,
         },
     })
@@ -207,7 +207,7 @@ $ curl -N --cookie "session=<세션 값>" https://app.example.com/api/v1/stream
   "event_id": "7d1e2f3a-...",
   "type": "job.finished",
   "occurred_at": "2026-11-09T10:00:00.482913+00:00",
-  "payload": { "job_id": "42", "generation_id": "17", "status": "succeeded" }
+  "payload": { "job_id": "3f2a91c4-...", "generation_id": "b7d05e18-...", "status": "succeeded" }
 }
 ```
 
@@ -267,17 +267,43 @@ metadata:
 
 배포로 서버가 종료되면 `sse-starlette`가 열려 있는 스트림을 닫고, 브라우저는 3초 뒤 새 서버로 다시 연결한다. 이렇게 연결이 끊긴 경우에는 `EventSource`가 알아서 다시 연결한다.
 
-하지만 다시 연결하는 요청에 서버가 `401`이나 `502`처럼 200이 아닌 코드로 응답하면 `EventSource`는 완전히 닫히고 더 시도하지 않는다. 로그인이 만료되어 끊긴 것일 수 있으므로 `onerror`에서 로그인한 사용자를 다시 조회한다.
+하지만 다시 연결하는 요청에 200이 아닌 응답이 오면 `EventSource`는 완전히 닫히고 더 시도하지 않는다. 자주 만나는 응답은 두 가지이고, 화면이 할 일이 서로 다르다.
+
+| 응답 | 응답하는 때 | 화면이 할 일 |
+| --- | --- | --- |
+| `401` | 로그인이 만료되어 서버가 거절할 때 | 로그인 화면으로 이동 |
+| `502`, `503` | 서버가 다시 시작하는 동안 Ingress가 대신 응답할 때 | 잠시 뒤 다시 연결 |
+
+`onerror`로는 상태 코드를 알 수 없다. 그래서 로그인한 사용자를 다시 조회해 로그인이 만료되었는지 확인하고, `EventSource`가 닫혔으면 시간을 두고 새로 만든다.
 
 ```ts
-function connect() {
-  const source = new EventSource('/api/v1/stream');
-  source.addEventListener('ready', refetchVisibleData);
-  source.addEventListener('job.finished', onJobFinished);
+const RETRY_MS = 3000;
+const RETRY_MAX_MS = 30_000;
 
-  source.onerror = () => {
+let source: EventSource | null = null;
+let retryTimer: ReturnType<typeof setTimeout> | undefined;
+let failures = 0;
+
+function connect() {
+  const opened = new EventSource('/api/v1/stream');
+  source = opened;
+  opened.addEventListener('ready', () => {
+    failures = 0;
+    refetchVisibleData();
+  });
+  opened.addEventListener('job.finished', onJobFinished);
+
+  opened.onerror = () => {
     recheckAuth().catch(() => {});
+    if (opened.readyState !== EventSource.CLOSED) return;
+    const wait = Math.min(RETRY_MS * 2 ** failures++, RETRY_MAX_MS);
+    retryTimer = setTimeout(connect, wait * (0.5 + Math.random() / 2));
   };
+}
+
+function disconnect() {
+  clearTimeout(retryTimer);
+  source?.close();
 }
 
 async function recheckAuth() {
@@ -285,17 +311,18 @@ async function recheckAuth() {
 }
 ```
 
-`api`는 화면에서 API를 호출할 때 쓰는 공통 함수로, 응답이 `401`이면 로그인 화면으로 이동한다. 로그인이 유지되고 있다면 화면은 그대로 두고 `EventSource`의 자동 재연결을 기다린다.
+`readyState`가 `CLOSED`가 아니면 `EventSource`가 스스로 다시 연결하는 중이므로 그대로 둔다. 닫혔을 때는 3초에서 시작해 실패할 때마다 간격을 두 배로 늘리고, 30초를 넘기지 않는다. 서버가 멈춘 동안 같은 간격으로 계속 요청하지 않기 위해서다. 여기에 0.5에서 1 사이의 임의의 값을 곱해, 열려 있는 탭들이 같은 순간에 한꺼번에 연결하지 않게 한다. `ready`를 받으면 간격을 처음으로 되돌린다.
 
-`502`를 받아 `EventSource`가 닫히면 화면을 새로고침할 때까지 알림을 받지 못한다. 이때도 작업이 진행 중인 화면은 4초마다 조회하므로 완료된 결과를 표시한다.
+`api`는 화면에서 API를 호출할 때 쓰는 공통 함수로, 응답이 `401`이면 로그인 화면으로 이동한다. 이때와 로그아웃할 때는 `disconnect`를 호출해 예약해 둔 재연결까지 취소한다.
 
 ## 정리
 
-구현하기 전에 세 가지를 정하고, 배포하기 전에 한 가지를 확인한다.
+구현하기 전에 세 가지를 정하고, 배포하기 전에 두 가지를 확인한다.
 
 - 방향: 화면이 서버로 메시지를 자주 보내지 않으면 SSE로 충분하다.
 - 내용: 알림에는 다시 조회할 ID만 담는다. 그래야 알림이 빠져도 조회 한 번으로 맞출 수 있다.
 - 유실: 한 건도 빠지면 안 되면 지난 이벤트를 저장하고 `Last-Event-ID`를 쓴다.
 - 프록시: 연결 유지 신호의 간격이 앞에 있는 모든 프록시의 제한 시간보다 짧은지, 버퍼링이 꺼져 있는지 확인한다.
+- 재연결: 서버를 다시 시작하는 동안 `502`를 받아도 화면이 다시 연결하는지 확인한다.
 
 연결을 서버의 메모리에 보관했으므로 서버가 두 대가 되면 알림이 닿지 않는 사용자가 생긴다. 다음 글 [Redis Pub/Sub으로 여러 서버에 알림 보내기](/posts/realtime-2-redis-pubsub/)에서는 이 문제를 해결한다.

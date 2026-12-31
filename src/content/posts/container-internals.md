@@ -118,7 +118,7 @@ Mount Namespace 역시 같은 방식으로 Process마다 서로 다른 Mount 구
 
 Namespace가 Process에게 **무엇을 보여줄 것인가**를 제어한다면, Cgroup은 **얼마나 사용할 수 있는가**를 제어한다. Container는 Host의 CPU, Memory, Disk 같은 실제 Hardware Resource를 공유한다. 따라서 아무런 제한이 없다면 하나의 Container가 Resource를 과도하게 점유해 다른 Container와 Host Process까지 영향을 줄 수 있다.
 
-Cgroup은 Process Group 단위로 CPU, Memory, I/O, Process 수 등을 관리한다. 예를 들어 CPU 사용량이 설정된 한도에 도달하면 실행 시간을 제한하는 **Throttling**이 발생할 수 있다. 반면 Memory Limit을 초과하고 추가 Memory를 확보할 수 없다면 OOM 상황으로 이어져 Process가 종료될 수 있다.
+Cgroup은 Process Group 단위로 CPU, Memory, I/O, Process 수 등을 관리한다. 예를 들어 CPU 사용량이 설정된 한도에 도달하면 실행 시간을 제한하는 **Throttling**이 발생할 수 있다. 반면 Memory Limit을 초과하고 추가 Memory를 확보할 수 없다면 OOM 상황으로 이어져 Process가 종료될 수 있다. Throttling이 발생했는지 확인하는 방법은 [프로세스와 CPU 스케줄링](/posts/os-process-scheduling/)에서 다룬다.
 
 Namespace와 Cgroup을 함께 사용하면 같은 Kernel 위의 Process들을 서로 다른 실행 환경처럼 운영할 수 있다.
 

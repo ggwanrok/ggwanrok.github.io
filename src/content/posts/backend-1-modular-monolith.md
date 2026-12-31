@@ -80,7 +80,7 @@ app/
 - `job`은 다른 도메인의 `service`를 `import`하지 않는다. 각 도메인이 작업을 처리하는 함수를 `job`에 등록한다.
 - 여러 모듈을 묶는 일은 `main.py`와 `background.py`에서만 한다.
 
-로그인한 사용자를 확인하는 코드는 `common`에 두었다. `auth`가 로그인할 때 Redis에 세션을 저장하면, 다른 역할은 `auth`를 호출하지 않고 Redis에서 세션을 직접 읽는다.
+[로그인한 사용자를 확인하는 코드](/posts/backend-6-session-login/)는 `common`에 두었다. `auth`가 로그인할 때 Redis에 세션을 저장하면, 다른 역할은 `auth`를 호출하지 않고 Redis에서 세션을 직접 읽는다.
 
 ## 역할 선택하기
 
@@ -159,9 +159,14 @@ def create_app(settings: Settings) -> FastAPI:
     for role in sorted(settings.roles):
         app.include_router(ROUTERS[role])
     return app
+
+
+app = create_app(Settings())
 ```
 
-`core_router`는 업로드, 초안, 작업처럼 `core`에 속한 도메인의 라우터를 묶은 것이고, `Storage`는 S3에 파일을 저장하는 클래스다. 백그라운드 작업도 역할을 따른다. `core`는 [멈춘 작업을 정리하는 루프](/posts/backend-3-job-recovery/)를, `notify`는 Redis를 구독하는 루프를 실행한다.
+`lifespan`은 서버가 시작할 때 데이터베이스 엔진과 Redis 클라이언트를 만들고, 종료할 때 백그라운드 작업을 멈춘 뒤 연결을 닫는다. 실제 연결은 처음 사용할 때 맺는다. 백그라운드 작업도 역할을 따른다. `core`는 [멈춘 작업을 정리하는 루프](/posts/backend-3-job-recovery/)를, `notify`는 [Redis를 구독하는 루프](/posts/realtime-2-redis-pubsub/)를 실행한다.
+
+`core_router`는 업로드, 초안, 작업처럼 `core`에 속한 도메인의 라우터를 묶은 것이다. 상태를 확인하는 `health_router`는 역할과 관계없이 항상 추가한다. `Storage`는 S3에 파일을 저장하는 클래스이고, `notify_max_connections_per_user`는 [사용자마다 열 수 있는 알림 연결 수](/posts/realtime-3-reconnect-storm/)다.
 
 Spring의 `@Profile`이 활성화된 프로필에 따라 Bean을 등록하는 것과 비슷하다. 여기서는 Bean 대신 라우터와 백그라운드 작업을 고른다.
 
@@ -172,7 +177,7 @@ Spring의 `@Profile`이 활성화된 프로필에 따라 Bean을 등록하는 �
 그래서 배포 환경에서는 선택한 역할에 필요한 값이 모두 있는지 시작할 때 검사한다. `Settings`에 다음 검사를 추가한다.
 
 ```python
-    model_config = SettingsConfigDict(hide_input_in_errors=True)
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     app_env: Literal["local", "prod"] = "local"
     database_url: str = "postgresql+asyncpg://app:app@localhost:5432/app"
@@ -199,7 +204,13 @@ Spring의 `@Profile`이 활성화된 프로필에 따라 Bean을 등록하는 �
         return self
 ```
 
-`model_fields_set`에는 환경변수 등으로 직접 넣은 값의 이름만 들어 있어 기본값과 구분할 수 있다. `hide_input_in_errors`는 오류 메시지에 입력값을 넣지 않는 설정이다. 이 값이 없으면 데이터베이스 비밀번호가 로그에 남을 수 있다.
+`model_fields_set`에는 환경변수 등으로 직접 넣은 값의 이름만 들어 있어 기본값과 구분할 수 있다. `model_config`에 적은 옵션의 역할은 다음과 같다.
+
+| 옵션 | 역할 |
+| --- | --- |
+| `env_file` | 개발할 때 `.env` 파일에서도 값을 읽음 |
+| `extra="ignore"` | `.env`에 `Settings`에 없는 값이 있어도 넘어감 |
+| `hide_input_in_errors` | 오류 메시지에 입력값을 넣지 않음. 없으면 데이터베이스 비밀번호가 로그에 남을 수 있음 |
 
 검사에 실패하면 새 파드가 시작되지 않는다. [롤링 업데이트](/posts/eks-4-probe-rolling-update/)로 배포하므로 기존 파드가 계속 요청을 처리하고, 잘못된 설정은 서비스 중단이 아니라 배포 실패로 드러난다.
 

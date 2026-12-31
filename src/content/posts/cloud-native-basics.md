@@ -297,7 +297,7 @@ CI와 두 가지 CD는 다음과 같이 이어진다.
 
 ![Build, Test, Merge로 이루어진 CI 다음에 리포지토리로 자동 릴리스하는 Continuous Delivery와 운영 환경으로 자동 배포하는 Continuous Deployment가 이어지는 흐름](./images/cloud-native-basics-11.svg)
 
-**CI(Continuous Integration)** 는 여러 개발자의 변경 사항을 지속적으로 하나의 코드베이스에 통합하고, 합칠 때마다 Build와 Test를 자동으로 수행하여 문제가 발생했는지 빠르게 확인하는 것을 의미한다. 검증한 변경 사항은 공유 리포지토리에 병합한다.
+**CI(Continuous Integration)**는 여러 개발자의 변경 사항을 지속적으로 하나의 코드베이스에 통합하고, 합칠 때마다 Build와 Test를 자동으로 수행하여 문제가 발생했는지 빠르게 확인하는 것을 의미한다. 검증한 변경 사항은 공유 리포지토리에 병합한다.
 
 CD는 일반적으로 **Continuous Delivery** 또는 **Continuous Deployment**를 의미한다. 둘은 어디까지 자동으로 하는지가 다르다.
 

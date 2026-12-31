@@ -2,16 +2,18 @@
 title: "배포할 때 데이터베이스 마이그레이션 실행하기"
 date: 2026-12-30T17:08:00+09:00
 series: eks
-description: "Job과 initContainer로 Alembic 마이그레이션을 실행하는 방법과 배포를 되돌릴 때의 제한, 칼럼과 데이터를 지우는 배포 순서."
+description: "Job과 initContainer로 Alembic 마이그레이션을 실행하는 방법과 배포를 되돌릴 때의 제한, 컬럼과 데이터를 안전하게 지우는 방법."
 ---
 
-새 코드가 새 칼럼을 사용한다면 그 코드가 실행되기 전에 데이터베이스의 스키마를 먼저 바꿔야 한다. 순서가 바뀌면 새 코드가 없는 칼럼을 조회해 실패하고, 스키마만 바뀐 채 배포가 멈추면 이전 코드가 새 스키마에서 동작한다.
+새 코드가 새 컬럼을 사용한다면 그 코드가 실행되기 전에 데이터베이스의 스키마를 먼저 바꿔야 한다. 순서가 바뀌면 새 코드가 없는 컬럼을 조회해 실패하고, 스키마만 바뀐 채 배포가 멈추면 이전 코드가 새 스키마에서 동작한다.
 
-이 글에서는 마이그레이션을 실행할 위치를 비교하고, [self-hosted runner로 EKS에 배포하기](/posts/eks-7-self-hosted-runner/)에서 만든 workflow에 맞춰 `backend`는 Job으로, `ai-agent`는 initContainer로 실행하는 구성을 다룬다. 마지막에는 배포를 되돌릴 때의 제한과 칼럼이나 데이터를 지울 때의 배포 순서를 정리한다.
+이 글에서는 마이그레이션을 실행할 위치를 비교하고, [self-hosted runner로 EKS에 배포하기](/posts/eks-7-self-hosted-runner/)에서 만든 workflow에 맞춰 `backend`는 Job으로, `ai-agent`는 initContainer로 실행하는 구성을 다룬다. 마지막에는 배포를 되돌릴 때의 제한을 살펴보고, 데이터를 지우는 마이그레이션이 덤프 없이 배포되지 않게 막는다.
 
 두 서비스는 마이그레이션 도구로 Alembic을 사용한다. Alembic은 스키마의 변경을 버전마다 파일로 만들고, 적용한 버전을 데이터베이스에 기록한다. `alembic upgrade head`를 실행하면 아직 적용하지 않은 버전을 차례로 적용한다.
 
 ## 실행할 위치 비교하기
+
+마이그레이션을 실행할 수 있는 곳은 세 군데이고, 실행되는 때와 실패했을 때의 동작이 다르다.
 
 | 방법 | 실행되는 때 | 실패했을 때 |
 | --- | --- | --- |
@@ -24,6 +26,8 @@ description: "Job과 initContainer로 Alembic 마이그레이션을 실행하는
 `ai-agent`에는 initContainer를 사용했다. 파드가 하나이고 같은 명령을 다시 실행해도 결과가 같아, 파드가 시작될 때마다 실행되어도 문제가 없다. Deployment를 처음 만들 때 테이블과 기준 데이터가 함께 준비되고, workflow에 마이그레이션 단계를 추가하지 않아도 된다.
 
 ## 전체 흐름
+
+`backend`는 이미지를 교체하기 전에, `ai-agent`는 교체한 뒤 새 파드가 시작될 때 마이그레이션을 실행한다.
 
 ![backend는 이미지를 올린 뒤 Job으로 마이그레이션을 실행하고 성공해야 이미지를 교체하며, ai-agent는 이미지를 교체하면 새 파드의 initContainer가 마이그레이션을 실행한 뒤 앱 컨테이너가 시작되는 순서. 실패하면 두 서비스 모두 기존 파드가 유지된다](./images/eks-8-db-migration-1.svg)
 
@@ -157,29 +161,105 @@ context.configure(
 
 ## 이전 코드와 호환되는 스키마
 
-### 칼럼 지우기
-
-마이그레이션이 끝나고 새 파드가 준비될 때까지는 이전 코드가 새 스키마에서 동작한다. 배포가 도중에 실패하면 이 상태가 다음 배포까지 이어진다. 그래서 칼럼을 지울 때는 두 번에 나눠 배포한다.
+마이그레이션이 끝나고 새 파드가 준비될 때까지는 이전 코드가 새 스키마에서 동작한다. 배포가 도중에 실패하면 이 상태가 다음 배포까지 이어진다. 그래서 컬럼을 지울 때는 두 번에 나눠 배포한다.
 
 ```text
-칼럼을 쓰지 않는 코드 배포
+컬럼을 쓰지 않는 코드 배포
     ↓
-다음 배포에서 칼럼 삭제
+다음 배포에서 컬럼 삭제
 ```
 
-### 데이터 지우기
+## 데이터를 지우는 마이그레이션
 
-이미지는 이전 태그로 되돌릴 수 있지만, 지운 칼럼의 데이터는 되돌릴 수 없다. RDS의 스냅샷은 [인스턴스 전체를 새로 만드는 방식으로 복원](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html)되므로, 여러 팀이 함께 쓰는 데이터베이스에서 한 팀의 데이터만 되돌리는 데는 맞지 않는다. 데이터를 지우는 마이그레이션이 있으면 다음 순서로 배포한다.
+### 덤프가 필요한 이유
+
+이미지는 이전 태그로 되돌릴 수 있지만, 지운 컬럼의 데이터는 되돌릴 수 없다. RDS의 스냅샷은 [인스턴스 전체를 새로 만드는 방식으로 복원](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html)되므로, 여러 팀이 함께 쓰는 데이터베이스에서 한 팀의 데이터만 되돌리는 데는 맞지 않는다. 그래서 데이터를 지우기 전에 이 서비스의 데이터베이스만 `pg_dump`로 받아 둔다.
+
+`main`에 합치면 테스트가 끝나는 대로 배포가 시작되므로, 덤프를 만들 때까지 배포를 멈춰 둘 방법이 필요하다. 합치기 전에 runner를 꺼 두는 것은 사람이 기억해야 하는 일이라 빠뜨리기 쉽다. 대신 배포 단계에서 데이터를 지우는 마이그레이션을 찾아 멈추게 한다.
 
 ```text
-runner를 끈 상태에서 main에 합치기
+데이터를 지우는 마이그레이션을 main에 합침
+    ↓
+배포가 멈추고 마이그레이션 번호를 출력
     ↓
 데이터베이스 덤프 만들기
     ↓
-runner를 켜서 배포
+번호를 넣어 workflow를 직접 실행
+    ↓
+마이그레이션 실행, 이미지 교체
 ```
 
-`main`에 합치면 테스트가 끝나는 대로 배포가 시작되므로 runner를 먼저 꺼야 한다. 이 순서를 정해 두고도 runner를 켜 둔 채 합친 적이 있다. 약 3분 만에 마이그레이션까지 끝나, 덤프를 만들기 전에 데모 데이터가 지워졌다.
+### 배포 단계에서 찾기
+
+`ci/check-dump.sh`는 지금 배포된 커밋 뒤에 추가된 마이그레이션에서 테이블, 컬럼, 행을 지우는 명령을 찾는다. `SERVICE`는 서비스의 이름이고, `DUMPED`는 덤프를 만든 마이그레이션의 번호다.
+
+```bash
+set -euo pipefail
+
+if ! image=$(kubectl get "deployment/$SERVICE" \
+  -o jsonpath='{.spec.template.spec.containers[0].image}' 2>&1); then
+  grep -q NotFound <<< "$image" && exit 0
+  echo "$image" >&2
+  exit 1
+fi
+
+files=$(git diff --name-only --diff-filter=ACMR "${image##*-}" HEAD -- \
+  "$SERVICE/migrations/*.py" "$SERVICE/migrations/*.sql" | sort -t/ -k4)
+last=""
+for file in $files; do
+  found=$(sed '/^def downgrade/,$d' "$file" |
+    grep -Eic 'drop[_ ]+(table|column|schema)|delete *(from|\()|truncate' || true)
+  if [ "$found" != 0 ]; then
+    echo "데이터를 지우는 마이그레이션: $file"
+    last=$(basename "$file" | cut -d_ -f1)
+  fi
+done
+
+if [ -n "$last" ] && [ "$DUMPED" != "$last" ]; then
+  echo "::error::덤프를 만든 뒤 workflow를 직접 실행하고 dumped에 $last 입력"
+  exit 1
+fi
+```
+
+이미지 태그가 `backend-<커밋 SHA>` 형식이라 `${image##*-}`로 배포된 커밋을 알 수 있다. 바로 앞 커밋이 아니라 배포된 커밋과 비교하므로, 배포가 멈춘 뒤 다른 커밋을 더 합쳐도 같은 마이그레이션이 다시 걸린다. Deployment가 없으면 처음 배포하는 것이라 지울 데이터도 없으므로 넘어간다.
+
+`sed`로 `downgrade` 앞까지만 읽는 이유는 이 함수에 `upgrade`에서 만든 것을 지우는 코드가 있기 때문이다. 배포할 때는 `upgrade`만 실행된다.
+
+명령을 `.sql` 파일에 따로 적은 마이그레이션도 있어 두 종류의 파일을 모두 읽고, 번호 순서로 정렬해 마지막 번호를 묻는다. `UPDATE`는 새 컬럼의 값을 채울 때도 쓰므로 찾지 않는다. 기존 값을 덮어써 되돌릴 수 없다면 배포하기 전에 직접 덤프를 만든다.
+
+### workflow에 추가하기
+
+[이전 글의 workflow](/posts/eks-7-self-hosted-runner/)에 번호를 입력받는 `workflow_dispatch`를 추가한다. 이 이벤트가 있으면 GitHub의 Actions 화면에서 workflow를 직접 실행할 수 있다.
+
+```yaml
+on:
+  workflow_dispatch:
+    inputs:
+      dumped:
+        description: 덤프를 만든 마이그레이션 번호 (예 0022)
+        default: ""
+```
+
+`release`에서는 커밋을 비교할 수 있게 전체 이력을 받고, 클러스터에 연결한 다음 스크립트를 실행한다.
+
+```yaml
+steps:
+  - uses: actions/checkout@v5
+    with:
+      fetch-depth: 0
+
+  # 이미지 빌드와 클러스터 연결은 이전 글과 같다
+
+  - name: 데이터를 지우는 마이그레이션 확인
+    env:
+      SERVICE: backend
+      DUMPED: ${{ inputs.dumped }}
+    run: bash ci/check-dump.sh
+```
+
+`actions/checkout`은 기본으로 마지막 커밋만 받으므로 `fetch-depth: 0`이 없으면 배포된 커밋을 찾지 못한다. `main`에 합쳐 실행된 workflow에는 입력이 없어 `DUMPED`가 비어 있고, 데이터를 지우는 마이그레이션이 있으면 항상 멈춘다.
+
+이 단계는 `backend`에서는 마이그레이션 Job보다, `ai-agent`에서는 이미지 교체보다 앞에 둔다. `ai-agent`는 이미지를 교체하면 initContainer가 바로 마이그레이션을 실행하기 때문이다. 멈추면 기존 파드가 이전 스키마로 계속 동작한다.
 
 ## 정리
 
@@ -188,6 +268,6 @@ runner를 켜서 배포
 - 파드가 여러 개로 늘어날 수 있거나 실패했을 때 배포 자체를 멈추고 싶으면 Job을 쓴다.
 - 파드가 하나이고 준비 명령을 되풀이해도 안전하면 initContainer가 간단하다. 대신 이미지를 바꿀 때 initContainer까지 함께 바꾼다.
 - 합치기 전에 이전 코드가 새 스키마에서도 동작하는지 확인한다. 동작하지 않으면 변경을 두 번의 배포로 나눈다.
-- 데이터를 지우는 변경은 배포가 자동으로 시작되지 않게 막고 덤프를 만든 다음 합친다.
+- 데이터를 지우는 변경은 배포 단계가 찾아 멈추게 하고, 덤프를 만든 사람이 직접 이어서 배포한다.
 
 다음 글 [Prometheus로 서비스 지표 수집하기](/posts/eks-9-prometheus/)부터는 배포한 서비스의 상태를 지켜보는 방법을 다룬다.

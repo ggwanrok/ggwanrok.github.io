@@ -28,6 +28,6 @@
 <text x="265" y="244.5" font-size="13" fill="#4b5563" text-anchor="middle">event: job.finished</text>
 <path d="M473 300L464 304.5L464 295.5Z" fill="#6b7280"/>
 <path d="M67 300 L466 300" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
-<rect x="147.7" y="291" width="234.6" height="18" fill="#ffffff"/>
-<text x="265" y="304.5" font-size="13" fill="#4b5563" text-anchor="middle">GET /v1/generations/17 (다시 조회)</text>
+<rect x="143" y="291" width="244" height="18" fill="#ffffff"/>
+<text x="265" y="304.5" font-size="13" fill="#4b5563" text-anchor="middle">GET /v1/generations/{id} (다시 조회)</text>
 </svg>

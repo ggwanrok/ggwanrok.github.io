@@ -269,6 +269,8 @@ EXPLAIN (ANALYZE, SETTINGS) SELECT ...;
 EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT ...;
 ```
 
+`WAL` 옵션에 나오는 기록과 Full Page Image가 무엇인지는 [WAL과 장애 복구](/posts/wal-recovery/)에서 다룬다.
+
 ## 실행계획의 트리 구조
 
 실행계획은 위에서 아래로 실행되는 명령 목록이 아니다. 하위 노드가 데이터를 생성하고 상위 노드가 그 결과를 받는 트리다.

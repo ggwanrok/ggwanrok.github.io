@@ -149,13 +149,7 @@ GitHub Actions 자동 배포 실행
 
 `workflow_dispatch`는 GitHub Actions 화면에서 수동으로 workflow를 실행할 수 있게 해준다. workflow 파일이 저장소의 기본 브랜치에 있어야 쓸 수 있으며, 이 프로젝트의 기본 브랜치는 `dev`다. 수동 실행 기능을 넣어두면, 서버에서 문제가 발생해 `dev`의 최신 커밋을 다시 배포하고 싶을 때 유용하다. Run workflow는 고른 브랜치의 마지막 커밋을 실행하므로, 그 사이 `dev`가 바뀌었다면 이전에 배포한 커밋과 다르다. 같은 커밋을 다시 배포하려면 실행 기록에서 Re-run을 사용한다. Re-run은 처음 실행과 같은 커밋으로 동작하고, 처음 실행한 뒤 30일까지 할 수 있다.
 
-수동 실행에서는 `dev`가 아닌 브랜치도 고를 수 있어, 그 브랜치의 이미지가 `latest`로 배포될 수 있다. 위 workflow에는 이를 막는 조건이 없다. 막으려면 job에 다음 조건을 넣는다.
-
-```yaml
-jobs:
-  deploy:
-    if: github.ref == 'refs/heads/dev'
-```
+Run workflow를 누를 때는 브랜치를 `dev`로 고른다. 다른 브랜치를 고르면 그 브랜치의 이미지가 `latest`로 배포된다.
 
 ### Job과 Runner
 
@@ -327,7 +321,7 @@ ghcr.io/solvesyncproject/solve_sync_spring_server:abc123
 - 문제가 생긴 버전의 커밋은 무엇인가?
 - 이전 커밋 이미지로 롤백할 수 있는가?
 
-따라서 `latest`는 운영 편의성을 위한 태그이고, `github.sha`는 추적성과 롤백 가능성을 높이기 위한 태그다. 이전 버전으로 되돌리려면 EC2의 `docker-compose.yml`에서 `latest`를 해당 커밋의 SHA로 바꾸고 `docker compose up -d`를 다시 실행한다.
+따라서 `latest`는 운영 편의성을 위한 태그이고, `github.sha`는 추적성과 롤백 가능성을 높이기 위한 태그다. 이전 버전으로 되돌리려면 EC2의 `docker-compose.yml`에서 `latest`를 해당 커밋의 SHA로 바꾸고 `docker compose up -d`를 다시 실행한다. 수정한 버전을 배포하기 전에는 다시 `latest`로 바꾼다. SHA로 남아 있으면 workflow가 성공해도 이전 이미지가 계속 실행된다.
 
 ## EC2에 배포하기
 
@@ -349,9 +343,7 @@ ssh -i ~/.ssh/ec2_key ubuntu@<공인 IP>
 
 `-i ~/.ssh/ec2_key`는 사용할 private key 파일을 지정하는 옵션이다.
 
-`-o StrictHostKeyChecking=no`는 host key를 확인하는 방식을 정하는 옵션이다. `no`는 모르는 host key를 확인 없이 받아들이고, 전에 저장한 것과 달라진 host key에도 접속을 허용한다. 처음 보는 서버만 받아들이는 값은 `accept-new`다. Runner는 매번 새로 만들어져 EC2의 host key를 갖고 있지 않으므로, 이 설정에서는 배포할 때마다 서버가 맞는지 확인하지 않고 접속하는 셈이다.
-
-초기 자동 배포 환경에서는 편리하지만, 보안적으로는 개선 여지가 있다. 실제 운영 환경에서는 미리 구한 EC2 host key를 GitHub Secrets에 등록하고, 접속하기 전에 Runner의 `known_hosts`에 써서 검증하는 방식이 더 안전하다.
+`-o StrictHostKeyChecking=no`는 모르는 host key도 확인 없이 받아들이는 옵션이다. Runner는 매번 새로 만들어져 EC2의 host key를 갖고 있지 않고, 확인을 물어도 답할 사람이 없어 기본값으로는 접속하지 못한다. 서버의 host key를 검증하려면 미리 구한 host key를 GitHub Secrets에 등록해 접속하기 전에 Runner의 `known_hosts`에 쓰고, 이 옵션을 `yes`로 바꾼다. `no`로 두면 저장한 host key와 달라도 접속한다.
 
 ### EC2에서 실행되는 명령어
 
@@ -372,15 +364,7 @@ docker compose up -d
 
 GHCR 이미지가 private이면 인증 없이 pull할 수 없다. 따라서 EC2가 이미지를 pull하기 전에 GHCR 로그인이 필요하다. `--password-stdin`을 사용한 이유는 토큰을 `docker login`의 인자로 넘기지 않기 위해서다.
 
-다만 `$GHCR_PAT`은 앞에서 본 것처럼 실제 값으로 바뀐 뒤 `ssh`의 인자로 넘어간다. 그래서 명령이 실행되는 동안 Runner와 EC2의 프로세스 목록에 토큰이 보일 수 있다.
-
 로그인한 뒤에도 토큰은 서버에 남는다. credential store를 따로 설정하지 않으면 `docker login`은 토큰을 EC2의 `~/.docker/config.json`에 base64로 저장한다. base64는 암호화가 아니므로 이 토큰에는 `read:packages` 권한만 주는 것이 안전하다.
-
-토큰을 `ssh`의 인자로도 넘기지 않으려면 표준 입력으로 보낸다. 다음은 위 workflow에 적용한 설정이 아니라 대안이며, EC2의 host key를 `known_hosts`에 등록했다고 가정한다.
-
-```bash
-echo "$GHCR_PAT" | ssh -i ~/.ssh/ec2_key "$EC2_USER@$EC2_HOST" "docker login ghcr.io -u '$GHCR_USERNAME' --password-stdin"
-```
 
 ### 이미지 pull과 컨테이너 교체
 
@@ -404,21 +388,20 @@ Spring Boot 애플리케이션 재시작
 
 `docker compose up -d`가 기존 `app` 컨테이너를 중지한 뒤 새로 만들기 때문에, 그동안 애플리케이션이 멈춘다.
 
-`up -d`는 컨테이너를 시작한 뒤 바로 끝난다. 그래서 Spring Boot가 시작하다가 종료되어도 workflow는 성공으로 표시된다. 이 workflow의 성공은 컨테이너를 시작했다는 뜻이지 애플리케이션이 정상이라는 뜻은 아니다. `app`에 healthcheck를 정의하고 `docker compose up -d --wait`를 사용하면 정상 상태가 될 때까지 기다리고, 정상이 되지 않으면 배포 단계도 실패로 끝난다.
+`up -d`는 컨테이너를 시작한 뒤 바로 끝난다. workflow의 성공은 컨테이너를 시작했다는 뜻이므로, 애플리케이션이 정상적으로 시작했는지는 Dozzle에서 `app`의 로그로 확인한다.
 
 ## 정리
 
-배포가 실패하면 멈춘 단계에 맞춰 확인한다. 이미지 push에서 멈추면 workflow의 `permissions`를, SSH 접속에서 멈추면 보안 그룹의 22번 포트와 `EC2_SSH_KEY`를, 이미지 pull에서 멈추면 `GHCR_PAT`의 권한을 본다.
+배포가 잘못되면 멈춘 단계에 맞춰 확인한다.
 
-자동 배포를 연결한 뒤에는 필요한 순서대로 다음을 갖춘다. 배포의 성공 여부를 알 수 있어야 나머지도 확인할 수 있으므로 healthcheck부터 넣는다.
-
-| 필요한 때 | 이어서 갖출 것 |
+| 멈춘 곳 | 확인할 것 |
 |---|---|
-| 배포가 성공으로 끝났는지 믿을 수 있어야 할 때 | `app`과 MySQL의 healthcheck, `docker compose up -d --wait` |
-| 접속하는 서버가 맞는지 확인해야 할 때 | `StrictHostKeyChecking=no` 대신 `known_hosts`로 검증 |
-| 지우면 안 되는 데이터가 쌓일 때 | JPA의 `ddl-auto: update` 대신 Flyway나 Liquibase로 스키마 변경을 파일로 관리 |
-| 배포하는 동안에도 요청을 받아야 할 때 | 새 컨테이너가 준비된 뒤 기존 컨테이너를 멈추는 무중단 배포 |
+| 빌드와 테스트 | 실패한 테스트. 이미지를 만들기 전이라 EC2는 바뀌지 않음 |
+| 이미지 push | workflow의 `permissions`에 `packages: write`가 있는지 |
+| SSH 접속 | 보안 그룹의 22번 포트와 `EC2_SSH_KEY` |
+| 이미지 pull | `GHCR_PAT`의 `read:packages` 권한과 만료일 |
+| workflow는 성공했지만 응답이 없음 | Dozzle의 `app` 로그 |
 
-마이그레이션을 배포 과정에 넣는 방법은 쿠버네티스 기준으로 [배포할 때 데이터베이스 마이그레이션 실행하기](/posts/eks-8-db-migration/)에서 다룬다.
+새 버전에 문제가 있으면 `docker-compose.yml`의 `latest`를 이전 커밋의 SHA로 바꿔 먼저 되돌리고, 그다음에 원인을 찾는다. 쿠버네티스에 자동으로 배포하는 구성은 [GitHub Actions와 ArgoCD로 GitOps 배포하기](/posts/eks-5-gitops-argocd/)에서 다룬다.
 
 다음 글 [EC2에 Swap 메모리 설정하기](/posts/cicd-8-swap-memory/)에서는 메모리가 작은 EC2에서 컨테이너가 강제로 종료되는 문제를 줄인다.

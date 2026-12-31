@@ -72,7 +72,7 @@ error
 → 실패한 이유를 나타내는 코드
 ```
 
-초안을 저장하는 `generations` 테이블에는 만드는 중인지(`generating`) 끝났는지(`done`)만 저장한다. 어디까지 진행되었고 왜 실패했는지는 작업이 가진다.
+초안은 `generations` 테이블에 저장한다. 상태로는 만드는 중인지(`generating`) 끝났는지(`done`)만 남기고, 어디까지 진행되었고 왜 실패했는지는 작업이 가진다. 초안의 내용은 AI 서버가 저장하므로, 이 테이블에는 그 내용을 찾을 때 쓰는 `proposal_id`와 제목만 둔다.
 
 ### 작업의 상태
 
@@ -86,7 +86,7 @@ error
 
 ### 초안과 작업 함께 저장하기
 
-초안 생성 API는 초안과 작업을 함께 저장하고 `202`로 응답한다.
+초안 생성 API는 초안과 작업을 함께 저장하고 `202`로 응답한다. `CurrentUserDep`는 [로그인한 사용자를 확인하는 의존성](/posts/backend-6-session-login/)이고, `SessionDep`는 [요청마다 데이터베이스 세션을 열어 주는 의존성](/posts/backend-8-db-connection/)이다.
 
 ```python
 @router.post("/v1/generations", status_code=status.HTTP_202_ACCEPTED)
@@ -104,6 +104,8 @@ async def create_generation(
         "job": {"id": job.id, "status": job.status},
     }
 ```
+
+`generation_service.create`는 업로드한 파일을 확인하고 초안과 작업을 저장한다.
 
 ```python
 async def create(state, session: AsyncSession, user: CurrentUser, body: GenerationCreate):
@@ -124,7 +126,7 @@ async def create(state, session: AsyncSession, user: CurrentUser, body: Generati
     return generation, job
 ```
 
-제안요청서는 화면에서 먼저 업로드하고, 초안을 요청할 때는 업로드 ID만 보낸다. `usable_upload`는 이 사용자가 올린 파일인지 확인하는 함수로, [삭제를 다루는 글](/posts/backend-4-file-deletion/)에서 구현한다. 확인한 파일은 초안의 경로로 복사해 업로드와 따로 보관한다.
+제안요청서는 화면에서 먼저 업로드하고, 초안을 요청할 때는 업로드 ID만 보낸다. `usable_upload`는 이 사용자가 올린 파일인지 확인하는 함수로, [삭제를 다루는 글](/posts/backend-4-file-deletion/)에서 구현한다. 확인한 파일은 초안의 경로로 복사해 업로드와 따로 보관한다. 복사한 뒤 저장에 실패했을 때 남는 파일도 그 글에서 정리한다.
 
 `flush`는 커밋하지 않고 `INSERT`만 먼저 실행한다. 두 행을 한 트랜잭션에 저장하므로 초안은 있는데 작업이 없는 상태가 생기지 않는다.
 
@@ -152,13 +154,13 @@ API 서버와 AI 서버는 두 개의 API로 통신한다. 먼저 API 서버가 
 
 ```json
 {
-  "job_id": "42",
+  "job_id": "3f2a91c4-...",
   "task": "propose",
   "user_id": "0b8f6c1e-...",
   "input": {
     "files": [
       {
-        "file_ref": "17",
+        "file_ref": "b7d05e18-...",
         "file_name": "rfp.pdf",
         "url": "https://<버킷>.s3.ap-northeast-2.amazonaws.com/..."
       }
@@ -199,9 +201,11 @@ async def dispatch_job(state, job_id: UUID) -> None:
         await handle_event(state, job_id, FailedEvent(type="failed", error="dispatch-failed"))
 ```
 
+`internal_token_out`은 요청을 보낸 서버를 확인하는 토큰이다. `Settings`에 문자열로 추가하고, AI 서버의 보고를 받을 때 확인할 `internal_token_in`도 함께 추가한다.
+
 입력은 저장해 두지 않고 요청을 보낼 때마다 만든다. presigned URL에는 유효 시간이 있어 저장해 둔 입력으로 다시 시도하면 파일을 받을 수 없기 때문이다.
 
-AI 서버를 호출하는 동안에는 데이터베이스 연결이 필요 없으므로 세션을 먼저 닫는다. 연결을 잡은 채로 응답을 기다리면 요청이 몰렸을 때 연결 풀이 가득 찬다.
+AI 서버를 호출하는 동안에는 데이터베이스 연결이 필요 없으므로 세션을 먼저 닫는다. 연결을 잡은 채로 응답을 기다리면 요청이 몰렸을 때 [연결 풀이 가득 찬다](/posts/backend-8-db-connection/).
 
 요청에 실패하면 작업을 `failed`로 바꾼다. 이 코드는 응답이 늦은 경우도 실패로 처리하지만, AI 서버가 이미 접수했을 수도 있다. 두 경우를 나누는 방법은 [다음 글](/posts/backend-3-job-recovery/)에서 다룬다.
 
@@ -258,7 +262,7 @@ async def job_event(
     return {"status": "ok"}
 ```
 
-이 API는 사용자가 아니라 AI 서버가 호출하므로 세션 대신 두 서버가 나눠 가진 토큰으로 확인한다. `hmac.compare_digest`는 값이 어디까지 같은지와 관계없이 비교 시간이 일정해, 응답 시간으로 토큰을 추측할 수 없게 한다. [Ingress에는 `/api/auth`와 `/api/v1`만 연결](/posts/eks-2-kustomize/)했으므로 `/internal`은 클러스터 밖에서 호출할 수 없다.
+이 API는 사용자가 아니라 AI 서버가 호출하므로 세션 대신 [두 서버가 나눠 가진 토큰](/posts/backend-7-service-token/)으로 확인한다. `hmac.compare_digest`는 값이 어디까지 같은지와 관계없이 비교 시간이 일정해, 응답 시간으로 토큰을 추측할 수 없게 한다. [Ingress에는 `/api/auth`와 `/api/v1`만 연결](/posts/eks-2-kustomize/)했으므로 `/internal`은 클러스터 밖에서 호출할 수 없다.
 
 ### 결과 처리하기
 
@@ -291,9 +295,9 @@ async def handle_event(state, job_id: UUID, event: JobEvent) -> None:
 
 `with_for_update=True`는 작업의 행을 잠그고 읽는다. 같은 작업의 보고가 동시에 도착해도 하나씩 처리된다.
 
-AI 서버의 결과가 약속한 형식과 다르면 저장하던 내용을 되돌리고 작업을 실패로 처리한다. 롤백하면 잠금도 풀리므로 작업을 다시 잠그고 읽은 뒤 상태를 바꾼다. 결과를 저장하는 일과 상태를 `succeeded`로 바꾸는 일은 한 트랜잭션이므로, 작업은 성공했는데 결과가 없는 상태도 생기지 않는다.
+AI 서버의 결과가 약속한 형식과 다르면 `apply_output`이 `InvalidOutput` 예외를 낸다. 이때는 저장하던 내용을 되돌리고 작업을 실패로 처리한다. 롤백하면 잠금도 풀리므로 작업을 다시 잠그고 읽은 뒤 상태를 바꾼다. 결과를 저장하는 일과 상태를 `succeeded`로 바꾸는 일은 한 트랜잭션이므로, 작업은 성공했는데 결과가 없는 상태도 생기지 않는다.
 
-알림은 [커밋한 뒤에 발행](/posts/realtime-2-redis-pubsub/)한다. 먼저 발행하면 화면이 알림을 받고 조회했을 때 이전 상태가 보인다.
+`build_message`는 작업의 상태를 알림 메시지로 만드는 함수다. 알림은 [커밋한 뒤에 발행](/posts/realtime-2-redis-pubsub/)한다. 먼저 발행하면 화면이 알림을 받고 조회했을 때 이전 상태가 보인다.
 
 ## 작업 종류 추가하기
 
@@ -342,19 +346,23 @@ async def propose_apply(session: AsyncSession, job: Job, output: dict) -> None:
 TASKS["propose"] = TaskSpec(propose_input, propose_apply)
 ```
 
-아키피디아에는 초안 생성 말고도 문서 등록, 문서 삭제, 구성도 인식 작업이 있다. 작업이 늘어도 접수, 상태 변경, 알림은 같은 코드를 사용하고 `TaskSpec`만 추가한다.
+AI 서버의 결과에는 초안의 본문과 버전도 들어 있지만, `ProposeOutput`에는 API 서버가 저장하는 값만 적었다. Pydantic은 모델에 없는 값을 무시한다.
+
+아키피디아에는 초안 생성 말고도 문서 등록, 문서 삭제, 구성도 인식 작업이 있다. 작업이 늘어도 접수, 상태 변경, 알림은 같은 코드를 사용하고, 작업마다 다른 부분만 `TaskSpec`으로 추가한다.
+
+문서를 등록하거나 삭제하는 작업의 대상은 초안이 아니라 문서다. 이런 작업을 추가할 때는 `jobs`에 문서 ID 컬럼을 만들고 `generation_id`를 비울 수 있게 바꾼 뒤, 작업마다 둘 중 하나만 채운다.
 
 ## 화면에서 작업 상태 보기
 
 ### 상태 조회하기
 
-초안을 조회하면 가장 최근 작업의 상태를 함께 돌려준다.
+초안을 조회하면 진행 중이거나 실패한 작업의 상태를 함께 돌려준다.
 
 ```json
 {
-  "id": "17",
+  "id": "b7d05e18-...",
   "status": "generating",
-  "active_job": { "id": "42", "status": "running", "step": "요구사항 분석 중", "error": null }
+  "active_job": { "id": "3f2a91c4-...", "status": "running", "step": "요구사항 분석 중", "error": null }
 }
 ```
 

@@ -134,7 +134,7 @@ Service Boundary와 Dependency를 확인할 때는 각 기능의 운영 특성�
 
 * **확장 방식의 차이**: 조회는 Scale Out에 잘 맞아 Server를 늘리면 처리량이 늘어난다. 쓰기는 Transaction과 일관성을 지켜야 해서 Scale Out 효과가 제한적이다. 둘을 섞으면 한쪽에 맞춘 확장 전략만 쓰게 되어 비효율적이고, 나누면 각자의 특성에 맞게 따로 확장할 수 있다.
 
-Service를 나누는 것과 별개로, 조회 Model과 쓰기 Model을 분리하는 방식을 **CQRS(Command Query Responsibility Segregation)** 라고 한다. 모든 Service에 필요한 것은 아니다. 구조가 복잡해지고, 저장소까지 나누면 조회 결과에 최신 변경이 늦게 반영될 수 있다. Read에서도 강한 Consistency가 필요할 수 있고, Write 역시 일부 후속 처리는 비동기로 분리할 수 있다. 그래서 각 기능의 Traffic, Latency, Consistency, 장애 허용 수준을 함께 보고 구조를 선택한다.
+Service를 나누는 것과 별개로, 조회 Model과 쓰기 Model을 분리하는 방식을 **CQRS(Command Query Responsibility Segregation)**라고 한다. 모든 Service에 필요한 것은 아니다. 구조가 복잡해지고, 저장소까지 나누면 조회 결과에 최신 변경이 늦게 반영될 수 있다. Read에서도 강한 Consistency가 필요할 수 있고, Write 역시 일부 후속 처리는 비동기로 분리할 수 있다. 그래서 각 기능의 Traffic, Latency, Consistency, 장애 허용 수준을 함께 보고 구조를 선택한다.
 
 ## Service 간 통신
 

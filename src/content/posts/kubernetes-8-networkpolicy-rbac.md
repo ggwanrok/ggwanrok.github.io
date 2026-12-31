@@ -130,7 +130,7 @@ ubuntu@mgr-cluster1:~/20251202$ kubectl label namespace secloudit-namespace-b pa
 namespace/secloudit-namespace-b labeled
 ```
 
-**-L {label.key}** 를 추가하면 그 라벨의 값이 함께 나온다. 값으로 걸러 찾을 때는 `kubectl get ns -l partition=secloudita`처럼 소문자 **-l** 을 쓴다.
+**-L {label.key}**를 추가하면 그 라벨의 값이 함께 나온다. 값으로 걸러 찾을 때는 `kubectl get ns -l partition=secloudita`처럼 소문자 **-l**을 쓴다.
 
 ```console
 ubuntu@mgr-cluster1:~/20251202$ kubectl get ns -L partition

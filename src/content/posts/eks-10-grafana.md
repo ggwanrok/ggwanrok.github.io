@@ -21,6 +21,10 @@ description: "Prometheus에 저장된 지표로 서비스 현황 대시보드를
 
 오래 걸리는 작업을 처리하는 `ai-agent`와 `cv`는 아래에 모았다. 작업이 실패하면 끝난 작업 수에 `failed`로 나타난다. `propose`는 초안 생성, `recognize`는 그림 인식, `ingest`와 `purge`는 문서 처리와 삭제 작업이다.
 
+끝난 작업만 보면 작업이 밀려 있는지 알 수 없다. 그 아래에는 아직 시작하지 않은 작업의 수를 표시한다.
+
+![초안 생성 작업인 propose의 대기 수가 늘어났다가 하나씩 처리되면서 0으로 줄어드는 대기 중인 AI 작업 수 그래프](./images/eks-10-grafana-4.png)
+
 ## 사용한 쿼리
 
 Prometheus의 지표는 PromQL로 조회한다. 주요 항목에 사용한 쿼리는 다음과 같다.
@@ -33,6 +37,7 @@ Prometheus의 지표는 PromQL로 조회한다. 주요 항목에 사용한 쿼�
 | `backend` 메모리 | `process_resident_memory_bytes{job="backend"}` |
 | `backend`가 켜진 시간 | `time() - process_start_time_seconds{job="backend"}` |
 | 열려 있는 SSE 연결 수 | `sum(notify_sse_connections{job="backend"})` |
+| 대기 중인 AI 작업 수 | `max by (kind) (jobs_waiting{job="backend"})` |
 | 최근 1시간 동안 끝난 작업 수 | `sum by (task, status) (increase(job_duration_seconds_count{job="ai-workers"}[1h]))` |
 | AI 작업 평균 처리 시간 | `sum by (task) (increase(job_duration_seconds_sum{job="ai-workers",status="completed"}[1h])) / sum by (task) (increase(job_duration_seconds_count{job="ai-workers",status="completed"}[1h]))` |
 
@@ -58,6 +63,16 @@ histogram_quantile(0.95,
 ```
 
 `or vector(0)`은 5xx가 한 번도 없을 때 그래프가 끊기지 않도록 0을 채운다. `clamp_min`은 요청이 없을 때 0으로 나누는 것을 막는다.
+
+### 대기 중인 작업
+
+`jobs_waiting`은 데이터베이스에서 센 값이라 `backend`가 여러 대여도 모두 같은 수를 내보낸다. `sum`으로 더하면 실제보다 많아지므로 `max`를 사용한다. SSE 연결 수는 반대로 서버마다 다른 연결을 세므로 `sum`으로 더한다.
+
+```txt
+max by (kind) (jobs_waiting{job="backend"})
+```
+
+대기 수가 늘었다가 줄어들면 작업이 몰렸다가 처리된 것이다. 줄어들지 않고 끝난 작업 수도 그대로라면 AI 서버가 작업을 시작하지 못하고 있는지 확인한다.
 
 ## 대시보드를 파일로 정의하기
 
@@ -279,9 +294,8 @@ $ kubectl scale deployment/frontend --replicas=1
 | 알 수 없는 것 | 이유 | 확인하는 방법 |
 | --- | --- | --- |
 | 파드의 재시작 횟수와 이유 | 쿠버네티스 API 권한이 필요함 | `kubectl get pods`, `kubectl describe pod` |
-| `ai-agent`와 `cv`의 CPU, 메모리 | `backend`의 메모리만 표시함 | `kubectl top pods` |
+| 컨테이너 전체의 CPU, 메모리 | `/metrics`에는 파이썬 프로세스의 사용량만 있고, 컨테이너의 사용량을 수집하려면 클러스터 권한이 필요함 | `kubectl top pods` |
 | 쿼터 사용량 | 쿠버네티스 API 권한이 필요함 | `kubectl describe quota` |
-| 기다리고 있는 AI 작업의 수 | 끝난 작업만 기록함 | 데이터베이스의 작업 테이블 |
 | Ingress가 거절한 요청 | `backend`에 도착하지 않음 | 응답 코드와 본문 |
 
 예를 들어 업로드한 파일이 Ingress의 크기 제한에 걸리면 사용자는 413 응답을 받는다. 하지만 요청이 `backend`에 도착하지 않았으므로 요청 수와 에러율에는 아무 변화가 없다.
@@ -291,8 +305,9 @@ $ kubectl scale deployment/frontend --replicas=1
 대시보드는 위에서 아래로 읽으면서 다음에 볼 곳을 정하는 데 쓴다.
 
 - `DOWN`이 있으면 그 서비스의 파드 상태부터 본다.
-- 모두 `UP`인데 느리다면 p95가 오른 경로를 찾고, 같은 시각에 요청 수도 늘었는지 비교한다.
+- 모두 `UP`인데 느리다면 p95가 오르기 시작한 시각을 찾고, 그때 어느 경로의 요청 수가 늘었는지 비교한다.
 - 배포하지 않았는데 켜진 시간이 짧아졌으면 재시작한 이유를 확인한다.
+- 작업이 늦다는 문의가 오면 대기 수를 먼저 본다. 대기 수가 많으면 앞의 작업이 밀린 것이고, 0에 가까우면 평균 처리 시간이 길어졌는지 본다.
 - 그래프가 모두 평소와 같은데 문의가 들어오면 요청이 `backend`까지 왔는지 의심한다.
 
 다음 글 [배포한 서비스의 장애 원인 찾기](/posts/eks-11-troubleshooting/)에서는 대시보드에서 이상을 본 다음 원인을 좁혀 가는 순서를 다룬다.

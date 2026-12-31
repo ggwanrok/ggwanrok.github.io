@@ -230,7 +230,7 @@ Service Mesh, MQ, Cache는 PaaS-TA가 제공하는 기능이다. UI와 각 서�
 | Telemetry | 모니터링 | 메트릭 수집/저장, 메트릭 조회 |
 | CI/CD | - | 형상관리, 빌드, 배포 |
 
-온라인몰 서비스의 안쪽을 보면 서비스마다 Proxy와 어플리케이션이 있고, DB도 서비스별로 나뉘어 있다.
+온라인몰 서비스의 안쪽을 보면 서비스마다 Proxy와 애플리케이션이 있고, DB도 서비스별로 나뉘어 있다.
 
 ![고객과 관리자 직원의 요청이 UI와 API Gateway를 거쳐 온라인몰 서비스로 들어가고, Service Mesh로 묶인 전시, 상품, 주문, 이벤트 서비스가 각자의 DB를 쓰는 구조](./images/cloud-adoption-korea-10.svg)
 

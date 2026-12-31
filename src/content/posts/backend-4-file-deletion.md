@@ -2,12 +2,12 @@
 title: "데이터베이스와 S3의 파일 함께 삭제하기"
 date: 2026-12-31T18:04:00+09:00
 series: backend
-description: "데이터베이스의 행을 삭제할 때 S3 파일이 남지 않도록 삭제할 파일을 같은 트랜잭션에 기록하고 성공할 때까지 다시 시도하는 방법."
+description: "데이터베이스의 행을 삭제하거나 저장하다 실패했을 때 S3 파일이 남지 않도록, 삭제할 파일을 데이터베이스에 기록하고 성공할 때까지 다시 시도하는 방법."
 ---
 
 아키피디아에서 초안을 삭제하면 두 곳에서 지워야 한다. 초안의 정보는 데이터베이스에, 사용자가 올린 제안요청서는 S3에 있다. 제안요청서에는 고객의 정보가 들어 있어 원본이 남으면 안 되지만, 데이터베이스의 트랜잭션은 S3에 적용되지 않아 한쪽만 삭제될 수 있다.
 
-이 글에서는 삭제 순서에 따라 생기는 문제를 살펴보고, 삭제할 파일을 초안과 같은 트랜잭션에 기록해 S3에서 삭제될 때까지 다시 시도하는 방법을 구현한다. 초안을 만들지 않고 남은 업로드를 정리하는 방법도 다룬다.
+이 글에서는 삭제 순서에 따라 생기는 문제를 살펴보고, 삭제할 파일을 초안과 같은 트랜잭션에 기록해 S3에서 삭제될 때까지 다시 시도하는 방법을 구현한다. 초안을 만들지 않고 남은 업로드와, 초안을 저장하다 실패해 남은 파일도 같은 방법으로 정리한다.
 
 ## 삭제 순서에 따른 문제
 
@@ -90,9 +90,11 @@ BATCH_SIZE = 1000
 
 async def sweep_file_deletions(state) -> None:
     async with state.sessionmaker() as session:
-        batch = select(FileDeletion.key).limit(BATCH_SIZE)
+        batch = select(FileDeletion.key).limit(BATCH_SIZE).with_for_update(skip_locked=True).cte()
         result = await session.scalars(
-            delete(FileDeletion).where(FileDeletion.key.in_(batch)).returning(FileDeletion.key)
+            delete(FileDeletion)
+            .where(FileDeletion.key.in_(select(batch.c.key)))
+            .returning(FileDeletion.key)
         )
         if keys := result.all():
             await state.storage.delete(keys)
@@ -111,7 +113,9 @@ S3 삭제 성공, 커밋 실패
 
 두 번째 경우에도 문제가 없다. S3는 [없는 파일을 삭제해도 성공으로 응답](https://docs.aws.amazon.com/AmazonS3/latest/API/API_DeleteObjects.html)하기 때문이다. 다시 시도해도 안전하므로 어느 단계에서 실패했는지 구분하지 않아도 된다.
 
-여러 서버가 동시에 실행하면 먼저 실행한 쪽이 행을 잠근다. 나중에 실행한 쪽은 기다렸다가 이미 삭제된 행을 건너뛴다.
+여러 서버가 동시에 실행하면 먼저 실행한 쪽이 행을 잠근다. `skip_locked`는 [`FOR UPDATE SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html#SQL-FOR-UPDATE-SHARE)를 붙이는 옵션으로, 나중에 실행한 쪽은 잠긴 행을 기다리지 않고 나머지만 가져간다.
+
+`cte()`는 조회를 `WITH` 절로 나누는 메서드이고, `LIMIT`을 지키기 위해 사용했다. 같은 조회를 `IN`에 바로 넣으면 실행 계획에 따라 여러 번 실행될 수 있다. 다시 실행할 때는 방금 지운 행을 건너뛰고 다음 행을 가져오므로 `BATCH_SIZE`보다 많이 지우게 된다. CTE로 나누면 한 번만 실행된다.
 
 ### S3 응답 확인하기
 
@@ -173,7 +177,9 @@ async def sweep_expired_uploads(state) -> None:
         await session.commit()
 ```
 
-업로드의 행에 파일의 경로를 만들 수 있는 ID가 있으므로 `file_deletions`에 따로 기록하지 않는다.
+업로드의 행에 파일의 경로를 만들 수 있는 ID가 있으므로 `file_deletions`에 따로 기록하지 않는다. 이 함수도 `sweep_loop`에 추가해 1분마다 실행한다.
+
+업로드 API는 행을 먼저 커밋한 뒤 파일을 S3에 올린다. 순서가 반대면 파일을 올린 직후 서버가 종료되었을 때 행이 없어 찾을 수 없다. 행이 먼저 있으면 올리다가 실패해도 24시간 뒤에 파일까지 삭제된다.
 
 ### 복사하는 동안 삭제되지 않게 하기
 
@@ -193,7 +199,63 @@ async def usable_upload(session: AsyncSession, user_id: UUID, upload_id: UUID) -
 
 `FOR SHARE`는 다른 트랜잭션이 행을 읽는 것은 허용하고 수정하거나 삭제하는 것만 막는다. 같은 업로드로 요청이 동시에 들어와도 서로 기다리지 않는다.
 
+## 저장하다 실패한 초안의 파일 삭제하기
+
+### 복사한 파일만 남는 경우
+
+초안을 만들 때는 업로드한 파일을 초안의 경로로 복사한 뒤 초안을 저장한다. 복사가 끝난 다음 저장에 실패하면 S3의 파일만 남는다. 초안이 없으니 삭제 API로 지울 수 없고, 어느 경로에 복사했는지도 기록되지 않는다.
+
+오류를 잡아 복사한 파일을 지우는 방법으로는 부족하다. 복사한 직후 서버가 종료되면 그 코드도 실행되지 않는다. 그래서 실패한 뒤에 지우는 대신, 복사하기 전에 지울 파일로 먼저 기록하고 저장에 성공하면 그 기록을 지운다.
+
+![file_deletions에 경로를 먼저 커밋하고, 다음 트랜잭션에서 기록 삭제와 S3 복사와 초안 저장을 함께 처리해, 커밋되면 기록이 사라져 파일이 유지되고 실패하면 기록이 남아 정리 작업이 파일을 삭제하는 구조](./images/backend-4-file-deletion-3.svg)
+
+기록을 지우는 일은 초안을 저장하는 트랜잭션에 들어 있다. 커밋되면 초안이 생기면서 기록이 사라진다. 저장에 실패하거나 서버가 종료되면 트랜잭션이 롤백되어 기록이 남고, 정리 작업이 복사한 파일을 삭제한다.
+
+### 복사하기 전에 기록하기
+
+경로를 기록해 커밋하고, 그 기록을 지우는 `DELETE`까지 실행한다. `DELETE`는 커밋하지 않고 남겨 두어 호출한 쪽의 트랜잭션에 포함되게 한다.
+
+```python
+async def delete_files_if_failed(session: AsyncSession, keys: list[str]) -> None:
+    while True:
+        await delete_files_later(session, keys)
+        await session.commit()
+        result = await session.execute(delete(FileDeletion).where(FileDeletion.key.in_(keys)))
+        if result.rowcount == len(keys):
+            return
+```
+
+커밋한 직후 정리 작업이 실행되면 기록을 먼저 가져갈 수 있다. 이대로 복사하면 실패했을 때 남는 기록이 없다. 그래서 지운 행의 수를 확인하고, 모자라면 다시 기록한다. 아직 복사하기 전이라 정리 작업이 지운 파일은 없다.
+
+`DELETE`를 실행한 행은 트랜잭션이 끝날 때까지 잠긴다. 정리 작업은 잠긴 행을 건너뛰므로 저장하는 중인 초안의 파일을 지우지 않는다.
+
+[이전에 만든 `create`](/posts/backend-2-async-job/)에서는 ID를 먼저 정하고 맨 앞에서 이 함수를 호출한다.
+
+```python
+async def create(state, session: AsyncSession, user: CurrentUser, body: GenerationCreate):
+    generation_id = uuid4()
+    await delete_files_if_failed(session, [f"generations/{generation_id}/rfp"])
+    upload = await usable_upload(session, user.id, body.rfp_upload_id)
+    generation = Generation(
+        id=generation_id,
+        owner_id=user.id,
+        status="generating",
+        domain_id=body.domain_id,
+        rfp_filename=upload.filename,
+    )
+    await state.storage.copy(f"uploads/{upload.id}/original", f"generations/{generation_id}/rfp")
+    session.add(generation)
+    await session.flush()
+    job = await create_job(session, "propose", generation.id, user.id)
+    await session.commit()
+    return generation, job
+```
+
+`delete_files_if_failed`는 커밋을 하므로 `usable_upload`보다 앞에 둔다. 뒤에 두면 업로드의 행에 건 `FOR SHARE` 잠금이 복사하기 전에 풀린다.
+
 ## 확인하기
+
+### S3 삭제가 실패했을 때
 
 S3 삭제가 한 번 실패한 뒤 다음 실행에서 삭제되는지 테스트로 확인한다. S3 대신 로컬에서 실행한 MinIO를 사용하고, 첫 번째 삭제만 실패하게 한다.
 
@@ -219,11 +281,32 @@ async def test_file_is_deleted_after_s3_failure(api, app, monkeypatch):
 
 S3에 문제가 있어도 삭제 API는 성공하고, 파일은 남아 있다. S3가 돌아온 뒤 정리 작업을 다시 실행하면 파일이 삭제된다.
 
+### 초안 저장이 실패했을 때
+
+이번에는 파일을 복사한 다음 작업을 저장하는 `create_job`에서 오류를 낸다. `request_generation`은 파일을 업로드하고 초안을 요청해 응답을 돌려주는 함수이고, `copied`는 `storage.copy`로 만든 파일의 경로를 모으는 픽스처다.
+
+```python
+async def test_copied_file_is_deleted_when_saving_fails(api, app, monkeypatch, copied):
+    async def fail(*args):
+        raise RuntimeError("db down")
+
+    monkeypatch.setattr(generation_service, "create_job", fail)
+    res = await request_generation(api)
+    assert res.status_code == 500
+    assert await app.state.storage.exists(copied[0])
+
+    await sweep_file_deletions(app.state)
+    assert not await app.state.storage.exists(copied[0])
+```
+
+초안은 저장되지 않았지만 복사한 파일의 기록이 남아 있어, 정리 작업을 실행하면 파일이 삭제된다.
+
 ## 정리
 
 트랜잭션으로 묶을 수 없는 저장소가 끼어 있으면, 어느 쪽을 먼저 지울지 고르는 것만으로는 해결되지 않는다.
 
 - 끝나지 않은 일이 남는 곳을 데이터베이스로 정한다. 기록이 있으면 다시 시도할 수 있고, 얼마나 밀렸는지도 조회할 수 있다.
+- 저장소에 먼저 쓰고 데이터베이스에 저장해야 하면, 쓰기 전에 지울 것으로 기록하고 저장할 때 그 기록을 지운다. 어디에서 멈춰도 무엇을 지울지 알 수 있다.
 - 외부 저장소의 응답은 상태 코드뿐 아니라 항목마다 성공했는지까지 본 다음 기록을 지운다.
 - 지우는 쪽과 사용하는 쪽이 같은 파일을 동시에 다룰 수 있으면 잠금으로 순서를 정한다.
 

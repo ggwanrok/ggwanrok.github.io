@@ -26,7 +26,7 @@ Container 몇 개 정도라면 `docker run`, `docker stop`, `docker start`로 �
 
 ### Kubernetes의 기능
 
-**Kubernetes(K8s)** 는 Container 기반 Application의 배포와 운영을 자동화하기 위한 **Open Source Container Orchestration Platform**이다. Container화된 Application을 자동으로 배포하고 스케일링하고 관리해 주며, 이식성이 있고 확장할 수 있다.
+**Kubernetes(K8s)**는 Container 기반 Application의 배포와 운영을 자동화하기 위한 **Open Source Container Orchestration Platform**이다. Container화된 Application을 자동으로 배포하고 스케일링하고 관리해 주며, 이식성이 있고 확장할 수 있다.
 
 주요 기능은 다음과 같다.
 

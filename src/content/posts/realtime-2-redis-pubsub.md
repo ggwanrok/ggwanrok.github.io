@@ -83,7 +83,7 @@ Redis Pub/Sub은 메시지를 [저장하지 않는다](https://redis.io/docs/lat
 → 진행 중인 작업이 있는 화면은 4초마다 조회해 완료 여부를 확인한다.
 ```
 
-알림이 오면 바로 갱신되고, 오지 않아도 작업이 진행 중인 화면에는 몇 초 뒤 결과가 표시된다. 다른 화면을 보고 있었다면 완료 알림은 표시되지 않고, 결과 화면을 열 때 최신 상태를 조회한다. 반대로 알림의 내용 자체가 사라지면 안 되는 경우에는 메시지를 저장하는 Redis Streams를 사용한다.
+알림이 오면 바로 갱신되고, 오지 않아도 작업이 진행 중인 화면에는 몇 초 뒤 결과가 표시된다. 다른 화면을 보고 있었다면 결과 화면을 열 때 최신 상태를 조회한다. 반대로 알림의 내용 자체가 사라지면 안 되는 경우에는 메시지를 저장하는 Redis Streams를 사용한다.
 
 | 구분 | Pub/Sub | Streams |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ Redis Pub/Sub은 메시지를 [저장하지 않는다](https://redis.io/docs/lat
   "user_id": "0b8f6c1e-...",
   "type": "job.finished",
   "occurred_at": "2026-11-09T10:00:00.482913+00:00",
-  "payload": { "job_id": "42", "generation_id": "17", "status": "succeeded" }
+  "payload": { "job_id": "3f2a91c4-...", "generation_id": "b7d05e18-...", "status": "succeeded" }
 }
 ```
 
@@ -166,18 +166,18 @@ async def subscribe_loop(redis: Redis, hub: Hub) -> None:
                     if message["type"] != "message":
                         continue
                     event = json.loads(message["data"])
-                    hub.deliver(event.pop("user_id"), event)
+                    hub.deliver(UUID(event.pop("user_id")), event)
         except Exception as exc:
             log.warning("알림 채널 구독이 끊김: %r", exc)
             await asyncio.sleep(delay)
             delay = min(delay * 2, 30)
 ```
 
-`pubsub.listen()`은 구독이 완료되었다는 메시지도 함께 돌려준다. 실제 알림은 `type`이 `message`인 것만 처리한다. 메시지에서 `user_id`를 꺼낸 뒤 [이전 글](/posts/realtime-1-sse/)에서 만든 `Hub`의 `deliver`로 넘기면 그 사용자의 연결에 알림이 전송된다.
+`pubsub.listen()`은 구독이 완료되었다는 메시지도 함께 돌려준다. 실제 알림은 `type`이 `message`인 것만 처리한다. 메시지에서 `user_id`를 꺼내 `UUID`로 바꾼 뒤 [이전 글](/posts/realtime-1-sse/)에서 만든 `Hub`의 `deliver`로 넘기면 그 사용자의 연결에 알림이 전송된다.
 
 ### 다시 구독하기
 
-Redis와의 연결은 네트워크 문제나 Redis 재시작으로 끊길 수 있다. 잠깐 끊긴 연결은 redis-py가 스스로 다시 연결하고 구독한다. 그래도 연결되지 않으면 예외가 발생하고, 루프가 잠시 기다린 뒤 다시 구독한다. 기다리는 시간은 1초, 2초, 4초로 늘어나 최대 30초가 된다. 구독에 성공하면 다시 1초로 돌아간다. Redis가 재시작된 경우에는 디스크에 저장하지 않은 세션도 함께 사라지므로 사용자가 다시 로그인해야 한다.
+Redis와의 연결은 네트워크 문제나 Redis 재시작으로 끊길 수 있다. 잠깐 끊긴 연결은 redis-py가 스스로 다시 연결하고 구독한다. 그래도 연결되지 않으면 예외가 발생하고, 루프가 잠시 기다린 뒤 다시 구독한다. 기다리는 시간은 1초, 2초, 4초로 늘어나 최대 30초가 된다. 구독에 성공하면 다시 1초로 돌아간다.
 
 서버가 종료될 때는 작업을 멈추라는 `CancelledError`가 발생한다. 이 예외는 `except Exception`에 잡히지 않으므로 다시 구독하지 않고 루프가 끝난다.
 
@@ -210,7 +210,7 @@ app = FastAPI(lifespan=lifespan)
 네트워크가 느린 연결은 큐가 가득 찰 수 있다. 큐가 가득 차면 `put_nowait`에서 예외가 발생하고, 구독 루프까지 끊겨 다른 사용자도 알림을 받지 못한다. 그래서 `Hub`의 `deliver`에서 예외를 처리하고 그 연결만 닫는다.
 
 ```python
-def deliver(self, user_id: str, event: dict) -> None:
+def deliver(self, user_id: UUID, event: dict) -> None:
     for conn in list(self._connections.get(user_id, [])):
         try:
             conn.queue.put_nowait(event)
@@ -261,14 +261,16 @@ $ uvicorn app.main:app --port 8002
 $ curl -N --cookie "session=<세션 값>" http://localhost:8002/v1/stream
 ```
 
-다른 터미널에서 서버 A에 작업이 끝났다고 보고한다. AI 서버가 결과를 보고할 때 호출하는 API다. `42`에는 서버 B에 연결한 사용자가 요청해 아직 진행 중인 작업의 ID를 넣는다. `output`의 `proposal_id`는 AI 서버가 초안을 저장할 때 붙인 ID다. 화면이 초안을 조회할 때 쓰는 `generation_id`와는 다른 값이고, `generation_id`는 API 서버가 작업에서 찾아 알림에 넣는다.
+다른 터미널에서 서버 A에 작업이 끝났다고 보고한다. AI 서버가 결과를 보고할 때 호출하는 API다. `<작업 ID>`에는 서버 B에 연결한 사용자가 요청해 아직 진행 중인 작업의 ID를 넣는다.
 
 ```bash
-$ curl -X POST http://localhost:8001/internal/jobs/42/events \
+$ curl -X POST "http://localhost:8001/internal/jobs/<작업 ID>/events" \
     -H 'X-Internal-Token: <서비스 토큰>' \
     -H 'Content-Type: application/json' \
-    -d '{"type": "completed", "output": {"proposal_id": 1, "document_id": "DOC-1"}}'
+    -d '{"type": "completed", "output": {"proposal_id": 1, "title": "대출 심사 시스템 구축"}}'
 ```
+
+`proposal_id`는 AI 서버가 초안을 저장할 때 붙인 ID다. 화면이 초안을 조회할 때 쓰는 `generation_id`는 이와 다른 값으로, API 서버가 작업에서 찾아 알림에 넣는다.
 
 보고는 서버 A가 받았지만 서버 B에 연결한 터미널에 알림이 출력된다.
 
@@ -279,7 +281,7 @@ retry: 3000
 
 id: 7ff3b7b7-02f6-4ab9-900f-c6a5fac6af00
 event: job.finished
-data: {"event_id": "7ff3b7b7-...", "type": "job.finished", "payload": {"job_id": "42", "generation_id": "17", "status": "succeeded"}, ...}
+data: {"event_id": "7ff3b7b7-...", "type": "job.finished", "payload": {"job_id": "3f2a91c4-...", "generation_id": "b7d05e18-...", "status": "succeeded"}, ...}
 ```
 
 `hub.deliver`를 직접 호출하던 코드와 비교하면 결과는 다음과 같다.
@@ -318,17 +320,17 @@ data: {"event_id": "7ff3b7b7-...", "type": "job.finished", "payload": {"job_id":
 ```sql
 UPDATE jobs
 SET status = 'running', started_at = now()
-WHERE id = (
-  SELECT id FROM jobs
+WHERE job_id = (
+  SELECT job_id FROM jobs
   WHERE status = 'queued'
   ORDER BY created_at
   FOR UPDATE SKIP LOCKED
   LIMIT 1
 )
-RETURNING id;
+RETURNING job_id;
 ```
 
-`FOR UPDATE`는 가져온 행을 잠그고, [`SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html)는 다른 트랜잭션이 잠근 행을 건너뛴다. 가져온 작업은 같은 문장에서 `running`으로 바꾸므로 잠금이 풀린 뒤에도 다시 선택되지 않는다. 여러 서버가 동시에 실행해도 서로 다른 작업을 가져간다.
+`FOR UPDATE`는 가져온 행을 잠그고, [`SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html)는 다른 트랜잭션이 잠근 행을 건너뛴다. 가져온 작업은 같은 문장에서 `running`으로 바꾸므로 잠금이 풀린 뒤에도 다시 선택되지 않는다. 여러 서버가 동시에 실행해도 서로 다른 작업을 가져간다. 나눠 가져가지 않고 한 실행이 대상을 모두 가져가게 하는 방법은 [예약 알림을 두 번 보내지 않기](/posts/solvesync-4-scheduled-notification/)에서 다룬다.
 
 작업을 실행하던 서버가 중단되면 상태가 `running`에 머문다. 이를 찾기 위해 실행 중인 작업에는 30초마다 시각을 기록하고, 5분 넘게 갱신되지 않으면 다시 `queued`로 되돌린다. 같은 작업은 세 번까지 시도하고 그 뒤에는 실패로 처리한다.
 

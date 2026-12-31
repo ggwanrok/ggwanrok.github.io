@@ -37,7 +37,7 @@ description: "AI 서버 없이 개발하기 위한 목 실행기를 만들고, �
 }
 ```
 
-작업마다 달라져야 하는 값은 `$input.`으로 적고 실행할 때 입력 값으로 바꾼다. `$fixture.`는 다른 파일의 내용으로 바꾼다. 초안의 예시 파일은 AI 서버의 저장소에 있는 것을 그대로 복사해 사용한다.
+작업마다 달라져야 하는 값은 `$input.`으로 적고 실행할 때 입력 값으로 바꾼다. `$fixture.`는 다른 파일의 내용으로 바꾼다. 초안의 예시 파일은 AI 서버의 폴더(`ai-agent`)에 있는 것을 그대로 복사해 사용한다.
 
 ### 목 실행하기
 
@@ -78,7 +78,7 @@ if state.settings.ai_agent_url == "mock":
     return
 ```
 
-초안의 ID는 겹치면 안 되므로 작업 ID로 만든다. 목을 사용해도 작업이 `queued`, `running`, `succeeded`로 바뀌고 알림이 전송되어, AI 서버 없이 화면까지 개발할 수 있다.
+초안의 ID는 겹치면 안 되므로 작업 ID로 만든다. 목을 사용해도 작업이 `queued`, `running`, `succeeded`로 바뀌고 알림이 전송되어, AI 서버 없이 화면까지 개발할 수 있다. 초안의 내용처럼 AI 서버에서 읽어 오는 데이터도 주소가 `mock`이면 예시 파일에서 읽는다.
 
 구성도 인식처럼 다른 서버가 실행하는 작업은 주소를 따로 설정한다. 완성된 서버부터 하나씩 실제 주소로 바꿀 수 있다.
 
@@ -100,7 +100,7 @@ if state.settings.ai_agent_url == "mock":
 
 ### 스키마 만들기
 
-FastAPI는 코드에 작성한 Pydantic 모델로 OpenAPI 문서를 만든다. AI 서버의 저장소에서 다음 스크립트로 문서를 파일로 저장한다.
+FastAPI는 코드에 작성한 Pydantic 모델로 OpenAPI 문서를 만든다. `ai-agent` 폴더에서 다음 스크립트로 문서를 파일로 저장한다.
 
 ```python
 spec = json.dumps(create_app().openapi(), ensure_ascii=False, indent=2) + "\n"
@@ -145,7 +145,7 @@ def ai_schema():
     return check
 ```
 
-스키마는 `$ref`로 다른 스키마를 참조하므로 `components`를 함께 넣는다. 형식이 다르면 어떤 값이 왜 잘못되었는지 테스트 결과에 표시된다.
+스키마는 `$ref`로 다른 스키마를 참조하므로 `components`를 함께 넣는다. 형식이 다르면 검사한 스키마의 이름과 오류가 테스트 결과에 표시된다.
 
 ### 요청 검사하기
 
@@ -164,7 +164,23 @@ async def test_purge_request_matches_ai(app, ai_schema):
     ai_schema(body, "RunRequest")
 ```
 
-`RunRequest`는 `POST /v1/runs`가 받는 본문의 스키마다. `task`의 값에 따라 `input`의 형식이 정해진다. `reason`을 빼면 두 번째 테스트가 실패한다.
+`RunRequest`는 `POST /v1/runs`가 받는 본문의 스키마다. `task`의 값에 따라 `input`의 형식이 정해진다. `reason`을 보내지 않던 요청으로 실행하면 두 번째 테스트가 다음 오류로 실패한다.
+
+```text
+AssertionError: RunRequest: {'job_id': '...', 'task': 'purge', ..., 'input': {'document_id': 'FIN-A-01'}} is not valid under any of the given schemas ([])
+```
+
+`RunRequest`는 작업 종류별 형식 가운데 하나와 맞는지 확인하므로, 오류에는 맞는 형식이 없다고만 나온다. 어떤 값이 문제인지 알려면 `input`만 그 작업의 스키마로 검사한다.
+
+```python
+ai_schema(body["input"], "PurgeInput")
+```
+
+이번에는 빠진 값의 이름이 나온다.
+
+```text
+AssertionError: PurgeInput: 'reason' is a required property ([])
+```
 
 ### 검사가 동작하는지 확인하기
 
@@ -189,7 +205,7 @@ def test_mock_output_matches_ai(ai_schema):
     ai_schema(resolve_refs(fixture["output"], run_input), "ProposeOutput")
 ```
 
-AI 서버의 응답 형식이 바뀌면 이 테스트가 실패한다. 실패한 응답 파일을 새 형식에 맞추면 목으로 개발한 화면도 실제 응답과 같은 데이터를 사용하게 된다.
+AI 서버가 응답에 필수 값을 추가하거나 값의 이름과 타입을 바꾸면 이 테스트가 실패한다. 실패한 응답 파일을 새 형식에 맞추면 목으로 개발한 화면도 실제 응답과 같은 데이터를 사용하게 된다.
 
 ## 스키마가 바뀔 때도 검사하기
 
@@ -222,9 +238,11 @@ on:
 | 테스트 | 확인하는 것 | 필요한 것 |
 | --- | --- | --- |
 | 목을 사용한 테스트 | 작업의 상태 변경, 저장, 알림 | 데이터베이스, Redis, S3 |
-| 스키마 검사 | 두 서버가 주고받는 데이터의 형식 | AI 서버의 `openapi.json` |
+| 스키마 검사 | 두 서버가 주고받는 데이터의 형식 | AI 서버의 `openapi.json`, 요청을 만들 데이터베이스 |
 | 전체 실행 | 실제 AI 서버의 결과와 화면 | 모든 서버 |
 
 목을 사용한 테스트와 스키마 검사는 PR마다 실행하고, 전체 실행은 두 서버가 연동하는 부분을 바꿀 때 한다. 형식이 달라 생기는 문제는 PR에서 먼저 찾으므로, 전체 실행에서는 결과의 내용만 확인하면 된다.
 
 상대 서버의 스키마가 바뀌었을 때도 이 검사가 실행되는지 함께 확인한다. 내 코드가 바뀔 때만 실행하면 상대 서버에서 생긴 변경을 늦게 알게 된다.
+
+다음 글 [세션 쿠키와 Redis로 로그인 구현하기](/posts/backend-6-session-login/)에서는 지금까지의 API에서 사용자를 확인하는 데 쓴 로그인을 구현한다.

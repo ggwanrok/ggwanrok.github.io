@@ -44,9 +44,11 @@ Jenkins는 보통 GitHub의 webhook을 받아 빌드를 자동으로 시작하�
 
 ## 전체 구조
 
+Jenkins는 PC에서 실행하고, 이미지를 빌드하는 Docker는 별도의 컨테이너로 둔다.
+
 ![PC의 Jenkins가 서비스 저장소에서 코드를 받아 DinD에서 이미지를 빌드해 올리고 배포 저장소에 태그를 커밋하면 ArgoCD가 반영하는 구조. GitHub의 webhook은 PC에 도달하지 못한다](./images/eks-6-local-jenkins-1.svg)
 
-DinD(Docker in Docker)는 이미지를 빌드하기 위해 Jenkins와 따로 실행하는 Docker 컨테이너다. 배포는 다음 순서로 진행된다.
+그림의 DinD(Docker in Docker)가 이미지를 빌드하는 Docker 컨테이너다. 배포는 다음 순서로 진행된다.
 
 ```text
 배포할 서비스를 골라 Jenkins 실행

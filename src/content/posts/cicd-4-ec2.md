@@ -333,17 +333,7 @@ depends_on이 보장하지 않는 것
 → MySQL이 실제로 연결 가능한 상태가 될 때까지 기다린다.
 ```
 
-MySQL이 준비될 때까지 기다리게 하려면 MySQL에 healthcheck를 넣고, `depends_on`도 `service_healthy` 조건으로 바꿔야 한다. healthcheck만 넣고 위의 짧은 `depends_on`을 그대로 두면 기다리지 않는다.
-
-```yaml
-depends_on:
-  mysql:
-    condition: service_healthy
-  rabbitmq:
-    condition: service_started
-```
-
-더 안정적인 운영을 위해서는 Spring Boot의 DB 연결 재시도 설정도 함께 고려할 수 있다.
+이 구성에서는 `restart: always`가 이 차이를 메운다. MySQL이 준비되기 전에 애플리케이션이 시작해 연결에 실패하면 프로세스가 종료되고, Docker가 컨테이너를 다시 시작한다. MySQL이 준비된 뒤에 시작한 애플리케이션은 정상적으로 연결된다.
 
 ### MySQL 서비스
 
@@ -420,7 +410,7 @@ spring:
       ddl-auto: create
 ```
 
-하지만 `create`는 애플리케이션이 시작할 때마다 테이블을 지우고 다시 생성하므로, 운영 환경에서 사용하면 재시작할 때 데이터가 삭제된다. 따라서 배포 환경에서는 최소한 다음처럼 설정했다.
+하지만 `create`는 애플리케이션이 시작할 때마다 테이블을 지우고 다시 생성하므로, 운영 환경에서 사용하면 재시작할 때 데이터가 삭제된다. 따라서 배포 환경에서는 다음처럼 설정했다.
 
 ```yaml
 spring:
@@ -429,7 +419,7 @@ spring:
       ddl-auto: update
 ```
 
-`update`는 엔티티 변경사항을 기반으로 스키마를 일부 갱신하므로 초기 운영이나 개발 서버에서는 편리하다. 다만 예측하기 어려운 변경이 생길 수 있어 완전한 운영용 스키마 관리 방식은 아니다. 실제 운영 단계에서는 스키마 변경을 migration 파일로 명시하는 Flyway나 Liquibase 같은 DB 마이그레이션 도구를 사용하는 것이 더 안전하다.
+`update`는 엔티티와 비교해 없는 테이블과 컬럼을 추가하고, 이미 있는 데이터는 지우지 않는다. 필드의 이름을 바꾸거나 지워도 이전 컬럼은 그대로 남으므로, 이런 변경은 SQL로 직접 적용한다.
 
 ## 정리
 

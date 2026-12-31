@@ -43,8 +43,8 @@ AI 작업을 처리하는 `ai-agent`가 초안을 만드는 도중에 재시작�
 
 ```python
 @router.get("/healthz")
-async def healthz():
-    return {"status": "ok"}
+async def healthz(request: Request):
+    return {"status": "ok", "roles": sorted(request.app.state.roles)}
 
 
 @router.get("/readyz")
@@ -67,7 +67,7 @@ async def readyz(request: Request):
     return JSONResponse({"checks": checks}, 200 if ok else 503)
 ```
 
-`/healthz`는 프로세스가 응답하는지만 확인한다. `/readyz`는 요청을 처리하는 데 필요한 데이터베이스와 Redis까지 확인한다. `ai-agent`의 `/readyz`는 여기에 더해 작업을 실행하는 워커가 멈추지 않았는지도 확인한다.
+`/healthz`는 프로세스가 응답하는지만 확인하고, [서버가 맡은 역할](/posts/backend-1-modular-monolith/)을 함께 돌려준다. `/readyz`는 요청을 처리하는 데 필요한 데이터베이스와 Redis까지 확인한다. `ai-agent`의 `/readyz`는 여기에 더해 작업을 실행하는 워커가 멈추지 않았는지도 확인한다.
 
 `livenessProbe`에는 반드시 `/healthz`를 연결한다. 만약 `/readyz`를 연결하면 데이터베이스가 잠시 응답하지 않을 때 모든 파드가 재시작된다. 애플리케이션을 다시 시작해도 데이터베이스는 복구되지 않으므로 상황만 나빠진다. 반대로 `readinessProbe`에 `/readyz`를 연결하면 데이터베이스가 복구될 때까지 요청만 받지 않다가, 복구되면 다시 연결된다.
 
@@ -160,7 +160,7 @@ spec:
 create_async_engine(url, pool_pre_ping=True, pool_size=5, max_overflow=5)
 ```
 
-`pool_size`는 계속 열어 두는 연결 수이고, `max_overflow`는 요청이 몰릴 때 더 열 수 있는 수다. 이렇게 하면 파드가 두 개가 되어도 `backend`의 연결은 20개를 넘지 않는다. `ai-agent`의 연결 풀도 10개이고, 초안을 만드는 동안 진행 상태를 저장하는 연결을 하나 더 사용한다. 두 서비스를 동시에 교체해도 최대 42개라 한도 안에 들어온다.
+`pool_size`는 계속 열어 두는 연결 수이고, `max_overflow`는 요청이 몰릴 때 더 열 수 있는 수다. 이렇게 하면 파드가 두 개가 되어도 `backend`의 연결은 20개를 넘지 않는다. `ai-agent`의 연결 풀도 10개이고, 초안을 만드는 동안 진행 상태를 저장하는 연결을 하나 더 사용한다. 두 서비스를 동시에 교체해도 최대 42개라 한도 안에 들어온다. 요청 하나가 연결을 오래 잡고 있으면 이 안에서도 연결이 부족해질 수 있는데, 이 경우는 [외부 응답을 기다리는 동안 DB 연결 반납하기](/posts/backend-8-db-connection/)에서 다룬다.
 
 ## 종료 과정 설정하기
 
@@ -179,10 +179,10 @@ spec:
 
 유예 시간만 늘린다고 작업이 보호되는 것은 아니다. 애플리케이션도 신호를 처리해야 한다. `ai-agent`의 워커는 `SIGTERM`을 받으면 새 작업을 가져오지 않고 진행 중인 작업만 마친 뒤 종료한다.
 
-신호가 애플리케이션까지 전달되도록 이미지의 실행 명령은 배열로 적었다. 문자열로 적으면 셸을 거쳐 실행되어 신호가 전달되지 않을 수 있다. 다음은 `backend`의 실행 명령이다.
+신호가 애플리케이션까지 전달되도록 [이미지의 실행 명령](/posts/eks-docker-image/)은 배열로 적었다. 문자열로 적으면 셸을 거쳐 실행되어 신호가 전달되지 않을 수 있다. 다음은 `backend`의 실행 명령이다.
 
 ```dockerfile
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
 ```
 
 ## 교체 과정 확인하기

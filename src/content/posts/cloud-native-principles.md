@@ -152,7 +152,7 @@ dependencies {
 
 ![Production deploy가 URL로 MySQL, Outbound email service, Amazon S3, Twitter에 연결하고 이들을 Attached resources로 다루는 구조](./images/cloud-native-principles-4.svg)
 
-- Application은 이들을 **연결된 리소스(Attached Resource)** 로 취급한다.
+- Application은 이들을 **연결된 리소스(Attached Resource)**로 취급한다.
   - 직접 운영하는 MySQL이든 외부 업체의 관리형 DB든 구분하지 않고, 설정에 적힌 주소와 인증 정보로 접근한다.
 - 따라서 로컬 MySQL을 관리형 DB로 바꿀 때도 코드를 수정하지 않고 설정만 바꿔서 교체할 수 있어야 한다.
 

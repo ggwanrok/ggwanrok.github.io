@@ -17,7 +17,7 @@ description: "프로세스가 보는 주소와 실제 RAM의 차이로 이해하
 
 ![높은 주소부터 Stack, Heap, Data, Text 순서로 놓이고 Stack은 아래로, Heap은 위로 자라는 메모리 구조](./images/virtual-memory-1.svg)
 
-처음 이 그림을 보면 실제 RAM이 `Text`, `Data`, `Heap`, `Stack`으로 나뉘어 있다고 생각하기 쉽다. 하지만 이 구조는 물리 메모리 자체의 배치가 아니라 **프로세스가 바라보는 주소 공간(Address Space)** 이다. 프로세스는 자신만의 메모리 공간이 존재한다고 생각하고 실행된다. 실제 데이터가 물리 메모리의 어디에 존재하는지는 운영체제가 별도로 관리한다.
+처음 이 그림을 보면 실제 RAM이 `Text`, `Data`, `Heap`, `Stack`으로 나뉘어 있다고 생각하기 쉽다. 하지만 이 구조는 물리 메모리 자체의 배치가 아니라 **프로세스가 바라보는 주소 공간(Address Space)**이다. 프로세스는 자신만의 메모리 공간이 존재한다고 생각하고 실행된다. 실제 데이터가 물리 메모리의 어디에 존재하는지는 운영체제가 별도로 관리한다.
 
 ### 주소 공간이 필요한 이유
 
@@ -27,11 +27,11 @@ description: "프로세스가 보는 주소와 실제 RAM의 차이로 이해하
 
 ![Process A와 Process B가 저마다 Stack, Heap, Data, Text로 된 Virtual Address Space를 가진 모습](./images/virtual-memory-2.svg)
 
-각 프로세스는 자신의 주소 공간만 바라본다. 이렇게 프로그램이 바라보는 메모리와 실제 물리 메모리를 분리하는 방식이 **가상 메모리(Virtual Memory)** 다.
+각 프로세스는 자신의 주소 공간만 바라본다. 이렇게 프로그램이 바라보는 메모리와 실제 물리 메모리를 분리하는 방식이 **가상 메모리(Virtual Memory)**다.
 
 ## 가상 주소와 물리 주소
 
-프로세스가 사용하는 주소를 **가상 주소(Virtual Address)**, 실제 RAM에서의 주소를 **물리 주소(Physical Address)** 라고 한다.
+프로세스가 사용하는 주소를 **가상 주소(Virtual Address)**, 실제 RAM에서의 주소를 **물리 주소(Physical Address)**라고 한다.
 
 ```text
 Process
@@ -129,4 +129,4 @@ cat /proc/<pid>/maps
 | Segmentation Fault | 접근할 수 없는 주소를 사용한 곳을 찾는다. 이때는 실행이 이어지지 않고 보통 종료된다. |
 | 실행 중인 프로세스의 메모리 | `/proc/<pid>/maps`에서 주소 범위와 접근 권한을 본다. |
 
-프로세스가 보는 메모리를 나누듯이, 파일 시스템과 네트워크까지 프로세스마다 다르게 보이게 하는 방법은 [Container 깊게 알아보기](/posts/container-internals/)에서 다룬다.
+프로세스가 보는 메모리를 나누듯이, 파일 시스템과 네트워크까지 프로세스마다 다르게 보이게 하는 방법은 [Container 깊게 알아보기](/posts/container-internals/)에서 다룬다. 다음 글 [TLB와 페이지 교체](/posts/os-tlb-page-replacement/)에서는 주소 변환에 드는 비용을 줄이는 방법과 메모리가 모자랄 때 어떤 Page를 내보내는지를 다룬다.

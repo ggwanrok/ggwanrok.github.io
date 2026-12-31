@@ -320,6 +320,8 @@ Service를 하나씩 외부에 여는 대신, Ingress 하나로 요청을 받아
 - HTTP(S) 기반의 L7 로드밸런싱 기능을 제공하며, 외부에서 쿠버네티스 클러스터 내부로 들어오는 요청을 규칙에 따라 Service로 보낸다.
 - 외부에서 클러스터의 애플리케이션에 접근할 때 관문(Gateway) 역할을 한다. Deployment에 바로 연결하지 않고 Service를 거쳐 Pod로 접근한다.
 
+HTTPS로 접속하면 Ingress가 암호화를 풀고 Service에는 HTTP로 넘기는 구성을 많이 쓴다. 암호화를 푸는 위치를 정하는 기준은 [TLS와 HTTPS](/posts/network-tls-https/)에서 다룬다.
+
 Ingress를 사용하려면 Ingress 컨트롤러가 미리 설치되어 있어야 한다. 이 실습에서는 `ingress-nginx-controller`를 사용하고, 설치 여부는 `ingress-nginx` 네임스페이스의 Service 목록으로 확인할 수 있다. `ingress-nginx`는 [2026년 3월에 유지보수가 끝나](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/) 보안 수정도 더 나오지 않는다. 새로 구성한다면 Gateway API나 다른 Ingress 컨트롤러를 사용한다.
 
 ```console

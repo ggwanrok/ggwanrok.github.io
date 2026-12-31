@@ -50,7 +50,7 @@ Container Runtime은 Container 자체를 실행하고, Kubernetes는 **많은 Co
 
 Container Platform은 목적과 운영 환경에 따라 다양한 구성으로 만들어질 수 있다. 이 시리즈에서는 그중 **K-PaaS Container Platform**을 이용하여 실제 Container Platform 환경을 구성하고 사용한다.
 
-**K-PaaS(Korean PaaS)** 는 Cloud Infrastructure 위에서 Software나 Service를 개발하고 실행하고 운영하고 관리하는 기반 Software 환경이다. Cloud Native Application을 위한 Platform Service의 주요 기능을 담고 있고, 여러 상용 PaaS 사이의 호환성을 보장하기 위해 공통된 기능을 Open Source로 개발해 공개한다.
+**K-PaaS(Korean PaaS)**는 Cloud Infrastructure 위에서 Software나 Service를 개발하고 실행하고 운영하고 관리하는 기반 Software 환경이다. Cloud Native Application을 위한 Platform Service의 주요 기능을 담고 있고, 여러 상용 PaaS 사이의 호환성을 보장하기 위해 공통된 기능을 Open Source로 개발해 공개한다.
 
 클라우드에서는 오픈소스가 널리 쓰이고, 상용 서비스도 오픈소스를 조합해 만든 경우가 많다. 한국 정부도 공공 부문에 클라우드를 도입하고 있지만, 공공기관이 민간 클라우드를 쓰려면 클라우드 보안인증(CSAP) 같은 조건을 맞춰야 해서 외국 기업의 서비스를 그대로 쓰기 어려운 경우가 있다. 이런 환경에서 오픈소스를 조합해 상용 서비스처럼 쓸 수 있도록 만든 PaaS가 K-PaaS다. 범용성을 높이고 데이터 주권을 확보하려는 목적도 있다.
 
@@ -201,7 +201,7 @@ Container Platform에서는 여러 Pod와 Service가 서로 통신해야 하며 
 
 > Container 및 Kubernetes 환경에서 Network를 구성하는 Open Source Networking Solution
 
-Kubernetes는 Pod 사이의 통신에 **CNI(Container Network Interface)** 를 사용한다. Calico는 대표적인 3rd-party CNI Plugin으로, Container와 VM 환경에서 L3 기반 Virtual Network를 만들고 Linux와 Windows를 모두 지원한다. 인터넷과 같은 IP Networking 원칙으로 Pod를 연결한다.
+Kubernetes는 Pod 사이의 통신에 **CNI(Container Network Interface)**를 사용한다. Calico는 대표적인 3rd-party CNI Plugin으로, Container와 VM 환경에서 L3 기반 Virtual Network를 만들고 Linux와 Windows를 모두 지원한다. 인터넷과 같은 IP Networking 원칙으로 Pod를 연결한다.
 
 캡슐화(Overlay) 없이 구성하면 대규모 Data Center에서도 높은 성능을 낼 수 있고, 아래쪽 Network가 Pod IP를 알 수 없는 환경에서는 VXLAN이나 IP-in-IP로 캡슐화해서 쓴다. 분산 방화벽으로 Pod마다 세분화된 의도 기반 Network 보안 정책도 적용한다.
 

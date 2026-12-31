@@ -11,7 +11,7 @@ description: "부분 유일 인덱스로 작업의 중복 생성을 막고, 멈�
 
 | 문제 | 생기는 때 |
 | --- | --- |
-| 같은 초안에 작업이 두 개 생김 | 버튼을 두 번 누를 때 |
+| 같은 초안에 작업이 두 개 생김 | [다시 시도]를 두 번 누를 때 |
 | 같은 결과가 두 번 도착함 | AI 서버가 응답을 받지 못해 다시 보고할 때 |
 | 작업이 `running`에 머묾 | AI 서버가 실행 중에 멈출 때 |
 | 작업이 `queued`에 머묾 | AI 서버에 요청하기 전에 API 서버가 종료될 때 |
@@ -51,22 +51,25 @@ class Job(Base):
     )
 ```
 
-같은 초안에 작업을 두 번 추가하면 두 번째 `INSERT`가 실패한다.
+초안이 하나만 있는 데이터베이스에서 그 초안의 작업을 두 번 추가하면 두 번째 `INSERT`가 실패한다.
 
 ```console
-app=> INSERT INTO jobs (id, kind, generation_id, status) VALUES (42, 'propose', 17, 'queued');
+app=> INSERT INTO jobs (id, kind, generation_id, requested_by, status)
+app-> SELECT gen_random_uuid(), 'propose', id, owner_id, 'queued' FROM generations;
 INSERT 0 1
-app=> INSERT INTO jobs (id, kind, generation_id, status) VALUES (43, 'propose', 17, 'queued');
+app=> INSERT INTO jobs (id, kind, generation_id, requested_by, status)
+app-> SELECT gen_random_uuid(), 'propose', id, owner_id, 'queued' FROM generations;
 ERROR:  duplicate key value violates unique constraint "jobs_one_active_per_generation"
-DETAIL:  Key (generation_id)=(17) already exists.
+DETAIL:  Key (generation_id)=(b7d05e18-6c1f-4a52-9e0b-2f8c4d7a1356) already exists.
 ```
 
 첫 번째 작업이 끝나면 조건에서 빠지므로 다시 추가할 수 있다.
 
 ```console
-app=> UPDATE jobs SET status = 'failed' WHERE id = 42;
+app=> UPDATE jobs SET status = 'failed';
 UPDATE 1
-app=> INSERT INTO jobs (id, kind, generation_id, status) VALUES (43, 'propose', 17, 'queued');
+app=> INSERT INTO jobs (id, kind, generation_id, requested_by, status)
+app-> SELECT gen_random_uuid(), 'propose', id, owner_id, 'queued' FROM generations;
 INSERT 0 1
 ```
 
@@ -104,11 +107,11 @@ if job is None or job.status not in ("queued", "running"):
 
 두 보고가 동시에 도착하면 나중에 온 쪽은 잠금이 풀릴 때까지 기다린다. 그동안 작업이 `succeeded`로 바뀌므로 결과가 두 번 저장되지 않는다. 잠금의 동작은 [Lock, 2PL, 데드락](/posts/lock-2pl-deadlock/)에서 다뤘다.
 
-처리하지 않은 보고에도 `200`으로 응답한다. 오류로 응답하면 AI 서버가 실패로 보고 계속 다시 보내기 때문이다. 작업 중에 초안을 삭제해 작업이 없는 경우도 같다.
+처리하지 않은 보고에도 `200`으로 응답한다. 이미 끝난 작업의 보고가 다시 온 것은 AI 서버의 잘못이 아니고, 서버 오류로 응답하면 AI 서버가 같은 보고를 또 보내기 때문이다. 작업 중에 초안을 삭제해 작업이 없는 경우도 같다.
 
 ## 멈춘 작업 찾기
 
-AI 서버가 실행 중에 멈추면 결과가 오지 않고, 작업은 `running`에 머문다. API 서버는 AI 서버가 아직 실행하고 있는지 멈췄는지 알 수 없으므로, 살아 있다는 신호를 주기적으로 받아야 한다.
+AI 서버가 실행 중에 멈추면 결과가 오지 않고, 작업은 `running`에 머문다. AI 서버가 다시 시작되면 [멈춘 작업을 대기열로 되돌려 다시 실행](/posts/realtime-2-redis-pubsub/)하지만, 다시 시작되지 않으면 작업은 끝나지 않는다. API 서버는 AI 서버가 아직 실행하고 있는지 멈췄는지 알 수 없으므로, 살아 있다는 신호를 주기적으로 받아야 한다.
 
 ### 진행 보고를 신호로 사용하기
 
@@ -197,11 +200,11 @@ async def resend_waiting_jobs(state) -> None:
         )
         job_ids = result.all()
         await session.commit()
-    for job_id in job_ids:
-        await dispatch_job(state, job_id, resend=True)
+    for batch in batched(job_ids, 5):
+        await asyncio.gather(*(dispatch_job(state, job_id, resend=True) for job_id in batch))
 ```
 
-여기서도 `UPDATE`로 가져온다. 가져오면서 `updated_at`을 바꾸므로 다른 서버가 같은 작업을 가져가지 않고, 다음에 다시 보낼 때까지 5분을 기다린다.
+여기서도 `UPDATE`로 가져온다. 가져오면서 `updated_at`을 바꾸므로 다른 서버가 같은 작업을 가져가지 않고, 다음에 다시 보낼 때까지 5분을 기다린다. AI 서버가 응답하지 않으면 작업 하나에 10초씩 걸리므로, 뒤의 정리 작업이 밀리지 않게 다섯 개씩 함께 보낸다.
 
 ### 응답에 따라 처리하기
 
@@ -252,15 +255,18 @@ async def dispatch_job(state, job_id: UUID, *, resend: bool = False) -> None:
 
 ### 같은 작업을 두 번 접수할 때
 
-다시 보내면 AI 서버가 같은 작업을 두 번 받을 수 있다. AI 서버는 `job_id`를 기본 키로 저장하고, 이미 있으면 새로 추가하지 않는다.
+다시 보내면 AI 서버가 같은 작업을 두 번 받을 수 있다. AI 서버는 `job_id`를 기본 키로 저장하고, 이미 있으면 새로 추가하지 않는다. 아직 시작하지 않은 작업이면 입력만 새로 받은 것으로 바꾼다.
 
 ```sql
 INSERT INTO jobs (job_id, job_type, input)
 VALUES (:job_id, :task, :input)
-ON CONFLICT (job_id) DO NOTHING;
+ON CONFLICT (job_id) DO UPDATE SET input = EXCLUDED.input
+WHERE jobs.status = 'queued';
 ```
 
-두 번째 요청에도 `202`로 응답하므로 API 서버는 이미 접수된 작업인지 신경 쓰지 않아도 된다. 같은 요청을 여러 번 보내도 결과가 같은 성질을 멱등성이라고 한다. 다시 보내는 구조에서는 받는 쪽이 멱등해야 한다.
+입력을 바꾸는 것은 파일의 주소 때문이다. 입력에 들어 있는 [presigned URL](/posts/backend-2-async-job/)은 50분 동안만 사용할 수 있어, 앞의 작업이 밀려 한 시간을 기다리면 처음 받은 주소로는 파일을 받을 수 없다. API 서버는 요청을 보낼 때마다 주소를 새로 만들고 대기 중인 작업을 5분마다 다시 보내므로, 언제 시작해도 유효한 주소를 사용한다. 실행 중인 작업은 `WHERE`에 맞지 않아 바뀌지 않는다.
+
+두 번째 요청에도 `202`로 응답하므로 API 서버는 이미 접수된 작업인지 신경 쓰지 않아도 된다. 이렇게 같은 요청을 여러 번 보내도 작업이 하나만 실행되는 것처럼, 반복해도 결과가 같은 성질을 멱등성이라고 한다. 다시 보내는 구조에서는 받는 쪽이 멱등해야 한다. 브라우저가 다시 보낸 기록을 유일 제약으로 한 번만 저장하는 방법은 [크롬 확장의 기록이 사라지지 않게 재전송하기](/posts/solvesync-1-retry-queue/)에서 다룬다.
 
 ## 정리 작업 실행하기
 
@@ -295,9 +301,10 @@ async def sweep_loop(state) -> None:
 
 | 상황 | 처리 | 사용자가 보는 화면 |
 | --- | --- | --- |
-| 버튼을 두 번 누름 | 두 번째 요청에 `409` 응답 | 진행 중인 작업이 있다는 안내 |
+| [다시 시도]를 두 번 누름 | 두 번째 요청에 `409` 응답 | 진행 중인 작업이 있다는 안내 |
 | AI 서버에 연결하지 못함 | 바로 `failed` | [다시 시도] |
 | 요청하기 전에 API 서버가 종료됨 | 5분 뒤 다시 요청 | 대기 중으로 보이다가 시작됨 |
+| 앞의 작업이 밀려 오래 기다림 | 5분마다 새 파일 주소로 다시 요청 | 대기 중으로 보이다가 시작됨 |
 | AI 서버가 실행 중에 멈춤 | 10분 동안 보고가 없으면 `failed` | [다시 시도] |
 | 같은 결과가 두 번 도착함 | 두 번째 보고를 처리하지 않음 | 바뀌지 않음 |
 | 실패로 바꾼 뒤 결과가 도착함 | 처리하지 않음 | [다시 시도] |
