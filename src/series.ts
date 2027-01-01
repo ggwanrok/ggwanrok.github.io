@@ -42,7 +42,7 @@ export const series = {
       'plpgsql', 'pgvector',
     ],
   },
-  os: { area: 'CS', name: 'OS', order: ['os-process-scheduling', 'virtual-memory', 'os-tlb-page-replacement'] },
+  os: { area: 'CS', name: 'OS', order: ['os-process-scheduling', 'virtual-memory', 'os-tlb-page-replacement', 'os-thread-pool-event-loop'] },
   network: { area: 'CS', name: '네트워크' },
   rag: {
     area: 'AI',

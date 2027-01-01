@@ -222,7 +222,7 @@ Ingress가 `/api`를 제거하고 넘기지만 uvicorn의 `root_path`를 `/api`�
 $ kubectl logs deployment/backend --since=1h | grep '8f2c'
 ```
 
-비밀번호, 쿠키, 토큰은 로그에 남기지 않는다. 프로브 요청도 제외해야 사용자가 보낸 요청을 찾기 쉽다.
+비밀번호, 쿠키, 토큰은 로그에 남기지 않는다. 프로브 요청도 제외해야 사용자가 보낸 요청을 찾기 쉽다. 이런 로그를 남기는 미들웨어는 [요청마다 ID를 붙여 로그로 따라가기](/posts/backend-9-request-log/)에서 다룬다.
 
 ### 많이 발생한 로그 찾기
 

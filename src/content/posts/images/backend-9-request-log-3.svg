@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" width="560" height="420" role="img" aria-label="초안 생성 요청과 몇 분 뒤의 결과 보고는 요청 ID가 서로 다르지만, 202 응답과 작업 요청, AI 서버의 로그, 결과 보고에는 같은 작업 ID가 들어 있는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="2" width="130" height="44" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="67.0" y="29.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">브라우저</text>
+<rect x="215" y="2" width="130" height="44" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="280.0" y="29.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">API 서버</text>
+<rect x="428" y="2" width="130" height="44" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="493.0" y="29.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">AI 서버</text>
+<path d="M67 46 L67 418" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M280 46 L280 418" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M493 46 L493 418" fill="none" stroke="#9aa3b0" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M280 84L271 88.5L271 79.5Z" fill="#6b7280"/>
+<path d="M67 84 L273 84" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="142.4" y="75" width="62.2" height="18" fill="#ffffff"/>
+<text x="173.5" y="88.5" font-size="13" fill="#4b5563" text-anchor="middle">초안 생성</text>
+<rect x="206" y="102" width="148" height="36" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="280" y="125" font-size="13" fill="#14181f" text-anchor="middle">request_id: c3d9</text>
+<path d="M67 172L76 167.5L76 176.5Z" fill="#6b7280"/>
+<path d="M280 172 L74 172" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="124.1" y="163" width="98.8" height="18" fill="#ffffff"/>
+<text x="173.5" y="176.5" font-size="13" fill="#4b5563" text-anchor="middle">202 응답, 3f2a</text>
+<path d="M493 208L484 212.5L484 203.5Z" fill="#6b7280"/>
+<path d="M280 208 L486 208" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="335.7" y="199" width="101.6" height="18" fill="#ffffff"/>
+<text x="386.5" y="212.5" font-size="13" fill="#4b5563" text-anchor="middle">작업 요청, 3f2a</text>
+<rect x="428" y="230" width="130" height="52" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="493" y="252" font-size="13" fill="#14181f" text-anchor="middle">초안 작성</text>
+<text x="493" y="271" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">job_id: 3f2a</text>
+<path d="M280 318L289 313.5L289 322.5Z" fill="#6b7280"/>
+<path d="M493 318 L287 318" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="355.4" y="309" width="62.2" height="18" fill="#ffffff"/>
+<text x="386.5" y="322.5" font-size="13" fill="#4b5563" text-anchor="middle">결과 보고</text>
+<rect x="206" y="338" width="148" height="52" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="280" y="360" font-size="13" fill="#14181f" text-anchor="middle">request_id: a91b</text>
+<text x="280" y="379" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">job_id: 3f2a</text>
+</svg>

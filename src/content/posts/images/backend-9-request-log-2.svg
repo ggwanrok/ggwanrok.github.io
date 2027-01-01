@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 322" width="560" height="322" role="img" aria-label="전역 변수에 저장하면 요청 A가 기다리는 동안 요청 B가 값을 덮어써 A의 로그에 B의 ID가 남고, ContextVar에 저장하면 요청마다 값이 따로 있어 A의 로그에 A의 ID가 남는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="14" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">전역 변수</text>
+<text x="52" y="55" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">요청 A</text>
+<text x="52" y="111" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">요청 B</text>
+<rect x="96" y="30" width="96" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="144" y="55" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">A 저장</text>
+<rect x="192" y="30" width="164" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="274" y="55" font-size="13" fill="#4b5563" text-anchor="middle">await로 기다림</text>
+<rect x="212" y="86" width="96" height="40" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="260" y="111" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">B 저장</text>
+<rect x="356" y="30" width="84" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="398" y="55" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">로그</text>
+<path d="M470 50L461 54.5L461 45.5Z" fill="#6b7280"/>
+<path d="M440 50 L463 50" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="26" width="88" height="48" rx="8" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="514.0" y="45.9" font-size="15" font-weight="600" fill="#b5473e" text-anchor="middle">B</text>
+<text x="514.0" y="63.8" font-size="13" fill="#b5473e" text-anchor="middle">틀린 ID</text>
+<text x="2" y="196" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">ContextVar</text>
+<text x="52" y="237" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">요청 A</text>
+<text x="52" y="293" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">요청 B</text>
+<rect x="96" y="212" width="96" height="40" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="144" y="237" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">A 저장</text>
+<rect x="192" y="212" width="164" height="40" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="274" y="237" font-size="13" fill="#4b5563" text-anchor="middle">await로 기다림</text>
+<rect x="212" y="268" width="96" height="40" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="260" y="293" font-size="14" font-weight="600" fill="#ffffff" text-anchor="middle">B 저장</text>
+<rect x="356" y="212" width="84" height="40" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="398" y="237" font-size="14" font-weight="600" fill="#14181f" text-anchor="middle">로그</text>
+<path d="M470 232L461 236.5L461 227.5Z" fill="#6b7280"/>
+<path d="M440 232 L463 232" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="470" y="208" width="88" height="48" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="514.0" y="227.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">A</text>
+<text x="514.0" y="245.8" font-size="13" fill="#3f5a9e" text-anchor="middle">맞는 ID</text>
+<path d="M2 158 L558 158" fill="none" stroke="#d5dae1" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 290" width="560" height="290" role="img" aria-label="Ingress가 요청에 X-Request-ID를 붙여 API 서버로 넘기면, API 서버가 요청 로그와 오류 로그, 오류 응답에 같은 ID를 적고 응답은 Ingress를 거쳐 브라우저로 돌아가는 구조" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="8" width="100" height="92" rx="8" fill="#2b3342" stroke="#2b3342" stroke-width="1.5"/>
+<text x="52.0" y="59.2" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">브라우저</text>
+<rect x="190" y="8" width="110" height="92" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="245.0" y="49.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Ingress</text>
+<text x="245.0" y="67.8" font-size="13" fill="#4b5563" text-anchor="middle">ID 생성</text>
+<rect x="428" y="8" width="130" height="92" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="493.0" y="59.2" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">API 서버</text>
+<path d="M190 34L181 38.5L181 29.5Z" fill="#6b7280"/>
+<path d="M102 34 L183 34" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="128.8" y="25" width="34.4" height="18" fill="#ffffff"/>
+<text x="146" y="38.5" font-size="13" fill="#4b5563" text-anchor="middle">요청</text>
+<path d="M428 34L419 38.5L419 29.5Z" fill="#6b7280"/>
+<path d="M300 34 L421 34" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="315.8" y="25" width="96.4" height="18" fill="#ffffff"/>
+<text x="364" y="38.5" font-size="13" fill="#4b5563" text-anchor="middle">X-Request-ID</text>
+<path d="M300 74L309 69.5L309 78.5Z" fill="#6b7280"/>
+<path d="M428 74 L307 74" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="323" y="65" width="82" height="18" fill="#ffffff"/>
+<text x="364" y="78.5" font-size="13" fill="#4b5563" text-anchor="middle">request_id</text>
+<path d="M102 74L111 69.5L111 78.5Z" fill="#6b7280"/>
+<path d="M190 74 L109 74" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="128.8" y="65" width="34.4" height="18" fill="#ffffff"/>
+<text x="146" y="78.5" font-size="13" fill="#4b5563" text-anchor="middle">응답</text>
+<rect x="190" y="168" width="368" height="120" rx="10" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
+<text x="206" y="193" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">로그</text>
+<text x="542" y="193" font-size="13" fill="#4b5563" text-anchor="end">같은 request_id</text>
+<rect x="208" y="212" width="158" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="287.0" y="235.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">오류 로그</text>
+<text x="287.0" y="253.8" font-size="13" fill="#4b5563" text-anchor="middle">스택 추적</text>
+<rect x="382" y="212" width="158" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="461.0" y="235.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">요청 로그</text>
+<text x="461.0" y="253.8" font-size="13" fill="#4b5563" text-anchor="middle">상태, 걸린 시간</text>
+<path d="M493 168L488.5 159L497.5 159Z" fill="#6b7280"/>
+<path d="M493 100 L493 161" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="475.8" y="125" width="34.4" height="18" fill="#ffffff"/>
+<text x="493" y="138.5" font-size="13" fill="#4b5563" text-anchor="middle">기록</text>
+</svg>

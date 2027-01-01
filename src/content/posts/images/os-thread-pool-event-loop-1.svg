@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 356" width="560" height="356" role="img" aria-label="스레드 풀에서는 요청 A, B, C가 스레드를 하나씩 차지한 채 응답을 기다리고, 이벤트 루프에서는 스레드 하나가 A, B, C를 차례로 시작한 뒤 응답이 온 요청부터 이어서 처리하는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="16" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">스레드 풀</text>
+<text x="2" y="54" font-size="13" fill="#4b5563" text-anchor="start">스레드 1</text>
+<rect x="104" y="30" width="52" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="130.0" y="54" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">A</text>
+<rect x="158" y="30" width="320" height="38" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="318.0" y="54" font-size="13" fill="#4b5563" text-anchor="middle">응답을 기다림</text>
+<rect x="480" y="30" width="52" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="506.0" y="54" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">A</text>
+<text x="2" y="102" font-size="13" fill="#4b5563" text-anchor="start">스레드 2</text>
+<rect x="104" y="78" width="52" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="130.0" y="102" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">B</text>
+<rect x="158" y="78" width="320" height="38" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="318.0" y="102" font-size="13" fill="#4b5563" text-anchor="middle">응답을 기다림</text>
+<rect x="480" y="78" width="52" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="506.0" y="102" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">B</text>
+<text x="2" y="150" font-size="13" fill="#4b5563" text-anchor="start">스레드 3</text>
+<rect x="104" y="126" width="52" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="130.0" y="150" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">C</text>
+<rect x="158" y="126" width="320" height="38" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="318.0" y="150" font-size="13" fill="#4b5563" text-anchor="middle">응답을 기다림</text>
+<rect x="480" y="126" width="52" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="506.0" y="150" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">C</text>
+<path d="M2 190 L558 190" fill="none" stroke="#d5dae1" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="2" y="222" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">이벤트 루프</text>
+<text x="2" y="260" font-size="13" fill="#4b5563" text-anchor="start">스레드 1</text>
+<rect x="104" y="236" width="52" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="130.0" y="260" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">A</text>
+<rect x="158" y="236" width="52" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="184.0" y="260" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">B</text>
+<rect x="212" y="236" width="52" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="238.0" y="260" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">C</text>
+<rect x="266" y="236" width="212" height="38" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="372.0" y="260" font-size="13" fill="#4b5563" text-anchor="middle">응답이 올 때까지 대기</text>
+<rect x="480" y="236" width="25" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="492.5" y="260" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">B</text>
+<rect x="506" y="236" width="25" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="518.5" y="260" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">A</text>
+<rect x="532" y="236" width="25" height="38" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="544.5" y="260" font-size="14" font-weight="600" fill="#1f3f8c" text-anchor="middle">C</text>
+<text x="2" y="314" font-size="13" fill="#4b5563" text-anchor="start">메모리</text>
+<rect x="158" y="290" width="320" height="38" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="318" y="314" font-size="13" fill="#4b5563" text-anchor="middle">A, B, C가 멈춘 위치</text>
+</svg>

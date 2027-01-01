@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 330" width="560" height="330" role="img" aria-label="요청 A가 await로 기다리면 그동안 B와 C를 실행하지만, 요청 A가 time.sleep으로 막으면 B는 A가 끝난 뒤에, C는 B까지 끝난 뒤에 시작하는 비교" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<text x="2" y="14" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">await asyncio.sleep()</text>
+<text x="2" y="47" font-size="13" fill="#4b5563" text-anchor="start">요청 A</text>
+<rect x="70" y="26" width="50" height="32" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="95.0" y="47" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행</text>
+<rect x="122" y="26" width="266" height="32" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="255.0" y="47" font-size="13" fill="#4b5563" text-anchor="middle">기다림</text>
+<rect x="390" y="26" width="50" height="32" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="415.0" y="47" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행</text>
+<text x="2" y="87" font-size="13" fill="#4b5563" text-anchor="start">요청 B</text>
+<rect x="122" y="66" width="50" height="32" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="147.0" y="87" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행</text>
+<rect x="174" y="66" width="266" height="32" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="307.0" y="87" font-size="13" fill="#4b5563" text-anchor="middle">기다림</text>
+<rect x="442" y="66" width="50" height="32" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="467.0" y="87" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행</text>
+<text x="2" y="127" font-size="13" fill="#4b5563" text-anchor="start">요청 C</text>
+<rect x="174" y="106" width="50" height="32" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="199.0" y="127" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행</text>
+<rect x="226" y="106" width="266" height="32" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="359.0" y="127" font-size="13" fill="#4b5563" text-anchor="middle">기다림</text>
+<rect x="494" y="106" width="50" height="32" rx="5" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="519.0" y="127" font-size="13" font-weight="600" fill="#1f3f8c" text-anchor="middle">실행</text>
+<path d="M2 160 L558 160" fill="none" stroke="#d5dae1" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="2" y="190" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">time.sleep()</text>
+<text x="2" y="223" font-size="13" fill="#4b5563" text-anchor="start">요청 A</text>
+<rect x="70" y="202" width="328" height="32" rx="5" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="234.0" y="223" font-size="13" font-weight="600" fill="#b5473e" text-anchor="middle">루프를 막음</text>
+<text x="2" y="263" font-size="13" fill="#4b5563" text-anchor="start">요청 B</text>
+<rect x="70" y="242" width="328" height="32" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="234.0" y="263" font-size="13" fill="#4b5563" text-anchor="middle">시작하지 못함</text>
+<rect x="400" y="242" width="158" height="32" rx="5" fill="#ffffff" stroke="#b5473e" stroke-width="1.5"/>
+<text x="479.0" y="263" font-size="13" font-weight="600" fill="#b5473e" text-anchor="middle">루프를 막음</text>
+<text x="2" y="303" font-size="13" fill="#4b5563" text-anchor="start">요청 C</text>
+<rect x="70" y="282" width="488" height="32" rx="5" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="314.0" y="303" font-size="13" fill="#4b5563" text-anchor="middle">시작하지 못함</text>
+</svg>
