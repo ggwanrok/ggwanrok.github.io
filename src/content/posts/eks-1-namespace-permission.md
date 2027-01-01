@@ -84,7 +84,7 @@ Deployment와 Ingress를 만들 수 있으므로 서비스를 배포하고 외�
 $ kubectl describe quota
 ```
 
-서비스를 모두 배포한 뒤의 출력 예시는 다음과 같다. CPU limits 쿼터는 처음에 8이었고, 배포가 막힌 뒤 두 배로 늘렸다.
+서비스를 모두 배포한 뒤의 출력 예시는 다음과 같다. 배포가 막혔을 때 CPU limits 쿼터는 8이었고, 그 뒤 두 배로 늘렸다.
 
 ```console
 Name:            team-quota
