@@ -7,7 +7,7 @@ description: "Deployment, Service, Ingress 매니페스트를 작성하고 Kusto
 
 서비스마다 Deployment와 Service가 있고 이미지 태그는 배포할 때마다 바뀐다. 파일을 하나씩 `kubectl apply -f`로 적용하면 빠뜨리기 쉽고, 네임스페이스와 이미지 주소도 파일마다 반복해서 적어야 한다.
 
-이 글에서는 [네임스페이스 권한으로 EKS 배포 환경 준비하기](/posts/eks-1-namespace-permission/)에서 준비한 네임스페이스에 서비스를 배포한다. `backend`를 예로 Deployment와 Service, Ingress를 작성하고, Kustomize로 묶어 한 번에 적용한다. 이 글과 이어지는 [자원](/posts/eks-3-requests-limits/), [프로브](/posts/eks-4-probe-rolling-update/) 글의 설정은 서비스 다섯 개를 모두 배포한 마지막 구성을 기준으로 한다.
+이 글에서는 [네임스페이스 권한으로 EKS 배포 환경 준비하기](/posts/eks-1-namespace-permission/)에서 준비한 네임스페이스에 서비스를 배포한다. `backend`를 예로 Deployment와 Service, Ingress를 작성하고, Kustomize로 묶어 한 번에 적용한다.
 
 ## Kustomize를 쓴 이유
 
@@ -134,7 +134,7 @@ containers:
           secretKeyRef: { name: backend-secrets, key: REDIS_PASSWORD }
 ```
 
-`--save ""`와 `--appendonly no`는 데이터를 디스크에 저장하지 않는 설정이다. Redis에는 세션과 알림만 있어, 재시작으로 데이터가 사라져도 사용자가 다시 로그인하면 된다. `command`는 적지 않고 `args`만 적었다. Redis 이미지는 entrypoint에서 root를 `redis` 계정으로 바꾼 뒤 서버를 실행하는데, `command`를 적으면 이 과정이 생략되어 서버가 root로 실행된다.
+`--save ""`와 `--appendonly no`는 데이터를 디스크에 저장하지 않는 설정이다. Redis에는 다시 로그인하면 만들어지는 세션과 저장할 필요가 없는 알림만 둔다. `command`는 적지 않고 `args`만 적었다. Redis 이미지는 entrypoint에서 root를 `redis` 계정으로 바꾼 뒤 서버를 실행하는데, `command`를 적으면 이 과정이 생략되어 서버가 root로 실행된다.
 
 `$(이름)`은 여러 Secret 값을 이어 붙일 때도 쓴다. `ai-agent`는 접속 문자열 하나가 필요해서 다음과 같이 조합했다.
 
@@ -166,7 +166,7 @@ env:
 
 ![app.example.com으로 들어온 요청 가운데 /api/auth, /api/v1과 API 문서 주소는 api Ingress를 거쳐 /api가 제거된 채 backend로, 그 밖의 주소는 web Ingress를 거쳐 frontend로 전달되는 구조](./images/eks-2-kustomize-1.svg)
 
-설정은 다음과 같다. 접속을 허용할 IP 목록은 생략했고, SSE에 필요한 어노테이션은 [SSE로 작업 완료 알림 보내기](/posts/realtime-1-sse/)에서 추가한다.
+설정은 다음과 같다. SSE에 필요한 어노테이션은 [SSE로 작업 완료 알림 보내기](/posts/realtime-1-sse/)에서 추가한다.
 
 ```yaml
 apiVersion: networking.k8s.io/v1

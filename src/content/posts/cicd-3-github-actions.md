@@ -284,7 +284,7 @@ Docker Buildx는 Docker 이미지를 빌드하기 위한 확장 빌드 도구다
 - 고급 빌드 옵션 지원
 - GitHub Actions와의 자연스러운 통합
 
-이번 프로젝트에서는 복잡한 멀티 플랫폼 빌드를 사용하지는 않았지만, `docker/build-push-action`을 사용하기 위한 표준적인 구성으로 Buildx를 설정했다. 위 workflow에 쓴 `docker/setup-buildx-action@v3`은 Node 20용으로 만들어진 버전이다. GitHub은 2026년 9월에 Runner에서 Node 20을 없앴으므로, 새로 작성한다면 Node 24용인 `@v4`를 사용한다.
+`docker/setup-buildx-action`은 `docker/build-push-action`이 사용할 빌더를 준비한다. `@v3`은 Node 20용으로 만들어진 버전이고 GitHub은 2026년 9월에 Runner에서 Node 20을 없앴으므로, 새로 작성한다면 Node 24용인 `@v4`를 사용한다.
 
 ### 빌드 컨텍스트와 push
 

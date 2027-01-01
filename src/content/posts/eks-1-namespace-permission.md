@@ -37,7 +37,7 @@ description: "공유 EKS 클러스터에서 네임스페이스 권한을 확인�
 
 ### 권한 조회
 
-AWS 계정에 로그인한 상태에서 클러스터의 접속 정보를 `~/.kube/config`에 추가하고, 명령마다 `--namespace`를 붙이지 않도록 기본 네임스페이스를 지정한다. 네임스페이스 이름은 `team-a`로 적는다.
+AWS 계정에 로그인한 상태에서 클러스터의 접속 정보를 `~/.kube/config`에 추가하고, 명령마다 `--namespace`를 붙이지 않도록 기본 네임스페이스를 `team-a`로 지정한다.
 
 ```bash
 $ aws eks update-kubeconfig --name <클러스터 이름> --region ap-northeast-2

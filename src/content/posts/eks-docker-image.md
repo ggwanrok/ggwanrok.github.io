@@ -26,7 +26,7 @@ Dockerfile을 쓰기 전에 빌드할 때만 필요한 것과 실행할 때도 �
 
 ### 전체 Dockerfile
 
-`backend`의 Dockerfile은 다음과 같다. [목 실행기의 응답 파일](/posts/backend-5-contract-test/)을 복사하는 줄은 생략했다. `FROM`이 두 번 나오는 [멀티 스테이지 빌드](https://docs.docker.com/build/building/multi-stage/)로, 마지막 `FROM` 뒤의 내용만 이미지로 남는다.
+`backend`의 Dockerfile은 다음과 같다. `FROM`이 두 번 나오는 [멀티 스테이지 빌드](https://docs.docker.com/build/building/multi-stage/)로, 마지막 `FROM` 뒤의 내용만 이미지로 남는다.
 
 ```dockerfile
 FROM python:3.12-slim AS builder
