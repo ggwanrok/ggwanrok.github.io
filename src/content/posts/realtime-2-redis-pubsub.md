@@ -330,7 +330,7 @@ WHERE job_id = (
 RETURNING job_id;
 ```
 
-`FOR UPDATE`는 가져온 행을 잠그고, [`SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html)는 다른 트랜잭션이 잠근 행을 건너뛴다. 가져온 작업은 같은 문장에서 `running`으로 바꾸므로 잠금이 풀린 뒤에도 다시 선택되지 않는다. 여러 서버가 동시에 실행해도 서로 다른 작업을 가져간다. 나눠 가져가지 않고 한 실행이 대상을 모두 가져가게 하는 방법은 [예약 알림을 두 번 보내지 않기](/posts/solvesync-4-scheduled-notification/)에서 다룬다.
+`FOR UPDATE`는 가져온 행을 잠그고, [`SKIP LOCKED`](https://www.postgresql.org/docs/current/sql-select.html)는 다른 트랜잭션이 잠근 행을 건너뛴다. 가져온 작업은 같은 문장에서 `running`으로 바꾸므로 잠금이 풀린 뒤에도 다시 선택되지 않는다. 여러 서버가 동시에 실행해도 서로 다른 작업을 가져간다.
 
 작업을 실행하던 서버가 중단되면 상태가 `running`에 머문다. 이를 찾기 위해 실행 중인 작업에는 30초마다 시각을 기록하고, 5분 넘게 갱신되지 않으면 다시 `queued`로 되돌린다. 같은 작업은 세 번까지 시도하고 그 뒤에는 실패로 처리한다.
 

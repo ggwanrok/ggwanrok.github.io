@@ -30,7 +30,6 @@ export const series = {
   },
   'spring-boot': { area: 'Dev', name: '스프링부트 실행 과정' },
   java: { area: 'Dev', name: 'Java' },
-  solvesync: { area: 'Dev', name: '[SolveSync] 서비스 구현과 개선' },
   realtime: { area: 'Dev', name: '[ArchiPedia] 실시간 알림' },
   backend: { area: 'Dev', name: '[ArchiPedia] 백엔드 설계' },
   database: {
