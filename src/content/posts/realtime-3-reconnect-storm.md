@@ -151,17 +151,24 @@ opened.addEventListener('closed', () => {
   onReturn(connect);
 });
 
+let stopWaiting = () => {};
+
 function onReturn(back: () => void) {
   const check = () => {
     if (document.visibilityState !== 'visible') return;
-    document.removeEventListener('visibilitychange', check);
-    window.removeEventListener('focus', check);
+    stopWaiting();
     back();
   };
   document.addEventListener('visibilitychange', check);
   window.addEventListener('focus', check);
+  stopWaiting = () => {
+    document.removeEventListener('visibilitychange', check);
+    window.removeEventListener('focus', check);
+  };
 }
 ```
+
+로그아웃할 때 호출하는 `disconnect`에서도 `stopWaiting()`을 호출한다. 멈춰 있던 탭에서 로그아웃한 뒤 그 탭으로 돌아와도 다시 연결하지 않는다.
 
 보고 있지 않은 탭은 알림을 바로 받지 않아도 된다. 탭으로 돌아오면 다시 연결하고 `ready` 이벤트를 받아 목록을 조회하므로 최신 상태가 표시된다. 이때 다른 탭의 연결이 닫힐 수 있지만, 그 탭도 `closed`를 받고 멈추므로 반복되지 않는다.
 
