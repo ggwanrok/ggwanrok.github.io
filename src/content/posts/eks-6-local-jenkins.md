@@ -46,7 +46,7 @@ Jenkins는 보통 GitHub의 webhook을 받아 빌드를 자동으로 시작하�
 
 Jenkins는 PC에서 실행하고, 이미지를 빌드하는 Docker는 별도의 컨테이너로 둔다.
 
-![PC의 Jenkins가 서비스 저장소에서 코드를 받아 DinD에서 이미지를 빌드해 올리고 배포 저장소에 태그를 커밋하면 ArgoCD가 반영하는 구조. GitHub의 webhook은 PC에 도달하지 못한다](./images/eks-6-local-jenkins-1.svg)
+![PC의 Jenkins가 서비스 저장소에서 코드를 받아 DinD에서 이미지를 빌드해 Harbor에 올리고 배포 저장소에 태그를 커밋하면 ArgoCD가 반영하는 구조. GitHub의 webhook은 PC에 도달하지 못한다](./images/eks-6-local-jenkins-1.svg)
 
 그림의 DinD(Docker in Docker)가 이미지를 빌드하는 Docker 컨테이너다. 배포는 다음 순서로 진행된다.
 
@@ -55,7 +55,7 @@ Jenkins는 PC에서 실행하고, 이미지를 빌드하는 Docker는 별도의 
     ↓
 테스트 (backend만)
     ↓
-이미지 빌드, 이미지 저장소에 push
+이미지 빌드, Harbor에 push
     ↓
 승인
     ↓
@@ -135,7 +135,7 @@ $ docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
 | ID | 사용하는 곳 | 권한 |
 | --- | --- | --- |
 | `github-readonly` | 코드 받기 | 서비스 저장소 읽기 |
-| `registry` | 이미지 push | 이미지 저장소 쓰기 |
+| `registry` | 이미지 push | Harbor 쓰기 |
 | `infra-write` | 이미지 태그 커밋 | 배포 저장소 쓰기 |
 
 ## 파이프라인 구성하기
@@ -155,7 +155,7 @@ pipeline {
   }
   environment {
     SERVICE = "${params.SERVICE}"
-    IMAGE = "<이미지 저장소>/team-a/${params.SERVICE}"
+    IMAGE = "<Harbor 주소>/team-a/${params.SERVICE}"
   }
   stages {
     stage('Checkout') {
@@ -174,7 +174,7 @@ pipeline {
           sh '''
             export DOCKER_CONFIG=$(mktemp -d)
             trap 'rm -rf "$DOCKER_CONFIG"' EXIT
-            echo "$REG_PASS" | docker login <이미지 저장소> -u "$REG_USER" --password-stdin
+            echo "$REG_PASS" | docker login <Harbor 주소> -u "$REG_USER" --password-stdin
             docker buildx build --platform linux/amd64 --push -t "$IMAGE:$TAG" "$SERVICE"
           '''
         }

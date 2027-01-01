@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 342" width="540" height="342" role="img" aria-label="PC의 Jenkins가 서비스 저장소에서 코드를 받아 DinD에서 이미지를 빌드해 올리고 배포 저장소에 태그를 커밋하면 ArgoCD가 반영하는 구조. GitHub의 webhook은 PC에 도달하지 못한다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 342" width="540" height="342" role="img" aria-label="PC의 Jenkins가 서비스 저장소에서 코드를 받아 DinD에서 이미지를 빌드해 Harbor에 올리고 배포 저장소에 태그를 커밋하면 ArgoCD가 반영하는 구조. GitHub의 webhook은 PC에 도달하지 못한다" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
 <rect x="2" y="2" width="250" height="60" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <text x="127.0" y="27.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">서비스 저장소</text>
 <text x="127.0" y="45.8" font-size="13" fill="#4b5563" text-anchor="middle">GitHub</text>
@@ -45,5 +45,5 @@
 <rect x="266.6" y="292" width="78.8" height="18" fill="#ffffff"/>
 <text x="306" y="305.5" font-size="13" fill="#4b5563" text-anchor="middle">이미지 push</text>
 <rect x="368" y="276" width="170" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
-<text x="453.0" y="306.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">이미지 저장소</text>
+<text x="453.0" y="306.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">Harbor</text>
 </svg>

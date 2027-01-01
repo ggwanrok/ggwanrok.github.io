@@ -15,19 +15,19 @@ CI가 클러스터에 직접 배포하려면 클러스터를 바꿀 수 있는 �
 
 아키피디아의 배포 방식은 세 단계를 거쳤다.
 
-| 단계 | 이미지 빌드 | 클러스터 반영 | 배포 시점 |
-| --- | --- | --- | --- |
-| 1 | GitHub Actions | ArgoCD | `main`에 합칠 때마다 |
-| 2 | 로컬 Jenkins | ArgoCD | Jenkins에서 서비스를 골라 실행할 때 |
-| 3 | GitHub Actions의 self-hosted runner | 같은 runner에서 `kubectl` | `main`에 합치고 runner를 실행할 때 |
+| 단계 | 이미지 빌드 | 이미지 저장소 | 클러스터 반영 | 배포 시점 |
+| --- | --- | --- | --- | --- |
+| 1 | GitHub Actions | Harbor | ArgoCD | `main`에 합칠 때마다 |
+| 2 | 로컬 Jenkins | Harbor | ArgoCD | Jenkins에서 서비스를 골라 실행할 때 |
+| 3 | GitHub Actions의 self-hosted runner | ECR | 같은 runner에서 `kubectl` | `main`에 합치고 runner를 실행할 때 |
 
 1단계와 2단계는 ArgoCD가 클러스터에 반영하는 구조가 같고, 이미지를 만드는 CI만 다르다. 이때 직접 빌드해 배포한 서비스는 `frontend`와 `backend`이고, `ai-agent`와 `cv`는 3단계에서 추가했다. 이 글에서는 1단계를 다룬다. 2단계는 [로컬 Jenkins로 CI와 승인 단계 구성하기](/posts/eks-6-local-jenkins/), 3단계는 [self-hosted runner로 EKS에 배포하기](/posts/eks-7-self-hosted-runner/)에서 다룬다.
 
 ### GitOps 배포 흐름
 
-GitOps는 클러스터에 배포할 상태를 Git에 적어 두고, 클러스터를 그 상태에 맞추는 방식이다. 저장소는 두 개로 나눴다. 서비스 저장소에는 애플리케이션 코드와 workflow를, 배포 저장소에는 [Kustomize로 만든 매니페스트](/posts/eks-2-kustomize/)를 둔다.
+GitOps는 클러스터에 배포할 상태를 Git에 적어 두고, 클러스터를 그 상태에 맞추는 방식이다. 저장소는 두 개로 나눴다. 서비스 저장소에는 애플리케이션 코드와 workflow를, 배포 저장소에는 [Kustomize로 만든 매니페스트](/posts/eks-2-kustomize/)를 둔다. 빌드한 이미지는 컨테이너 이미지를 보관하는 [Harbor](https://goharbor.io/)에 올린다.
 
-![GitHub Actions가 이미지를 이미지 저장소에 올리고 배포 저장소의 태그를 바꾸면, 클러스터 안의 ArgoCD가 배포 저장소의 변경을 감지해 Deployment에 반영하는 구조](./images/eks-5-gitops-argocd-1.svg)
+![GitHub Actions가 이미지를 Harbor에 올리고 배포 저장소의 태그를 바꾸면, 클러스터 안의 ArgoCD가 배포 저장소의 변경을 감지해 Deployment에 반영하는 구조](./images/eks-5-gitops-argocd-1.svg)
 
 GitHub Actions는 배포 저장소의 이미지 태그를 바꾸는 커밋까지만 한다. ArgoCD는 배포 저장소가 바뀐 것을 감지해 매니페스트를 클러스터에 적용한다. CI가 클러스터에 접근하지 않으므로 CI에 클러스터 권한을 줄 필요가 없다. 어떤 버전을 언제 배포했는지는 배포 저장소의 커밋으로 남는다.
 
@@ -79,7 +79,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: docker/login-action@v3
         with:
-          registry: <이미지 저장소>
+          registry: <Harbor 주소>
           username: ${{ secrets.REGISTRY_USERNAME }}
           password: ${{ secrets.REGISTRY_PASSWORD }}
       - uses: docker/setup-buildx-action@v3
@@ -88,7 +88,7 @@ jobs:
           context: backend
           platforms: linux/amd64
           push: true
-          tags: <이미지 저장소>/team-a/backend:${{ github.sha }}
+          tags: <Harbor 주소>/team-a/backend:${{ github.sha }}
 
   deploy:
     needs: image
@@ -104,7 +104,7 @@ jobs:
         working-directory: manifests
         env:
           SERVICE: backend
-          IMAGE: <이미지 저장소>/team-a/backend
+          IMAGE: <Harbor 주소>/team-a/backend
           TAG: ${{ github.sha }}
         run: bash ../ci/update-tag.sh
 ```
@@ -142,12 +142,12 @@ exit 1
 ```diff
  images:
  - name: backend
-   newName: <이미지 저장소>/team-a/backend
+   newName: <Harbor 주소>/team-a/backend
 -  newTag: <이전 커밋 SHA>
 +  newTag: <새 커밋 SHA>
 ```
 
-이미지 저장소를 서비스마다 따로 두므로 `newName`의 끝에 서비스 이름이 들어간다.
+Harbor에는 서비스마다 저장소를 따로 두므로 `newName`의 끝에 서비스 이름이 들어간다.
 
 `frontend`와 `backend`의 배포가 비슷한 시각에 끝나면 나중에 push한 쪽이 거절된다. 이때는 최신 `main`을 다시 받아 태그를 바꾸고 다시 push한다. 바꾸는 내용이 태그 한 줄이라 병합할 필요 없이 처음부터 다시 적용하면 된다.
 
@@ -159,13 +159,13 @@ GitHub은 커밋에 적힌 이메일로 작성자의 계정을 찾는다. `ci@lo
 
 | 토큰 | 사용하는 곳 | 권한 |
 | --- | --- | --- |
-| 이미지 저장소 계정 | GitHub Actions | 이미지 push, pull |
+| Harbor 계정 | GitHub Actions | 이미지 push, pull |
 | `MANIFEST_TOKEN` | GitHub Actions | 배포 저장소 쓰기 |
 | 배포 저장소 읽기 토큰 | ArgoCD | 배포 저장소 읽기 |
 
 토큰 하나가 유출되어도 그 토큰의 권한 안에서만 영향이 있고, 해당 토큰만 다시 발급하면 된다.
 
-클러스터가 이미지를 받을 때도 이미지 저장소에 로그인해야 한다. 계정을 담은 Secret을 만들어 Deployment와 마이그레이션 Job의 `imagePullSecrets`에 지정한다.
+클러스터가 이미지를 받을 때도 Harbor에 로그인해야 한다. 계정을 담은 Secret을 만들어 Deployment와 마이그레이션 Job의 `imagePullSecrets`에 지정한다.
 
 ## ArgoCD 구성하기
 
