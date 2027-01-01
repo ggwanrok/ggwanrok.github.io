@@ -125,7 +125,7 @@ class Hub:
             conn.queue.put_nowait(event)
 ```
 
-한 사용자가 탭을 여러 개 열 수 있으므로 사용자마다 연결을 목록으로 보관한다. 연결마다 큐가 하나씩 있고, `deliver`는 큐에 알림을 넣기만 한다. 실제 전송은 각 연결이 맡으므로 느린 연결 하나 때문에 다른 연결이 늦어지지 않는다.
+한 사용자가 탭을 여러 개 열 수 있으므로 사용자마다 연결을 목록으로 보관한다. 연결마다 큐가 하나씩 있고, `deliver`는 큐에 알림을 넣기만 한다. 실제 전송은 각 연결이 맡으므로 느린 연결 하나 때문에 다른 연결이 늦어지지 않는다. 큐가 가득 찼을 때의 처리는 [다음 글](/posts/realtime-2-redis-pubsub/)에서 추가한다.
 
 ### 스트림 응답
 
@@ -188,7 +188,7 @@ async def finish_job(job_id: UUID, result: dict) -> None:
     })
 ```
 
-`deliver`가 사용자의 연결마다 있는 큐에 알림을 넣으면, 기다리고 있던 `events`가 이를 꺼내 브라우저로 보낸다. 결과를 먼저 저장하는 이유는 화면이 알림을 받자마자 결과를 조회하기 때문이다.
+`deliver`가 사용자의 연결마다 있는 큐에 알림을 넣으면, 기다리고 있던 `events`가 이를 꺼내 브라우저로 보낸다. 결과를 먼저 저장하는 이유는 화면이 알림을 받자마자 결과를 조회하기 때문이다. 작업의 단계가 바뀔 때도 같은 방법으로 `job.progress`를 보내고, 화면은 여기에 담긴 단계로 진행 표시를 바꾼다. 아래에서는 완료 알림만 다룬다.
 
 `curl`로 연결해 두면 이벤트가 이어서 출력된다. `-N`은 출력을 모아 두지 않고 바로 보여 주는 옵션이다.
 
@@ -222,6 +222,22 @@ API로 대상 조회
 ```
 
 화면에 표시하는 값을 항상 API에서 가져오면 알림이 중복되거나 순서가 바뀌어도 결과가 같다.
+
+다른 화면을 보고 있는 사용자에게는 어떤 초안이 끝났는지도 알려 준다.
+
+```ts
+async function onJobFinished(e: MessageEvent) {
+  const { generation_id, status } = JSON.parse(e.data).payload;
+  refetchVisibleData();
+  const item = await api<Generation>(`/v1/generations/${generation_id}`);
+  if (location.pathname === `/generations/${generation_id}`) return;
+  showToast(item.name ?? item.rfp.filename, status === 'failed' ? '초안 생성 실패' : '초안 생성 완료');
+}
+
+source.addEventListener('job.finished', onJobFinished);
+```
+
+`api`는 주소 앞에 `/api`를 붙여 호출하는 공통 함수다. `refetchVisibleData`는 화면에 표시하고 있는 데이터를 모두 다시 조회하는 함수이고, `showToast`는 화면 구석에 알림을 띄우는 함수다. 그 초안을 보고 있으면 화면이 바로 바뀌므로 알림은 띄우지 않는다.
 
 ### 놓친 알림 처리하기
 
@@ -257,11 +273,11 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-buffering: "off"
 ```
 
-`proxy-read-timeout`은 서버에서 다음 데이터가 올 때까지 기다리는 시간이다. 기본값은 60초라 20초마다 신호를 보내면 평소에는 끊기지 않지만, 서버가 바빠 신호가 늦어질 때를 대비해 1시간으로 늘렸다.
+`proxy-read-timeout`은 서버에서 다음 데이터가 올 때까지 기다리는 시간이다. 기본값은 60초라 20초마다 신호를 보내면 평소에는 끊기지 않지만, 서버가 바빠 신호가 늦어질 때를 대비해 1시간으로 늘렸다. `proxy-send-timeout`은 반대로 서버에 요청을 보낼 때의 제한 시간으로, 같은 값을 적었다.
 
 `proxy-buffering`이 켜져 있으면 nginx가 응답을 모았다가 한꺼번에 보내므로 알림이 늦게 도착한다. ingress-nginx의 기본값은 `off`지만 클러스터의 공통 설정에서 켜져 있을 수 있어 직접 적었다. 서버의 응답에 넣은 `X-Accel-Buffering: no` 헤더도 nginx에 버퍼링하지 말라고 알리는 값이다.
 
-브라우저와 Ingress 사이에는 HTTP/2를 사용한다. HTTP/1.1에서는 브라우저가 도메인 하나에 여는 연결이 6개로 제한되는데, SSE는 연결을 계속 차지한다. 여섯 탭에서 열면 일곱 번째 탭은 API 요청도 보내지 못한다. HTTP/2는 연결 하나로 여러 요청을 함께 처리하고, 한 번에 처리할 수 있는 요청도 ingress-nginx에서 [기본 128개](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/configmap/)라 여유가 있다. ingress-nginx는 TLS를 적용하면 기본으로 HTTP/2를 사용한다.
+브라우저와 Ingress 사이에는 HTTP/2를 사용한다. HTTP/1.1에서는 브라우저가 도메인 하나에 여는 연결이 6개로 제한되는데, SSE는 연결을 계속 차지한다. 탭을 여섯 개 열면 어느 탭에서도 API 요청을 보내지 못한다. HTTP/2는 연결 하나로 여러 요청을 함께 처리하고, 한 번에 처리할 수 있는 요청도 ingress-nginx에서 [기본 128개](https://kubernetes.github.io/ingress-nginx/user-guide/nginx-configuration/configmap/)라 여유가 있다. ingress-nginx는 TLS를 적용하면 기본으로 HTTP/2를 사용한다.
 
 ### 다시 연결하기
 
@@ -313,7 +329,7 @@ async function recheckAuth() {
 
 `readyState`가 `CLOSED`가 아니면 `EventSource`가 스스로 다시 연결하는 중이므로 그대로 둔다. 닫혔을 때는 3초에서 시작해 실패할 때마다 간격을 두 배로 늘리고, 30초를 넘기지 않는다. 서버가 멈춘 동안 같은 간격으로 계속 요청하지 않기 위해서다. 여기에 0.5에서 1 사이의 임의의 값을 곱해, 열려 있는 탭들이 같은 순간에 한꺼번에 연결하지 않게 한다. `ready`를 받으면 간격을 처음으로 되돌린다.
 
-`api`는 화면에서 API를 호출할 때 쓰는 공통 함수로, 응답이 `401`이면 로그인 화면으로 이동한다. 이때와 로그아웃할 때는 `disconnect`를 호출해 예약해 둔 재연결까지 취소한다.
+`api`는 응답이 `401`이면 로그인 화면으로 이동한다. 이때와 로그아웃할 때는 `disconnect`를 호출해 예약해 둔 재연결까지 취소한다.
 
 ## 정리
 

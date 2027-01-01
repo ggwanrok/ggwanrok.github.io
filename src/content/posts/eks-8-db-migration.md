@@ -100,7 +100,7 @@ Job의 다른 필드는 [Job, CronJob](/posts/kubernetes-7-job-cronjob/)에서 �
 
 Job은 만든 뒤에 파드 템플릿을 바꿀 수 없다. [ArgoCD](/posts/eks-5-gitops-argocd/)는 배포할 때마다 이전 Job을 지우고 새로 만들었지만, workflow가 사용하는 Role에는 삭제 권한이 없다. 그래서 이름에 커밋 SHA를 넣어 커밋마다 다른 Job을 만들고, ArgoCD가 사용하던 `backend-migrate.yaml`은 배포 저장소에서 뺐다.
 
-같은 커밋으로 workflow를 다시 실행하면 Job을 새로 만들지 않고 남아 있는 Job의 결과를 확인한다. 성공한 Job이면 다음 단계로 넘어가고, 실패한 Job이면 바로 실패로 끝나므로 수정한 커밋을 새로 배포한다.
+같은 커밋으로 workflow를 다시 실행하면 Job을 새로 만들지 않고 남아 있는 Job의 결과를 확인한다. 성공한 Job이면 다음 단계로 넘어가고, 실패한 Job이면 바로 실패로 끝나므로 수정한 커밋을 새로 배포한다. 연결이 잠시 끊긴 것처럼 고칠 코드가 없다면, 삭제 권한이 있는 계정으로 Job을 지우고 다시 실행한다.
 
 ### 끝날 때까지 기다리기
 
@@ -126,7 +126,7 @@ initContainers:
     command: ["sh", "-c", "alembic upgrade head && python -m app.catalog.load"]
 ```
 
-`alembic upgrade head`로 테이블을 만든 뒤 `app.catalog.load`로 기준 데이터를 넣는다. 기준 데이터는 이미 있으면 새로 추가하지 않으므로 여러 번 실행해도 중복되지 않는다.
+`alembic upgrade head`로 테이블을 만든 뒤 `app.catalog.load`로 기준 데이터를 넣는다. 업무 도메인이나 구성요소의 종류처럼 초안을 만들 때 쓰는 목록이다. 없는 항목은 추가하고 이미 있는 항목은 이름과 설명을 이미지에 담긴 값으로 맞추므로, 여러 번 실행해도 중복되지 않는다. 업무 도메인은 화면에서 고칠 수 있으므로 처음 넣은 뒤에는 덮어쓰지 않는다.
 
 ### 모든 컨테이너의 이미지 바꾸기
 
@@ -147,6 +147,8 @@ context.configure(
     version_table="ai_alembic_version",
 )
 ```
+
+`ai-agent`는 아키텍처 초안을 여러 단계로 나눠 만들고, 단계 사이의 상태는 AI 작업의 흐름을 실행하는 라이브러리인 LangGraph가 저장한다. 여기에 필요한 테이블과 버전도 LangGraph가 직접 관리한다. 마이그레이션에서는 이 테이블이 들어갈 `agent_state` 스키마만 만들어 Alembic의 버전과 섞이지 않게 했다.
 
 ## 배포를 되돌릴 때
 
@@ -175,7 +177,7 @@ context.configure(
 
 이미지는 이전 태그로 되돌릴 수 있지만, 지운 컬럼의 데이터는 되돌릴 수 없다. RDS의 스냅샷은 [인스턴스 전체를 새로 만드는 방식으로 복원](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_RestoreFromSnapshot.html)되므로, 여러 팀이 함께 쓰는 데이터베이스에서 한 팀의 데이터만 되돌리는 데는 맞지 않는다. 그래서 데이터를 지우기 전에 이 서비스의 데이터베이스만 `pg_dump`로 받아 둔다.
 
-`main`에 합치면 테스트가 끝나는 대로 배포가 시작되므로, 덤프를 만들 때까지 배포를 멈춰 둘 방법이 필요하다. 합치기 전에 runner를 꺼 두는 것은 사람이 기억해야 하는 일이라 빠뜨리기 쉽다. 대신 배포 단계에서 데이터를 지우는 마이그레이션을 찾아 멈추게 한다.
+runner를 켜면 기다리던 배포가 바로 시작된다. 켜기 전에 데이터를 지우는 마이그레이션이 있는지 사람이 매번 확인하면 빠뜨리기 쉽다. 그래서 배포 단계에서 이런 마이그레이션을 찾아, 덤프를 만들 때까지 멈추게 한다.
 
 ```text
 데이터를 지우는 마이그레이션을 main에 합침

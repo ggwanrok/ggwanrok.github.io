@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 148" width="540" height="148" role="img" aria-label="구성도를 인식한 결과에 확인할 부분이 있으면 화면에서 확인을 마친 뒤 ingest 작업을 만들고, 없으면 결과를 저장하면서 바로 ingest 작업을 만드는 순서" font-family="Geist, 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">
+<rect x="2" y="90" width="126" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="65.0" y="113.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">recognize</text>
+<text x="65.0" y="131.8" font-size="13" fill="#4b5563" text-anchor="middle">결과 저장</text>
+<rect x="236" y="2" width="112" height="56" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
+<text x="292.0" y="25.9" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">화면</text>
+<text x="292.0" y="43.8" font-size="13" fill="#4b5563" text-anchor="middle">사용자가 확인</text>
+<rect x="412" y="90" width="126" height="56" rx="8" fill="#edf2fc" stroke="#8fa7dd" stroke-width="1.5"/>
+<text x="475.0" y="113.9" font-size="15" font-weight="600" fill="#1f3f8c" text-anchor="middle">ingest</text>
+<text x="475.0" y="131.8" font-size="13" fill="#3f5a9e" text-anchor="middle">문서와 함께 분석</text>
+<path d="M236 30L227 34.5L227 25.5Z" fill="#6b7280"/>
+<path d="M65 90 L65 30 L229 30" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="92.0" y="21" width="108" height="18" fill="#ffffff"/>
+<text x="146" y="34.5" font-size="13" fill="#4b5563" text-anchor="middle">확인할 부분 있음</text>
+<path d="M475 90L470.5 81L479.5 81Z" fill="#6b7280"/>
+<path d="M348 30 L475 30 L475 83" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="381.0" y="21" width="62" height="18" fill="#ffffff"/>
+<text x="412" y="34.5" font-size="13" fill="#4b5563" text-anchor="middle">확인 완료</text>
+<path d="M412 118L403 122.5L403 113.5Z" fill="#6b7280"/>
+<path d="M128 118 L405 118" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="214.0" y="109" width="108" height="18" fill="#ffffff"/>
+<text x="268" y="122.5" font-size="13" fill="#4b5563" text-anchor="middle">확인할 부분 없음</text>
+</svg>

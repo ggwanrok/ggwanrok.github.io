@@ -55,7 +55,9 @@ async def run_mock(state, body: dict) -> None:
     fixture = json.loads(Path(f"fixtures/{body['task']}.json").read_text())
     output = resolve_refs(fixture["output"], run_input)
     await handle_event(state, job_id, ProgressEvent(type="progress", step="목 실행기 처리 중"))
-    await handle_event(state, job_id, CompletedEvent(type="completed", output=output))
+    next_id = await handle_event(state, job_id, CompletedEvent(type="completed", output=output))
+    if next_id is not None:
+        await dispatch_job(state, next_id)
 
 
 def resolve_refs(value, run_input: dict):
@@ -78,9 +80,9 @@ if state.settings.ai_agent_url == "mock":
     return
 ```
 
-`proposal_id`는 겹치면 안 되므로 작업 ID로 만든다. 목을 사용해도 작업이 `queued`, `running`, `succeeded`로 바뀌고 알림이 전송되어, AI 서버 없이 화면까지 개발할 수 있다. 초안의 내용처럼 AI 서버에서 읽어 오는 데이터도 주소가 `mock`이면 예시 파일에서 읽는다.
+`proposal_id`는 겹치면 안 되므로 작업 ID로 만든다. `next_id`가 있으면 [이어서 실행하는 작업](/posts/backend-2-async-job/)도 목으로 실행한다. 목을 사용해도 작업이 `queued`, `running`, `succeeded`로 바뀌고 알림이 전송되어, AI 서버 없이 화면까지 개발할 수 있다. `step`에 넣은 문장은 약속한 단계의 코드가 아니어서 화면에는 첫 단계로 표시된다. 초안의 내용처럼 AI 서버에서 읽어 오는 데이터도 주소가 `mock`이면 예시 파일에서 읽는다.
 
-구성도 인식처럼 다른 서버가 실행하는 작업은 주소를 따로 설정한다. 완성된 서버부터 하나씩 실제 주소로 바꿀 수 있다.
+구성도 인식처럼 다른 서버가 실행하는 작업은 주소를 따로 설정하고, `dispatch_job`이 작업의 종류에 따라 주소를 고른다. 완성된 서버부터 하나씩 실제 주소로 바꿀 수 있다.
 
 ## 목으로 찾을 수 없는 문제
 
@@ -106,6 +108,8 @@ FastAPI는 코드에 작성한 Pydantic 모델로 OpenAPI 문서를 만든다. `
 spec = json.dumps(create_app().openapi(), ensure_ascii=False, indent=2) + "\n"
 Path("openapi.json").write_text(spec, "utf-8")
 ```
+
+AI 서버의 API를 바꾸면 이 파일도 다시 만들어 같은 PR에 커밋한다. 파일이 코드보다 오래되면 이전 형식으로 검사하게 되므로, 스크립트에 `--check`를 붙이면 파일을 만들지 않고 코드와 같은지만 비교하게 했다.
 
 `purge` 작업의 입력은 다음과 같이 정의되어 있다.
 
@@ -205,6 +209,8 @@ def test_mock_output_matches_ai(ai_schema):
     ai_schema(resolve_refs(fixture["output"], run_input), "ProposeOutput")
 ```
 
+여기의 `ProposeOutput`은 AI 서버가 정의한 결과의 형식이다. 결과는 AI 서버가 보내는 요청이라 보통은 `openapi.json`에 나오지 않는다. AI 서버에서 결과 보고를 [`webhooks`](https://fastapi.tiangolo.com/advanced/openapi-webhooks/)로 선언해 이 형식도 문서에 들어가게 했다.
+
 AI 서버가 응답에 필수 값을 추가하거나 값의 이름과 타입을 바꾸면 이 테스트가 실패한다. 실패한 응답 파일을 새 형식에 맞추면 목으로 개발한 화면도 실제 응답과 같은 데이터를 사용하게 된다.
 
 ## 스키마가 바뀔 때도 검사하기
@@ -229,7 +235,7 @@ on:
 
 ## 검사할 수 있는 범위
 
-스키마 검사로는 데이터의 형식만 확인할 수 있다. 예를 들어 요소가 하나도 없는 구성도는 형식이 맞아 검사를 통과하지만, AI 서버는 분석할 내용이 없어 거절한다. 이런 규칙은 API 서버의 코드에서 따로 검사해야 한다.
+스키마 검사로는 데이터의 형식만 확인할 수 있다. 예를 들어 요소가 하나도 없는 구성도는 형식이 맞아 검사를 통과하지만, AI 서버는 분석할 내용이 없어 거절한다. 이런 규칙은 API 서버의 코드에서 따로 검사한다. 구성도를 저장할 때 구성요소가 하나 이상 있는지, 연결선이 실제로 있는 구성요소를 가리키는지 확인한다.
 
 ## 정리
 
@@ -241,7 +247,7 @@ on:
 | 스키마 검사 | 두 서버가 주고받는 데이터의 형식 | AI 서버의 `openapi.json`, 요청을 만들 데이터베이스 |
 | 전체 실행 | 실제 AI 서버의 결과와 화면 | 모든 서버 |
 
-목을 사용한 테스트와 스키마 검사는 PR마다 실행하고, 전체 실행은 두 서버가 연동하는 부분을 바꿀 때 한다. 형식이 달라 생기는 문제는 PR에서 먼저 찾으므로, 전체 실행에서는 결과의 내용만 확인하면 된다.
+목을 사용한 테스트와 스키마 검사는 PR마다 실행하고, 전체 실행은 두 서버가 연동하는 부분을 바꿀 때 한다. 형식이 달라 생기는 문제는 PR에서 먼저 찾으므로, 전체 실행에서는 형식만으로 알 수 없는 규칙과 결과의 내용을 확인한다.
 
 상대 서버의 스키마가 바뀌었을 때도 이 검사가 실행되는지 함께 확인한다. 내 코드가 바뀔 때만 실행하면 상대 서버에서 생긴 변경을 늦게 알게 된다.
 

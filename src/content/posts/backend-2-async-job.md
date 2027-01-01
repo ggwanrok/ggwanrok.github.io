@@ -7,7 +7,7 @@ description: "몇 분씩 걸리는 AI 작업을 202로 접수하고 결과를 �
 
 아키피디아에서 제안요청서를 분석해 아키텍처 초안을 만드는 데는 몇 분이 걸린다. HTTP 요청 하나로 기다리기에는 길고, 그동안 서버가 재시작되면 작업도 사라진다.
 
-이 글에서는 요청을 바로 접수하고 결과를 나중에 받는 비동기 구조를 만들고, 작업을 저장하는 테이블부터 AI 서버의 결과를 처리하는 코드까지 구현한다.
+이 글에서는 요청을 바로 접수하고 결과를 나중에 받는 비동기 구조를 만들고, 작업을 저장하는 테이블부터 AI 서버의 결과를 처리하는 코드까지 구현한다. 초안 생성을 끝까지 만든 뒤에는 같은 구조를 다른 작업에도 사용하고, 앞 작업이 끝나면 다음 작업을 이어서 실행하게 한다.
 
 ## 요청 하나로 처리할 때의 문제
 
@@ -66,7 +66,7 @@ requested_by
 → 작업을 요청한 사용자. 완료 알림을 받는다.
 
 step
-→ 화면에 보여 줄 현재 단계
+→ 현재 단계를 나타내는 코드. 화면에서 단계의 이름으로 바꿔 보여 준다.
 
 error
 → 실패한 이유를 나타내는 코드
@@ -86,7 +86,7 @@ error
 
 ### 초안과 작업 함께 저장하기
 
-초안 생성 API는 초안과 작업을 함께 저장하고 `202`로 응답한다. `CurrentUserDep`는 [로그인한 사용자를 확인하는 의존성](/posts/backend-6-session-login/)이고, `SessionDep`는 [요청마다 데이터베이스 세션을 열어 주는 의존성](/posts/backend-8-db-connection/)이다.
+초안 생성 API는 초안과 작업을 함께 저장하고 `202`로 응답한다. `CurrentUserDep`는 [로그인한 사용자를 확인하는 의존성](/posts/backend-6-session-login/)이고, `SessionDep`는 [요청마다 데이터베이스 세션을 열어 주는 의존성](/posts/backend-8-db-connection/)이다. 세션은 커밋한 뒤에도 값을 읽을 수 있도록 `expire_on_commit=False`로 만든다.
 
 ```python
 @router.post("/v1/generations", status_code=status.HTTP_202_ACCEPTED)
@@ -128,7 +128,7 @@ async def create(state, session: AsyncSession, user: CurrentUser, body: Generati
 
 제안요청서는 화면에서 먼저 업로드하고, 초안을 요청할 때는 업로드 ID만 보낸다. `usable_upload`는 이 사용자가 올린 파일인지 확인하는 함수로, [삭제를 다루는 글](/posts/backend-4-file-deletion/)에서 구현한다. 확인한 파일은 초안의 경로로 복사해 업로드와 따로 보관한다. 복사한 뒤 저장에 실패했을 때 남는 파일도 그 글에서 정리한다.
 
-`flush`는 커밋하지 않고 `INSERT`만 먼저 실행한다. 두 행을 한 트랜잭션에 저장하므로 초안은 있는데 작업이 없는 상태가 생기지 않는다.
+작업이 초안을 외래 키로 참조하므로 `flush`로 초안의 `INSERT`를 먼저 실행한다. 아직 커밋한 것은 아니다. 두 행을 한 트랜잭션에 저장하므로 초안은 있는데 작업이 없는 상태가 생기지 않는다.
 
 ### 커밋한 뒤에 실행 요청하기
 
@@ -170,7 +170,7 @@ API 서버와 AI 서버는 두 개의 API로 통신한다. 먼저 API 서버가 
 }
 ```
 
-작업에 필요한 입력은 `input`에 모두 담는다. `file_ref`는 AI 서버가 분석 결과에서 파일을 가리킬 때 쓰는 이름이다. AI 서버는 S3 권한이 없어도 `url`로 파일을 받을 수 있다. 이 주소는 일정 시간만 사용할 수 있는 [presigned URL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html)이다.
+작업에 필요한 입력은 `input`에 모두 담는다. `file_ref`는 AI 서버가 분석 결과에서 파일을 가리킬 때 쓰는 이름이다. AI 서버는 S3 권한이 없어도 `url`로 파일을 받을 수 있다. 이 주소는 일정 시간만 사용할 수 있는 [presigned URL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html)이다. AI 서버가 작업을 하나씩 처리해 차례를 기다리는 시간이 있으므로, 50분 동안 사용할 수 있게 만든다.
 
 ### 요청 보내기
 
@@ -201,7 +201,9 @@ async def dispatch_job(state, job_id: UUID) -> None:
         await handle_event(state, job_id, FailedEvent(type="failed", error="dispatch-failed"))
 ```
 
-`internal_token_out`은 요청을 보낸 서버를 확인하는 토큰이다. `Settings`에 문자열로 추가하고, AI 서버의 보고를 받을 때 확인할 `internal_token_in`도 함께 추가한다.
+`TASKS`에는 작업 종류마다 입력을 만드는 함수와 결과를 저장하는 함수를 모아 둔다. 뒤의 "작업마다 다른 부분 나누기"에서 만든다.
+
+`internal_token_out`은 요청을 보낸 서버를 확인하는 토큰이다. `Settings`에 문자열로 추가하고, AI 서버의 보고를 받을 때 확인할 `internal_token_in`도 함께 추가한다. 배포할 때 두 값이 비어 있지 않은지 확인하는 방법은 [서버끼리 보내는 요청 인증하기](/posts/backend-7-service-token/)에서 다룬다.
 
 입력은 저장해 두지 않고 요청을 보낼 때마다 만든다. presigned URL에는 유효 시간이 있어 저장해 둔 입력으로 다시 시도하면 파일을 받을 수 없기 때문이다.
 
@@ -216,7 +218,7 @@ AI 서버를 호출하는 동안에는 데이터베이스 연결이 필요 없�
 AI 서버는 API 서버의 `POST /internal/jobs/{job_id}/events`를 호출해 진행 상황과 결과를 보고한다. 보고는 세 종류다.
 
 ```json
-{ "type": "progress", "step": "요구사항 분석 중" }
+{ "type": "progress", "step": "extracting" }
 ```
 
 ```json
@@ -299,7 +301,7 @@ AI 서버의 결과가 약속한 형식과 다르면 `apply_output`이 `InvalidO
 
 `build_message`는 작업의 상태를 알림 메시지로 만드는 함수다. 진행 보고는 `job.progress`, 끝난 작업은 `job.finished`로 만든다. 알림은 [커밋한 뒤에 발행](/posts/realtime-2-redis-pubsub/)한다. 먼저 발행하면 화면이 알림을 받고 조회했을 때 이전 상태가 보인다.
 
-## 작업 종류 추가하기
+## 작업마다 다른 부분 나누기
 
 `dispatch_job`과 `handle_event`에는 초안 생성에만 필요한 코드가 없다. 작업마다 다른 부분은 함수로 분리해 `TASKS`에 등록했다.
 
@@ -307,13 +309,15 @@ AI 서버의 결과가 약속한 형식과 다르면 `apply_output`이 `InvalidO
 @dataclass(frozen=True)
 class TaskSpec:
     build_input: Callable[[Any, AsyncSession, Job], Awaitable[dict]]
-    apply_output: Callable[[AsyncSession, Job, dict], Awaitable[None]]
+    apply_output: Callable[[AsyncSession, Job, dict], Awaitable[Job | None]]
 
 
 TASKS: dict[str, TaskSpec] = {}
 ```
 
-초안 생성은 `generation` 패키지에서 두 함수를 만들어 등록한다.
+`build_input`은 AI 서버에 보낼 입력을 만들고, `apply_output`은 받은 결과를 저장한다. `apply_output`이 돌려주는 값은 작업을 이어서 실행할 때 사용하며, 초안 생성에서는 돌려주지 않는다.
+
+초안 생성에 필요한 두 함수는 `generation` 패키지의 `tasks.py`에서 만든다.
 
 ```python
 class ProposeOutput(BaseModel):
@@ -339,28 +343,32 @@ async def propose_apply(session: AsyncSession, job: Job, output: dict) -> None:
         raise InvalidOutput(str(exc)) from None
     generation = await session.get(Generation, job.generation_id)
     generation.proposal_id = result.proposal_id
-    generation.name = result.title
+    generation.name = result.title or generation.rfp_filename
     generation.status = "done"
 
 
-TASKS["propose"] = TaskSpec(propose_input, propose_apply)
+PROPOSE = TaskSpec(propose_input, propose_apply)
 ```
 
-AI 서버의 결과에는 초안의 본문과 버전도 들어 있지만, `ProposeOutput`에는 API 서버가 저장하는 값만 적었다. Pydantic은 모델에 없는 값을 무시한다.
+`TASKS`에는 앱을 만드는 [`main.py`](/posts/backend-1-modular-monolith/)에서 등록한다. `dispatch_job`과 `handle_event`가 있는 `job` 패키지는 어떤 패키지가 작업을 추가했는지 몰라도 된다.
 
-아키피디아에는 초안 생성 말고도 문서 등록, 문서 삭제, 구성도 인식 작업이 있다. 작업이 늘어도 접수, 상태 변경, 알림은 같은 코드를 사용하고, 작업마다 다른 부분만 `TaskSpec`으로 추가한다. 문서 작업은 초안이 아니라 문서를 대상으로 하므로, `jobs`에 문서 ID 컬럼을 더하고 `generation_id`를 비울 수 있게 바꾼 뒤 둘 중 하나만 채운다.
+```python
+TASKS["propose"] = PROPOSE
+```
+
+앞의 예시에서는 생략했지만 AI 서버의 결과에는 초안의 본문과 버전도 들어 있다. `ProposeOutput`에는 API 서버가 저장하는 값만 적었다. Pydantic은 모델에 없는 값을 무시한다. `title`은 비어 있을 수 있어, 이때는 제안요청서의 파일 이름을 제목으로 사용한다.
 
 ## 화면에서 작업 상태 보기
 
 ### 상태 조회하기
 
-초안을 조회하면 진행 중이거나 실패한 작업의 상태를 함께 돌려준다.
+초안을 조회하면 진행 중이거나 실패한 작업의 상태를 함께 돌려준다. 다시 시도하면 초안 하나에 작업이 여러 개 남으므로 가장 최근에 만든 작업을 읽고, 그 작업이 성공했으면 `null`을 돌려준다.
 
 ```json
 {
   "id": "b7d05e18-...",
   "status": "generating",
-  "active_job": { "id": "3f2a91c4-...", "status": "running", "step": "요구사항 분석 중", "error": null }
+  "active_job": { "id": "3f2a91c4-...", "status": "running", "step": "extracting", "error": null }
 }
 ```
 
@@ -368,8 +376,8 @@ AI 서버의 결과에는 초안의 본문과 버전도 들어 있지만, `Propo
 
 | `active_job` | 화면 |
 | --- | --- |
-| `queued` | 대기 중 |
-| `running` | `step`에 적힌 단계 |
+| `queued` | 첫 단계인 "1/7 읽기" |
+| `running` | `step`에 해당하는 단계. `extracting`이면 "3/7 추출" |
 | `failed` | 실패 안내와 [다시 시도] |
 | `null` | 완성된 초안 |
 
@@ -392,7 +400,13 @@ async def retry(
     if failed is None or failed.requested_by != user.id:
         raise HTTPException(404)
     generation = await session.get(Generation, failed.generation_id)
-    if failed.status != "failed" or generation.status != "generating":
+    latest_id = await session.scalar(
+        select(Job.id)
+        .where(Job.generation_id == failed.generation_id)
+        .order_by(Job.created_at.desc())
+        .limit(1)
+    )
+    if failed.status != "failed" or failed.id != latest_id or generation.status != "generating":
         raise HTTPException(409)
     job = Job(kind=failed.kind, generation_id=failed.generation_id, requested_by=user.id)
     session.add(job)
@@ -401,7 +415,66 @@ async def retry(
     return {"job": {"id": job.id, "status": job.status}}
 ```
 
-다른 사용자의 작업이면 작업이 있다는 사실을 알리지 않도록 `403` 대신 `404`로 응답한다. 이미 완성된 초안의 작업은 다시 실행하지 않도록 `409`로 응답한다. 입력은 `dispatch_job`에서 새로 만들므로 presigned URL도 새로 발급된다.
+다른 사용자의 작업이면 작업이 있다는 사실을 알리지 않도록 `403` 대신 `404`로 응답한다. 이미 완성된 초안의 작업이거나 그 뒤에 다시 시도한 작업이 있으면 `409`로 응답한다. 입력은 `dispatch_job`에서 새로 만들므로 presigned URL도 새로 발급된다.
+
+## 다른 작업에도 사용하기
+
+### 대상이 다른 작업
+
+아키피디아에는 초안 생성 말고도 문서 등록, 문서 삭제, 구성도 인식 작업이 있다. 작업이 늘어도 접수, 상태 변경, 알림은 같은 코드를 사용하고, 작업마다 다른 부분만 `TaskSpec`으로 추가한다.
+
+이 작업들은 초안이 아니라 초안을 만들 때 참고하는 설계 사례나 제약사항 문서를 대상으로 한다. `jobs`에 두 대상의 ID 컬럼을 더하고 `generation_id`를 비울 수 있게 바꾼 뒤, 셋 중 하나만 채우도록 제약 조건을 추가했다. `retry`도 대상에 맞춰 다시 실행할 수 있는지 확인하고, 그 대상의 ID로 새 작업을 만든다.
+
+```sql
+ALTER TABLE jobs ADD CONSTRAINT jobs_one_target
+CHECK (num_nonnulls(knowledge_id, generation_id, constraint_document_id) = 1);
+```
+
+### 이어서 실행하는 작업
+
+앞 작업이 끝나야 시작할 수 있는 작업도 있다. 설계 사례를 등록할 때는 구성도 그림을 인식하는 서버가 먼저 일하고, 그 결과와 문서를 AI 서버가 함께 분석한다. 실행하는 서버가 다르므로 작업도 `recognize`와 `ingest`로 나누고, `dispatch_job`은 작업의 종류에 따라 요청을 보낼 주소를 고른다.
+
+![구성도를 인식한 결과에 확인할 부분이 있으면 화면에서 확인을 마친 뒤 ingest 작업을 만들고, 없으면 결과를 저장하면서 바로 ingest 작업을 만드는 순서](./images/backend-2-async-job-3.svg)
+
+인식 결과에 사용자가 확인할 부분이 있으면 화면에서 확인을 마쳤을 때 `ingest`를 만든다. 확인할 부분이 없으면 `recognize`의 결과를 저장하면서 바로 만든다.
+
+```python
+async def start_follow_up(session: AsyncSession, job: Job, kind: str) -> Job:
+    job.status = "succeeded"
+    await session.flush()
+    next_job = Job(kind=kind, knowledge_id=job.knowledge_id, requested_by=job.requested_by)
+    session.add(next_job)
+    await session.flush()
+    return next_job
+```
+
+앞 작업의 상태를 먼저 바꾸는 이유는 [다음 글의 유일 인덱스](/posts/backend-3-job-recovery/)에서 다룬다.
+
+`apply_output`은 이렇게 만든 작업을 돌려준다. `handle_event`는 이 값을 받아 두었다가 커밋한 뒤 작업의 ID를 돌려주도록 바꾼다.
+
+```diff
+-async def handle_event(state, job_id: UUID, event: JobEvent) -> None:
++async def handle_event(state, job_id: UUID, event: JobEvent) -> UUID | None:
++    next_job = None
+     async with state.sessionmaker() as session:
+...
+-                await TASKS[job.kind].apply_output(session, job, event.output)
++                next_job = await TASKS[job.kind].apply_output(session, job, event.output)
+...
+     await publish(state.redis, message)
++    return next_job.id if next_job else None
+```
+
+보고를 받는 `job_event`에는 `background: BackgroundTasks` 매개변수를 추가하고, 응답을 보낸 다음 이어지는 작업의 실행을 요청한다.
+
+```python
+next_id = await handle_event(request.app.state, job_id, event)
+if next_id is not None:
+    background.add_task(dispatch_job, request.app.state, next_id)
+return {"status": "ok"}
+```
+
+앞 작업의 결과와 다음 작업을 한 트랜잭션에 저장하므로, 구성도를 인식한 뒤 다음 작업 없이 멈춘 등록이 생기지 않는다.
 
 ## 정리
 
@@ -411,5 +484,6 @@ async def retry(
 - 다른 서버를 부르거나 화면에 알리는 일은 커밋 다음에 둔다.
 - 화면에 완료로 보이는 순간 결과도 조회되어야 하므로, 결과와 상태는 함께 커밋한다.
 - 작업의 종류가 늘어날 것 같으면 종류마다 다른 부분부터 한곳에 모은다.
+- 앞 작업에 이어지는 작업은 앞 작업의 결과와 함께 저장한다. 따로 저장하면 그 사이에 멈춘 일을 찾아내는 처리가 또 필요하다.
 
-이제 작업은 요청과 따로 실행되고, 서버가 바뀌어도 상태가 남는다. 하지만 [다시 시도]를 두 번 누르면 작업이 두 개 만들어지고, AI 서버가 응답 없이 멈추면 작업이 `running`에 머문다. 다음 글 [작업이 중복되거나 사라지지 않게 처리하기](/posts/backend-3-job-recovery/)에서 이 문제들을 처리한다.
+이제 작업은 요청과 따로 실행되고, 서버가 바뀌어도 상태가 남는다. 하지만 [다시 시도] 요청 두 개가 동시에 들어오면 둘 다 확인을 통과해 작업이 두 개 만들어지고, AI 서버가 응답 없이 멈추면 작업이 `running`에 머문다. 다음 글 [작업이 중복되거나 사라지지 않게 처리하기](/posts/backend-3-job-recovery/)에서 이 문제들을 처리한다.

@@ -5,7 +5,7 @@ series: eks
 description: "빌드와 실행 단계를 나누고 root가 아닌 계정으로 실행하는 Dockerfile을 작성하고, 모델이 들어가는 큰 이미지의 명령 순서를 정하는 방법."
 ---
 
-쿠버네티스에 서비스를 배포하려면 이미지부터 있어야 한다. 아키피디아의 서비스는 이미지에 들어가는 것이 저마다 다르다. `frontend`는 정적 파일만 있으면 되지만, 아키텍처 그림을 인식하는 `cv`는 문서를 그림으로 바꾸는 LibreOffice와 글자를 읽는 모델까지 필요해 이미지가 약 5.4GB다. Dockerfile의 순서를 잘못 정하면 코드 한 줄을 고칠 때마다 몇 GB를 다시 설치하게 된다.
+쿠버네티스에 서비스를 배포하려면 이미지부터 있어야 한다. 제안요청서로 아키텍처 초안을 만드는 아키피디아(ArchiPedia)의 서비스는 이미지에 들어가는 것이 저마다 다르다. `frontend`는 정적 파일만 있으면 되지만, 아키텍처 그림을 인식하는 `cv`는 문서를 그림으로 바꾸는 LibreOffice와 글자를 읽는 모델까지 필요해 이미지가 약 5.4GB다. Dockerfile의 순서를 잘못 정하면 코드 한 줄을 고칠 때마다 몇 GB를 다시 설치하게 된다.
 
 이 글에서는 [앞에서 준비한 네임스페이스](/posts/eks-1-namespace-permission/)에 배포할 이미지를 만든다. `backend`의 Dockerfile로 빌드와 실행 단계를 나누고 root가 아닌 계정으로 실행하게 한 뒤, `frontend`와 `cv`에서 달라지는 부분을 다룬다. 이미지를 자동으로 빌드해 레지스트리에 올리는 과정은 [self-hosted runner로 EKS에 배포하기](/posts/eks-7-self-hosted-runner/)에서 다룬다.
 
@@ -15,7 +15,7 @@ Dockerfile을 쓰기 전에 빌드할 때만 필요한 것과 실행할 때도 �
 
 | 서비스 | 빌드할 때만 필요한 것 | 실행할 때 필요한 것 |
 | --- | --- | --- |
-| `backend` | uv | 파이썬, 라이브러리, 코드 |
+| `backend` | uv(파이썬 패키지 관리 도구) | 파이썬, 라이브러리, 코드 |
 | `frontend` | Node.js, pnpm, 소스 코드 | nginx, 빌드된 정적 파일 |
 | `ai-agent` | uv | 파이썬, 라이브러리, 코드, 약 2.3GB인 임베딩 모델 |
 | `cv` | 거의 없음 | 파이썬, LibreOffice, 한글 글꼴, PyTorch, OCR 모델, 코드 |
@@ -63,12 +63,15 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-acc
 
 ### 빌드 단계
 
-라이브러리와 코드를 따로 설치한다. Docker는 [앞 명령과 복사한 파일이 그대로면 저장해 둔 결과를 사용](https://docs.docker.com/build/cache/optimize/)하고, 하나가 바뀌면 그 뒤의 명령을 모두 다시 실행한다. `pyproject.toml`과 `uv.lock`만 먼저 복사해 라이브러리를 설치하면, 코드만 바뀌었을 때는 라이브러리를 다시 설치하지 않는다.
+라이브러리와 코드를 따로 설치한다. Docker는 [앞 명령과 복사한 파일이 그대로면 저장해 둔 결과를 사용](https://docs.docker.com/build/cache/optimize/)하고, 하나가 바뀌면 그 뒤의 명령을 모두 다시 실행한다. `pyproject.toml`과 `uv.lock`만 먼저 복사해 라이브러리를 설치하면, 코드만 바뀌었을 때는 라이브러리를 다시 설치하지 않는다. `README.md`는 `pyproject.toml`에서 참조하는 파일이라 코드를 설치할 때 필요하다.
 
-각 옵션의 역할은 다음과 같다.
+환경변수와 옵션의 역할은 다음과 같다.
 
-| 옵션 | 역할 |
+| 설정 | 역할 |
 | --- | --- |
+| `UV_COMPILE_BYTECODE=1` | 파이썬 코드를 미리 바이트코드로 만들어 시작 시간을 줄임 |
+| `UV_LINK_MODE=copy` | 캐시가 다른 파일 시스템에 있어 링크 대신 복사 |
+| `UV_PYTHON_DOWNLOADS=never` | 베이스 이미지의 파이썬만 사용 |
 | `--frozen` | `uv.lock`에 적힌 버전 그대로 설치 |
 | `--no-dev` | 테스트 도구처럼 개발할 때만 쓰는 라이브러리 제외 |
 | `--no-install-project` | 우리 코드는 빼고 라이브러리만 설치 |
@@ -118,7 +121,7 @@ COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 ```
 
-이미지에 넣는 `nginx.conf`에서는 파일에 따라 브라우저가 캐시하는 시간을 다르게 정한다.
+이미지에 넣는 `nginx.conf`에서는 파일에 따라 브라우저가 캐시하는 시간을 다르게 정한다. `server` 블록에서 이 부분은 다음과 같다.
 
 ```nginx
 location /assets/ {
@@ -172,6 +175,8 @@ PyTorch는 CPU용 저장소에서 먼저 설치한다. 기본 저장소에서 Li
 
 `fonts-noto-cjk`가 없으면 LibreOffice가 한글을 네모로 그리고, OCR은 네모가 그려진 그림을 읽게 된다. 오류 없이 결과만 나빠지므로 문서를 그림으로 바꾸는 이미지에서는 글꼴도 함께 확인한다.
 
+`requirements.txt`에는 `PaddleOCR` 폴더를 설치하라는 줄이 있어 이 폴더를 먼저 복사한다. `doctr`는 그림에서 글자의 위치를 찾는 라이브러리로, 모델을 불러올 때 필요하다.
+
 ### 모델을 받는 명령에 필요한 파일만 복사하기
 
 OCR 모델은 빌드할 때 내려받아 이미지에 넣는다. 파드가 시작할 때마다 외부에서 받으면 시작이 느려지고, 외부 저장소가 응답하지 않을 때 서비스도 시작하지 못한다. 모델을 두는 곳에 따른 차이는 [프로브와 롤링 업데이트](/posts/eks-4-probe-rolling-update/)에서 다룬다.
@@ -200,7 +205,7 @@ COPY src ./src
 RUN uv sync --frozen --no-dev
 ```
 
-의존성과 `embedding` 폴더가 그대로라면 다른 코드를 고쳐도 모델을 다시 받지 않는다. 모델은 root로 내려받으므로 `chmod`로 실행 계정도 읽을 수 있게 한다.
+의존성과 `embedding` 폴더가 그대로라면 다른 코드를 고쳐도 모델을 다시 받지 않는다. 모델은 root로 내려받으므로 `chmod`로 실행 계정도 읽을 수 있게 한다. `backend`와 달리 `--no-editable`을 쓰지 않아 `.venv`에는 소스 폴더의 경로만 들어가므로, 실행 단계에는 `.venv`와 모델, `src`를 함께 복사한다.
 
 ## 이미지에 넣지 않을 파일 정하기
 

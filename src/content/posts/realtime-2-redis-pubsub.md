@@ -142,7 +142,7 @@ async with state.sessionmaker() as session:
 await publish(state.redis, message)
 ```
 
-커밋하기 전에 발행하면 화면이 알림을 받고 조회했을 때 아직 이전 상태가 보인다.
+`build_message`는 작업의 상태를 앞에서 본 JSON 메시지로 만드는 함수이고, `state`는 `app.state`다. 커밋하기 전에 발행하면 화면이 알림을 받고 조회했을 때 아직 이전 상태가 보인다.
 
 ![커밋하기 전에 발행하면 화면이 이전 상태를 조회하고, 커밋한 뒤에 발행하면 새 상태를 조회하는 비교](./images/realtime-2-redis-pubsub-3.svg)
 
@@ -157,6 +157,15 @@ Spring에서는 `@TransactionalEventListener`를 사용할 수 있다. 기본 �
 서버마다 백그라운드 작업 하나가 채널을 구독한다.
 
 ```python
+def parse(raw: bytes) -> tuple[UUID, dict] | None:
+    try:
+        event = json.loads(raw)
+        return UUID(event.pop("user_id")), event
+    except (ValueError, KeyError, TypeError) as exc:
+        log.warning("형식이 틀린 알림을 버림", extra={"fields": {"error": repr(exc)}})
+        return None
+
+
 async def subscribe_loop(redis: Redis, hub: Hub) -> None:
     delay = 1
     while True:
@@ -165,17 +174,15 @@ async def subscribe_loop(redis: Redis, hub: Hub) -> None:
                 await pubsub.subscribe("notify:events")
                 delay = 1
                 async for message in pubsub.listen():
-                    if message["type"] != "message":
-                        continue
-                    event = json.loads(message["data"])
-                    hub.deliver(UUID(event.pop("user_id")), event)
+                    if message["type"] == "message" and (parsed := parse(message["data"])):
+                        hub.deliver(*parsed)
         except Exception as exc:
             log.warning("알림 채널 구독이 끊김", extra={"fields": {"error": repr(exc)}})
             await asyncio.sleep(delay)
             delay = min(delay * 2, 30)
 ```
 
-`pubsub.listen()`은 구독이 완료되었다는 메시지도 함께 돌려준다. 실제 알림은 `type`이 `message`인 것만 처리한다. 메시지에서 `user_id`를 꺼내 `UUID`로 바꾼 뒤 [이전 글](/posts/realtime-1-sse/)에서 만든 `Hub`의 `deliver`로 넘기면 그 사용자의 연결에 알림이 전송된다.
+`pubsub.listen()`은 구독이 완료되었다는 메시지도 함께 돌려준다. 실제 알림은 `type`이 `message`인 것만 처리한다. `parse`는 메시지를 받을 사용자와 브라우저에 보낼 내용으로 나눈다. 형식이 맞지 않으면 그 메시지만 버리므로 구독은 끊기지 않는다. 나눈 값을 [이전 글](/posts/realtime-1-sse/)에서 만든 `Hub`의 `deliver`로 넘기면 그 사용자의 연결에 알림이 전송된다.
 
 ### 다시 구독하기
 
@@ -205,11 +212,11 @@ async def lifespan(app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 ```
 
-`yield` 앞은 서버가 시작할 때, 뒤는 종료할 때 실행된다. `Hub`를 `app.state`에 두었으므로 SSE 연결을 받는 API에서도 `request.app.state.hub`로 같은 객체를 사용한다. `create_task`가 돌려준 값을 변수에 담아 두어야 종료할 때 취소할 수 있다.
+`yield` 앞은 서버가 시작할 때, 뒤는 종료할 때 실행된다. `Hub`를 `app.state`에 두었으므로 SSE 연결을 받는 API에서도 `request.app.state.hub`로 같은 객체를 사용한다. 전역 변수 `hub`를 쓰던 `events`에도 이 객체를 넘기도록 `events(hub, conn)`으로 바꾼다. `create_task`가 돌려준 값을 변수에 담아 두어야 종료할 때 취소할 수 있다.
 
 ### 느린 연결 처리하기
 
-네트워크가 느린 연결은 큐가 가득 찰 수 있다. 큐가 가득 차면 `put_nowait`에서 예외가 발생하고, 구독 루프까지 끊겨 다른 사용자도 알림을 받지 못한다. 그래서 `Hub`의 `deliver`에서 예외를 처리하고 그 연결만 닫는다.
+네트워크가 느린 연결은 큐가 가득 찰 수 있다. 큐가 가득 차면 `put_nowait`에서 예외가 발생해 구독이 끊기고, 다시 구독할 때까지 다른 사용자도 알림을 받지 못한다. 그래서 `Hub`의 `deliver`에서 예외를 처리하고 그 연결만 닫는다.
 
 ```python
 def deliver(self, user_id: UUID, event: dict) -> None:
@@ -263,7 +270,7 @@ $ uvicorn app.main:app --port 8002
 $ curl -N --cookie "session=<세션 값>" http://localhost:8002/v1/stream
 ```
 
-다른 터미널에서 서버 A에 작업이 끝났다고 보고한다. AI 서버가 결과를 보고할 때 호출하는 API다. `<작업 ID>`에는 서버 B에 연결한 사용자가 요청해 아직 진행 중인 작업의 ID를 넣는다.
+다른 터미널에서 서버 A에 작업이 끝났다고 보고한다. AI 서버가 [결과를 보고할 때 호출하는 API](/posts/backend-2-async-job/)다. `<작업 ID>`에는 서버 B에 연결한 사용자가 요청해 아직 진행 중인 작업의 ID를 넣는다.
 
 ```bash
 $ curl -X POST "http://localhost:8001/internal/jobs/<작업 ID>/events" \
@@ -317,7 +324,7 @@ data: {"event_id": "7ff3b7b7-...", "type": "job.finished", "payload": {"job_id":
 | Celery 같은 작업 큐 | 재시도와 예약 기능이 있지만 워커를 따로 운영해야 함 |
 | AI 서버의 API로 접수 | 접수와 결과 보고를 모두 HTTP로 처리하고, 상태는 데이터베이스에 남음 |
 
-작업의 상태를 이미 데이터베이스에 저장하고 있으므로 API로 접수하는 방법을 선택했다. AI 서버에 연결하지 못하면 접수가 바로 실패하고, 사용자가 화면에서 다시 시도한다. 응답이 늦으면 5분 뒤에 다시 보낸다. 접수한 작업은 AI 서버가 데이터베이스 테이블에 저장한 뒤 하나씩 가져가 실행한다.
+작업의 상태를 이미 데이터베이스에 저장하고 있으므로 API로 접수하는 방법을 선택했다. AI 서버에 연결하지 못하면 접수가 바로 실패하고, 사용자가 화면에서 다시 시도한다. 응답이 늦으면 5분 뒤에 다시 보낸다. 접수한 작업은 AI 서버가 자신의 `jobs` 테이블에 저장한 뒤 하나씩 가져가 실행한다. API 서버의 `jobs`와는 다른 테이블이다.
 
 ```sql
 UPDATE jobs
@@ -343,8 +350,8 @@ RETURNING job_id;
 | 전달하는 것 | 사라졌을 때 | 받을 서버 | 방법 |
 | --- | --- | --- | --- |
 | 다시 조회하라는 신호 | 다음 조회에서 회복됨 | 모두 | Pub/Sub |
-| 내용이 빠지면 안 되는 메시지 | 회복할 수 없음 | 메시지를 읽는 서버마다 | Streams |
-| 한 번만 실행할 작업 | 실행되지 않음 | 하나 | 데이터베이스에 저장하고 API로 접수 |
+| 내용이 빠지면 안 되는 메시지 | 회복할 수 없음 | 모두 또는 하나(소비자 그룹) | Streams |
+| 서버 하나가 맡아 실행할 작업 | 실행되지 않음 | 하나 | 데이터베이스에 저장하고 API로 접수 |
 
 어느 방법이든 데이터베이스에 커밋한 다음에 보낸다.
 

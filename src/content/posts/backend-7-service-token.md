@@ -5,7 +5,7 @@ series: backend
 description: "클러스터 안에서 서버끼리 호출하는 API를 방향과 서버마다 다른 토큰으로 확인하고, 토큰이 비어 있거나 잘못 연결되었을 때를 처리하는 방법."
 ---
 
-AI 서버는 작업이 끝나면 API 서버의 `/internal/jobs/{job_id}/events`를 호출해 결과를 보고한다. 사용자가 보낸 요청이 아니므로 [로그인 세션](/posts/backend-6-session-login/)으로는 확인할 수 없다. 누가 보냈는지 확인하지 않으면, 이 주소에 접속할 수 있는 다른 서버가 결과를 꾸며 보내 작업을 완료로 바꿀 수 있다.
+아키피디아에서 제안요청서로 아키텍처 초안을 만드는 일은 별도의 AI 서버가 맡는다. 작업이 끝나면 AI 서버가 API 서버의 `/internal/jobs/{job_id}/events`를 호출해 결과를 보고한다. 사용자가 보낸 요청이 아니므로 [로그인 세션](/posts/backend-6-session-login/)으로는 확인할 수 없다. 누가 보냈는지 확인하지 않으면, 이 주소에 접속할 수 있는 다른 서버가 결과를 꾸며 보내 작업을 완료로 바꿀 수 있다.
 
 [오래 걸리는 AI 작업을 비동기로 처리하기](/posts/backend-2-async-job/)에서는 이 API에 토큰을 비교하는 코드를 넣었다. 이 글에서는 토큰을 어떻게 나누고 전달하는지, 토큰이 비어 있거나 잘못 연결되면 어떤 문제가 생기는지 다룬다.
 
@@ -31,7 +31,7 @@ API 서버가 받는 요청은 브라우저와 AI 서버에서 오고, 확인하
 
 ServiceAccount 토큰은 쿠버네티스가 발급하고 주기적으로 바꿔 주므로 비밀값을 직접 관리하지 않아도 된다. 대신 받는 쪽이 서명을 확인하고, 서비스마다 다른 ServiceAccount로 실행해야 어느 서비스인지 구분할 수 있다. mTLS는 통신까지 암호화하지만 인증서를 관리하는 도구가 필요하다.
 
-아키피디아에서는 S3 권한이 연결된 ServiceAccount가 하나뿐이라 서비스마다 나눌 수 없었다. 토큰을 나눠 줄 서버도 몇 개뿐이므로 공유 토큰을 사용한다. API 서버와 AI 서버 사이의 토큰부터 만들고, 작업을 처리하는 서버가 늘었을 때 토큰을 나누는 방법은 뒤에서 다룬다.
+아키피디아의 API 서버는 S3 권한이 연결된 ServiceAccount로 실행해야 한다. 이 권한은 [ServiceAccount 하나에만 연결되어 있고](/posts/eks-1-namespace-permission/) 새로 연결할 권한이 없어, S3를 쓰는 파드가 늘면 모두 같은 ServiceAccount로 실행해야 한다. 그러면 ServiceAccount 토큰을 확인해도 어느 서비스가 보낸 요청인지 구분할 수 없다. 공유 토큰을 나눠 줄 서버도 몇 개뿐이라 이 방법을 선택했다. API 서버와 AI 서버 사이의 토큰부터 만들고, 작업을 처리하는 서버가 늘었을 때 토큰을 나누는 방법은 뒤에서 다룬다.
 
 ## 방향마다 토큰 나누기
 
@@ -39,7 +39,7 @@ ServiceAccount 토큰은 쿠버네티스가 발급하고 주기적으로 바꿔 
 
 토큰 하나를 두 방향에 함께 쓰면, 한쪽 요청에서 토큰이 유출되었을 때 두 서버를 모두 호출할 수 있다. API 서버가 AI 서버를 호출할 때와 AI 서버가 API 서버에 보고할 때 다른 토큰을 쓰면, 하나가 유출되어도 반대 방향에는 사용할 수 없다.
 
-두 서버는 보낼 때 쓰는 토큰과 확인할 때 쓰는 토큰을 각각 환경변수로 받는다. API 서버가 보내는 토큰은 AI 서버가 확인하는 토큰이므로, 같은 값이 서버마다 다른 이름의 환경변수에 들어간다.
+두 서버는 보낼 때 쓰는 토큰과 확인할 때 쓰는 토큰을 각각 환경변수로 받는다. API 서버가 보내는 토큰은 AI 서버가 확인하는 토큰이므로, 같은 값이 보내는 서버에서는 `OUT`, 받는 서버에서는 `IN`으로 끝나는 환경변수에 들어간다.
 
 ![Secret의 API_TO_AI는 API 서버의 INTERNAL_TOKEN_OUT과 AI 서버의 INTERNAL_TOKEN_IN에 연결되고, AI_TO_API는 AI 서버의 INTERNAL_TOKEN_OUT과 API 서버의 INTERNAL_TOKEN_IN에 연결되는 구조](./images/backend-7-service-token-2.svg)
 
@@ -79,7 +79,7 @@ env:
       secretKeyRef: { name: internal-tokens, key: API_TO_AI }
 ```
 
-환경변수의 이름은 두 서버가 같으므로 코드는 어느 서버에서 실행되는지 몰라도 된다.
+두 서버 모두 `OUT`으로 보내고 `IN`으로 확인하므로, 코드는 어느 서버에서 실행되는지 몰라도 된다.
 
 ## 토큰 보내고 확인하기
 
@@ -92,7 +92,7 @@ env:
     internal_token_out: SecretStr | None = None
 ```
 
-보낼 때는 `X-Internal-Token` 헤더에 넣는다. `dispatch_job`에서 헤더를 직접 만들던 부분도 이 함수로 바꾼다.
+보낼 때는 `X-Internal-Token` 헤더에 넣는다. 헤더는 다음 함수로 만든다. AI 서버에 작업을 보내는 [`dispatch_job`](/posts/backend-3-job-recovery/)에서 직접 만들던 부분을 이 함수로 바꾸고, API 서버가 AI 서버의 초안이나 문서를 조회할 때도 사용한다.
 
 ```python
 def internal_headers(settings: Settings) -> dict[str, str]:
@@ -103,7 +103,7 @@ def internal_headers(settings: Settings) -> dict[str, str]:
 
 ### 받는 쪽
 
-받은 토큰이 `internal_token_in`과 같은지 확인한다.
+받은 토큰이 `internal_token_in`과 같은지 [비교하는 시간이 일정한](/posts/backend-2-async-job/) `hmac.compare_digest`로 확인한다. 어떤 글자가 들어와도 비교할 수 있도록 두 값을 바이트로 바꿔 넘긴다.
 
 ```python
 def check_token(request: Request, token: str | None) -> None:
@@ -112,19 +112,9 @@ def check_token(request: Request, token: str | None) -> None:
         return
     if not (token and hmac.compare_digest(token.encode(), expected.get_secret_value().encode())):
         raise HTTPException(401, "서비스 토큰이 맞지 않습니다.")
-
-
-@internal.post("/internal/jobs/{job_id}/events")
-async def job_event(
-    job_id: UUID,
-    event: JobEvent,
-    request: Request,
-    x_internal_token: Annotated[str | None, Header()] = None,
-) -> dict:
-    check_token(request, x_internal_token)
-    await handle_event(request.app.state, job_id, event)
-    return {"status": "ok"}
 ```
+
+결과를 받는 `job_event`에서 토큰을 비교하던 부분은 `check_token(request, x_internal_token)`으로 바꾼다.
 
 토큰을 설정하지 않으면 확인을 건너뛴다. 개발할 때 두 서버의 토큰을 맞추지 않아도 되지만, 배포한 서버에서 같은 일이 생기면 안 된다. 다음 절에서 이 경우를 나눠 처리한다.
 
@@ -159,7 +149,7 @@ INTERNAL_TOKEN_OUT=
         return None if isinstance(value, str) and not value.strip() else value
 ```
 
-개발 환경에서는 이대로 확인을 끄고, 배포 환경에서는 서버가 시작되지 않게 한다. [`check_prod`](/posts/backend-1-modular-monolith/)에서 `core` 역할에 필요한 값에 토큰을 추가한다.
+개발 환경에서는 이대로 확인을 끄고, 배포 환경에서는 서버가 시작되지 않게 한다. [`check_prod`](/posts/backend-1-modular-monolith/)에서 AI 작업을 맡는 `core` 역할에 필요한 값에 토큰을 추가한다.
 
 ```python
         if "core" in self.roles:
@@ -173,6 +163,8 @@ pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings
   Value error, 필요한 설정이 없습니다: INTERNAL_TOKEN_IN [type=value_error]
 ```
 
+AI 서버도 배포 환경에서는 토큰 두 개가 모두 있어야 시작되게 했다.
+
 ## 토큰이 잘못 연결되었을 때
 
 ### 방향에 따라 다른 증상
@@ -184,7 +176,7 @@ pydantic_core._pydantic_core.ValidationError: 1 validation error for Settings
 | API 서버의 `OUT`과 AI 서버의 `IN` | AI 서버가 작업을 접수하지 않아 바로 `failed`가 됨 |
 | AI 서버의 `OUT`과 API 서버의 `IN` | 작업은 접수되지만 보고가 모두 거절되어 `queued`에 머묾 |
 
-첫 번째는 작업을 실행하면 바로 알 수 있다. 두 번째는 화면에 대기 중으로만 보이고, AI 서버는 결과를 전달하지 못할 작업을 끝까지 실행한다. `4xx` 응답은 다시 보내도 결과가 같으므로 AI 서버는 보고를 다시 시도하지 않고 로그만 남긴다.
+첫 번째는 작업을 실행하면 바로 알 수 있다. 두 번째는 화면이 첫 단계에 머물러 있고, AI 서버는 결과를 전달하지 못할 작업을 끝까지 실행한다. `4xx` 응답은 다시 보내도 결과가 같으므로 AI 서버는 보고를 다시 시도하지 않고 로그만 남긴다.
 
 그래서 배포한 뒤에는 작업이 접수되는지만 보지 않고, 하나를 끝까지 실행해 결과가 돌아오는지 확인한다.
 

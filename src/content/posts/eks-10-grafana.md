@@ -41,6 +41,8 @@ Prometheus의 지표는 PromQL로 조회한다. 주요 항목에 사용한 쿼�
 | 최근 1시간 동안 끝난 작업 수 | `sum by (task, status) (increase(job_duration_seconds_count{job="ai-workers"}[1h]))` |
 | AI 작업 평균 처리 시간 | `sum by (task) (increase(job_duration_seconds_sum{job="ai-workers",status="completed"}[1h])) / sum by (task) (increase(job_duration_seconds_count{job="ai-workers",status="completed"}[1h]))` |
 
+평균 처리 시간은 성공한 작업만 계산하고, 차례를 기다린 시간은 포함하지 않는다.
+
 켜진 시간은 재시작을 확인하는 데 쓴다. 배포하지 않았는데 이 값이 갑자기 0에 가까워졌다면 컨테이너가 재시작된 것이다.
 
 ### 응답 시간
@@ -52,6 +54,8 @@ histogram_quantile(0.95,
   sum by (le) (rate(http_request_duration_highr_seconds_bucket{job="backend"}[5m]))
 )
 ```
+
+`highr`은 구간을 촘촘하게 나눈(high resolution) 지표라는 뜻으로, 라이브러리가 붙인 이름이다.
 
 ### 에러율
 
@@ -203,13 +207,23 @@ containers:
       - name: GF_SECURITY_ADMIN_PASSWORD
         valueFrom:
           secretKeyRef: { name: grafana-admin, key: admin-password }
+      - { name: GF_USERS_ALLOW_SIGN_UP, value: "false" }
+      - { name: GF_AUTH_ANONYMOUS_ENABLED, value: "false" }
+    readinessProbe:
+      httpGet: { path: /api/health, port: 3000 }
+      periodSeconds: 10
     resources:
       requests: { cpu: 50m, memory: 128Mi }
       limits: { cpu: 300m, memory: 384Mi }
+    securityContext:
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      capabilities: { drop: [ALL] }
     volumeMounts:
       - { name: provisioning, mountPath: /etc/grafana/provisioning }
       - { name: dashboards, mountPath: /etc/grafana/dashboards }
       - { name: data, mountPath: /var/lib/grafana }
+      - { name: tmp, mountPath: /tmp }
 volumes:
   - name: provisioning
     projected:
@@ -223,6 +237,8 @@ volumes:
     configMap: { name: grafana-dashboards }
   - name: data
     emptyDir: { sizeLimit: 256Mi }
+  - name: tmp
+    emptyDir: { sizeLimit: 64Mi }
 ```
 
 파일마다 들어가는 위치는 다음과 같다.
@@ -233,7 +249,11 @@ volumes:
 | `dashboards.yml` | `grafana-provisioning` | `/etc/grafana/provisioning/dashboards` |
 | `overview.json` | `grafana-dashboards` | `/etc/grafana/dashboards` |
 
-Grafana는 `provisioning` 아래의 `datasources`와 `dashboards` 폴더에서 설정 파일을 찾는다. ConfigMap의 파일은 한 폴더에 모두 들어가므로, `items`의 `path`로 파일마다 폴더를 지정했다. 데이터 소스와 대시보드는 시작할 때마다 파일에서 다시 등록되므로 `/var/lib/grafana`에는 `emptyDir`을 사용했다. Service는 Prometheus와 같은 형식으로 만들고 포트만 3000으로 바꾼다.
+Grafana는 `provisioning` 아래의 `datasources`와 `dashboards` 폴더에서 설정 파일을 찾는다. ConfigMap의 파일은 한 폴더에 모두 들어가므로, `items`의 `path`로 파일마다 폴더를 지정했다. 데이터 소스와 대시보드는 시작할 때마다 파일에서 다시 등록되므로 `/var/lib/grafana`에는 `emptyDir`을 사용했다.
+
+컨테이너의 `securityContext`는 [Prometheus](/posts/eks-9-prometheus/)와 같다. 컨테이너의 파일이 읽기 전용이므로, Grafana가 파일을 쓰는 `/var/lib/grafana`와 `/tmp`에는 쓸 수 있는 볼륨을 연결했다. `GF_USERS_ALLOW_SIGN_UP`과 `GF_AUTH_ANONYMOUS_ENABLED`를 `false`로 두면 회원가입과 로그인하지 않은 접근이 꺼져, 미리 만든 관리자 계정으로만 들어갈 수 있다.
+
+Service는 Prometheus와 같은 형식으로 만들고 포트만 3000으로 바꾼다.
 
 ### ConfigMap
 

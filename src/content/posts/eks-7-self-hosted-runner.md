@@ -16,11 +16,15 @@ description: "정해진 네트워크의 PC에서 GitHub Actions runner를 실행
 | 구분 | 이전 | 이후 |
 | --- | --- | --- |
 | 클러스터 반영 | ArgoCD | ArgoCD를 사용할 수 없음 |
-| 이미지 저장소 | 계정으로 로그인하는 저장소 | ECR |
+| 이미지 저장소 | 계정으로 로그인하는 저장소 | AWS의 이미지 저장소인 ECR |
 | CI의 인증 | 저장소 계정과 토큰 | GitHub OIDC로 받는 IAM Role |
 | 배포할 수 있는 위치 | 제한 없음 | 정해진 네트워크 안 |
 
-새 환경에서는 플랫폼이 ArgoCD를 제공하지 않고, 설치하려면 CRD가 필요해 팀이 직접 설치할 수도 없다. 플랫폼이 제공한 IAM Role은 GitHub Actions가 workflow를 실행할 때 발급하는 OIDC 토큰이 있어야 사용할 수 있고, 정해진 네트워크에서 보낸 요청만 허용한다. [로컬 Jenkins](/posts/eks-6-local-jenkins/)는 이 토큰을 받을 수 없으므로 CI를 다시 GitHub Actions로 옮겼다. GitHub이 제공하는 runner는 이 네트워크 밖에 있어 AWS 권한을 받을 수 없다. 그래서 네트워크에 연결된 PC를 self-hosted runner로 등록하고, ArgoCD가 하던 클러스터 반영까지 runner에서 실행했다.
+새 환경에서는 플랫폼이 ArgoCD를 제공하지 않는다. 설치하려면 클러스터 전체에 등록하는 CRD가 필요해 팀이 직접 설치할 수도 없다.
+
+플랫폼이 제공한 IAM Role은 GitHub Actions가 workflow를 실행할 때 발급하는 OIDC 토큰이 있어야 사용할 수 있고, 정해진 네트워크에서 보낸 요청만 허용한다. [로컬 Jenkins](/posts/eks-6-local-jenkins/)는 이 토큰을 받을 수 없으므로 CI를 다시 GitHub Actions로 옮겼다.
+
+GitHub이 제공하는 runner는 이 네트워크 밖에 있어 AWS 권한을 받을 수 없다. 그래서 네트워크에 연결된 PC를 self-hosted runner로 등록하고, ArgoCD가 하던 클러스터 반영까지 runner에서 실행했다.
 
 클러스터가 이미지를 받는 방법도 바뀌었다. ECR의 이미지는 노드의 IAM 권한으로 받으므로 이미지 저장소의 계정을 담은 Secret과 `imagePullSecrets`는 필요 없다.
 
@@ -58,9 +62,9 @@ runner가 켜져 있으면 `main`에 합친 뒤 테스트가 끝나는 대로 �
 
 runner 하나는 job을 한 번에 하나만 실행하므로 여러 서비스의 배포가 겹치면 차례로 실행된다. `ai-agent`의 이미지를 처음 빌드할 때는 모델을 내려받는 시간이 길어, 다른 서비스의 배포가 그동안 기다린다.
 
-runner를 서비스로 등록하면 PC가 켜져 있는 동안 항상 실행된다. 하지만 self-hosted runner는 저장소의 코드를 PC에서 사용자 계정의 권한으로 실행하므로, 항상 켜 두지 않고 배포할 때만 실행했다. 공개 저장소에서는 외부 사람이 PR로 보낸 코드가 실행될 수 있어 비공개 저장소에서만 사용한다.
+runner를 서비스로 등록하면 PC가 켜져 있는 동안 항상 실행된다. 하지만 self-hosted runner는 저장소의 코드를 PC에서 사용자 계정의 권한으로 실행하므로, 항상 켜 두지 않고 배포할 때만 실행했다. 공개 저장소라면 외부 사람이 workflow를 고친 PR을 보내 PC에서 코드를 실행할 수 있으므로, 비공개 저장소에서만 사용한다.
 
-Jenkins에 두었던 승인 단계는 없앴다. PC에서 `run.sh`를 실행해야 배포가 시작되므로, 배포할 시점은 runner를 켜는 것으로 정한다.
+PC에서 `run.sh`를 실행해야 배포가 시작되므로, 배포할 시점은 runner를 켜는 것으로 정한다. 그래서 [Jenkins에 두었던 승인 단계](/posts/eks-6-local-jenkins/)는 따로 만들지 않았다.
 
 ## workflow 파일
 
@@ -187,7 +191,7 @@ Role은 플랫폼이 제공한 것을 사용했다. 이 Role은 `main` 브랜치
 }
 ```
 
-`sub`에 브랜치까지 적었으므로 다른 브랜치나 다른 저장소의 workflow는 자격 증명을 받을 수 없다. [2026년 7월 15일 이후에 만든 저장소](https://docs.github.com/en/actions/reference/security/oidc)는 `repo:<조직>@<조직 ID>/<저장소>@<저장소 ID>:ref:refs/heads/main`처럼 이름 뒤에 ID가 붙으므로 그 형식에 맞춰 적는다.
+`sub`에 브랜치까지 적었으므로 다른 브랜치나 다른 저장소의 workflow는 자격 증명을 받을 수 없다. 네트워크는 같은 `Condition`에 [`aws:SourceIp`](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html)로 허용할 IP를 적어 제한할 수 있다. [2026년 7월 15일 이후에 만든 저장소](https://docs.github.com/en/actions/reference/security/oidc)는 `repo:<조직>@<조직 ID>/<저장소>@<저장소 ID>:ref:refs/heads/main`처럼 이름 뒤에 ID가 붙으므로 그 형식에 맞춰 적는다.
 
 제공받은 Role로는 ECR에 이미지를 올리고 네임스페이스의 Deployment와 Job을 만들거나 수정할 수 있다. Secret을 만들거나 리소스를 삭제할 수는 없다. Role을 직접 만든다면 ECR에 이미지를 올리는 IAM 정책과 함께 쿠버네티스 권한도 연결해야 한다. IAM 정책만으로는 `kubectl`을 사용할 수 없으므로 [EKS의 access entry](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html)에 이 Role을 등록한다.
 
@@ -195,9 +199,9 @@ Role은 플랫폼이 제공한 것을 사용했다. 이 Role은 `main` 브랜치
 
 서비스마다 [Dockerfile](/posts/eks-docker-image/)이 있고, workflow에서는 이 파일로 이미지를 만들어 ECR에 올린다. runner가 Mac이면 arm64 이미지가 만들어진다. 클러스터의 노드는 amd64이므로 그대로 배포하면 컨테이너가 실행되지 않는다. `--platform linux/amd64`를 적어 어디에서 빌드하든 amd64 이미지가 나오게 했다.
 
-ECR은 태그를 덮어쓸 수 없도록 설정되어 있어 태그 하나가 항상 같은 이미지를 가리킨다. 같은 커밋으로 workflow를 다시 실행하면 이미 있는 태그라 push가 거절되므로, `imagetools inspect`로 먼저 확인하고 없을 때만 빌드한다.
+서비스들이 ECR 저장소 하나를 함께 쓰므로 태그 앞에 서비스 이름을 붙인다. ECR은 태그를 덮어쓸 수 없도록 설정되어 있어 태그 하나가 항상 같은 이미지를 가리킨다. 같은 커밋으로 workflow를 다시 실행하면 이미 있는 태그라 push가 거절되므로, `imagetools inspect`로 먼저 확인하고 없을 때만 빌드한다.
 
-`ai-agent`의 이미지에는 약 2.3GB인 임베딩 모델이 들어간다. [모델을 코드보다 먼저 받도록 순서를 정했으므로](/posts/eks-docker-image/), 같은 PC에서 계속 빌드하면 이전 빌드의 캐시를 그대로 사용한다.
+`ai-agent`의 이미지에는 약 2.3GB인 임베딩 모델이 들어간다. [모델을 코드보다 먼저 받도록 순서를 정했으므로](/posts/eks-docker-image/), 같은 PC에서 계속 빌드하면 이전 빌드의 캐시를 그대로 사용한다. 캐시가 없는 첫 빌드는 오래 걸리므로 `ai-agent`와 `cv`에서는 `release`의 `timeout-minutes`를 90분으로 늘렸다.
 
 ## 데이터베이스 마이그레이션
 
@@ -207,7 +211,7 @@ ECR은 태그를 덮어쓸 수 없도록 설정되어 있어 태그 하나가 �
 
 ### 배포 완료 확인
 
-`kubectl set image`는 이미지를 바꾸라는 요청만 보내고 바로 끝난다. 새 파드가 준비되었는지는 `kubectl rollout status`로 확인한다. 제한 시간 안에 준비되지 않으면 명령이 실패하고 CI도 실패로 끝난다. 교체가 오래 걸리는 `cv`는 제한 시간을 600초로, `ai-agent`는 1200초로 늘렸다.
+`kubectl set image`는 이미지를 바꾸라는 요청만 보내고 바로 끝난다. 새 파드가 준비되었는지는 `kubectl rollout status`로 확인한다. 제한 시간 안에 준비되지 않으면 명령이 실패하고 CI도 실패로 끝난다. 교체가 오래 걸리는 `cv`는 제한 시간을 600초로, `ai-agent`는 1200초로 늘렸다. 이 시간은 교체 전체에 걸리는 시간이다. 이와 별개로 새 파드가 [10분 안에 준비되지 않으면](/posts/eks-11-troubleshooting/) Deployment가 실패로 표시하고, 명령도 그때 끝난다.
 
 CI가 실패로 끝나도 이전 이미지로 자동으로 돌아가지는 않는다. 기존 파드는 계속 요청을 처리하지만 Deployment에는 새 이미지가 적혀 있다. 되돌리려면 다음 명령을 실행한다.
 
@@ -227,7 +231,7 @@ workflow가 끝나면 올라간 이미지의 태그를 `newTag`에 적고 `kubec
 
 `ai-agent`의 새 파드가 [쿼터에 막혀](/posts/eks-3-requests-limits/) 배포가 실패한 적이 있다. 쿼터를 늘리고 CI를 다시 실행했지만 이번에는 몇 초 만에 실패했다.
 
-같은 커밋을 다시 실행하면 이미지 태그도 같다. `kubectl set image`는 이미 적혀 있는 값을 다시 넣은 것이라 새 롤아웃을 만들지 않는다. `kubectl rollout status`는 실패로 끝난 이전 롤아웃의 상태를 읽고 바로 실패를 돌려준다. 원인을 해결한 뒤에는 롤아웃을 새로 시작한다.
+같은 커밋을 다시 실행하면 이미지 태그도 같다. `kubectl set image`는 이미 적혀 있는 값을 다시 넣은 것이라 새 롤아웃을 만들지 않는다. `kubectl rollout status`는 실패로 끝난 이전 롤아웃의 상태를 읽고 바로 실패를 돌려준다. 쿼터를 늘리면 ReplicaSet이 파드를 다시 만들지만, 실패할 때마다 간격을 늘려 시도하므로 언제 만들어질지 알기 어렵다. 그래서 원인을 해결한 뒤에는 롤아웃을 새로 시작한다.
 
 ```bash
 $ kubectl rollout restart deployment/ai-agent
@@ -240,7 +244,7 @@ $ kubectl rollout status deployment/ai-agent
 
 runner는 클러스터의 이미지만 바꾸므로 배포 저장소의 `newTag`는 그대로다. 배포가 반복되면 Git에는 예전 태그가, 클러스터에는 최신 태그가 남는다.
 
-새 서비스를 추가하거나 환경변수를 바꿀 때는 매니페스트를 고쳐 직접 `kubectl apply -k base`를 실행한다. 이때 이미지도 Git에 적힌 예전 태그로 돌아간다. CI가 태그를 커밋하게 하려면 배포 저장소의 쓰기 토큰을 CI에 다시 저장해야 한다. 여기서는 매니페스트를 적용하는 쪽에서 태그를 맞춘다.
+새 서비스를 추가하거나 환경변수를 바꿀 때는 매니페스트를 고쳐 직접 `kubectl apply -k base`를 실행한다. 이때 이미지도 Git에 적힌 예전 태그로 돌아간다. CI가 태그를 커밋하게 할 수도 있지만, 그러려면 배포 저장소의 쓰기 토큰을 CI에 다시 저장해야 한다. 그래서 매니페스트를 적용하는 쪽에서 태그를 맞춘다.
 
 매니페스트를 적용하기 전에 실행 중인 태그를 먼저 확인한다.
 
@@ -265,6 +269,6 @@ $ kubectl get deployment \
 | Git의 이미지 태그 | 배포할 때마다 바뀜 | 따로 맞춰야 함 |
 | 되돌리는 방법 | 배포 저장소에서 `git revert` | `kubectl rollout undo` |
 
-ArgoCD를 쓸 수 있다면 CI에 클러스터 권한을 주지 않고 배포 기록도 Git에 남는 왼쪽이 낫다. 쓸 수 없어 runner로 배포할 때는 두 가지를 챙긴다. 매니페스트를 적용하기 전에는 실행 중인 태그부터 맞추고, 실패한 배포를 다시 시도할 때는 롤아웃이 새로 시작됐는지 본다.
+ArgoCD를 쓸 수 있다면 CI에 클러스터 권한을 주지 않고 배포 기록도 Git에 남는 ArgoCD 방식이 낫다. 쓸 수 없어 runner로 배포할 때는 두 가지를 챙긴다. 매니페스트를 적용하기 전에는 실행 중인 태그부터 맞추고, 실패한 배포를 다시 시도할 때는 롤아웃이 새로 시작됐는지 본다.
 
 다음 글 [배포할 때 데이터베이스 마이그레이션 실행하기](/posts/eks-8-db-migration/)에서는 이미지를 교체하기 전에 실행한 `ci/migrate.sh`를 자세히 다룬다.

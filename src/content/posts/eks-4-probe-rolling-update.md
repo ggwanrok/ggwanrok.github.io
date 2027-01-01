@@ -35,7 +35,7 @@ AI 작업을 처리하는 `ai-agent`가 초안을 만드는 도중에 재시작�
 → 기본값인 1초 안에 응답하지 않으면 실패로 처리한다.
 ```
 
-실패가 이어지자 kubelet이 컨테이너를 재시작했다. 제한 시간만 늘리면 계산이 더 길어졌을 때 다시 재시작되므로, `ai-agent`의 임베딩 계산도 별도 스레드로 옮겼다. 이제 초안을 만드는 동안에도 상태 확인에 응답해 재시작되지 않는다.
+실패가 이어지자 kubelet이 컨테이너를 재시작했다. 제한 시간만 늘리면 계산이 더 길어졌을 때 다시 재시작된다. 그래서 제한 시간을 늘리면서 `ai-agent`의 임베딩 계산을 별도 스레드로 옮겼다. 이제 초안을 만드는 동안에도 상태 확인에 응답해 재시작되지 않는다.
 
 ## 상태 확인 API 만들기
 
@@ -67,7 +67,7 @@ async def readyz(request: Request):
     return JSONResponse({"checks": checks}, 200 if ok else 503)
 ```
 
-`/healthz`는 프로세스가 응답하는지만 확인하고, [서버가 맡은 역할](/posts/backend-1-modular-monolith/)을 함께 돌려준다. `/readyz`는 요청을 처리하는 데 필요한 데이터베이스와 Redis까지 확인한다. `ai-agent`의 `/readyz`는 여기에 더해 작업을 실행하는 워커가 멈추지 않았는지도 확인한다.
+`/healthz`는 프로세스가 응답하는지만 확인하고, [서버가 맡은 역할](/posts/backend-1-modular-monolith/)을 함께 돌려준다. `/readyz`는 요청을 처리하는 데 필요한 데이터베이스와 Redis까지 확인한다. `ai-agent`의 `/readyz`는 여기에 더해 작업을 실행하는 워커가 멈추지 않았는지도 확인한다. 워커가 멈춘 파드는 작업을 받아도 실행하지 못하기 때문이다. 데이터베이스를 사용하지 않는 `cv`는 문서를 그림으로 바꾸는 LibreOffice가 있는지 확인한다.
 
 `livenessProbe`에는 반드시 `/healthz`를 연결한다. 만약 `/readyz`를 연결하면 데이터베이스가 잠시 응답하지 않을 때 모든 파드가 재시작된다. 애플리케이션을 다시 시작해도 데이터베이스는 복구되지 않으므로 상황만 나빠진다. 반대로 `readinessProbe`에 `/readyz`를 연결하면 데이터베이스가 복구될 때까지 요청만 받지 않다가, 복구되면 다시 연결된다.
 
@@ -108,11 +108,13 @@ livenessProbe:
 
 롤링 업데이트에서는 새 파드가 다른 노드에 뜰 수 있고, 외부 저장소의 상태에 따라 배포가 실패해서도 안 되므로 모델을 이미지에 넣었다. 그래도 모델을 메모리에 올리는 시간은 필요하다. `startupProbe`가 없으면 모델을 올리는 동안 `livenessProbe`가 실패해 컨테이너가 재시작될 수 있다. 여기서는 10초 간격으로 30번, 최대 5분까지 기다리도록 설정했다. 5분을 모두 기다리는 것은 아니고, 통과하면 바로 다음 단계로 넘어간다.
 
+시작할 때 OCR 모델을 불러오는 `cv`에도 같은 `startupProbe`를 쓴다. 시작이 빠른 `backend`에는 `startupProbe`를 두지 않고, `livenessProbe`의 `initialDelaySeconds`에 10초를 적어 시작한 직후에는 확인하지 않게 했다.
+
 ### 응답 제한 시간
 
 `timeoutSeconds`를 적지 않으면 [1초가 적용](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)된다. 응답이 1초를 넘으면 서버가 정상이어도 실패로 처리되므로, 순간적으로 바빠질 수 있는 `ai-agent`에는 5초를 적었다.
 
-`/readyz`에서 데이터베이스와 Redis를 확인하는 코드에도 2초 제한을 둔다. 프로브가 실패로 처리한 뒤에도 확인 작업은 서버에서 계속 실행되므로, 제한이 없으면 응답을 기다리는 작업이 쌓인다.
+짧은 요청만 처리하는 `backend`에는 기본값인 1초를 그대로 쓴다. 다만 프로브가 실패로 처리한 뒤에도 `/readyz`의 확인 작업은 서버에서 계속 실행된다. 응답을 기다리는 작업이 쌓이지 않도록, 앞의 코드에서는 데이터베이스와 Redis를 각각 2초까지만 기다린다.
 
 FastAPI의 `async` 함수 안에서 오래 걸리는 계산을 실행하면 제한 시간을 늘려도 응답하지 못할 수 있다. 앞에서 본 임베딩 계산이 이 경우다. 계산은 별도 스레드로 옮겨 이벤트 루프가 다른 요청을 처리할 수 있게 한다.
 
@@ -124,7 +126,7 @@ vectors = await asyncio.to_thread(model.encode, texts)
 
 ### 실패 횟수
 
-위 설정에서 `readinessProbe`는 약 1분, `livenessProbe`는 약 3분 동안 이어서 실패해야 실패로 처리된다. 재시작은 진행 중인 작업까지 중단시키므로 `livenessProbe`를 더 길게 잡았다. 짧은 요청만 처리하는 `backend`는 기본값인 3회를 그대로 사용했다.
+위 설정에서 `readinessProbe`는 약 1분, `livenessProbe`는 약 3분 동안 이어서 실패해야 실패로 처리된다. 재시작은 진행 중인 작업까지 중단시키므로 `livenessProbe`를 더 길게 잡았다. `backend`는 기본값인 3회를 그대로 사용했다. `cv`도 그림 인식을 별도 스레드에서 실행해 처리하는 중에도 응답하므로 3회로 두었다.
 
 ## 롤링 업데이트 설정하기
 
@@ -185,6 +187,8 @@ $ kubectl rollout status deployment/backend
 | `startupProbe` | 모델을 불러오는 것처럼 가장 오래 걸리는 시작 시간 |
 | `readinessProbe` | 요청을 처리할 때 꼭 필요한 데이터베이스와 Redis |
 | `livenessProbe` | 다시 시작하면 나아지는 문제만. 외부 의존성은 넣지 않음 |
+| `timeoutSeconds` | 가장 바쁠 때의 응답 시간. 적지 않으면 1초 |
+| `failureThreshold` | 재시작하면 잃는 작업이 있는지. 있으면 길게 |
 | `maxSurge` | 파드가 늘었을 때의 쿼터와 데이터베이스 연결 수 |
 
 작업 도중에 재시작된다면 `livenessProbe`의 시간을 늘리기 전에 이벤트 루프를 막는 계산이 있는지 먼저 찾는다.

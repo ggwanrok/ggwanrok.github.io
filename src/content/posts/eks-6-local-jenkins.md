@@ -35,7 +35,7 @@ Jenkins는 직접 실행해야 하므로 어디에서 실행할지도 정해야 
 | 위치 | 판단 |
 | --- | --- |
 | 클러스터 안 | 이미지 빌드에 필요한 privileged 컨테이너가 허용되지 않음 |
-| 별도 서버 (EC2) | 서버 비용이 들고 플랫폼의 허가가 필요함 |
+| 별도 서버 (EC2) | 서버 비용이 들고 클러스터를 관리하는 플랫폼의 허가가 필요함 |
 | PC의 Docker | 바로 실행할 수 있지만 외부에서 접속할 수 없음 |
 
 배포를 직접 시작하기로 했으므로 외부에서 접속할 수 없어도 문제가 없다. 그래서 PC의 Docker에서 Jenkins를 실행했다.
@@ -48,7 +48,7 @@ Jenkins는 PC에서 실행하고, 이미지를 빌드하는 Docker는 별도의 
 
 ![PC의 Jenkins가 서비스 저장소에서 코드를 받아 DinD에서 이미지를 빌드해 Harbor에 올리고 배포 저장소에 태그를 커밋하면 ArgoCD가 반영하는 구조. GitHub의 webhook은 PC에 도달하지 못한다](./images/eks-6-local-jenkins-1.svg)
 
-그림의 DinD(Docker in Docker)가 이미지를 빌드하는 Docker 컨테이너다. 배포는 다음 순서로 진행된다.
+그림의 DinD(Docker in Docker)가 이미지를 빌드하는 Docker 컨테이너다. Harbor는 이미지를 보관하는 저장소이고, 배포 저장소는 클러스터에 적용할 매니페스트를 둔 Git 저장소다. 배포 저장소의 이미지 태그가 바뀌면 ArgoCD가 클러스터에 반영한다. 배포는 다음 순서로 진행된다.
 
 ```text
 배포할 서비스를 골라 Jenkins 실행
@@ -64,7 +64,7 @@ Jenkins는 PC에서 실행하고, 이미지를 빌드하는 Docker는 별도의 
 ArgoCD가 변경을 감지해 클러스터에 반영
 ```
 
-Jenkins는 GitHub Actions가 하던 테스트, 이미지 빌드, 태그 커밋을 맡고 클러스터에 반영하는 역할은 그대로 ArgoCD에 두었다. 두 CI가 함께 동작하면 배포 저장소의 태그를 서로 덮어쓰므로 GitHub Actions의 workflow는 비활성화했다.
+Jenkins는 GitHub Actions가 하던 테스트, 이미지 빌드, 태그 커밋을 맡고 클러스터에 반영하는 역할은 그대로 ArgoCD에 두었다. 두 CI가 함께 동작하면 배포 저장소의 태그를 서로 덮어쓰므로 GitHub Actions의 workflow는 비활성화했다. PR마다 실행하던 테스트도 함께 멈추므로, 배포하기 전에 Jenkins에서 테스트를 실행한다.
 
 ## Jenkins 실행하기
 
@@ -203,7 +203,7 @@ GitHub Actions가 하던 테스트는 `Test`에서 실행한다. `ci/test-backen
 
 `Build & Push`의 `docker login`은 계정을 `DOCKER_CONFIG` 폴더의 파일에 저장한다. 빌드마다 임시 폴더를 만들고 끝나면 지워 Jenkins에 비밀번호가 남지 않게 했다.
 
-`Approve`에서는 배포할 서비스와 커밋을 보여 주고 확인을 누를 때까지 기다린다. `timeout`이 40분이므로 그 안에 승인하지 않으면 파이프라인이 중단된다.
+`Approve`에서는 배포할 서비스와 커밋을 보여 주고 확인을 누를 때까지 기다린다. `options`의 `timeout`은 파이프라인 전체에 적용되므로, 테스트와 빌드를 포함해 40분 안에 승인하지 않으면 중단된다.
 
 `Deploy`에서는 [이전 글](/posts/eks-5-gitops-argocd/)에서 만든 `ci/update-tag.sh`를 그대로 실행한다. 배포 저장소의 토큰은 `gitUsernamePassword`로 명령을 실행하는 동안에만 전달해 `.git/config`에 남지 않게 했다.
 

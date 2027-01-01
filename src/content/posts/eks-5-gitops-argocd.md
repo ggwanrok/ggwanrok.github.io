@@ -25,7 +25,7 @@ CI가 클러스터에 직접 배포하려면 클러스터를 바꿀 수 있는 �
 
 ### GitOps 배포 흐름
 
-GitOps는 클러스터에 배포할 상태를 Git에 적어 두고, 클러스터를 그 상태에 맞추는 방식이다. 저장소는 두 개로 나눴다. 서비스 저장소에는 애플리케이션 코드와 workflow를, 배포 저장소에는 [Kustomize로 만든 매니페스트](/posts/eks-2-kustomize/)를 둔다. 빌드한 이미지는 컨테이너 이미지를 보관하는 [Harbor](https://goharbor.io/)에 올린다.
+GitOps는 클러스터에 배포할 상태를 Git에 적어 두고, 클러스터를 그 상태에 맞추는 방식이다. 저장소는 두 개로 나눴다. 서비스 저장소에는 애플리케이션 코드와 workflow를, 배포 저장소에는 [Kustomize로 만든 매니페스트](/posts/eks-2-kustomize/)를 둔다. 빌드한 이미지는 컨테이너 이미지를 보관하는 [Harbor](https://goharbor.io/)에 올린다. 그 글의 매니페스트에는 3단계에서 쓰는 ECR의 주소가 있는데, 1단계에서는 같은 자리에 Harbor의 주소를 적었다.
 
 ![GitHub Actions가 이미지를 Harbor에 올리고 배포 저장소의 태그를 바꾸면, 클러스터 안의 ArgoCD가 배포 저장소의 변경을 감지해 Deployment에 반영하는 구조](./images/eks-5-gitops-argocd-1.svg)
 

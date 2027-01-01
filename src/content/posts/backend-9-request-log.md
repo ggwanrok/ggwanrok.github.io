@@ -162,14 +162,14 @@ class RequestLogMiddleware:
             request_id_var.reset(context)
 ```
 
-`problem_response`와 `route_path`는 뒤에서 만든다. 로그 설정과 미들웨어는 [앱을 만드는 `create_app`](/posts/backend-1-modular-monolith/)에서 등록하고, `Settings`에는 `log_level: str = "INFO"`를 추가한다.
+`problem_response`와 `route_path`는 뒤에서 만든다. Starlette의 응답 객체도 ASGI 앱이라, `scope`와 `receive`, `send`를 넘겨 호출하면 응답이 전송된다. 로그 설정과 미들웨어는 [앱을 만드는 `create_app`](/posts/backend-1-modular-monolith/)에서 등록하고, `Settings`에는 `log_level: str = "INFO"`를 추가한다.
 
 ```python
 setup_logging(settings.log_level)
 app.add_middleware(RequestLogMiddleware)
 ```
 
-헤더에 ID가 있으면 그대로 쓰고, Ingress를 거치지 않은 요청이면 새로 만든다. 클라이언트가 직접 적어 보낸 ID도 그대로 들어오므로, 이 값은 로그를 찾는 데만 쓰고 사용자나 권한을 확인하는 데는 쓰지 않는다.
+ASGI는 헤더를 바이트로 넘기므로, 바이트 하나를 글자 하나로 읽는 `latin-1`로 바꿔 쓴다. 헤더에 ID가 있으면 그대로 쓰고, Ingress를 거치지 않은 요청이면 새로 만든다. 클라이언트가 직접 적어 보낸 ID도 그대로 들어오므로, 이 값은 로그를 찾는 데만 쓰고 사용자나 권한을 확인하는 데는 쓰지 않는다.
 
 로그를 `finally`에서 남기므로 처리하지 못한 예외가 나도 요청 한 줄은 남는다. 응답을 보내기 시작한 뒤에 난 예외는 상태 코드를 바꿀 수 없어 `status`에 이미 보낸 값이 남는다. 이런 요청은 `unhandled error` 로그로 찾는다.
 
@@ -229,7 +229,7 @@ async def validation_error(_: Request, exc: RequestValidationError) -> JSONRespo
     return problem_response(422, "입력값이 올바르지 않습니다.")
 ```
 
-형식은 HTTP API의 오류 응답을 정한 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)을 따르고 `request_id`를 추가했다. `problem_response`는 모듈에 두고, 두 예외를 처리하는 함수는 `create_app`에서 등록한다. 나머지 예외는 미들웨어가 처리한다.
+형식은 HTTP API의 오류 응답을 정한 [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html)을 따르고 `request_id`를 추가했다. `problem_response`는 함수 밖에 정의하고, 두 예외를 처리하는 함수는 `create_app` 안에서 등록한다. 나머지 예외는 미들웨어가 처리한다.
 
 | 예외 | 나는 경우 |
 | --- | --- |
@@ -260,12 +260,16 @@ x-request-id: 5f0c…
 
 ![초안 생성 요청과 몇 분 뒤의 결과 보고는 요청 ID가 서로 다르지만, 202 응답과 작업 요청, AI 서버의 로그, 결과 보고에는 같은 작업 ID가 들어 있는 순서](./images/backend-9-request-log-3.svg)
 
-처음부터 끝까지 바뀌지 않는 값은 작업 ID다. 초안 생성의 `202` 응답에 들어 있고, AI 서버에 작업을 요청할 때도 함께 보낸다. AI 서버가 결과를 보고하는 주소는 `/internal/jobs/{job_id}/events`이므로, 보고를 받은 요청의 로그에도 작업 ID가 남는다.
+처음부터 끝까지 바뀌지 않는 값은 작업 ID다. 초안 생성의 `202` 응답에 들어 있고, AI 서버에 작업을 요청할 때도 함께 보낸다. AI 서버가 결과를 보고하는 주소는 `/internal/jobs/{job_id}/events`이므로, 보고를 받은 요청의 로그에도 작업 ID가 남는다. 처음의 초안 생성 요청은 주소가 `/v1/generations`라 로그에 작업 ID가 없다. 이 요청은 `user_id`와 `method`, `path`로 찾는다.
 
-작업을 요청하다 거절되거나 예외가 나면 [`dispatch_job`](/posts/backend-3-job-recovery/)이 로그를 남긴다. 메시지에 넣던 작업 ID와 상태 코드를 필드로 옮긴다.
+작업을 요청하다 거절되거나 예외가 나면 [`dispatch_job`](/posts/backend-3-job-recovery/)이 로그를 남긴다. 메시지에 넣던 작업 ID와 상태 코드를 필드로 옮긴다. AI 서버는 입력이 잘못되면 어느 값이 왜 잘못되었는지를 응답 본문에 적어 보내므로 앞의 500자도 함께 남긴다. 이 본문에는 보낸 값이 들어 있지 않다.
 
 ```python
-log.warning("작업 실행 요청 거절", extra={"fields": {"job_id": str(job_id), "status": res.status_code}})
+# 거절된 경우
+fields = {"job_id": str(job_id), "status": res.status_code, "body": res.text[:500]}
+log.warning("작업 실행 요청 거절", extra={"fields": fields})
+
+# 예외가 난 경우
 log.exception("작업 실행 요청 실패", extra={"fields": {"job_id": str(job_id)}})
 ```
 
@@ -276,7 +280,7 @@ $ kubectl logs deployment/backend --since=1h | grep "$JOB_ID"
 $ kubectl logs deployment/ai-agent --since=1h | grep "$JOB_ID"
 ```
 
-`backend`는 API 서버, `ai-agent`는 AI 서버다. `JOB_ID`에는 `202` 응답에 있던 값이나, 초안 ID로 `jobs` 테이블에서 찾은 값을 넣는다. API 서버에서는 작업 ID가 필드나 요청한 주소에 있고, AI 서버의 로그는 JSON이 아니라 문장이므로 줄 전체에서 찾는 `grep`을 쓴다. 처음의 초안 생성 요청은 작업 ID가 아니라 `user_id`와 `method`, `path`로 찾는다.
+`backend`는 API 서버, `ai-agent`는 AI 서버다. `JOB_ID`에는 `202` 응답에 있던 값이나, 초안 ID로 `jobs` 테이블에서 찾은 값을 넣는다. API 서버에서는 작업 ID가 필드나 요청한 주소에 있고, AI 서버의 로그는 JSON이 아니라 문장이므로 줄 전체에서 찾는 `grep`을 쓴다.
 
 ## 로그에 남기지 않을 것
 

@@ -7,7 +7,7 @@ description: "공유 EKS 클러스터에서 네임스페이스 권한을 확인�
 
 여러 팀이 함께 쓰는 EKS 클러스터에서 네임스페이스 하나를 받아 서비스를 배포했다. 클러스터 전체를 관리할 수 있을 때와 달리, 네임스페이스 권한으로는 클러스터에 설치하는 도구를 추가할 수 없고 쓸 수 있는 자원의 양도 정해져 있다. 많이 쓰는 구성을 그대로 따라 하면 설치 단계에서 막힌다.
 
-이 글에서는 할 수 있는 작업을 먼저 확인해 배포와 모니터링 방법을 정하고, 서비스를 띄우기 전에 필요한 쿼터와 Secret, S3 접근 권한을 준비한다. 이 서비스의 실시간 알림을 구현한 과정은 [SSE로 작업 완료 알림 보내기](/posts/realtime-1-sse/)부터 다룬다.
+이 글에서는 할 수 있는 작업을 먼저 확인해 배포와 모니터링 방법을 정하고, 서비스를 띄우기 전에 필요한 쿼터와 Secret, S3 접근 권한을 준비한다.
 
 ## 전체 구조
 
@@ -33,7 +33,7 @@ description: "공유 EKS 클러스터에서 네임스페이스 권한을 확인�
 
 ![EKS 클러스터에서 컨트롤 플레인, 노드, Ingress 컨트롤러, ArgoCD는 플랫폼이 맡고 네임스페이스 안의 Deployment, Service, Ingress, Secret, 모니터링은 팀이 맡는 구조](./images/eks-1-namespace-permission-1.svg)
 
-노드와 Ingress 컨트롤러, ArgoCD는 플랫폼이 준비한다. 팀은 네임스페이스 안에 Deployment, Service, Ingress, Secret을 만든다.
+노드와 Ingress 컨트롤러, Git의 매니페스트를 클러스터에 반영하는 ArgoCD는 플랫폼이 준비한다. 팀은 네임스페이스 안에 Deployment, Service, Ingress, Secret을 만든다.
 
 ### 권한 조회
 
@@ -44,10 +44,9 @@ $ aws eks update-kubeconfig --name <클러스터 이름> --region ap-northeast-2
 $ kubectl config set-context --current --namespace=team-a
 ```
 
-`kubectl auth can-i --list`는 현재 계정이 네임스페이스에서 할 수 있는 작업을 보여 준다. EKS의 [access policy](https://docs.aws.amazon.com/eks/latest/userguide/access-policies.html)로 받은 권한은 이 목록에 나오지 않으므로, 필요한 작업은 동작과 리소스를 적어 하나씩 확인한다.
+`kubectl auth can-i --list`는 현재 계정이 네임스페이스에서 할 수 있는 작업을 보여 준다. 다만 EKS가 IAM 계정에 쿠버네티스 권한을 줄 때 쓰는 [access policy](https://docs.aws.amazon.com/eks/latest/userguide/access-policies.html)의 권한은 이 목록에 나오지 않으므로, 필요한 작업은 동작과 리소스를 적어 하나씩 확인한다.
 
 ```console
-$ kubectl auth can-i --list
 $ kubectl auth can-i create deployments
 yes
 $ kubectl auth can-i create ingresses
@@ -84,7 +83,7 @@ Deployment와 Ingress를 만들 수 있으므로 서비스를 배포하고 외�
 $ kubectl describe quota
 ```
 
-서비스를 모두 배포한 뒤의 출력 예시는 다음과 같다. 배포가 막혔을 때 CPU limits 쿼터는 8이었고, 그 뒤 두 배로 늘렸다.
+처음에는 CPU limits 쿼터가 8이었는데, 서비스를 추가한 뒤 배포가 쿼터에 막혀 16으로 늘렸다. 다음은 늘린 뒤의 출력 예시다.
 
 ```console
 Name:            team-quota
@@ -121,7 +120,7 @@ $ kubectl get secret,configmap,serviceaccount
 
 ```text
 Secret db-credentials
-→ RDS 주소, 계정, 비밀번호
+→ RDS 주소, 계정, 비밀번호와 이를 합친 접속 문자열
 
 Secret app-tls
 → Ingress에 연결할 TLS 인증서와 개인 키
@@ -152,7 +151,7 @@ stringData:
 
 `REDIS_PASSWORD`는 Redis 서버에 설정할 비밀번호이고, `REDIS_URL`은 `backend`가 접속할 때 사용하는 주소다. 두 값의 비밀번호는 같아야 한다. `@`나 `/`, `#`이 들어가면 주소가 깨지므로 영문과 숫자로만 만든다.
 
-`stringData`에는 값을 그대로 적는다. 저장될 때 쿠버네티스가 base64로 바꿔 준다. base64는 암호화가 아니므로 이 파일은 Git에 올리지 않는다. 저장소 밖의 폴더에 두고 나만 읽을 수 있도록 권한을 제한한 뒤 적용한다.
+`stringData`에는 값을 그대로 적으므로 이 파일은 Git에 올리지 않는다. 저장될 때 쿠버네티스가 base64로 바꾸지만 이것도 암호화는 아니다. 저장소 밖의 폴더에 두고 나만 읽을 수 있도록 권한을 제한한 뒤 적용한다.
 
 ```bash
 $ chmod 700 ~/secrets
@@ -170,7 +169,7 @@ $ kubectl describe secret backend-secrets
 
 ### ServiceAccount에 IAM Role 연결
 
-`backend`는 업로드한 파일을 S3에 저장한다. AWS Access Key를 만들어 Secret에 넣을 수도 있지만, 이 키는 폐기할 때까지 계속 쓸 수 있어 유출되면 위험하다. EKS에서는 [IRSA(IAM Roles for Service Accounts)](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html)로 키 없이 접근할 수 있다.
+`backend`는 업로드한 파일을 S3에 저장한다. AWS Access Key를 만들어 Secret에 넣을 수도 있지만, 이 키는 폐기할 때까지 계속 쓸 수 있어 유출되면 위험하다. EKS에서는 [IRSA(IAM Roles for Service Accounts)](https://docs.aws.amazon.com/eks/latest/userguide/iam-roles-for-service-accounts.html)로 키 없이 접근할 수 있다. 파드에 넣어 준 토큰을 AWS의 STS(Security Token Service)에 보내면 짧은 시간만 유효한 자격 증명을 받는다.
 
 ```text
 ServiceAccount에 IAM Role 연결

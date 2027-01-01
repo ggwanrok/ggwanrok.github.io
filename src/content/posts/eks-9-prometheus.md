@@ -23,7 +23,7 @@ description: "네임스페이스 안에 Prometheus와 blackbox_exporter를 배�
 
 ## 전체 구조
 
-Prometheus 파드에 쿠버네티스 API를 조회할 권한을 줄 수 없으므로, 수집할 대상의 Service 이름을 설정 파일에 적었다. 서비스가 다섯 개이고 이름도 바뀌지 않으므로 목록을 직접 관리한다. Service 이름으로 HTTP 요청을 보내는 데에는 별도의 권한이 필요 없다.
+수집할 대상은 화면을 제공하는 `frontend`, API 서버인 `backend`, AI 작업을 처리하는 `ai-agent`, 그림을 인식하는 `cv`, 그리고 `redis`다. Prometheus는 보통 쿠버네티스 API로 수집할 대상을 찾지만, [네임스페이스 권한](/posts/eks-1-namespace-permission/)으로는 파드에 이 권한을 줄 수 없다. 그래서 Service 이름을 설정 파일에 적었다. 서비스가 다섯 개이고 이름도 바뀌지 않으므로 목록을 직접 관리한다. Service 이름으로 HTTP 요청을 보내는 데에는 별도의 권한이 필요 없다.
 
 ![grafana가 prometheus를 조회하고, prometheus 파드 안의 prometheus는 backend의 지표와 ai-agent, cv의 작업 지표를 직접 수집하며 blackbox는 frontend, redis, ai-agent, cv에 요청을 보내 응답을 확인하는 구조](./images/eks-9-prometheus-1.svg)
 
@@ -75,6 +75,8 @@ http_requests_total{handler="/v1/knowledge/{document_id}",method="GET",status="2
 
 `handler`에는 요청한 주소가 아니라 `/v1/knowledge/{document_id}`라는 경로 틀이 기록된다. Prometheus는 라벨 값의 조합마다 시계열을 따로 저장하기 때문에, 주소의 ID나 사용자 ID를 라벨로 쓰면 [저장할 양이 계속 늘어난다](https://prometheus.io/docs/practices/naming/).
 
+`/metrics`는 [Ingress의 규칙](/posts/eks-2-kustomize/)에 없으므로 클러스터 밖에서는 볼 수 없다.
+
 ### 직접 추가한 지표
 
 자동으로 기록되지 않는 값은 `prometheus_client`로 추가한다. `backend`에는 열려 있는 SSE 연결 수와 대기 중인 AI 작업 수를 추가했다.
@@ -94,7 +96,7 @@ def total(self) -> int:
     return sum(len(conns) for conns in list(self._connections.values()))
 ```
 
-지표는 요청을 처리하는 이벤트 루프와 다른 스레드에서 계산하므로, 연결 목록을 `list`로 복사한 뒤에 센다.
+지표는 요청을 처리하는 이벤트 루프와 다른 스레드에서 계산한다. 세는 도중에 연결이 바뀌면 오류가 날 수 있어 연결 목록을 `list`로 복사한 뒤에 센다.
 
 대기 중인 작업 수는 데이터베이스에 저장한 작업의 상태로 센다. `/metrics`를 호출할 때마다 데이터베이스를 조회하면 데이터베이스가 느려졌을 때 다른 지표까지 수집하지 못한다. 그래서 [1분마다 실행되는 정리 작업](/posts/backend-3-job-recovery/)에서 대기 중인 작업을 세어 저장해 둔다.
 
@@ -184,6 +186,8 @@ blackbox가 frontend에 요청
 probe_success에 1 또는 0 기록
 ```
 
+`/healthz`는 `frontend`의 nginx 설정에 추가한 주소로, 항상 `200`을 돌려준다. `frontend`의 프로브도 이 주소를 사용한다.
+
 Prometheus가 이 주소로 요청하도록 `prometheus.yml`의 `scrape_configs`에 다음 내용을 추가한다.
 
 ```yaml
@@ -222,7 +226,7 @@ Prometheus는 원래 `targets`에 적은 주소로 요청을 보낸다. `relabel
 
 ## Prometheus 배포하기
 
-`prometheus.yaml`은 다음과 같다. 쿼터가 있는 네임스페이스에서는 `resources`를 적어야 파드가 만들어진다. [자원을 정리한 표](/posts/eks-3-requests-limits/)의 `prometheus` 값은 두 컨테이너를 더한 것이다.
+`prometheus.yaml`은 다음과 같다. 쿼터가 있는 네임스페이스에서는 `resources`를 적어야 파드가 만들어진다.
 
 ```yaml
 apiVersion: apps/v1
@@ -244,6 +248,7 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 65534
+        runAsGroup: 65534
         fsGroup: 65534
       containers:
         - name: prometheus
@@ -254,9 +259,19 @@ spec:
             - --storage.tsdb.retention.time=2d
           ports:
             - containerPort: 9090
+          readinessProbe:
+            httpGet: { path: /-/ready, port: 9090 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /-/healthy, port: 9090 }
+            periodSeconds: 30
           resources:
             requests: { cpu: 100m, memory: 256Mi }
             limits: { cpu: 500m, memory: 512Mi }
+          securityContext: &hardened
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
           volumeMounts:
             - { name: config, mountPath: /etc/prometheus }
             - { name: data, mountPath: /prometheus }
@@ -268,6 +283,7 @@ spec:
           resources:
             requests: { cpu: 10m, memory: 32Mi }
             limits: { cpu: 100m, memory: 64Mi }
+          securityContext: *hardened
           volumeMounts:
             - { name: blackbox-config, mountPath: /etc/blackbox }
       volumes:
@@ -289,6 +305,10 @@ spec:
       targetPort: 9090
 ```
 
+`/-/ready`와 `/-/healthy`는 Prometheus가 제공하는 상태 확인 주소다. `readinessProbe`를 적어 두면 `kubectl rollout status`가 Prometheus가 요청을 받을 수 있을 때까지 기다린다.
+
+교체할 때 파드가 겹쳐 쿼터를 두 번 차지하지 않도록 `Recreate`를 사용했다. [서비스별로 정한 자원의 표](/posts/eks-3-requests-limits/)에서 `prometheus`의 값은 두 컨테이너를 더한 것이다.
+
 ### blackbox를 같은 파드에 둔 이유
 
 blackbox는 `target`에 적힌 주소로 요청을 대신 보낸다. Service로 열어 두면 클러스터의 다른 파드도 이 기능을 쓸 수 있으므로, Prometheus와 같은 파드에 넣고 `127.0.0.1`에서만 요청을 받게 했다. 같은 파드의 컨테이너는 네트워크를 공유하므로 Prometheus는 `localhost:9115`로 접근할 수 있다.
@@ -300,6 +320,16 @@ EBS로 만든 PVC는 가용 영역 하나에 묶인다. 그 영역의 노드에 
 ### 실행 권한
 
 쿠버네티스 API를 사용하지 않으므로 `automountServiceAccountToken: false`로 토큰을 넣지 않는다. `runAsUser`의 65534는 이미지가 사용하는 `nobody` 계정의 번호다.
+
+컨테이너의 `securityContext`에는 실행 중에 더 많은 권한을 얻지 못하게 하는 설정을 적었다.
+
+| 설정 | 역할 |
+| --- | --- |
+| `allowPrivilegeEscalation: false` | 실행 중에 권한을 올리지 못함 |
+| `readOnlyRootFilesystem: true` | 컨테이너의 파일을 읽기 전용으로 만듦. Prometheus는 `emptyDir`을 연결한 `/prometheus`에만 쓸 수 있음 |
+| `capabilities: { drop: [ALL] }` | root의 권한을 나눈 리눅스 capability를 모두 뺌 |
+
+`&hardened`는 앞의 `&blackbox_relabel`처럼 설정에 붙인 이름이다. `*hardened`로 blackbox에도 같은 설정을 사용한다.
 
 ## 설정 파일을 ConfigMap으로 만들기
 

@@ -28,7 +28,7 @@
 <path d="M214 264L205 268.5L205 259.5Z" fill="#6b7280"/>
 <path d="M172 264 L207 264" fill="none" stroke="#6b7280" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="5 4"/>
 <rect x="214" y="239" width="324" height="50" rx="8" fill="#f6f7f9" stroke="#d5dae1" stroke-width="1.5"/>
-<text x="230" y="260" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">400, 401, 403, 404, 413</text>
+<text x="230" y="260" font-size="14" font-weight="600" fill="#14181f" text-anchor="start">400, 401, 403, 404, 409, 413, 415, 422</text>
 <text x="230" y="279" font-size="13" fill="#4b5563" text-anchor="start">JSON 본문, 앱 로그 있음</text>
 <rect x="2" y="318" width="170" height="50" rx="8" fill="#ffffff" stroke="#bcc3ce" stroke-width="1.5"/>
 <text x="87.0" y="348.2" font-size="15" font-weight="600" fill="#14181f" text-anchor="middle">데이터베이스</text>
