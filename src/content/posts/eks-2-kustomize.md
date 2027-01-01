@@ -38,7 +38,7 @@ infra
 
 ## Deployment와 Service 작성하기
 
-`backend.yaml`은 다음과 같다. 서비스 간 토큰처럼 같은 형식으로 추가하는 환경변수는 생략했다.
+`backend.yaml`은 다음과 같다. 서비스 간 토큰처럼 Secret에 있는 값은 `REDIS_URL`과 같은 형식으로 추가한다.
 
 ```yaml
 apiVersion: apps/v1
@@ -102,7 +102,7 @@ spec:
 
 `image`에는 `backend`라는 짧은 이름만 적었다. 실제 이미지 저장소와 태그는 뒤에서 작성할 `kustomization.yaml`에서 정한다.
 
-`runAsNonRoot: true`는 컨테이너가 root로 실행되는 것을 막는다. 이미지의 `USER`가 `app`처럼 이름으로 적혀 있으면 쿠버네티스가 root인지 확인할 수 없어 컨테이너를 시작하지 않는다. [Dockerfile](/posts/eks-docker-image/)에 `USER 10001`처럼 숫자로 적거나 매니페스트에 `runAsUser`를 추가한다.
+`runAsNonRoot: true`는 컨테이너가 root로 실행되는 것을 막는다. [Dockerfile](/posts/eks-docker-image/)의 `USER`를 번호로 적었으므로 쿠버네티스가 root가 아닌지 확인할 수 있다.
 
 ### 환경변수
 

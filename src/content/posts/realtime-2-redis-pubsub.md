@@ -121,23 +121,25 @@ async def publish(redis: Redis, message: str) -> None:
         async with asyncio.timeout(1):
             await redis.publish("notify:events", message)
     except Exception as exc:
-        log.warning("알림 발행 실패: %r", exc)
+        log.warning("알림 발행 실패", extra={"fields": {"error": repr(exc)}})
 ```
 
 알림을 보내지 못해도 작업 자체는 성공한 상태다. 따라서 발행에 실패하면 오류를 돌려주지 않고 로그만 남긴다. 제한 시간을 1초로 둔 것은 Redis가 응답하지 않을 때 작업 완료 요청까지 함께 멈추지 않게 하기 위해서다.
+
+`extra`로 넘긴 값은 메시지와 섞이지 않고 [로그의 필드](/posts/backend-9-request-log/)로 남는다.
 
 ### 커밋한 뒤에 발행하기
 
 발행은 데이터베이스 트랜잭션을 커밋한 뒤에 한다.
 
 ```python
-async with sessionmaker() as session:
-    job = await job_repository.lock(session, job_id)
+async with state.sessionmaker() as session:
+    job = await session.get(Job, job_id, with_for_update=True)
     job.status = "succeeded"
     message = build_message(job)
     await session.commit()
 
-await publish(redis, message)
+await publish(state.redis, message)
 ```
 
 커밋하기 전에 발행하면 화면이 알림을 받고 조회했을 때 아직 이전 상태가 보인다.
@@ -168,7 +170,7 @@ async def subscribe_loop(redis: Redis, hub: Hub) -> None:
                     event = json.loads(message["data"])
                     hub.deliver(UUID(event.pop("user_id")), event)
         except Exception as exc:
-            log.warning("알림 채널 구독이 끊김: %r", exc)
+            log.warning("알림 채널 구독이 끊김", extra={"fields": {"error": repr(exc)}})
             await asyncio.sleep(delay)
             delay = min(delay * 2, 30)
 ```
@@ -218,7 +220,7 @@ def deliver(self, user_id: UUID, event: dict) -> None:
             self._close(conn, "보낼 이벤트가 쌓여 연결을 닫음")
 
 def _close(self, conn: Connection, message: str) -> None:
-    log.info(message)
+    log.info(message, extra={"fields": {"user_id": str(conn.user_id)}})
     self.remove(conn)
     while not conn.queue.empty():
         conn.queue.get_nowait()

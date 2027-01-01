@@ -138,7 +138,7 @@ async def delete(self, keys: list[str]) -> None:
 
 ### 정리 작업에 추가하기
 
-[이전 글](/posts/backend-3-job-recovery/)에서 만든 `sweep_loop`에 추가하면 1분마다 실행된다.
+[이전 글](/posts/backend-3-job-recovery/)에서 만든 `sweep_loop`에 추가하면 1분마다 실행된다. 작업을 다시 보내는 일은 AI 서버가 응답하지 않으면 오래 걸리므로 그보다 앞에 둔다.
 
 ```python
         try:
@@ -151,7 +151,7 @@ async def delete(self, keys: list[str]) -> None:
 
 ### 기한이 지난 업로드 찾기
 
-삭제하지 않아도 S3에 남는 파일이 있다. 사용자가 제안요청서를 올린 뒤 초안을 만들지 않고 화면을 닫는 경우다. 업로드한 파일은 임시 경로에 저장하고, 초안을 만들 때 초안의 경로로 복사한다.
+초안을 삭제할 때가 아니어도 쓰지 않는 파일이 S3에 남는다. 사용자가 제안요청서를 올린 뒤 초안을 만들지 않고 화면을 닫는 경우다. 업로드한 파일은 임시 경로에 저장하고, 초안을 만들 때 초안의 경로로 복사한다.
 
 ```text
 uploads/{업로드 ID}/original

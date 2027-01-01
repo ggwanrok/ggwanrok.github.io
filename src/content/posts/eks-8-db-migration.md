@@ -117,7 +117,7 @@ $ kubectl logs job/backend-migrate-<커밋 SHA 앞 7자리>
 
 ### initContainer 설정
 
-initContainer는 앱 컨테이너보다 먼저 실행되고, 실패하면 앱 컨테이너가 시작되지 않는다. `ai-agent`의 Deployment에 다음 내용을 추가한다. 환경변수와 `resources`는 생략했다.
+initContainer는 앱 컨테이너보다 먼저 실행되고, 실패하면 앱 컨테이너가 시작되지 않는다. `ai-agent`의 Deployment에 다음 내용을 추가한다. 데이터베이스와 Redis 접속 정보는 앱 컨테이너와 같은 값을 `env`에 넣고, `resources`도 함께 적는다.
 
 ```yaml
 initContainers:

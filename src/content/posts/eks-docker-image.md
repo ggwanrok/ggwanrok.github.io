@@ -85,7 +85,9 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-acc
 
 `alembic.ini`와 `migrations`는 [데이터베이스 마이그레이션 Job](/posts/eks-8-db-migration/)에서 사용한다. 애플리케이션과 같은 이미지에서 명령만 `alembic upgrade head`로 바꿔 실행하므로, 두 작업의 코드 버전이 달라지지 않는다.
 
-`CMD`는 셸을 거치지 않고 실행되도록 배열로 적었다. `uvicorn`이 PID 1이 되어 쿠버네티스가 보낸 `SIGTERM`을 바로 받는다. 이 신호를 받고 [하던 작업을 마친 뒤 종료하는 방법](/posts/eks-graceful-shutdown/)은 따로 다룬다. 문자열로 적었을 때의 차이는 [Container 깊게 알아보기](/posts/container-internals/)에서 다뤘다. `--no-access-log`는 uvicorn이 남기는 접속 로그를 끄는 옵션이다. 요청 로그는 애플리케이션이 [검색하기 쉬운 JSON으로 남기므로](/posts/backend-9-request-log/) 같은 요청이 두 번 기록되지 않게 했다.
+`CMD`는 셸을 거치지 않고 실행되도록 배열로 적었다. `uvicorn`이 PID 1이 되어 쿠버네티스가 보낸 `SIGTERM`을 바로 받는다. 문자열로 적었을 때의 차이는 [Container 깊게 알아보기](/posts/container-internals/)에서 다뤘고, 신호를 받은 뒤 하던 작업을 마치는 방법은 [하던 작업을 마치고 파드 종료하기](/posts/eks-graceful-shutdown/)에서 다룬다.
+
+`--no-access-log`는 uvicorn이 남기는 접속 로그를 끄는 옵션이다. 요청 로그는 애플리케이션이 [검색하기 쉬운 JSON으로 남기므로](/posts/backend-9-request-log/) 같은 요청이 두 번 기록되지 않게 했다.
 
 ## root가 아닌 계정으로 실행하기
 
@@ -182,7 +184,23 @@ ModuleNotFoundError: No module named 'geometry'
 
 모델을 받는 명령 앞에서 `geometry`를 복사하면 빌드는 되지만, 그 폴더가 바뀔 때마다 모델을 다시 받는다. 그래서 모델을 불러오는 함수만 `service/ocr.py`로 분리하고, 그 파일이 사용하는 코드만 먼저 복사했다. 이제 다른 코드를 고쳐도 모델을 다시 받지 않는다.
 
-`ai-agent`의 임베딩 모델도 같은 방법으로 넣는다. 이 부분의 Dockerfile은 [이미지를 빌드하는 workflow](/posts/eks-7-self-hosted-runner/)와 함께 다룬다.
+`ai-agent`의 임베딩 모델도 같은 방법으로 넣는다. 모델의 이름과 버전이 적힌 `embedding` 폴더만 먼저 복사해 모델을 받고, 나머지 코드는 그 뒤에 복사한다.
+
+```dockerfile
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --frozen --no-dev --no-install-project
+
+# 모델의 이름과 버전이 적힌 폴더만 먼저 복사한다
+ENV EMBED_CACHE_DIR=/srv/models
+COPY src/app/__init__.py ./src/app/
+COPY src/app/embedding ./src/app/embedding
+RUN PYTHONPATH=src .venv/bin/python -m app.embedding.download && chmod -R a+rX /srv/models
+
+COPY src ./src
+RUN uv sync --frozen --no-dev
+```
+
+의존성과 `embedding` 폴더가 그대로라면 다른 코드를 고쳐도 모델을 다시 받지 않는다. 모델은 root로 내려받으므로 `chmod`로 실행 계정도 읽을 수 있게 한다.
 
 ## 이미지에 넣지 않을 파일 정하기
 

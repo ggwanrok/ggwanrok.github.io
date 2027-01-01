@@ -11,6 +11,10 @@ description: "느린 외부 응답을 기다리는 요청이 데이터베이스 
 
 ## 요청이 연결을 잡고 있는 시간
 
+같은 요청이라도 세션을 언제 닫는지에 따라 연결을 잡고 있는 시간이 달라진다.
+
+![세션을 닫지 않으면 조회부터 AI 응답을 받을 때까지 연결을 잡고 있고, 기다리기 전에 닫으면 조회하는 동안에만 연결을 잡고 있는 비교](./images/backend-8-db-connection-1.svg)
+
 ### 세션과 연결
 
 SQLAlchemy의 세션과 데이터베이스 연결은 다르다. 세션을 만들어도 연결은 아직 사용하지 않는다. [세션은 처음 쿼리를 실행할 때 풀에서 연결을 빌리고](https://docs.sqlalchemy.org/en/20/orm/session_basics.html), 커밋하거나 롤백하거나 세션을 닫을 때 반납한다. 조회만 해도 트랜잭션이 시작되므로, 조회가 끝났다고 연결이 반납되지는 않는다.
@@ -51,8 +55,6 @@ async def fetch_proposal(state, proposal_id: int) -> dict:
 ```
 
 `internal_headers`는 [이전 글](/posts/backend-7-service-token/)에서 만든, AI 서버에 보낼 토큰을 헤더에 넣는 함수다. 데이터베이스가 필요한 부분은 첫 줄의 조회뿐이지만 연결은 `fetch_proposal`이 끝날 때까지 반납되지 않는다.
-
-![세션을 닫지 않으면 조회부터 AI 응답을 받을 때까지 연결을 잡고 있고, 기다리기 전에 닫으면 조회하는 동안에만 연결을 잡고 있는 비교](./images/backend-8-db-connection-1.svg)
 
 이때 PostgreSQL에서 연결의 상태를 조회하면, 실행 중인 쿼리 없이 트랜잭션만 열려 있는 `idle in transaction`으로 나온다.
 
@@ -178,4 +180,4 @@ E   assert [1] == [0]
 
 연결을 오래 잡지 않아도 요청이 지나치게 많으면 연결은 부족해진다. 같은 오류가 반복된 재연결 때문에 생긴 경우는 [SSE 재연결이 반복되는 문제 해결하기](/posts/realtime-3-reconnect-storm/)에서 다룬다.
 
-연결을 오래 잡고 있는 요청은 응답도 늦다. 다음 글 [요청마다 ID를 붙여 로그로 따라가기](/posts/backend-9-request-log/)에서는 요청마다 ID와 걸린 시간을 남겨 이런 요청을 찾는다.
+연결을 반납해도 AI 서버를 기다리는 요청의 응답은 여전히 늦다. 다음 글 [요청마다 ID를 붙여 로그로 따라가기](/posts/backend-9-request-log/)에서는 어느 요청이 얼마나 걸렸는지 로그로 남기고 찾는다.

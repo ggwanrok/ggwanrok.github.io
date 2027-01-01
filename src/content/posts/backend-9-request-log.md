@@ -237,9 +237,9 @@ async def validation_error(_: Request, exc: RequestValidationError) -> JSONRespo
 | `RequestValidationError` | 입력값이 형식에 맞지 않는 `422` |
 | 그 밖의 예외 | 처리하지 못한 오류. 응답을 보내기 전이면 앞의 미들웨어가 `500`으로 응답 |
 
-`405`에는 허용하는 메서드를 알려 주는 `Allow` 헤더가 필요하므로, 예외에 들어 있는 헤더도 응답에 넘긴다.
-
 FastAPI의 `HTTPException`은 Starlette의 것을 상속한다. FastAPI의 것만 등록하면 없는 주소의 `404`는 걸리지 않아 본문에 ID가 없는 응답이 나간다.
+
+`405`에는 허용하는 메서드를 알려 주는 `Allow` 헤더가 필요하므로, 예외에 들어 있는 헤더도 응답에 넘긴다.
 
 오류가 나는 목록 조회를 [로그인할 때 저장한 쿠키](/posts/backend-6-session-login/)로 요청하면 헤더와 본문에 같은 ID가 들어 있다.
 
@@ -262,9 +262,10 @@ x-request-id: 5f0c…
 
 처음부터 끝까지 바뀌지 않는 값은 작업 ID다. 초안 생성의 `202` 응답에 들어 있고, AI 서버에 작업을 요청할 때도 함께 보낸다. AI 서버가 결과를 보고하는 주소는 `/internal/jobs/{job_id}/events`이므로, 보고를 받은 요청의 로그에도 작업 ID가 남는다.
 
-작업을 요청하다 예외가 나면 [`dispatch_job`](/posts/backend-2-async-job/)이 로그를 남긴다. 메시지에 넣던 작업 ID를 필드로 옮긴다.
+작업을 요청하다 거절되거나 예외가 나면 [`dispatch_job`](/posts/backend-3-job-recovery/)이 로그를 남긴다. 메시지에 넣던 작업 ID와 상태 코드를 필드로 옮긴다.
 
 ```python
+log.warning("작업 실행 요청 거절", extra={"fields": {"job_id": str(job_id), "status": res.status_code}})
 log.exception("작업 실행 요청 실패", extra={"fields": {"job_id": str(job_id)}})
 ```
 

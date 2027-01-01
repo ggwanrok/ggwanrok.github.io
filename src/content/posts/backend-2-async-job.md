@@ -262,7 +262,7 @@ async def job_event(
     return {"status": "ok"}
 ```
 
-이 API는 사용자가 아니라 AI 서버가 호출하므로 세션 대신 [두 서버가 나눠 가진 토큰](/posts/backend-7-service-token/)으로 확인한다. `hmac.compare_digest`는 값이 어디까지 같은지와 관계없이 비교 시간이 일정해, 응답 시간으로 토큰을 추측할 수 없게 한다. [Ingress에는 `/api/auth`와 `/api/v1`만 연결](/posts/eks-2-kustomize/)했으므로 `/internal`은 클러스터 밖에서 호출할 수 없다.
+이 API는 사용자가 아니라 AI 서버가 호출하므로 세션 대신 [두 서버가 나눠 가진 토큰](/posts/backend-7-service-token/)으로 확인한다. `hmac.compare_digest`는 값이 어디까지 같은지와 관계없이 비교 시간이 일정해, 응답 시간으로 토큰을 추측할 수 없게 한다. [Ingress에는 `/internal`을 연결하지 않았으므로](/posts/eks-2-kustomize/) 클러스터 밖에서는 호출할 수 없다.
 
 ### 결과 처리하기
 
@@ -297,7 +297,7 @@ async def handle_event(state, job_id: UUID, event: JobEvent) -> None:
 
 AI 서버의 결과가 약속한 형식과 다르면 `apply_output`이 `InvalidOutput` 예외를 낸다. 이때는 저장하던 내용을 되돌리고 작업을 실패로 처리한다. 롤백하면 잠금도 풀리므로 작업을 다시 잠그고 읽은 뒤 상태를 바꾼다. 결과를 저장하는 일과 상태를 `succeeded`로 바꾸는 일은 한 트랜잭션이므로, 작업은 성공했는데 결과가 없는 상태도 생기지 않는다.
 
-`build_message`는 작업의 상태를 알림 메시지로 만드는 함수다. 알림은 [커밋한 뒤에 발행](/posts/realtime-2-redis-pubsub/)한다. 먼저 발행하면 화면이 알림을 받고 조회했을 때 이전 상태가 보인다.
+`build_message`는 작업의 상태를 알림 메시지로 만드는 함수다. 진행 보고는 `job.progress`, 끝난 작업은 `job.finished`로 만든다. 알림은 [커밋한 뒤에 발행](/posts/realtime-2-redis-pubsub/)한다. 먼저 발행하면 화면이 알림을 받고 조회했을 때 이전 상태가 보인다.
 
 ## 작업 종류 추가하기
 

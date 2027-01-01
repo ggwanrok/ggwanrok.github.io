@@ -23,7 +23,7 @@ description: "네임스페이스 안에 Prometheus와 blackbox_exporter를 배�
 
 ## 전체 구조
 
-Prometheus 파드에 쿠버네티스 API를 조회할 권한을 줄 수 없으므로, 수집할 대상의 Service 이름을 설정 파일에 적었다. 서비스가 다섯 개이고 이름도 바뀌지 않아 직접 적어도 관리하기 어렵지 않다. Service 이름으로 HTTP 요청을 보내는 데에는 별도의 권한이 필요 없다.
+Prometheus 파드에 쿠버네티스 API를 조회할 권한을 줄 수 없으므로, 수집할 대상의 Service 이름을 설정 파일에 적었다. 서비스가 다섯 개이고 이름도 바뀌지 않으므로 목록을 직접 관리한다. Service 이름으로 HTTP 요청을 보내는 데에는 별도의 권한이 필요 없다.
 
 ![grafana가 prometheus를 조회하고, prometheus 파드 안의 prometheus는 backend의 지표와 ai-agent, cv의 작업 지표를 직접 수집하며 blackbox는 frontend, redis, ai-agent, cv에 요청을 보내 응답을 확인하는 구조](./images/eks-9-prometheus-1.svg)
 
@@ -222,7 +222,7 @@ Prometheus는 원래 `targets`에 적은 주소로 요청을 보낸다. `relabel
 
 ## Prometheus 배포하기
 
-`prometheus.yaml`은 다음과 같다. 프로브와 컨테이너마다 적은 `securityContext`는 생략했다. 쿼터가 있는 네임스페이스에서는 `resources`를 적어야 파드가 만들어진다. [자원을 정리한 표](/posts/eks-3-requests-limits/)의 `prometheus` 값은 두 컨테이너를 더한 것이다.
+`prometheus.yaml`은 다음과 같다. 쿼터가 있는 네임스페이스에서는 `resources`를 적어야 파드가 만들어진다. [자원을 정리한 표](/posts/eks-3-requests-limits/)의 `prometheus` 값은 두 컨테이너를 더한 것이다.
 
 ```yaml
 apiVersion: apps/v1

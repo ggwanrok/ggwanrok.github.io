@@ -13,9 +13,9 @@ AI 서버는 작업이 끝나면 API 서버의 `/internal/jobs/{job_id}/events`�
 
 API 서버가 받는 요청은 브라우저와 AI 서버에서 오고, 확인하는 방법이 서로 다르다.
 
-![브라우저의 요청은 Ingress를 거쳐 /api/auth와 /api/v1로만 들어오고, AI 서버는 클러스터 안에서 /internal로 결과를 보고하며, 클러스터 안의 다른 파드도 /internal을 호출할 수 있는 구조](./images/backend-7-service-token-1.svg)
+![브라우저의 요청은 Ingress를 거쳐 /api/auth와 /api/v1로 들어오고, AI 서버는 클러스터 안에서 /internal로 결과를 보고하며, 클러스터 안의 다른 파드도 /internal을 호출할 수 있는 구조](./images/backend-7-service-token-1.svg)
 
-[Ingress에는 `/api/auth`와 `/api/v1`만 연결](/posts/eks-2-kustomize/)했으므로 클러스터 밖에서는 `/internal`을 호출할 수 없다. 하지만 Ingress는 밖에서 들어오는 요청만 거른다. 쿠버네티스에서는 [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/)로 막지 않으면 다른 네임스페이스의 파드도 API 서버인 `backend`의 Service에 바로 접속할 수 있다. 클러스터 안에서 오는 요청은 API 서버가 직접 확인해야 한다.
+[Ingress에는 `/internal`을 연결하지 않았으므로](/posts/eks-2-kustomize/) 클러스터 밖에서는 이 API를 호출할 수 없다. 하지만 Ingress는 밖에서 들어오는 요청만 거른다. 쿠버네티스에서는 [NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/)로 막지 않으면 다른 네임스페이스의 파드도 API 서버인 `backend`의 Service에 바로 접속할 수 있다. 클러스터 안에서 오는 요청은 API 서버가 직접 확인해야 한다.
 
 반대 방향도 마찬가지다. AI 서버의 `POST /v1/runs`를 아무나 호출할 수 있으면 LLM을 사용하는 작업을 마음대로 실행할 수 있다. 그래서 두 서버가 서로를 확인한다.
 
@@ -305,7 +305,7 @@ $ curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -
 200
 ```
 
-토큰이 없으면 `401`, `AI_TO_API`를 보내면 `200`으로 응답한다. `cv`의 토큰은 키를 `CV_TO_API`로 바꿔 같은 방법으로 확인한다. 토큰을 셸 변수에 담아 명령에는 값이 드러나지 않게 했다.
+토큰이 없으면 `401`, `AI_TO_API`를 보내면 `200`으로 응답한다. `cv`의 토큰은 키를 `CV_TO_API`로 바꿔 같은 방법으로 확인한다. 토큰을 셸 변수에 담으면 명령 기록에 값이 남지 않는다.
 
 ## 정리
 

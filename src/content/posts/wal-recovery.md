@@ -208,7 +208,7 @@ $ docker exec wal-test psql -U postgres -c "SELECT pg_xact_status('743')"
 
 작은 트랜잭션에서는 WAL이 디스크에 기록되기를 기다리는 시간이 실행 시간의 큰 부분을 차지한다. `synchronous_commit`을 `off`로 바꾸면 기다리지 않고 바로 응답하고, WAL은 잠시 뒤에 한꺼번에 쓴다. 그 사이에 서버가 꺼지면 성공했다고 응답한 커밋을 잃는다.
 
-한 연결에서 한 건씩 커밋하는 `INSERT`를 약 5초 동안 반복하다가 PostgreSQL을 강제로 종료하고, 클라이언트가 성공 응답을 받은 수와 복구된 행의 수를 비교했다.
+한 연결에서 한 건씩 커밋하는 `INSERT`를 약 5초 동안 반복하다가 PostgreSQL을 강제로 종료하면, 클라이언트가 받은 성공 응답의 수와 복구된 행의 수는 다음과 같다.
 
 | `synchronous_commit` | 성공 응답 | 복구된 행 | 잃은 행 |
 | --- | ---: | ---: | ---: |
@@ -235,4 +235,6 @@ COMMIT;
 - 복구가 너무 오래 걸리면 체크포인트 간격을 줄이고, 평소에 쓰기가 몰려 느리면 늘린다.
 - `fsync`와 `full_page_writes`는 성능 때문에 끄지 않는다.
 
-WAL은 서버가 꺼졌을 때를 위한 것이고 디스크가 고장 나면 함께 사라진다. 그 경우에는 다른 곳에 둔 [백업과 보관한 WAL](https://www.postgresql.org/docs/17/continuous-archiving.html)이 있어야 한다. 쿼리 하나가 WAL을 얼마나 만드는지는 [EXPLAIN 읽는 법](/posts/postgresql-query-plan/)의 `WAL` 옵션으로 볼 수 있고, 여러 SQL로 이루어진 로직을 데이터베이스 안에 두는 방법은 다음 글 [PostgreSQL PL/pgSQL 정리](/posts/plpgsql/)에서 다룬다.
+WAL은 서버가 꺼졌을 때를 위한 것이고 디스크가 고장 나면 함께 사라진다. 그 경우에는 다른 곳에 둔 [백업과 보관한 WAL](https://www.postgresql.org/docs/17/continuous-archiving.html)이 있어야 한다.
+
+쿼리 하나가 WAL을 얼마나 만드는지는 [EXPLAIN 읽는 법](/posts/postgresql-query-plan/)의 `WAL` 옵션으로 볼 수 있고, 여러 SQL로 이루어진 로직을 데이터베이스 안에 두는 방법은 다음 글 [PostgreSQL PL/pgSQL 정리](/posts/plpgsql/)에서 다룬다.

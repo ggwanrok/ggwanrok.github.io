@@ -242,6 +242,8 @@ async def dispatch_job(state, job_id: UUID, *, resend: bool = False) -> None:
                 json=body,
                 headers={"X-Internal-Token": state.settings.internal_token_out},
             )
+        if res.is_error:
+            log.warning("작업 실행 요청 거절 %s: %s", job_id, res.status_code)
         failed = res.is_error and (not resend or res.status_code in REJECTED)
     except Exception as exc:
         log.exception("작업 실행 요청 실패 %s", job_id)

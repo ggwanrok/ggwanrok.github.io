@@ -78,19 +78,19 @@ if state.settings.ai_agent_url == "mock":
     return
 ```
 
-초안의 ID는 겹치면 안 되므로 작업 ID로 만든다. 목을 사용해도 작업이 `queued`, `running`, `succeeded`로 바뀌고 알림이 전송되어, AI 서버 없이 화면까지 개발할 수 있다. 초안의 내용처럼 AI 서버에서 읽어 오는 데이터도 주소가 `mock`이면 예시 파일에서 읽는다.
+`proposal_id`는 겹치면 안 되므로 작업 ID로 만든다. 목을 사용해도 작업이 `queued`, `running`, `succeeded`로 바뀌고 알림이 전송되어, AI 서버 없이 화면까지 개발할 수 있다. 초안의 내용처럼 AI 서버에서 읽어 오는 데이터도 주소가 `mock`이면 예시 파일에서 읽는다.
 
 구성도 인식처럼 다른 서버가 실행하는 작업은 주소를 따로 설정한다. 완성된 서버부터 하나씩 실제 주소로 바꿀 수 있다.
 
 ## 목으로 찾을 수 없는 문제
 
-문서를 삭제하면 API 서버는 AI 서버에 `purge` 작업을 요청한다. AI 서버는 이 요청에서 삭제 사유인 `reason`을 필수로 받는데, API 서버는 이 값을 보내지 않고 있었다.
+문서를 삭제하면 API 서버는 AI 서버에 `purge` 작업을 요청한다. AI 서버는 이 요청에서 삭제 사유인 `reason`을 필수로 받는다. 다음 요청에는 `reason`이 없다.
 
 ```json
 { "document_id": "FIN-A-01" }
 ```
 
-목으로 실행하는 테스트는 모두 통과했다. 목은 요청의 내용을 확인하지 않고 항상 성공을 돌려주기 때문이다. 실제 AI 서버에 보냈다면 `400`으로 거절되어 문서를 삭제할 수 없었을 것이다.
+목으로 실행하면 이 요청도 성공하지만, 실제 AI 서버는 `400`으로 거절한다. 테스트가 모두 통과해도 문서는 삭제되지 않는다.
 
 목의 응답도 같은 문제가 있다. AI 서버의 응답 형식이 바뀌어도 목은 이전 형식을 계속 돌려주므로, 목으로 만든 화면이 실제 응답을 표시하지 못한다.
 
@@ -164,7 +164,7 @@ async def test_purge_request_matches_ai(app, ai_schema):
     ai_schema(body, "RunRequest")
 ```
 
-`RunRequest`는 `POST /v1/runs`가 받는 본문의 스키마다. `task`의 값에 따라 `input`의 형식이 정해진다. `reason`을 보내지 않던 요청으로 실행하면 두 번째 테스트가 다음 오류로 실패한다.
+`RunRequest`는 `POST /v1/runs`가 받는 본문의 스키마다. `task`의 값에 따라 `input`의 형식이 정해진다. `reason`이 빠진 요청으로 실행하면 두 번째 테스트가 다음 오류로 실패한다.
 
 ```text
 AssertionError: RunRequest: {'job_id': '...', 'task': 'purge', ..., 'input': {'document_id': 'FIN-A-01'}} is not valid under any of the given schemas ([])
@@ -209,7 +209,7 @@ AI 서버가 응답에 필수 값을 추가하거나 값의 이름과 타입을 
 
 ## 스키마가 바뀔 때도 검사하기
 
-API 서버의 테스트는 `backend` 폴더가 바뀔 때만 실행하고 있었다. AI 서버의 담당자가 `openapi.json`을 바꾸면 테스트가 실행되지 않아, 나중에 `backend`를 고치는 다른 PR에서 뒤늦게 실패하게 된다.
+API 서버의 테스트를 `backend` 폴더가 바뀔 때만 실행하면, AI 서버의 담당자가 `openapi.json`을 바꾼 PR에서는 테스트가 실행되지 않는다. 달라진 형식은 나중에 `backend`를 고치는 다른 PR에서 드러난다.
 
 스키마를 바꾸는 PR에서 바로 알 수 있도록 실행 조건에 `openapi.json`을 추가한다.
 

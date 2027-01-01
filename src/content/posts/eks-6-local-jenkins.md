@@ -11,7 +11,7 @@ description: "배포할 서비스를 고르고 승인한 뒤 배포하도록 CI�
 
 ## 배포 시점 정하기
 
-초기에는 변경한 내용을 빠르게 올리는 것이 중요해 `main`에 합칠 때마다 배포했다. 이후에는 개발이 일정 단계에 이르렀을 때 배포하기로 하면서 두 가지가 필요해졌다.
+변경을 빠르게 올려야 하는 초기에는 합칠 때마다 배포하는 방식이 맞다. 개발이 일정 단계에 이르러 변경을 모아 배포하려면 두 가지가 필요하다.
 
 - 배포할 서비스를 골라 직접 시작할 수 있어야 한다.
 - 이미지를 만든 뒤 배포하기 전에 버전을 확인하고 승인할 수 있어야 한다.
@@ -26,7 +26,7 @@ description: "배포할 서비스를 고르고 승인한 뒤 배포하도록 CI�
 | GitHub Actions와 Environments의 승인 기능 | 가능 | 비공개 저장소는 Enterprise 플랜에서만 가능 | 없음 |
 | Jenkins | `parameters`로 가능 | `input`으로 가능 | Jenkins와 빌드 환경 |
 
-수동 실행으로 배포 시점은 정할 수 있지만 중간에 승인하는 단계가 없다. GitHub Actions에는 배포 환경마다 승인할 사람을 지정하는 Environments 기능이 있지만, [무료 플랜의 비공개 저장소에서는 승인 기능을 사용할 수 없었다](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments). Jenkins는 직접 관리해야 하는 대신 두 조건을 모두 만족하므로 CI를 Jenkins로 바꿨다.
+수동 실행으로 배포 시점은 정할 수 있지만 중간에 승인하는 단계가 없다. GitHub Actions에는 배포 환경마다 승인할 사람을 지정하는 Environments 기능이 있지만, [무료 플랜의 비공개 저장소에서는 승인 기능을 사용할 수 없다](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments). Jenkins는 직접 관리해야 하는 대신 두 조건을 모두 만족하므로 CI를 Jenkins로 바꿨다.
 
 ## 실행할 위치 비교하기
 
@@ -199,7 +199,7 @@ pipeline {
 
 `parameters`에 적은 `SERVICE`는 Jenkins 화면에서 선택 목록으로 나온다. `disableConcurrentBuilds`는 같은 파이프라인이 동시에 실행되지 않게 한다.
 
-GitHub Actions를 끄면서 PR마다 실행되던 테스트도 함께 꺼졌기 때문에 `Test`를 파이프라인에 넣었다. `ci/test-backend.sh`는 테스트에 필요한 PostgreSQL, Redis, MinIO를 Docker Compose로 띄우고 단위 테스트와 통합 테스트 238개를 실행한다. 이 서비스들은 DinD 안에서 실행되어 Jenkins 컨테이너에서 `localhost`로 접속할 수 없다. 그래서 테스트도 DinD 안의 컨테이너에서 실행한다. 하나라도 실패하면 이미지를 만들지 않고 파이프라인이 끝난다. `frontend`를 고르면 `when` 조건에 따라 이 단계를 건너뛴다.
+GitHub Actions가 하던 테스트는 `Test`에서 실행한다. `ci/test-backend.sh`는 테스트에 필요한 PostgreSQL, Redis, MinIO를 Docker Compose로 띄우고 단위 테스트와 통합 테스트를 실행한다. 이 서비스들은 DinD 안에서 실행되어 Jenkins 컨테이너에서 `localhost`로 접속할 수 없다. 그래서 테스트도 DinD 안의 컨테이너에서 실행한다. 하나라도 실패하면 이미지를 만들지 않고 파이프라인이 끝난다. `frontend`를 고르면 `when` 조건에 따라 이 단계를 건너뛴다.
 
 `Build & Push`의 `docker login`은 계정을 `DOCKER_CONFIG` 폴더의 파일에 저장한다. 빌드마다 임시 폴더를 만들고 끝나면 지워 Jenkins에 비밀번호가 남지 않게 했다.
 

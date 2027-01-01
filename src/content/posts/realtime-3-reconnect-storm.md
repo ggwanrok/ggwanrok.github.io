@@ -111,7 +111,7 @@ data: {"reason": "connection-limit"}
 
 ```python
 def _close(self, conn: Connection, message: str, reason: str | None = None) -> None:
-    log.info(message)
+    log.info(message, extra={"fields": {"user_id": str(conn.user_id)}})
     self.remove(conn)
     while not conn.queue.empty():
         conn.queue.get_nowait()
@@ -246,7 +246,7 @@ class Hub:
                 self._close(conn, "보낼 이벤트가 쌓여 연결을 닫음")
 
     def _close(self, conn: Connection, message: str, reason: str | None = None) -> None:
-        log.info(message)
+        log.info(message, extra={"fields": {"user_id": str(conn.user_id)}})
         self.remove(conn)
         while not conn.queue.empty():
             conn.queue.get_nowait()

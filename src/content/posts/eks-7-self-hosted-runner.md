@@ -30,7 +30,7 @@ description: "정해진 네트워크의 PC에서 GitHub Actions runner를 실행
 
 ![main에 push하면 GitHub이 제공하는 runner에서 테스트를 실행하고, 정해진 네트워크의 PC에서 실행한 runner가 GitHub에서 배포 job을 받아 IAM Role의 권한으로 ECR에 이미지를 올리고 EKS의 Deployment를 교체하는 구조](./images/eks-7-self-hosted-runner-1.svg)
 
-테스트는 네트워크의 제한이 없으므로 GitHub이 제공하는 runner에 맡긴다. Jenkins를 쓰는 동안 꺼 두었던 PR의 테스트도 다시 켰다. `main`에서 테스트가 통과하면 PC의 runner가 AWS 자격 증명을 받아 이미지를 빌드하고, 마이그레이션을 실행한 뒤 Deployment의 이미지를 교체한다. 새 파드가 준비된 것까지 확인하면 배포가 끝난다.
+테스트는 네트워크의 제한이 없으므로 GitHub이 제공하는 runner에 맡긴다. `main`에서 테스트가 통과하면 PC의 runner가 AWS 자격 증명을 받아 이미지를 빌드하고, 마이그레이션을 실행한 뒤 Deployment의 이미지를 교체한다. 새 파드가 준비된 것까지 확인하면 배포가 끝난다.
 
 앞 단계가 실패하면 뒤 단계는 실행되지 않고, 기존 파드가 계속 요청을 처리한다. 마이그레이션까지 끝난 뒤에 실패하면 데이터베이스는 새 스키마이고 실행 중인 코드는 이전 버전이다. 그래서 마이그레이션은 이전 코드도 함께 동작하도록 작성한다.
 
@@ -56,7 +56,7 @@ $ ./run.sh
 
 runner가 켜져 있으면 `main`에 합친 뒤 테스트가 끝나는 대로 배포가 시작된다. 꺼져 있으면 배포 job이 대기하다가 runner를 켰을 때 시작된다. [24시간 안에 시작되지 않으면](https://docs.github.com/en/actions/reference/runners/self-hosted-runners) job은 실패로 끝나므로 workflow를 다시 실행해야 한다.
 
-runner 하나는 job을 한 번에 하나만 실행하므로 여러 서비스의 배포가 겹치면 차례로 실행된다. `ai-agent`의 이미지를 처음 빌드할 때는 모델을 내려받는 시간이 길어 `backend`의 배포가 그만큼 기다렸다.
+runner 하나는 job을 한 번에 하나만 실행하므로 여러 서비스의 배포가 겹치면 차례로 실행된다. `ai-agent`의 이미지를 처음 빌드할 때는 모델을 내려받는 시간이 길어, 다른 서비스의 배포가 그동안 기다린다.
 
 runner를 서비스로 등록하면 PC가 켜져 있는 동안 항상 실행된다. 하지만 self-hosted runner는 저장소의 코드를 PC에서 사용자 계정의 권한으로 실행하므로, 항상 켜 두지 않고 배포할 때만 실행했다. 공개 저장소에서는 외부 사람이 PR로 보낸 코드가 실행될 수 있어 비공개 저장소에서만 사용한다.
 
@@ -197,23 +197,7 @@ Role은 플랫폼이 제공한 것을 사용했다. 이 Role은 `main` 브랜치
 
 ECR은 태그를 덮어쓸 수 없도록 설정되어 있어 태그 하나가 항상 같은 이미지를 가리킨다. 같은 커밋으로 workflow를 다시 실행하면 이미 있는 태그라 push가 거절되므로, `imagetools inspect`로 먼저 확인하고 없을 때만 빌드한다.
 
-`ai-agent`의 이미지에는 [약 2.3GB인 임베딩 모델](/posts/eks-4-probe-rolling-update/)이 들어간다. Docker는 어떤 단계가 바뀌면 그 뒤의 단계를 모두 다시 실행한다. 그래서 모델을 내려받는 단계를 나머지 코드를 복사하는 단계보다 앞에 두었다.
-
-```dockerfile
-COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-dev --no-install-project
-
-# 모델의 이름과 버전이 적힌 폴더만 먼저 복사한다
-ENV EMBED_CACHE_DIR=/srv/models
-COPY src/app/__init__.py ./src/app/
-COPY src/app/embedding ./src/app/embedding
-RUN PYTHONPATH=src .venv/bin/python -m app.embedding.download && chmod -R a+rX /srv/models
-
-COPY src ./src
-RUN uv sync --frozen --no-dev
-```
-
-의존성과 `embedding` 폴더가 그대로라면 다른 코드를 고쳐도 모델을 다시 받지 않는다. 모델은 root로 내려받으므로 `chmod`로 실행 계정도 읽을 수 있게 한다. 같은 PC에서 계속 빌드하므로 이전 빌드의 캐시도 그대로 사용할 수 있다.
+`ai-agent`의 이미지에는 약 2.3GB인 임베딩 모델이 들어간다. [모델을 코드보다 먼저 받도록 순서를 정했으므로](/posts/eks-docker-image/), 같은 PC에서 계속 빌드하면 이전 빌드의 캐시를 그대로 사용한다.
 
 ## 데이터베이스 마이그레이션
 
